@@ -53,7 +53,7 @@
     {# Why the setup cannot run, as wifi.Setup.start leaves it on the state. #}
     <p class="note warn">
       {%- if wifi.problem == "sudo refuses nmcli" -%}
-      Fugleramme isn't allowed to change this Pi's Wi-Fi. To allow it, run this on the Pi: <code class="cmd">{{ INSTALL_COMMAND }}</code>
+      BirdyGo Atlas isn't allowed to change this Pi's Wi-Fi. To allow it, run this on the Pi: <code class="cmd">{{ INSTALL_COMMAND }}</code>
       {%- elif wifi.problem == "no Wi-Fi" -%}
       This Pi has no Wi-Fi.
       {%- else -%}

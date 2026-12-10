@@ -186,7 +186,7 @@ def run(config: Config) -> None:
     faulthandler.register(signal.SIGUSR1, all_threads=True)
     _pin_mmap_threshold()
 
-    log.info("Fugleramme v%s", __version__)
+    log.info("BirdyGo Atlas v%s", __version__)
 
     panel = init_panel()
     store, source = detector(config)
