@@ -2,6 +2,12 @@
 
 BirdyGo Atlas est la galerie naturaliste de BirdyGo. Elle illustre les oiseaux identifiés par BirdNET-Go à partir des chants captés dans le jardin.
 
+<p align="center">
+  <a href="https://raw.githubusercontent.com/bNjtHub/birdygo-atlas/main/birdygo-atlas/outputs/BirdyGo-Atlas-teaser-silencieux.mp4"><img src="birdygo-atlas/outputs/BirdyGo-Atlas-teaser-apercu.gif" width="270" alt="La caméra dévoile la casquette BirdyGo Atlas, son logo en façade puis le micro qui vient se clipser."></a>
+  <br>
+  <a href="https://raw.githubusercontent.com/bNjtHub/birdygo-atlas/main/birdygo-atlas/outputs/BirdyGo-Atlas-teaser-silencieux.mp4">Voir le teaser en pleine résolution · 9,6 s</a>
+</p>
+
 Ce fork de [Fugleramme](https://github.com/arnegiacomo/fugleramme) est adapté par [bNjtHub](https://github.com/bNjtHub). Les crédits du logiciel et des illustrations figurent dans la section [License](#license).
 
 Pour construire la version BirdyGo Atlas depuis ce dépôt :
