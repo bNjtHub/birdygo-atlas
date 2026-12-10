@@ -1,4 +1,16 @@
-# fugleramme
+# BirdyGo Atlas
+
+BirdyGo Atlas est la galerie naturaliste de BirdyGo. Elle illustre les oiseaux identifiés par BirdNET-Go à partir des chants captés dans le jardin.
+
+Ce fork de [Fugleramme](https://github.com/arnegiacomo/fugleramme) est adapté par [bNjtHub](https://github.com/bNjtHub). Les crédits du logiciel et des illustrations figurent dans la section [License](#license).
+
+Pour construire la version BirdyGo Atlas depuis ce dépôt :
+
+```sh
+docker build -t birdygo-atlas:local .
+```
+
+## Documentation du projet d’origine
 Bird frame for Raspberry Pi or your homelab - real-time bird detection by audio, fully local AI, rendered as real, hand-cut 1800s bird illustrations. On an e-ink panel, a TV, or any screen.
 
 <p align="center">
