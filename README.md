@@ -10,6 +10,8 @@ Pour construire la version BirdyGo Atlas depuis ce dépôt :
 docker build -t birdygo-atlas:local .
 ```
 
+[Casquette imprimable, logos, aperçus 3D, teasers et installation du micro](birdygo-atlas/README.md)
+
 ## Documentation du projet d’origine
 Bird frame for Raspberry Pi or your homelab - real-time bird detection by audio, fully local AI, rendered as real, hand-cut 1800s bird illustrations. On an e-ink panel, a TV, or any screen.
 

@@ -1,0 +1,32 @@
+name: birdygo-atlas
+services:
+  birdygo-atlas:
+    build: ../..
+    image: birdygo-atlas:local
+    restart: unless-stopped
+    ports:
+      - "8185:8080"
+    environment:
+      TZ: Europe/Paris
+      FUGLERAMME_PRIMARY_LANGUAGE: fr
+      FUGLERAMME_DETECTOR_URL: http://birdnet-go:8080
+      FUGLERAMME_DETECTOR_PUBLIC_URL: ${ATLAS_DETECTOR_PUBLIC_URL:-}
+    volumes:
+      - atlas:/data
+    depends_on:
+      - birdnet-go
+  birdnet-go:
+    image: ghcr.io/tphakala/birdnet-go:20261122
+    restart: unless-stopped
+    ports:
+      - "8186:8080"
+    environment:
+      TZ: Europe/Paris
+      BIRDNET_LOCALE: fr
+    volumes:
+      - config:/config
+      - detections:/data
+volumes:
+  atlas:
+  config:
+  detections:

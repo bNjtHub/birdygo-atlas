@@ -1,0 +1,7 @@
+numpy
+manifold3d==4.0.0
+fonttools[woff]
+resvg-py
+Pillow
+playwright
+imageio-ffmpeg
