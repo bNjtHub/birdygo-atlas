@@ -1,8 +1,10 @@
 name: birdygo-atlas
 services:
   birdygo-atlas:
+    # Image privée : faire `docker login ghcr.io` avant de la télécharger,
+    # ou la construire en local avec `--build`.
+    image: ghcr.io/bnjthub/birdygo-atlas:latest
     build: ../..
-    image: birdygo-atlas:local
     restart: unless-stopped
     ports:
       - "8185:8080"
