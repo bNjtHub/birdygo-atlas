@@ -49,7 +49,7 @@ sync();
 """
 
 _LOCK = (
-    '<svg viewBox="0 0 16 16" width="16" height="16" aria-label="needs a password">'
+    '<svg viewBox="0 0 16 16" width="16" height="16" aria-label="demande un mot de passe">'
     '<path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7zm2 0h4V5a2 2 0 0 0-4 0z" fill="currentColor"/></svg>'
 )
 
@@ -63,7 +63,7 @@ def _page(title: str, body: str, font: bytes) -> str:
         else ""
     )
     return (
-        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        '<!doctype html><html lang="fr"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f"<title>{html.escape(title)}</title><style>{face}{_STYLE}</style></head>"
         f'<body><p class="title">{TITLE}</p>{body}</body></html>'
@@ -82,21 +82,21 @@ def choose(
     )
     other = (
         f'<label class="net"><input type="radio" name="ssid" value="{html.escape(OTHER)}"'
-        ' data-open="0"><span>Other network</span></label>'
-        '<div id="other" hidden><label>Network name'
+        ' data-open="0"><span>Autre réseau</span></label>'
+        '<div id="other" hidden><label>Nom du réseau'
         '<input type="text" name="other" autocapitalize="off" autocorrect="off"></label></div>'
     )
     password = (
-        '<div id="password" hidden><label>Password'
+        '<div id="password" hidden><label>Mot de passe'
         '<input type="password" name="password" autocomplete="off"></label>'
-        "<small>Leave it empty for a network without one.</small></div>"
+        "<small>Laisser vide pour un réseau sans mot de passe.</small></div>"
     )
     failed = f'<p class="bad">{html.escape(error)}</p>' if error else ""
     return _page(
-        f"Connect {name}",
-        f"<h1>Connect the frame to Wi-Fi</h1>{failed}"
+        f"Connecter {name}",
+        f"<h1>Connecter le cadre au Wi-Fi</h1>{failed}"
         f'<form method="post" action="/join">{rows}{other}{password}'
-        f'<button type="submit">Connect</button></form>'
+        f'<button type="submit">Se connecter</button></form>'
         f"<script>const OTHER = {json.dumps(OTHER)};{_SCRIPT}</script>",
         font,
     )
@@ -107,13 +107,13 @@ def joining(ssid: str, home: str, font: bytes = b"") -> str:
     answers on the new network. Text, not a link: a phone shows this page in its captive
     sheet, which would open the link inside itself, over a network that is going away."""
     return _page(
-        "Connecting",
-        f"<h1>Connecting to {html.escape(ssid)}</h1>"
-        "<p>The hotspot will now close. When the frame is connected, the birds come back "
-        "on it, and you'll find its page at</p>"
+        "Connexion",
+        f"<h1>Connexion à {html.escape(ssid)}</h1>"
+        "<p>Le point d'accès va maintenant se fermer. Une fois le cadre connecté, les oiseaux "
+        "reviennent sur ce réseau, et vous trouverez sa page à l'adresse</p>"
         f'<p class="address">{html.escape(home)}</p>'
-        "<p>If they don't, the setup screen comes back. Join the hotspot again and check the "
-        "password.</p>",
+        "<p>Sinon, l'écran de configuration réapparaît. Rejoignez le point d'accès et "
+        "vérifiez le mot de passe.</p>",
         font,
     )
 

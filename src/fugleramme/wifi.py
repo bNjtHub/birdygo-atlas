@@ -495,4 +495,4 @@ class Setup:
         log.warning("Could not join %s, reopening the hotspot", request.ssid)
         # Straight away, before NetworkManager falls back to a saved network: the setup screen
         # has to say the new one failed.
-        self._open(self._by_hand, f"Couldn't join {request.ssid}")
+        self._open(self._by_hand, f"Connexion à {request.ssid} impossible")

@@ -119,7 +119,7 @@ def apply(tag: str, progress: Progress | None = None) -> None:
     # One tag, shallow: a full fetch would pull every past version of the artwork.
     _run(
         ["git", "fetch", "--progress", "--depth", "1", REPO_HTTPS_URL, "tag", tag, "--force"],
-        "Downloading",
+        "Téléchargement",
         progress,
     )
     # A checkout cut short by power loss or the stall guard leaves this behind, and git
@@ -129,19 +129,19 @@ def apply(tag: str, progress: Progress | None = None) -> None:
         lock.unlink()
     # --force: `uv sync` rewrites uv.lock in place, and a plain checkout refuses to
     # run against that. Only tracked files are discarded; data/ and config are ignored.
-    _run(["git", "checkout", "--progress", "--force", "--detach", tag], "Checking out", progress)
+    _run(["git", "checkout", "--progress", "--force", "--detach", tag], "Extraction", progress)
     try:
         try:
-            _run([_uv(), "sync", "--extra", "panel"], "Installing dependencies", progress)
+            _run([_uv(), "sync", "--extra", "panel"], "Installation des dépendances", progress)
         except RuntimeError:
             # Same fallback as run.sh: no panel driver still leaves a working kiosk.
-            _run([_uv(), "sync"], "Installing dependencies", progress)
+            _run([_uv(), "sync"], "Installation des dépendances", progress)
     except Exception:
         # The next restart would run the new code on the old dependencies, and keep failing.
         # Not only RuntimeError: a missing uv is the FileNotFoundError Popen raises.
         _run(
             ["git", "checkout", "--progress", "--force", "--detach", previous],
-            "Rolling back",
+            "Retour arrière",
             progress,
         )
         raise
@@ -182,7 +182,7 @@ def _converge_detector(progress: Progress | None = None) -> None:
                 "up",
                 "-d",
             ],
-            "Updating the detector",
+            "Mise à jour du détecteur",
             progress,
         )
     except (RuntimeError, OSError, sqlite3.Error) as exc:
@@ -197,7 +197,7 @@ def _backup_db(progress: Progress | None = None) -> None:
     if not DEFAULT_DB_PATH.exists():
         return  # a frame pointed at a detector elsewhere has no file of its own to keep
     if progress:
-        progress("Backing up detections", None)
+        progress("Sauvegarde des détections", None)
     source = sqlite3.connect(f"file:{DEFAULT_DB_PATH}?mode=ro", uri=True)
     target = sqlite3.connect(DEFAULT_DB_PATH.with_suffix(".db.bak"))
     try:
@@ -221,7 +221,7 @@ def _drop_stale_tags(keep: str, progress: Progress | None = None) -> None:
         check=False,
     ).stdout.split()
     if stale := [t for t in listed if t != keep]:
-        _run(["git", "tag", "--delete", *stale], "Tidying up", progress)
+        _run(["git", "tag", "--delete", *stale], "Nettoyage", progress)
 
 
 def _run(cmd: list[str], phase: str, progress: Progress | None = None) -> None:

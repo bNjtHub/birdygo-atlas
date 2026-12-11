@@ -353,14 +353,18 @@ def _collage_subjects(ctx: Context) -> list[str]:
 
 # Insertion order is the order button A walks.
 MODES: dict[str, Mode] = {
-    "collage": Mode("Collage (default)", _collage, _collage_key, _collage_subjects, windowed=True),
+    "collage": Mode(
+        "Collage (par défaut)", _collage, _collage_key, _collage_subjects, windowed=True
+    ),
     "latest": Mode(
-        "Latest bird",
+        "Dernier oiseau",
         _latest_page,
         _latest_key,
         lambda ctx: [h[0]] if (h := _holder(ctx)) else [],
     ),
-    "arrival": Mode("Newest arrival", _arrival_page, _arrival_key, lambda ctx: _one(_arrival(ctx))),
+    "arrival": Mode(
+        "Nouvel arrivant", _arrival_page, _arrival_key, lambda ctx: _one(_arrival(ctx))
+    ),
 }
 
 DEFAULT_MODE = "collage"

@@ -2,12 +2,12 @@
 {% block body %}
 <form class="login" method="post" action="{{ LOGIN.rsplit('/', 1)[1] }}">
   <h1>BirdyGo Atlas</h1>
-  <label><span>Admin password</span>
+  <label><span>Mot de passe administrateur</span>
     <input type="password" name="password" autocomplete="current-password" autofocus></label>
   {% if error %}
   <p class="note bad" role="alert">{{ error }}</p>
   {% endif %}
-  <button type="submit">Sign in</button>
-  <p class="note"><a href="../">Back to the kiosk</a></p>
+  <button type="submit">Se connecter</button>
+  <p class="note"><a href="../">Retour au kiosque</a></p>
 </form>
 {% endblock %}

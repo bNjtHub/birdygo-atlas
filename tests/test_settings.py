@@ -317,7 +317,7 @@ def test_the_kiosk_shape_settings_fall_back_and_arrive_as_form_strings(tmp_path)
 
 
 def test_all_time_is_a_lookback_the_admin_offers(tmp_path):
-    assert (ALL_TIME, "All time") in LOOKBACK_OPTIONS
+    assert (ALL_TIME, "Tout l'historique") in LOOKBACK_OPTIONS
     path = tmp_path / "settings.json"
     path.write_text(json.dumps({"lookback_hours": ALL_TIME}))
     assert SettingsStore(path).get().lookback_hours == ALL_TIME

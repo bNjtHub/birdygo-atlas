@@ -441,7 +441,7 @@ def test_the_admin_offers_the_pull_instead_of_an_install_button(_in_a_container,
     status.update_available = "v0.2.0"
     tab = _system_tab(status, tmp_path)
     row = re.search(r'<dd class="update">(.*?)</dd>', tab, re.DOTALL).group(1)
-    assert "v0.2.0 available" in row
+    assert "v0.2.0 disponible" in row
     assert str(escape(updates.CONTAINER_COMMAND)) in row
     assert 'value="update"' not in row
 
@@ -490,7 +490,7 @@ def test_a_containers_host_row_is_not_dressed_up_as_an_address(monkeypatch):
     """The id resolves nowhere, and the way in - the host's address and its
     published port - is not visible from inside."""
     monkeypatch.setattr(hostinfo.socket, "gethostname", lambda: "0470e75b0cb3")
-    assert hostinfo.lan_address(container=True).startswith("container 0470e75b0cb3")
+    assert hostinfo.lan_address(container=True).startswith("conteneur 0470e75b0cb3")
     assert hostinfo.lan_address().startswith("0470e75b0cb3.local")
 
 
@@ -535,6 +535,6 @@ def test_the_reboot_button_reboots_only_where_it_may(tmp_path, monkeypatch):
         assert "a password is required" in _system_tab(status, tmp_path)
         monkeypatch.setattr(updates, "can_reboot", lambda: False)
         tab = _system_tab(status, tmp_path)
-        assert "Reboot" not in tab and "a password is required" not in tab
+        assert "Redémarrer" not in tab and "a password is required" not in tab
     finally:
         httpd.shutdown()

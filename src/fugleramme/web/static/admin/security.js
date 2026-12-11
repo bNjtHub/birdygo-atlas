@@ -11,10 +11,10 @@ const CLASSES = [[/[a-z]/, 26], [/[A-Z]/, 26], [/[0-9]/, 10], [/[^a-zA-Z0-9]/, 3
 // word, so the bands sit high enough that a guessable one does not read as safe.
 const FULL = 80;  // the "strong" threshold, so a strong password reads as a full bar
 const RATING = [
-  [36, "weak", "guessable"],
-  [60, "fair", "fine on a home network"],
-  [FULL, "good", "holds up if the frame is exposed"],
-  [Infinity, "strong", "hard to guess anywhere"],
+  [36, "weak", "faible", "devinable"],
+  [60, "fair", "moyen", "correct sur un réseau domestique"],
+  [FULL, "good", "bon", "tient la route si le cadre est exposé"],
+  [Infinity, "strong", "fort", "difficile à deviner partout"],
 ];
 password.addEventListener("input", () => {
   const typed = password.value;
@@ -26,8 +26,8 @@ password.addEventListener("input", () => {
   }
   const alphabet = CLASSES.reduce((n, [cls, size]) => n + (cls.test(typed) ? size : 0), 0);
   const bits = typed.length * Math.log2(alphabet);
-  const [, rating, caveat] = RATING.find(([ceiling]) => bits < ceiling);
+  const [, rating, word, caveat] = RATING.find(([ceiling]) => bits < ceiling);
   strength.className = "strength " + rating;
   bar.style.width = Math.min(100, (bits / FULL) * 100) + "%";
-  caption.textContent = rating + " · " + caveat;
+  caption.textContent = word + " · " + caveat;
 });

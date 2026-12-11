@@ -58,7 +58,7 @@ let saving = false;
 function sync() {
   if (saving) return;
   bar.hidden = !anyDirty();
-  said.textContent = "Unsaved changes";
+  said.textContent = "Modifications non enregistrées";
   said.className = "said";
   for (const {tab, pane} of tabs) tab.classList.toggle("dirty", posted(pane) !== servedPanes.get(pane));
 }
@@ -82,7 +82,7 @@ async function saveAll() {
     return;
   }
   saving = save.disabled = discard.disabled = true;
-  said.textContent = "Saving…";
+  said.textContent = "Enregistrement…";
   let next = "admin";
   try {
     for (const form of dirty) {
@@ -94,7 +94,7 @@ async function saveAll() {
     }
   } catch (e) {
     saving = save.disabled = discard.disabled = false;
-    said.textContent = "Not saved. The frame did not answer.";
+    said.textContent = "Non enregistré. Le cadre n'a pas répondu.";
     said.className = "said bad";
     return;
   }

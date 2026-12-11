@@ -342,7 +342,7 @@ def make_handler(
             if not settings.admin_locked:
                 return "", 200
             if not form.get("password", [""])[0]:
-                return "Password required.", 401  # not a guess, so not counted
+                return "Mot de passe requis.", 401  # not a guess, so not counted
             return self._password_refused(form, settings, "press")
 
         def _password_refused(
@@ -365,10 +365,10 @@ def make_handler(
             and walk straight past the limit."""
             with guessing:
                 if self._throttled(client):
-                    return "Too many attempts. Try again in fifteen minutes.", 429
+                    return "Trop de tentatives. Réessayez dans quinze minutes.", 429
                 if not hmac.compare_digest(typed, password.encode()):
                     attempts.setdefault(client, []).append(time.time())
-                    return "Wrong password.", 401
+                    return "Mot de passe incorrect.", 401
                 attempts.pop(client, None)
                 return "", 200
 
@@ -422,7 +422,7 @@ def make_handler(
             picked = portal.parse(form) if form is not None else None
             if picked is None or setup is None:
                 networks = [(n.ssid, n.secure) for n in state.networks]
-                error = state.error or ("Pick a network." if form is not None else "")
+                error = state.error or ("Choisissez un réseau." if form is not None else "")
                 page = portal.choose(state.name, networks, error, _title_font())
                 self._send(200, page.encode(), HTML)
                 return

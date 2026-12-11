@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <!-- cover: a phone on its side gives the page the strips beside the notch too, which the insets below keep clear. -->
@@ -86,21 +86,21 @@
 </head>
 <body>
 <div id="paper"></div>
-<img id="collage" src="collage.png" alt="Birds seen recently" hidden>
-<p id="waiting" hidden>Waiting for BirdNET-Go<br><a href="admin">Configure it in the admin panel</a></p>
+<img id="collage" src="collage.png" alt="Oiseaux entendus récemment" hidden>
+<p id="waiting" hidden>En attente de BirdNET-Go<br><a href="admin">Le configurer dans l'administration</a></p>
 <div id="over"></div>
 <div id="controls">
-  <button id="info" aria-label="About this page" title="About this page" aria-controls="about" aria-expanded="false">
+  <button id="info" aria-label="À propos de cette page" title="À propos de cette page" aria-controls="about" aria-expanded="false">
     <!-- Lucide's "info" icon (ISC licence) -->
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
   </button>
-  <a id="settings" href="admin" aria-label="Settings" title="Settings">
+  <a id="settings" href="admin" aria-label="Réglages" title="Réglages">
     <!-- Lucide's "settings" icon (ISC licence) -->
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
   </a>
 </div>
 <div id="about" hidden><div></div></div>
-<noscript><p>BirdyGo Atlas needs JavaScript to run in a browser.</p></noscript>
+<noscript><p>BirdyGo Atlas a besoin de JavaScript pour fonctionner dans un navigateur.</p></noscript>
 <script>
   const DELAY = 5000;  // /state is one query, no render
   const collage = document.getElementById("collage");

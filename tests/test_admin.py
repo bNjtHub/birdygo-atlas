@@ -67,13 +67,13 @@ def test_the_page_renders_in_every_mode(tmp_path, source, mode):
 
 
 def test_the_page_renders_with_the_detector_gone(tmp_path, source):
-    assert "detector unreachable" in _page(tmp_path, source(down=True))
+    assert "détecteur injoignable" in _page(tmp_path, source(down=True))
 
 
 def test_the_detector_tab_counts_every_bird_heard_without_art(tmp_path, source):
     heard = source(count=40, seed=0).species_since(0)
     page = _page(tmp_path, source(count=40, seed=0))  # no style folder: nothing has art
-    assert f'<dd class="missing">{len(heard)} birds <button' in page
+    assert f'<dd class="missing">{len(heard)} oiseaux <button' in page
     assert page.count(" detection", page.index('data-copy="')) >= len(heard)
 
 
@@ -128,9 +128,9 @@ def test_a_species_with_no_artwork_is_marked_rather_than_dropped(tmp_path):
     )
     assert html.count("<li") == 2
     assert 'class="noart"' in html and "Corvus cornix" in html
-    assert admin.species_html([], name_of, None) == '<li class="empty">none yet</li>'
+    assert admin.species_html([], name_of, None) == '<li class="empty">aucun pour l\'instant</li>'
     perch = admin.species_html([], name_of, ("Palmstruch", ""))
-    assert perch == '<li class="empty">Perch <small>Palmstruch</small></li>'
+    assert perch == '<li class="empty">Perchoir <small>Palmstruch</small></li>'
 
 
 def test_every_single_bird_mode_has_its_lines_for_the_info_panel():
@@ -164,13 +164,13 @@ def test_the_issue_carries_the_list_while_github_takes_it():
 def test_the_without_art_row_counts_the_birds_and_copies_the_whole_list():
     rows = [(f"Sturnus unicolor{i}", 1204) for i in range(300)]
     tab = _detector_tab(without=rows)
-    assert '<dd class="missing">300 birds <button' in tab
+    assert '<dd class="missing">300 oiseaux <button' in tab
     assert tab.count(" detections") == 300  # past what GitHub takes, Copy still has them all
-    assert '<dd class="missing">1 bird <button' in _detector_tab(without=rows[:1])
+    assert '<dd class="missing">1 oiseau <button' in _detector_tab(without=rows[:1])
 
 
 def test_a_station_with_art_for_every_bird_says_so():
-    assert '<dd class="missing">none</dd>' in _detector_tab(without=[])
+    assert '<dd class="missing">aucun</dd>' in _detector_tab(without=[])
 
 
 def _detector_tab(without: list[tuple[str, int]]) -> str:
@@ -199,10 +199,10 @@ def test_the_update_row_offers_the_install_only_once_a_release_is_known(tmp_path
         return re.search(r'<dd class="update">(.*?)</dd>', tab, re.DOTALL).group(1)
 
     status = Status()
-    assert "Check" in row(status)
+    assert "Vérifier" in row(status)
 
     status.update_available = "v9.9.9"
-    assert "Install" in row(status)
+    assert "Installer" in row(status)
 
     status.update_available, status.updating = None, True
     assert "<progress" in row(status)  # no button while it installs
@@ -210,31 +210,31 @@ def test_the_update_row_offers_the_install_only_once_a_release_is_known(tmp_path
 
 def test_the_detector_row_carries_the_version_it_reports():
     """The version has to survive a detector that answers without one."""
-    assert admin._detector("ok", "20260823", True) == ("ok", "running · 20260823")
-    assert admin._detector("ok", "", True) == ("ok", "running")
-    assert admin._detector("down", "", False) == ("bad", "unreachable")
+    assert admin._detector("ok", "20260823", True) == ("ok", "en marche · 20260823")
+    assert admin._detector("ok", "", True) == ("ok", "en marche")
+    assert admin._detector("down", "", False) == ("bad", "injoignable")
 
 
 def test_the_detector_row_says_a_password_is_wanted_rather_than_unreachable():
     # PrivateMode with no password: /health is gated, and the page read nothing.
-    assert admin._detector("auth", "", False) == ("bad", "running · needs a password")
+    assert admin._detector("auth", "", False) == ("bad", "en marche · demande un mot de passe")
 
     # Only the settings gated: /health answers, and the locale list is what did not.
     row = admin._detector("ok", "20260823", True, NEEDS_PASSWORD)
-    assert row == ("warn", "running · 20260823 · needs a password")
-    assert "needs a password" not in admin._detector("ok", "20260823", True)[1]
+    assert row == ("warn", "en marche · 20260823 · demande un mot de passe")
+    assert "demande un mot de passe" not in admin._detector("ok", "20260823", True)[1]
 
 
 def test_a_working_password_is_not_reported_as_a_missing_one():
     """/health is asked without credentials, so PrivateMode answers 401 to every
     frame alike - the ones holding a working password included."""
-    assert admin._detector("auth", "", True) == ("ok", "running")
+    assert admin._detector("auth", "", True) == ("ok", "en marche")
 
 
 def test_the_detector_password_says_what_it_is_for(tmp_path, source):
     """It is BirdNET-Go's Basic Authentication password, not the admin's own."""
     page = _page(tmp_path, source())
-    assert "Password <small>(basic authentication)</small>" in page
+    assert "Mot de passe <small>(authentification de base)</small>" in page
     access = _form(page, "card block access")
     assert "basic authentication" not in access  # the admin's own password is nothing of the sort
 
@@ -273,26 +273,31 @@ def test_the_form_cannot_set_the_session_secret():
 def test_the_sign_out_button_is_only_offered_where_there_is_a_session_to_end(tmp_path, source):
     """Either half of the lock alone leaves the admin open, and an open admin
     signs nobody in."""
-    assert "Sign out" in _page(
+    assert "Se déconnecter" in _page(
         tmp_path, source(), require_sign_in=True, admin_password="wren-house"
     )
-    assert "Sign out" not in _page(tmp_path, source())
-    assert "Sign out" not in _page(tmp_path, source(), require_sign_in=True)
-    assert "Sign out" not in _page(tmp_path, source(), admin_password="wren-house")
+    assert "Se déconnecter" not in _page(tmp_path, source())
+    assert "Se déconnecter" not in _page(tmp_path, source(), require_sign_in=True)
+    assert "Se déconnecter" not in _page(tmp_path, source(), admin_password="wren-house")
 
 
 def test_the_access_note_says_where_the_switch_and_the_password_leave_things(tmp_path, source):
     """Two settings, four states, and only one of them is a shut door."""
     fresh = _page(tmp_path, source())
-    assert "Anyone on the network can change the frame" in fresh  # nothing set, nothing to warn of
+    assert (
+        "Toute personne sur le réseau peut modifier le cadre" in fresh
+    )  # nothing set, nothing to warn of
 
     half = _page(tmp_path, source(), require_sign_in=True)
-    assert "No password saved" in half
+    assert "Aucun mot de passe enregistré" in half
 
     switched_off = _page(tmp_path, source(), admin_password="wren-house")
-    assert "Sign-in is off, so anyone on the network can change the frame" in switched_off
+    assert (
+        "La connexion est désactivée : toute personne sur le réseau peut modifier le cadre"
+        in switched_off
+    )
 
-    assert "Anyone can still view the kiosk" in _page(
+    assert "Le kiosque reste visible par tous" in _page(
         tmp_path, source(), require_sign_in=True, admin_password="wren-house"
     )
 
@@ -390,7 +395,7 @@ def test_with_no_panel_the_lock_is_disabled_declaration_and_all(tmp_path, source
     page = _page(tmp_path, source(), detected=False, web_lock=True)
     assert '<input type="checkbox" name="web_lock" checked disabled>' in page
     assert f'name="{admin.CHECKBOXES}" value="web_lock" disabled>' in page
-    assert "Only available with an Inky Impression panel connected" in page
+    assert "Disponible seulement avec un écran Inky Impression connecté" in page
     assert "no panel detected" not in page
     assert _config(page)["detected"] is False  # the preview box takes the web view's shape
     assert _config(page)["webHeights"]["4K"] == 2160  # the Resolution labels follow the form
@@ -399,12 +404,14 @@ def test_with_no_panel_the_lock_is_disabled_declaration_and_all(tmp_path, source
 def test_the_panel_has_a_title_over_its_outputs(tmp_path, source):
     page = _page(tmp_path, source())
     outputs = re.search(r'<div class="field" id="outputs">.*?</div>', page, re.DOTALL)
-    assert outputs.group(0).startswith('<div class="field" id="outputs"><span>Outputs</span>')
+    assert outputs.group(0).startswith('<div class="field" id="outputs"><span>Sorties</span>')
     assert 'name="external_panel"' in outputs.group(0)
 
 
 def test_the_external_panel_size_is_offered_while_the_external_panel_is_ticked(tmp_path, source):
-    offered = '<label class="sub" id="panel-size"><small>External panel size <span class="hint"'
+    offered = (
+        '<label class="sub" id="panel-size"><small>Taille de l\'écran externe <span class="hint"'
+    )
     page = _page(tmp_path, source(), detected=False, external_panel=True, external_panel_size="5.7")
     assert offered in page
     assert '<option value="5.7" selected>5.7&#34; (600×448)</option>' in page
@@ -419,7 +426,7 @@ def test_the_external_panel_size_is_offered_while_the_external_panel_is_ticked(t
 
 
 def test_following_the_inky_is_offered_only_while_there_is_one(tmp_path, source):
-    same = '<option value="" selected>Same as this frame&#39;s Inky</option>'
+    same = '<option value="" selected>Comme l&#39;Inky de ce cadre</option>'
     assert same in _page(tmp_path, source(), detected=True, external_panel=True)
     page = _page(tmp_path, source(), detected=False, external_panel=True)
     assert 'value=""' not in page.split('id="panel-size"')[1].split("</select>")[0]
@@ -536,20 +543,20 @@ def test_the_connection_test_answers_in_the_status_row_s_words_too(detector):
     and the page renders the same words on load."""
     url, httpd = detector(password="hunter2")
     settings = Settings(detector_url=url, detector_password="hunter2")
-    assert admin.connection({}, settings)["status"] == '<span class="ok">running</span>'
+    assert admin.connection({}, settings)["status"] == '<span class="ok">en marche</span>'
 
     bad = admin.connection({"detector_password": ["wrong"]}, settings)
-    assert bad["status"] == f'<span class="bad">running · {NEEDS_PASSWORD}</span>'
+    assert bad["status"] == '<span class="bad">en marche · demande un mot de passe</span>'
     # PrivateMode gates /health too, so a page that read nothing reaches the same
     # answer - with no version, since that is what /health would have carried.
     assert admin._detector(*admin.hostinfo.detector(url), False) == (
         "bad",
-        f"running · {NEEDS_PASSWORD}",
+        "en marche · demande un mot de passe",
     )
 
     httpd.shutdown()
     httpd.server_close()
-    assert admin.connection({}, settings)["status"] == '<span class="bad">unreachable</span>'
+    assert admin.connection({}, settings)["status"] == '<span class="bad">injoignable</span>'
 
 
 def test_the_connection_test_catches_a_detector_that_only_gates_the_names(detector):
@@ -562,9 +569,9 @@ def test_the_connection_test_catches_a_detector_that_only_gates_the_names(detect
 
     answer = admin.connection({}, settings)
     assert answer["state"] == "names"
-    assert answer["text"] == "connected · needs a password"
+    assert answer["text"] == "connecté · demande un mot de passe"
     # The detector itself is running, and the row is about the detector.
-    assert answer["status"] == '<span class="warn">running · needs a password</span>'
+    assert answer["status"] == '<span class="warn">en marche · demande un mot de passe</span>'
 
     assert admin.connection({"detector_password": ["hunter2"]}, settings)["state"] == "ok"
 
@@ -579,7 +586,7 @@ def test_the_names_field_says_why_it_has_only_the_scientific_name(tmp_path, sour
     monkeypatch.setattr(admin, "catalog_failure", lambda: "needs a password")
     page = _page(tmp_path, source())
 
-    assert "No languages: needs a password." in page
+    assert "Aucune langue : demande un mot de passe." in page
     # The fix is on the other tab, so the note carries the reader there.
     assert '<a href="#detector" data-tab="detector">' in page
 
@@ -592,9 +599,11 @@ def test_the_display_tab_names_the_password_rather_than_calling_it_unreachable(t
     languages.use(private)  # as the service wires it, so the names note agrees
     page = _page(tmp_path, private, detector_url=private.base_url)
 
-    assert "detector unreachable" not in page
-    assert f'<li class="problem">detector {NEEDS_PASSWORD}. See <a href="#detector"' in page
-    assert f"<dd>detector {NEEDS_PASSWORD}</dd>" in page  # beside the row that says it too
+    assert "détecteur injoignable" not in page
+    assert (
+        '<li class="problem">détecteur : demande un mot de passe. Voir <a href="#detector"' in page
+    )
+    assert "<dd>détecteur : demande un mot de passe</dd>" in page  # beside the row that says it too
 
 
 @pytest.mark.parametrize(
@@ -616,8 +625,8 @@ def test_the_names_field_says_when_this_pi_cannot_draw_a_chosen_language(
     monkeypatch.setattr(features, "check", lambda name: raqm if name == "raqm" else check(name))
     monkeypatch.setattr(admin, "station_locale", lambda: "ar")
     note = (
-        "This Pi can't draw Arabic yet. "
-        'Run <code class="cmd">sudo apt install libfribidi0</code> and reboot.'
+        "Ce Pi ne sait pas encore dessiner ce texte (Arabic). "
+        'Exécutez <code class="cmd">sudo apt install libfribidi0</code> puis redémarrez.'
     )
     assert (note in _page(tmp_path, source(), **chosen)) is noted
 
@@ -627,19 +636,19 @@ def test_the_names_field_says_when_this_pi_cannot_draw_a_chosen_language(
     [
         (
             {"primary_language": "station"},
-            "Gentium Book Plus doesn't support Chinese - using Noto Sans CJK SC instead.",
+            "Gentium Book Plus ne gère pas Chinese - Noto Sans CJK SC est utilisée à la place.",
         ),
         (
             {"primary_language": "sci", "secondary_language": "station"},
-            "Gentium Book Plus doesn't support Chinese - using Noto Sans CJK SC instead.",
+            "Gentium Book Plus ne gère pas Chinese - Noto Sans CJK SC est utilisée à la place.",
         ),
         (
             {"primary_language": "el", "label_font": "baskerville"},
-            "Libre Baskerville doesn't support Greek - using Gentium Book Plus instead.",
+            "Libre Baskerville ne gère pas Greek - Gentium Book Plus est utilisée à la place.",
         ),
         (
             {"primary_language": "el", "label_font": "bitter"},
-            "Bitter doesn't support Greek - using Gentium Book Plus instead.",
+            "Bitter ne gère pas Greek - Gentium Book Plus est utilisée à la place.",
         ),
         ({"primary_language": "el", "label_font": "gentium"}, ""),  # Gentium has Greek
         ({"primary_language": "nb", "label_font": "baskerville"}, ""),
@@ -777,11 +786,11 @@ def test_the_detector_tab_names_the_station_and_what_it_last_heard(tmp_path, sta
     row = re.search(r'<span id="detector-state">(.*?)</span></dd>', page).group(1)
     ((*named, heard),) = _lines(row)
     assert named == [LOGO, fake.STATION_NAME, "·", f"#{fake.STATION_ID}", "·"]
-    assert heard.startswith("latest detection ")
+    assert heard.startswith("dernière détection ")
     assert f'<a href="{url}">#{fake.STATION_ID}</a>' in row
     assert "<h2>BirdWeather</h2>" in page
     assert 'title="detection &amp; stats">BirdWeather</a>' in page  # the link carries no logo
-    assert "<dt>Detector(s)</dt><dd><span id=" in page  # each station's line has its own
+    assert "<dt>Détecteur(s)</dt><dd><span id=" in page  # each station's line has its own
     blob = _config(page)
     assert (blob["birdnetUrl"], blob["birdnetPort"], blob["kind"]) == (url, None, BIRDWEATHER)
 
@@ -796,19 +805,19 @@ def test_a_station_shows_its_own_field_and_keeps_birdnet_go_s(tmp_path, station)
 
     assert '<input type="radio" name="detector_kind" value="birdweather" checked>' in form
     assert (
-        '<img class="logo" data-kind="birdweather" alt="" referrerpolicy="no-referrer" hidden>BirdWeather station(s)</label>'
+        '<img class="logo" data-kind="birdweather" alt="" referrerpolicy="no-referrer" hidden>BirdWeather (stations)</label>'
         in form
     )
     assert '<div class="field stations" data-kind="birdweather" data-most="5">' in form
-    assert "<span>Stations <small>(ID or address)</small></span>" in form
+    assert "<span>Stations <small>(ID ou adresse)</small></span>" in form
     assert f'<input type="text" name="detector_station" value="{url}">' in form  # an ID is no URL
     # Hidden and disabled, so a save posts nothing and the stored ones stand.
-    assert '<label data-kind="birdnet-go" hidden><span>Address' in form
+    assert '<label data-kind="birdnet-go" hidden><span>Adresse' in form
     assert (
         f'<input disabled inputmode="url" type="text" name="detector_url"'
         f' value="{DEFAULT_DETECTOR_URL}">'
     ) in form
-    assert '<label data-kind="birdnet-go" hidden><span>Password' in form
+    assert '<label data-kind="birdnet-go" hidden><span>Mot de passe' in form
     assert (
         '<input disabled autocomplete="new-password" type="password" name="detector_password"'
         in form
@@ -824,10 +833,10 @@ def test_birdnet_go_s_detector_form_asks_for_a_url_and_a_password(tmp_path, sour
         '<img class="logo" data-kind="birdnet-go" alt="" referrerpolicy="no-referrer" hidden>BirdNET-Go</label>'
         in form
     )
-    assert '<label data-kind="birdnet-go"><span>Address' in form
+    assert '<label data-kind="birdnet-go"><span>Adresse' in form
     # Text, or the browser would refuse an address typed without http://.
     assert '<input inputmode="url" type="text" name="detector_url"' in form
-    assert '<label data-kind="birdnet-go"><span>Password' in form
+    assert '<label data-kind="birdnet-go"><span>Mot de passe' in form
     assert '<div class="field stations" data-kind="birdweather" data-most="5" hidden>' in form
     assert '<input type="text" name="detector_station" value="" disabled>' in form
     assert "<h2>BirdNET-Go</h2>" in page
@@ -846,19 +855,22 @@ def test_birdweather_with_no_station_saved_says_so_without_asking(tmp_path, monk
     page = _page(tmp_path, BirdWeatherSource(""), detector_kind=BIRDWEATHER)
 
     assert "$" not in page
-    assert '<span id="detector-state"><span class="bad">no station saved</span></span>' in page
-    assert "<dd>no station saved</dd>" in page  # the last detection, beside the row
+    assert (
+        '<span id="detector-state"><span class="bad">aucune station enregistrée</span></span>'
+        in page
+    )
+    assert "<dd>aucune station enregistrée</dd>" in page  # the last detection, beside the row
 
 
 def test_a_refused_save_says_it_was_not_saved(tmp_path, source):
-    assert "Not saved." not in _page(tmp_path, source())
+    assert "Non enregistré." not in _page(tmp_path, source())
     page = _page(tmp_path, source(), refused=BIRDNET_GO)
-    assert "Not saved. That is a BirdWeather station. Choose BirdWeather" in page
+    assert "Non enregistré. C&#39;est une station BirdWeather. Choisissez BirdWeather" in page
     page = _page(tmp_path, source(), refused=BIRDWEATHER, stations="31086, nest box")
-    assert "Not saved. &#34;nest box&#34; is not a BirdWeather station." in page
+    assert "Non enregistré. « nest box » n&#39;est pas une station BirdWeather." in page
     assert "https://app.birdweather.com/stations/&lt;ID&gt;" in page
     page = _page(tmp_path, source(), refused=BIRDWEATHER, stations="1, 2, 3, 4, 5, 6")
-    assert "Not saved. The frame reads at most 5 stations." in page
+    assert "Non enregistré. Le cadre lit au plus 5 stations." in page
 
 
 def test_a_refused_save_comes_back_on_the_type_it_was_refused_for(tmp_path, source):
@@ -876,9 +888,9 @@ def test_a_missing_station_is_not_called_unreachable(tmp_path, station):
     )
 
     row = re.search(r'<span id="detector-state">(.*?)</span></dd>', page).group(1)
-    assert _lines(row) == [[LOGO, "", "", "#404", "·", "no such station"]]
-    assert '<li class="problem">no such station. See' in page
-    assert "<dd>no such station</dd>" in page  # the last detection, beside the row
+    assert _lines(row) == [[LOGO, "", "", "#404", "·", "station introuvable"]]
+    assert '<li class="problem">station introuvable. Voir' in page
+    assert "<dd>station introuvable</dd>" in page  # the last detection, beside the row
 
 
 def test_the_connection_test_tells_a_station_s_answers_apart(station):
@@ -886,14 +898,14 @@ def test_the_connection_test_tells_a_station_s_answers_apart(station):
     settings = Settings(detector_kind=BIRDWEATHER, detector_station=url)
 
     ok = admin.connection({}, settings)
-    assert (ok["state"], ok["text"]) == ("ok", f"connected · {fake.STATION_NAME}")
+    assert (ok["state"], ok["text"]) == ("ok", f"connecté · {fake.STATION_NAME}")
     assert _lines(ok["status"])[0][:4] == [LOGO, fake.STATION_NAME, "·", f"#{fake.STATION_ID}"]
 
     other = url.replace(f"/stations/{fake.STATION_ID}", "/stations/404")
     missing = admin.connection({"detector_station": [other]}, settings)
     assert missing["state"] == "missing"
     assert missing["text"] == "BirdWeather has no station 404"
-    assert _lines(missing["status"]) == [[LOGO, "", "", "#404", "·", "no such station"]]
+    assert _lines(missing["status"]) == [[LOGO, "", "", "#404", "·", "station introuvable"]]
 
     wrong = admin.connection({"detector_kind": [BIRDNET_GO], "detector_url": [url]}, settings)
     assert wrong["state"] == "refused"
@@ -901,7 +913,7 @@ def test_the_connection_test_tells_a_station_s_answers_apart(station):
     assert wrong["status"] == '<span class="bad">a BirdWeather station</span>'
 
     unset = admin.connection({"detector_station": [""]}, settings)
-    assert (unset["state"], unset["text"]) == ("unset", "no station entered")
+    assert (unset["state"], unset["text"]) == ("unset", "aucune station saisie")
 
 
 def test_the_connection_test_takes_a_bare_station_id(monkeypatch):
@@ -916,7 +928,7 @@ def test_the_connection_test_says_when_a_station_is_unreachable(station):
     url, _source = station(down=True)
     answer = admin.connection({}, Settings(detector_kind=BIRDWEATHER, detector_station=url))
     assert answer["state"] == "unreachable"
-    assert answer["status"] == '<span class="bad">unreachable</span>'
+    assert answer["status"] == '<span class="bad">injoignable</span>'
 
 
 def test_the_station_row_asks_birdweather_at_most_once_a_minute(detector):
@@ -971,7 +983,7 @@ def test_each_station_has_a_row_and_an_x(tmp_path, detector):
     for page in stations.split(", "):
         assert (
             f'<div class="station"><input type="text" name="detector_station" value="{page}">'
-            '<button type="button" class="remove" aria-label="Remove station">×</button></div>'
+            '<button type="button" class="remove" aria-label="Retirer la station">×</button></div>'
         ) in form
     assert form.count('class="station"') == 2
 
@@ -985,8 +997,8 @@ def test_the_detector_row_has_a_line_per_station(tmp_path, detector):
     row = re.search(r'<span id="detector-state">(.*?)</span></dd>', page).group(1)
     ok, missing = _lines(row)
     assert ok[:4] == [LOGO, fake.STATION_NAME, "·", f"#{fake.STATION_ID}"]
-    assert missing == [LOGO, "", "", "#404", "·", "no such station"]
-    assert "no such station. See" not in page  # the other station still makes the page
+    assert missing == [LOGO, "", "", "#404", "·", "station introuvable"]
+    assert "station introuvable. Voir" not in page  # the other station still makes the page
 
 
 def test_several_stations_are_a_list_under_the_nav_link(tmp_path, detector):
@@ -1011,15 +1023,15 @@ def test_the_connection_test_names_every_station(detector):
     other = fake.STATIONS[fake.OTHER_STATION_ID][0]
 
     both = admin.connection({"detector_station": _two(url).split(", ")}, settings)
-    assert (both["state"], both["text"]) == ("ok", f"connected · {fake.STATION_NAME}, {other}")
+    assert (both["state"], both["text"]) == ("ok", f"connecté · {fake.STATION_NAME}, {other}")
     assert [line[1] for line in _lines(both["status"])] == [fake.STATION_NAME, other]
 
     one = admin.connection({"detector_station": _two(url, "404").split(", ")}, settings)
     assert (one["state"], one["text"]) == (
         "partial",
-        f"connected · {fake.STATION_NAME}, 404: no such station",
+        f"connecté · {fake.STATION_NAME}, 404 : station introuvable",
     )
-    assert _lines(one["status"])[1] == [LOGO, "", "", "#404", "·", "no such station"]
+    assert _lines(one["status"])[1] == [LOGO, "", "", "#404", "·", "station introuvable"]
 
 
 def test_a_station_on_birdweather_is_shown_by_its_id(tmp_path, source):
@@ -1035,17 +1047,19 @@ def test_the_wifi_setup_is_offered_only_on_the_pis_own_service(tmp_path, monkeyp
 
     def field(settings: Settings, status: Status) -> str:
         tab = admin.system_tab(settings, status, PANEL, True, tmp_path)
-        return tab.split("<h2>Wi-Fi setup</h2>")[1].split("<h2>")[0] if "Wi-Fi" in tab else ""
+        return (
+            tab.split("<h2>Configuration Wi-Fi</h2>")[1].split("<h2>")[0] if "Wi-Fi" in tab else ""
+        )
 
     monkeypatch.setattr(updates, "can_reboot", lambda: False)
     assert field(Settings(), Status()) == ""
 
     monkeypatch.setattr(updates, "can_reboot", lambda: True)
     refused = field(Settings(), Status(wifi=wifi.State(problem="sudo refuses nmcli")))
-    assert "sudo refuses" in refused
+    assert "sudo refuse" in refused
     assert "disabled" in refused
 
     ready = Status(wifi=wifi.State(available=True, up=True, name="Fugleramme-A215"))
     offered = field(Settings(hotspot_password="birdsbirds"), ready)
     assert 'name="hotspot_password" value="birdsbirds"' in offered
-    assert "Join Fugleramme-A215 to use it" in offered
+    assert "Rejoignez Fugleramme-A215 pour l'utiliser" in offered

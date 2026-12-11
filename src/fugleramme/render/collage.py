@@ -79,10 +79,10 @@ RANK_RAREST = "rarest"
 RANK_RAREST_EVER = "rarest_ever"
 RANK_LAST_HEARD = "last_heard"
 RANKINGS = {
-    RANK_MOST_HEARD: "The most heard",
-    RANK_RAREST: "The rarest in the window",
-    RANK_RAREST_EVER: "The rarest all time",
-    RANK_LAST_HEARD: "The latest heard",
+    RANK_MOST_HEARD: "Les plus entendus",
+    RANK_RAREST: "Les plus rares de la période",
+    RANK_RAREST_EVER: "Les plus rares de tous les temps",
+    RANK_LAST_HEARD: "Les derniers entendus",
 }
 DEFAULT_RANKING = RANK_MOST_HEARD
 _ALPHA_CUTOFF = 24

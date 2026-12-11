@@ -7,7 +7,7 @@ import {anyDirty} from "./forms.js";
 const was = recall("sessionStorage", "version");
 const state = document.getElementById("state");
 keep("sessionStorage", "version", cfg.version);
-if (state && was && was !== cfg.version) state.textContent = "updated to v" + cfg.version;
+if (state && was && was !== cfg.version) state.textContent = "mis à jour vers la v" + cfg.version;
 
 // The check runs inside its own POST, so the spinner only has to outlive the
 // navigation. Not with unsaved edits: the browser asks whether to leave, and
@@ -46,5 +46,5 @@ if (bar) {
 }
 
 document.querySelector("form.reboot")?.addEventListener("submit", (e) => {
-  if (!confirm("Are you sure you want to reboot?")) e.preventDefault();
+  if (!confirm("Redémarrer le cadre ?")) e.preventDefault();
 });

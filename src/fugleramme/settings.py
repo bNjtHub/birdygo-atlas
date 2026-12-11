@@ -58,18 +58,18 @@ TODAY = -1
 
 # Lookback windows offered in the admin UI, as (hours, label), shortest-first.
 LOOKBACK_OPTIONS = (
-    (0.25, "Last 15 minutes"),
-    (0.5, "Last 30 minutes"),
-    (1, "Last hour"),
-    (3, "Last 3 hours"),
-    (6, "Last 6 hours"),
-    (12, "Last 12 hours"),
-    (TODAY, "Today (since midnight)"),
-    (24, "Last 24 hours"),
-    (72, "Last 3 days"),
-    (168, "Last week"),
-    (720, "Last 30 days"),
-    (ALL_TIME, "All time"),
+    (0.25, "15 dernières minutes"),
+    (0.5, "30 dernières minutes"),
+    (1, "Dernière heure"),
+    (3, "3 dernières heures"),
+    (6, "6 dernières heures"),
+    (12, "12 dernières heures"),
+    (TODAY, "Aujourd'hui (depuis minuit)"),
+    (24, "24 dernières heures"),
+    (72, "3 derniers jours"),
+    (168, "Dernière semaine"),
+    (720, "30 derniers jours"),
+    (ALL_TIME, "Tout l'historique"),
 )
 
 
@@ -83,23 +83,23 @@ LIMIT_CEILING = 500
 # How long the panel holds a page before the birds may change it, as (minutes,
 # label). A floor, not a timer: nothing repaints until the page differs (#64).
 REFRESH_OPTIONS = (
-    (0, "As soon as it changes"),
-    (5, "At most every 5 minutes"),
-    (10, "At most every 10 minutes"),
-    (15, "At most every 15 minutes"),
-    (30, "At most every 30 minutes"),
-    (60, "At most every hour"),
+    (0, "Dès qu'il change"),
+    (5, "Au plus toutes les 5 minutes"),
+    (10, "Au plus toutes les 10 minutes"),
+    (15, "Au plus toutes les 15 minutes"),
+    (30, "Au plus toutes les 30 minutes"),
+    (60, "Au plus toutes les heures"),
 )
 
 # How long the frame keeps the detector's answers before asking again, as
 # (seconds, label), for a detector behind a slow or metered connection. 5 is
 # the loop's and the kiosk's own pace.
 POLL_OPTIONS = (
-    (5, "Every 5 seconds"),
-    (30, "Every 30 seconds"),
-    (60, "Every minute"),
-    (300, "Every 5 minutes"),
-    (900, "Every 15 minutes"),
+    (5, "Toutes les 5 secondes"),
+    (30, "Toutes les 30 secondes"),
+    (60, "Toutes les minutes"),
+    (300, "Toutes les 5 minutes"),
+    (900, "Toutes les 15 minutes"),
 )
 
 

@@ -92,7 +92,7 @@ PASSWORD_SET = "•" * 8
 
 _LOOPBACK = ("127.0.0.1", "localhost", "::1", "0.0.0.0")
 
-_ASPECT = {0: "(landscape)", 90: "(portrait)"}
+_ASPECT = {0: "(paysage)", 90: "(portrait)"}
 
 ISSUE_TEMPLATE = "artwork_request.yml"
 MAX_URL = 8000  # GitHub refuses longer; past it the form opens empty
@@ -108,21 +108,29 @@ def _flags(**on: bool) -> Markup:
     return Markup("".join(f" {name}" for name, value in on.items() if value))
 
 
+_MONTHS = (
+    "janv.", "févr.", "mars", "avr.", "mai", "juin",
+    "juil.", "août", "sept.", "oct.", "nov.", "déc.",
+)  # fmt: skip
+
+
 def _duration(seconds: int) -> str:
-    for unit, size in (("d", 86400), ("h", 3600), ("m", 60)):
+    for unit, size in (("j", 86400), ("h", 3600), ("min", 60)):
         if seconds >= size:
-            return f"{seconds // size}{unit}"
-    return f"{seconds}s"
+            return f"{seconds // size} {unit}"
+    return f"{seconds} s"
 
 
 def _ago(dt: datetime) -> str:
-    return f"{_duration(int((datetime.now(UTC) - dt).total_seconds()))} ago"
+    return f"il y a {_duration(int((datetime.now(UTC) - dt).total_seconds()))}"
 
 
 def _clock(dt: datetime) -> str:
     local = dt.astimezone()
     today = local.date() == datetime.now().astimezone().date()
-    return local.strftime("%H:%M" if today else "%-d %b %H:%M")
+    if today:
+        return local.strftime("%H:%M")
+    return f"{local.day} {_MONTHS[local.month - 1]} {local:%H:%M}"
 
 
 # StrictUndefined: a value a template names and nobody passed is an error, not a blank.
@@ -194,14 +202,17 @@ def form_changes(form: dict[str, list[str]]) -> dict:
 
 
 # The Detector form's type, as the reader knows each one.
-KINDS = {BIRDNET_GO: "BirdNET-Go", BIRDWEATHER: "BirdWeather station(s)"}
+KINDS = {BIRDNET_GO: "BirdNET-Go", BIRDWEATHER: "BirdWeather (stations)"}
 
 
 def _kind_name(kind: str) -> str:
-    return KINDS[kind].removesuffix(" station(s)")
+    return KINDS[kind].removesuffix(" (stations)")
 
 
-NO_STATION = "no station saved"
+NO_STATION = "aucune station enregistrée"
+
+# What `source.NEEDS_PASSWORD` reads as on the page; the code still matches on that one.
+ASKS_PASSWORD = "demande un mot de passe"
 _BIRDWEATHER_HOST = urlparse(BIRDWEATHER_SITE).hostname
 
 
@@ -211,8 +222,8 @@ def refusal(kind: str, stations: str) -> tuple[str, str]:
     a station, or BirdWeather's `stations` anything `source.station_fault` names."""
     if kind == BIRDNET_GO:
         return (
-            "a BirdWeather station",
-            "That is a BirdWeather station. Choose BirdWeather as the type and enter it there.",
+            "une station BirdWeather",
+            "C'est une station BirdWeather. Choisissez BirdWeather comme type et saisissez-la là.",
         )
     pages = station_pages(stations)
     fault = station_fault(pages)
@@ -220,11 +231,11 @@ def refusal(kind: str, stations: str) -> tuple[str, str]:
     notes = {
         "": "",
         "not a station": (
-            f'"{wrong}" is not a BirdWeather station. Enter the station\'s ID, '
-            f"or its page: {BIRDWEATHER_SITE}/stations/<ID>."
+            f"« {wrong} » n'est pas une station BirdWeather. Saisissez l'ID de la station "
+            f"ou sa page : {BIRDWEATHER_SITE}/stations/<ID>."
         ),
-        "too many stations": f"The frame reads at most {MOST_STATIONS} stations.",
-        "stations on two sites": "The stations must all be on the same site.",
+        "too many stations": f"Le cadre lit au plus {MOST_STATIONS} stations.",
+        "stations on two sites": "Les stations doivent toutes être sur le même site.",
     }
     return fault, notes[fault]
 
@@ -270,18 +281,28 @@ def perch_credit(ctx: modes.Context) -> tuple[str, str] | None:
 TERMS = {"classic": "CC BY-SA 4.0"}
 
 
+# The collage's window as a heading ends, for the presets.
+_WINDOWS = {
+    0.25: "au cours des 15 dernières minutes",
+    0.5: "au cours des 30 dernières minutes",
+    1: "au cours de la dernière heure",
+    3: "au cours des 3 dernières heures",
+    6: "au cours des 6 dernières heures",
+    12: "au cours des 12 dernières heures",
+    24: "au cours des 24 dernières heures",
+    72: "au cours des 3 derniers jours",
+    168: "au cours de la dernière semaine",
+    720: "au cours des 30 derniers jours",
+}
+
+
 def _window(hours: float) -> str:
-    """The collage's window as a heading ends: "in the last 24 hours"."""
+    """The collage's window as a heading ends: "au cours des 24 dernières heures"."""
     if hours == TODAY:
-        return "today"
+        return "aujourd'hui"
     if hours == ALL_TIME:
-        return "so far"
-    return f"in the {dict(LOOKBACK_OPTIONS).get(hours, f'last {hours:g} hours').lower()}"
-
-
-def _ordinal(n: int) -> str:
-    suffix = "th" if 10 < n % 100 < 14 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
-    return f"{n}{suffix}"
+        return "depuis le début"
+    return _WINDOWS.get(hours, f"au cours des {hours:g} dernières heures")
 
 
 def _latest_number(ctx: modes.Context) -> str:
@@ -289,18 +310,21 @@ def _latest_number(ctx: modes.Context) -> str:
     if held is None:
         return ""
     _name, since, calls = held
-    return f"Heard {'once' if calls == 1 else f'{calls} times'} since {ctx.namer.moment(since)}"
+    heard = "une fois" if calls == 1 else f"{calls} fois"
+    return f"Entendu {heard} depuis {ctx.namer.moment(since)}"
 
 
 def _arrival_number(ctx: modes.Context) -> str:
     place = modes.arrival_place(ctx)
-    return f"The {_ordinal(place)} species heard here" if place else ""
+    if not place:
+        return ""
+    return "La 1re espèce entendue ici" if place == 1 else f"La {place}e espèce entendue ici"
 
 
 # A single-bird mode in two lines: what it shows, and one number about the bird.
 ABOUT = {
-    "latest": ("The bird heard most recently", _latest_number),
-    "arrival": ("The newest bird at this station", _arrival_number),
+    "latest": ("L'oiseau entendu le plus récemment", _latest_number),
+    "arrival": ("Le nouvel oiseau de cette station", _arrival_number),
 }
 
 
@@ -312,7 +336,7 @@ def info(ctx: modes.Context, settings: Settings) -> str:
     terms = None
     if ctx.style in TERMS:
         terms = (
-            f"{_display_name(ctx.style)} artwork, {TERMS[ctx.style]}",
+            f"Illustrations {_display_name(ctx.style)}, {TERMS[ctx.style]}",
             f"{REPO_HTTPS_URL.removesuffix('.git')}/blob/main/assets/artwork/{ctx.style}/ATTRIBUTION.md",
         )
     if not modes.mode_of(ctx.mode).windowed:
@@ -331,8 +355,8 @@ def info(ctx: modes.Context, settings: Settings) -> str:
         ),
         key=lambda row: (-row[3], row[0]),
     )
-    count = f"{len(rows)} bird{'' if len(rows) == 1 else 's'}" if rows else "No birds"
-    heading = f"{count} heard {_window(settings.lookback_hours)}"
+    count = f"{len(rows)} oiseau{'' if len(rows) == 1 else 'x'}" if rows else "Aucun oiseau"
+    heading = f"{count} entendu{'s' if len(rows) > 1 else ''} {_window(settings.lookback_hours)}"
     # Only a limit that is reached says anything about the page.
     full = ctx.species_limit != NO_LIMIT and len(rows) >= ctx.species_limit
     ranked = RANKINGS[ctx.ranking].lower() if full else ""
@@ -374,8 +398,8 @@ def _display_name(name: str) -> str:
 
 
 _OUTAGES = {
-    "auth": f"detector {NEEDS_PASSWORD}",
-    "missing": "no such station",
+    "auth": f"détecteur : {ASKS_PASSWORD}",
+    "missing": "station introuvable",
     "unset": NO_STATION,
 }
 
@@ -383,7 +407,7 @@ _OUTAGES = {
 def _outage(state: str) -> str:
     """What to show where a bird would have been. A detector that answered says
     what it wants; anything else reads as unreachable, which is what the page saw."""
-    return _OUTAGES.get(state, "detector unreachable")
+    return _OUTAGES.get(state, "détecteur injoignable")
 
 
 def _detector(state: str, version: str, reading: bool, names_failure: str = "") -> tuple[str, str]:
@@ -400,11 +424,11 @@ def _detector(state: str, version: str, reading: bool, names_failure: str = "") 
     """
     if not reading:
         if state == "auth":
-            return "bad", f"running · {NEEDS_PASSWORD}"
-        return "bad", "unreachable"
-    running = "running" + (f" · {version}" if version else "")
+            return "bad", f"en marche · {ASKS_PASSWORD}"
+        return "bad", "injoignable"
+    running = "en marche" + (f" · {version}" if version else "")
     if names_failure == NEEDS_PASSWORD:  # the settings only: birds yes, names no
-        return "warn", f"{running} · {NEEDS_PASSWORD}"
+        return "warn", f"{running} · {ASKS_PASSWORD}"
     return "ok", running
 
 
@@ -412,10 +436,10 @@ def _detector(state: str, version: str, reading: bool, names_failure: str = "") 
 # The row comes from `_detector`, so the test and a page load cannot describe one
 # detector differently. "auth" leads with nothing: the detail is the whole answer.
 _ANSWERS = {
-    "ok": ("connected", _detector("ok", "", reading=True)),
+    "ok": ("connecté", _detector("ok", "", reading=True)),
     "auth": ("", _detector("auth", "", reading=False)),
-    "names": ("connected", _detector("ok", "", reading=True, names_failure=NEEDS_PASSWORD)),
-    "unreachable": ("unreachable", _detector("down", "", reading=False)),
+    "names": ("connecté", _detector("ok", "", reading=True, names_failure=NEEDS_PASSWORD)),
+    "unreachable": ("injoignable", _detector("down", "", reading=False)),
 }
 
 
@@ -440,14 +464,14 @@ def _stations(
     `hostinfo.stations`'; `reading` says whether the page's own reads came back,
     which they cannot while BirdWeather has none of the stations."""
     if state == "missing":
-        return _ROWS.state("bad", "no such station")
+        return _ROWS.state("bad", "station introuvable")
     if state != "ok" or (any(about.values()) and not reading):
-        return _ROWS.state("bad", "unreachable")
+        return _ROWS.state("bad", "injoignable")
     return _ROWS.stations([_station(page, about[station_id(page)]) for page in station_pages(url)])
 
 
 # `_ANSWERS`' leads for BirdWeather. Its row names the stations, so it is built per answer.
-_STATION_LEADS = {"ok": "connected", "partial": "connected", "unreachable": "unreachable"}
+_STATION_LEADS = {"ok": "connecté", "partial": "connecté", "unreachable": "injoignable"}
 
 
 def _status_row(settings: Settings, reading: bool, names_failure: str) -> tuple[str, Markup]:
@@ -479,18 +503,29 @@ def species_html(
     return str(_ROWS.species(_species_rows(species, name_of), perch))
 
 
+STATION_LANGUAGE = "langue de BirdNET-Go"
+
+
+def _language_label(code: str, name: str) -> str:
+    """The catalog's name for a language as the dropdown words it: the two the
+    catalog words itself, the scientific names and the detector's own language."""
+    if code == SCIENTIFIC:
+        return "Scientifique"
+    return name.replace(f"({STATION_NAME})", f"({STATION_LANGUAGE})")
+
+
 def _language_options(
     languages: list[tuple[str, str]], selected: str, optional: bool = False
 ) -> list[tuple[str, str]]:
     """A language dropdown, BirdNET-Go's offering in preference order. A saved code
     it is not serving stays selectable, so an outage cannot quietly reset the
     frame's language on the next Save."""
-    items = [(NONE, "None")] if optional else []
-    items += [(code, name) for code, name in languages if code != NONE]
+    items = [(NONE, "Aucune")] if optional else []
+    items += [(code, _language_label(code, name)) for code, name in languages if code != NONE]
     if selected in dict(items):
         return items
-    shown = STATION_NAME if selected == STATION else selected
-    return [*items, (selected, f"{shown} (unavailable)")]
+    shown = STATION_LANGUAGE if selected == STATION else selected
+    return [*items, (selected, f"{shown} (indisponible)")]
 
 
 # A script is judged on a date in it: the CJK subset holds every date, but not "日本語".
@@ -506,7 +541,7 @@ def _unshaped(settings: Settings) -> str:
         if code not in (SCIENTIFIC, NONE)
         and needs_shaping(Namer(code, NONE, {}, (), station).date(_SAMPLE_DAY))
     ]
-    return " or ".join(waiting)
+    return " ou ".join(waiting)
 
 
 def _face_notes(codes: set[str]) -> dict[str, dict[str, str]]:
@@ -522,7 +557,7 @@ def _face_notes(codes: set[str]) -> dict[str, dict[str, str]]:
     }
     return {
         key: {
-            code: f"{FONTS[key][0]} doesn't support {languages[code]} - using {name} instead."
+            code: f"{FONTS[key][0]} ne gère pas {languages[code]} - {name} est utilisée à la place."
             for code, name in fallbacks.items()
         }
         for key, fallbacks in set_in.items()
@@ -581,6 +616,24 @@ def _nav_stations(settings: Settings) -> list[tuple[str, str]]:
     ]
 
 
+_DETAILS = (
+    (NEEDS_PASSWORD, ASKS_PASSWORD),
+    ("credentials rejected", "identifiants refusés"),
+    ("the locale list answered ", "la liste des langues a répondu "),
+    ("answered ", "a répondu "),
+    (": no such station", " : station introuvable"),
+)
+
+
+def _said(detail: str) -> str:
+    """The probe's detail for the page: the answers it knows by name, in words
+    the page reads. What the network or BirdWeather said stands as it came."""
+    for english, words in _DETAILS:
+        if english in detail and not detail.startswith("BirdWeather "):
+            return detail.replace(english, words)
+    return detail
+
+
 def connection(form: dict[str, list[str]], settings: Settings) -> dict:
     """The connection test, over the values the form is holding rather than the
     saved ones - validated and placeholder-resolved exactly as Save would.
@@ -597,7 +650,7 @@ def connection(form: dict[str, list[str]], settings: Settings) -> dict:
     kind, url = tried.detector_kind, tried.detector_address
     if not url:
         row = _ROWS.state("bad", NO_STATION)
-        return {"state": "unset", "text": "no station entered", "status": str(row)}
+        return {"state": "unset", "text": "aucune station saisie", "status": str(row)}
     state, detail = probe(url, tried.detector_username, tried.detector_password, kind)
     if kind == BIRDWEATHER:
         lead = _STATION_LEADS.get(state, "")
@@ -607,7 +660,7 @@ def connection(form: dict[str, list[str]], settings: Settings) -> dict:
         row = _ROWS.state(*answer)
     return {
         "state": state,
-        "text": " · ".join(part for part in (lead, detail) if part),
+        "text": " · ".join(part for part in (lead, _said(detail)) if part),
         "status": str(row),
     }
 
@@ -619,26 +672,28 @@ def stations_near(lat: float, lon: float) -> dict:
         found = birdweather.nearest(lat, lon)
     except Unavailable as error:
         return {"stations": [], "text": str(error)}
-    text = "" if found else f"No active stations within {birdweather.RADII_KM[-1]} km."
+    text = "" if found else f"Aucune station active dans un rayon de {birdweather.RADII_KM[-1]} km."
     return {"stations": [station._asdict() for station in found], "text": text}
 
 
 def _lookbacks(settings: Settings) -> list[tuple[float, str]]:
     # A hand-edited non-preset value stays selectable so Save doesn't drop it.
     labels = dict(LOOKBACK_OPTIONS)
-    labels.setdefault(settings.lookback_hours, f"{settings.lookback_hours} hours")
+    labels.setdefault(settings.lookback_hours, f"{settings.lookback_hours} heures")
     return [(hours, labels[hours]) for hours in sorted(labels, key=lookback_order)]
 
 
 def _refreshes(settings: Settings) -> list[tuple[int, str]]:
     labels = dict(REFRESH_OPTIONS)
-    labels.setdefault(settings.refresh_minutes, f"At most every {settings.refresh_minutes} minutes")
+    labels.setdefault(
+        settings.refresh_minutes, f"Au plus toutes les {settings.refresh_minutes} minutes"
+    )
     return sorted(labels.items())
 
 
 def _polls(settings: Settings) -> list[tuple[int, str]]:
     labels = dict(POLL_OPTIONS)
-    labels.setdefault(settings.poll_seconds, f"Every {settings.poll_seconds} seconds")
+    labels.setdefault(settings.poll_seconds, f"Toutes les {settings.poll_seconds} secondes")
     return sorted(labels.items())
 
 
@@ -674,7 +729,7 @@ def display_tab(
         rankings=list(RANKINGS.items()),
         layouts=[(key, layout.label) for key, layout in LAYOUTS.items()],
         layout_hint="\n\n".join(f"{layout.label}: {layout.blurb}" for layout in LAYOUTS.values()),
-        names_failure=names_failure,
+        names_failure=names_failure.replace(NEEDS_PASSWORD, ASKS_PASSWORD),
         languages=_language_options(languages, settings.primary_language),
         second_languages=_language_options(languages, settings.secondary_language, optional=True),
         unshaped=_unshaped(settings),
@@ -694,7 +749,7 @@ def frame_tab(settings: Settings, panel_size: tuple[int, int], detected: bool) -
     attached = _attached(settings, panel_size, detected)
     sizes = {size: '{}" ({}×{})'.format(size, *PANEL_SIZES[size]) for size in PANEL_SIZES}
     if detected:
-        sizes = {SAME_AS_INKY: "Same as this frame's Inky", **sizes}
+        sizes = {SAME_AS_INKY: "Comme l'Inky de ce cadre", **sizes}
     picked = (
         settings.external_panel_size
         if detected

@@ -281,8 +281,10 @@ class Layout(NamedTuple):
 
 
 LAYOUTS = {
-    "spiral": Layout("Spiral", "grows out from the middle", spiral, 0),
-    "voids": Layout("Voids", "fills the emptiest spot first", partial(scored, cost=_voids), 3),
+    "spiral": Layout("Spirale", "part du centre et s'étend", spiral, 0),
+    "voids": Layout(
+        "Vides", "remplit d'abord la place la plus vide", partial(scored, cost=_voids), 3
+    ),
 }
 
 DEFAULT_LAYOUT = "spiral"

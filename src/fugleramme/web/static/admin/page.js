@@ -15,8 +15,8 @@ for (const button of document.querySelectorAll("button.copy")) {
     scratch.select();
     document.execCommand("copy");
     scratch.remove();
-    button.textContent = "Copied";
-    setTimeout(() => { button.textContent = "Copy"; }, 1500);
+    button.textContent = "Copié";
+    setTimeout(() => { button.textContent = "Copier"; }, 1500);
   });
 }
 
@@ -32,6 +32,8 @@ export function showTab(name) {
     pane.hidden = !on;
   }
   settings.hidden = !settings.contains(document.getElementById("tab-" + name));
+  // On a phone the tab list scrolls sideways: bring the chosen one into view.
+  tabs.find(({name: own}) => own === name).tab.scrollIntoView({block: "nearest", inline: "nearest"});
   keep("localStorage", "tab", name);
 }
 for (const {tab, name} of tabs) tab.addEventListener("click", () => showTab(name));

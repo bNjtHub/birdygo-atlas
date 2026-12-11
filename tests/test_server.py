@@ -326,7 +326,7 @@ def test_with_the_e6_page_on_the_frame_is_laid_out_for_a_13_inch_panel(ext_eink_
     in its shape."""
     page = _fetch(ext_eink_panel.base + "/admin")[2].decode()
     assert 'name="margin_top"' in page
-    assert "not detected" in page  # the Inky row still tells the truth
+    assert "non détecté" in page  # the Inky row still tells the truth
     assert _size(_fetch(ext_eink_panel.base + "/preview.png")[2]) == (1440, 1080)
 
 
@@ -430,7 +430,10 @@ def test_the_search_answers_with_stations_or_why_there_are_none(frame, detector,
     _status, _headers, body = _fetch(frame + "/stations?lat=59.9&lon=10.7")
     assert [station["id"] for station in json.loads(body)["stations"]] == [fake.STATION_ID]
     _status, _headers, body = _fetch(frame + "/stations?lat=0&lon=0")
-    assert json.loads(body) == {"stations": [], "text": "No active stations within 400 km."}
+    assert json.loads(body) == {
+        "stations": [],
+        "text": "Aucune station active dans un rayon de 400 km.",
+    }
     monkeypatch.setattr(birdweather, "BIRDWEATHER_SITE", "http://127.0.0.1:1")
     _status, _headers, body = _fetch(frame + "/stations?lat=0&lon=0")
     assert json.loads(body)["text"].startswith("BirdWeather unreachable")
@@ -486,7 +489,7 @@ def test_a_station_typed_as_birdnet_go_s_address_is_refused(frame, tmp_path):
     assert store.get().detector_url == Settings().detector_url
 
     _status, _headers, page = _fetch(frame + headers["Location"])
-    assert b"Not saved. That is a BirdWeather station." in page
+    assert "Non enregistré. C&#39;est une station BirdWeather.".encode() in page
 
 
 def test_a_refused_station_is_named_on_the_page_it_comes_back_to(frame, tmp_path):
@@ -496,7 +499,7 @@ def test_a_refused_station_is_named_on_the_page_it_comes_back_to(frame, tmp_path
     assert SettingsStore(tmp_path / SETTINGS).get().detector_station == ""
 
     _status, _headers, page = _fetch(frame + headers["Location"])
-    assert b"Not saved. &#34;nest box&#34; is not a BirdWeather station." in page
+    assert "Non enregistré. « nest box » n&#39;est pas une station BirdWeather.".encode() in page
 
 
 def test_a_station_is_saved_from_its_id(frame, tmp_path):
@@ -622,7 +625,7 @@ def test_the_info_panel_lists_the_birds_on_the_page_most_heard_first(tmp_path, s
     rows = _heard("Parus major", "Turdus merula", "Corvus cornix", "Turdus merula")
     for base in _serve(tmp_path, source(rows=rows)):
         html = _fetch(base + "/info")[2].decode()
-        assert "<h2>2 birds heard in the last 24 hours</h2>" in html
+        assert "<h2>2 oiseaux entendus au cours des 24 dernières heures</h2>" in html
         assert re.findall(r"<tr><td>(.+?)</td><td>.+?</td><td>(\d+)</td></tr>", html) == [
             ("Turdus merula", "2"),
             ("Parus major", "1"),
@@ -638,16 +641,16 @@ def test_the_info_panel_of_an_empty_page_credits_its_perch(tmp_path, source):
     (perches.parent / "manifest.json").write_text(json.dumps({"perches/oak-shoot.png": plate}))
     for base in _serve(tmp_path, source(rows=[])):
         html = _fetch(base + "/info")[2].decode()
-        assert "<h2>No birds heard in the last 24 hours</h2>" in html
+        assert "<h2>Aucun oiseau entendu au cours des 24 dernières heures</h2>" in html
         link = '<a href="https://example.org/oak" target="_blank" rel="noopener">Palmstruch</a>'
-        assert f"<p>Artwork by {link}</p>" in html
+        assert f"<p>Illustration : {link}</p>" in html
 
 
 @pytest.mark.parametrize(
     ("mode", "lines"),
     [
-        ("latest", ("The bird heard most recently", "<p>Heard ")),
-        ("arrival", ("The newest bird at this station", " species heard here</p>")),
+        ("latest", ("L&#39;oiseau entendu le plus récemment", "<p>Entendu ")),
+        ("arrival", ("Le nouvel oiseau de cette station", " espèce entendue ici</p>")),
     ],
 )
 def test_the_info_panel_of_a_single_bird_page_is_about_that_bird(tmp_path, source, mode, lines):
@@ -656,14 +659,17 @@ def test_the_info_panel_of_a_single_bird_page_is_about_that_bird(tmp_path, sourc
         html = _fetch(base + "/info")[2].decode()
         assert re.search(r"<h2>(Parus major|Turdus merula)</h2>", html)
         assert all(line in html for line in lines)
-        assert "<p>Artwork by Classic</p>" in html and "<table>" not in html
+        assert "<p>Illustration : Classic</p>" in html and "<table>" not in html
 
 
 def test_the_info_panel_names_the_ranking_once_the_limit_is_reached(tmp_path, source):
     store = SettingsStore(tmp_path / SETTINGS, Settings(species_limit=1))
     for base in _serve(tmp_path, source(count=40, seed=0), store=store):
         html = _fetch(base + "/info")[2].decode()
-        assert "<h2>1 bird heard in the last 24 hours <span>(the most heard)</span></h2>" in html
+        assert (
+            "<h2>1 oiseau entendu au cours des 24 dernières heures <span>(les plus entendus)</span></h2>"
+            in html
+        )
 
 
 def test_every_icon_in_the_manifest_has_its_declared_size(locked):
@@ -852,12 +858,12 @@ def test_the_login_page_says_what_went_wrong(locked):
     """The door is the only way back in: an unexplained refusal reads as a broken
     frame, and a lockout has to say it is one."""
     status, _headers, body = _post(locked + LOGIN, {"password": "sparrow"})
-    assert (status, b"Wrong password." in body) == (401, True)
+    assert (status, b"Mot de passe incorrect." in body) == (401, True)
 
     for _ in range(server.TRIES):
         _post(locked + LOGIN, {"password": "sparrow"})
     status, headers, body = _post(locked + LOGIN, {"password": "sparrow"})
-    assert (status, b"Too many attempts" in body) == (429, True)
+    assert (status, b"Trop de tentatives" in body) == (429, True)
     assert headers["Retry-After"] == str(server.WINDOW)
 
 
@@ -1075,7 +1081,7 @@ def test_a_phone_on_the_setup_hotspot_only_ever_gets_the_portal(tmp_path, source
         for path in ("/admin", "/", "/hotspot-detect.html", "/frame.png"):
             code, _headers, body = _fetch(base + path)
             assert code == 200
-            assert b"Connect the frame to Wi-Fi" in body
+            assert b"Connecter le cadre au Wi-Fi" in body
         code, _headers, body = _post(base + "/join", {"ssid": "Home", "password": "pw"})
         assert code == 200
         assert b"http://crow.local:8080" in body
@@ -1085,11 +1091,11 @@ def test_a_phone_on_the_setup_hotspot_only_ever_gets_the_portal(tmp_path, source
         status.wifi = None
         code, _headers, body = _fetch(base + "/admin")
         assert code == 200
-        assert b"Connect the frame to Wi-Fi" not in body
+        assert b"Connecter le cadre au Wi-Fi" not in body
 
         monkeypatch.setattr(wifi, "on_hotspot", lambda address: False)
         code, _headers, body = _fetch(base + "/admin")
-        assert b"Connect the frame to Wi-Fi" not in body
+        assert b"Connecter le cadre au Wi-Fi" not in body
     finally:
         httpd.shutdown()
 

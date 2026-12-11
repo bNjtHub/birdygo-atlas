@@ -12,7 +12,7 @@ const row = document.getElementById("detector-state");
 test.addEventListener("click", async () => {
   test.disabled = true;
   outcome.className = "";
-  outcome.textContent = "testing…";
+  outcome.textContent = "test en cours…";
   try {
     const body = new URLSearchParams(new FormData(detectorForm));
     const answer = await fetch("detector", {method: "POST", body});
@@ -30,7 +30,7 @@ test.addEventListener("click", async () => {
     }
   } catch (e) {
     outcome.className = "bad";
-    outcome.textContent = "the frame did not answer";
+    outcome.textContent = "le cadre n'a pas répondu";
   }
   test.disabled = false;
 });
@@ -101,8 +101,8 @@ const list = () => {
   const lines = listed.map((station) => {
     const li = document.createElement("li");
     const action = holds(station.id)
-      ? cell("em", {textContent: "added"})
-      : cell("button", {type: "button", textContent: "Add", disabled: full, onclick: () => {
+      ? cell("em", {textContent: "ajoutée"})
+      : cell("button", {type: "button", textContent: "Ajouter", disabled: full, onclick: () => {
         const free = fields().find((field) => !field.value.trim());
         if (free) free.value = station.id;
         else append(station.id);
@@ -118,7 +118,7 @@ const list = () => {
   });
   if (full && !listed.every((station) => holds(station.id))) {
     lines.push(cell("li", {className: "full",
-      textContent: `The frame reads at most ${most} stations: remove one to add another.`}));
+      textContent: `Le cadre lit au plus ${most} stations : en retirer une pour en ajouter une autre.`}));
   }
   found.replaceChildren(...lines);
 };
@@ -128,16 +128,16 @@ const pick = async (place) => {
   field.value = place.label;
   listed = [];
   list();
-  tell("searching…");
+  tell("recherche…");
   try {
     const answer = await fetch(`stations?lat=${place.lat}&lon=${place.lon}`);
     if (signedOut(answer)) return;
     const result = await answer.json();
     listed = result.stations;
     list();
-    tell(result.text || `Stations nearest ${place.label}`, result.text ? "bad" : "");
+    tell(result.text || `Stations les plus proches de ${place.label}`, result.text ? "bad" : "");
   } catch (e) {
-    tell("the frame did not answer", "bad");
+    tell("le cadre n'a pas répondu", "bad");
   }
 };
 let typed = 0;  // an answer to older typing is dropped
@@ -153,7 +153,7 @@ const suggest = async () => {
     const answer = await fetch("https://photon.komoot.io/api/?limit=5&q=" + encodeURIComponent(query));
     const {features} = await answer.json();
     if (mine !== typed) return;
-    tell(features.length ? "" : `no place called "${query}"`, "bad");
+    tell(features.length ? "" : `aucun lieu nommé « ${query} »`, "bad");
     if (!features.length) {
       places.replaceChildren();
       return;
@@ -166,9 +166,9 @@ const suggest = async () => {
       li.append(cell("button", {type: "button", textContent: label,
         onclick: () => pick({label, lat, lon})}));
       return li;
-    }), cell("li", {className: "credit", textContent: "Places © OpenStreetMap, via Photon"}));
+    }), cell("li", {className: "credit", textContent: "Lieux © OpenStreetMap, via Photon"}));
   } catch (e) {
-    tell("the place search did not answer", "bad");
+    tell("la recherche de lieu n'a pas répondu", "bad");
   }
 };
 field.addEventListener("input", () => {

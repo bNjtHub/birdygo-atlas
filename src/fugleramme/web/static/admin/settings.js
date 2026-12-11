@@ -48,8 +48,8 @@ function syncNames() {
   // The key's two sides, named for the page the preview shows.
   const portrait = glass() ? form.rotation.value % 180 : form.web_portrait.checked;
   const [far, near] = form.name_key_first.options;
-  far.textContent = portrait ? "Below" : "Right";
-  near.textContent = portrait ? "Above" : "Left";
+  far.textContent = portrait ? "En dessous" : "À droite";
+  near.textContent = portrait ? "Au-dessus" : "À gauche";
   const all = form.limit_mode.value === "all";
   const over = all || Number(form.species_limit.value) > cfg.keyLimit;
   keyCap.hidden = !(nameKey.checked && !nameKey.disabled && over);
@@ -77,7 +77,7 @@ const uniform = document.getElementById("margin-uniform");
 const edgeLock = form.margin_lock;
 const edgeBox = document.getElementById("margin-edges");
 const edges = [...edgeBox.querySelectorAll("input")];  // the glass's top, right, bottom, left
-const SIDES = ["Top", "Right", "Bottom", "Left"];
+const SIDES = ["Haut", "Droite", "Bas", "Gauche"];
 // Only the panel's page has edges of its own.
 const unlocked = () => Boolean(glass()) && !edgeLock.checked;
 const turns = () => form.rotation.value / 90;  // counter-clockwise: the glass's left comes to the top
@@ -95,7 +95,7 @@ function syncMargin() {
   reveal(edgeBox, open);
   // Unlocked, only a web view off the panel uses the one margin.
   reveal(one, !open || !lock.checked);
-  one.querySelector(".caption").textContent = open ? "Web view" : "All edges";
+  one.querySelector(".caption").textContent = open ? "Vue web" : "Tous les bords";
   edges.forEach((edge, i) => {
     const side = (i + turns()) % 4;
     edge.closest("label").style.order = side;
@@ -110,7 +110,7 @@ function syncPerches() {
   const ticked = [...form.querySelectorAll('input[name="perch_regions"]:checked')];
   const plants = ticked.reduce((sum, box) => sum + Number(box.dataset.plants), 0);
   const total = perchCount.dataset.total;
-  perchCount.textContent = ticked.length ? `${plants} of ${total} perches` : `None ticked, so all ${total}`;
+  perchCount.textContent = ticked.length ? `${plants} perchoirs sur ${total}` : `Aucune case cochée : les ${total} sont utilisés`;
 }
 
 function sync() {

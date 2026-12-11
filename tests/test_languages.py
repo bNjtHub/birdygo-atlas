@@ -198,9 +198,9 @@ def test_a_language_birdnet_go_is_not_serving_stays_selectable():
     # A stopped container must not silently reset the frame's saved language.
     offered = [(SCIENTIFIC, "Scientific")]
 
-    assert ("nb", "nb (unavailable)") in _language_options(offered, "nb")
+    assert ("nb", "nb (indisponible)") in _language_options(offered, "nb")
     assert NONE not in dict(_language_options(offered, SCIENTIFIC))
-    assert (NONE, "None") in _language_options(offered, NONE, optional=True)
+    assert (NONE, "Aucune") in _language_options(offered, NONE, optional=True)
 
 
 def test_names_come_through_the_detectors_own_session(detector, tmp_path):
@@ -628,7 +628,7 @@ def test_the_fake_serves_its_own_species_language(detector, tmp_path):
 
 def test_an_unoffered_station_language_keeps_its_name():
     options = _language_options([(SCIENTIFIC, "Scientific")], STATION)
-    assert (STATION, f"{STATION_NAME} (unavailable)") in options
+    assert (STATION, "langue de BirdNET-Go (indisponible)") in options
 
 
 # -- BirdWeather ------------------------------------------------------------------

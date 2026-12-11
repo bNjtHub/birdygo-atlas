@@ -45,10 +45,10 @@ TITLE_CUT = "cormorantgaramond/CormorantGaramond-Italic-Title.ttf"
 
 # Fraction of the page's short side, so a name holds its proportion at any resolution.
 LABEL_SIZES: dict[str, tuple[str, float]] = {
-    "small": ("Small", 0.024),
-    "medium": ("Medium", 0.032),
-    "large": ("Large", 0.042),
-    "xlarge": ("Extra large", 0.055),
+    "small": ("Petit", 0.024),
+    "medium": ("Moyen", 0.032),
+    "large": ("Grand", 0.042),
+    "xlarge": ("Très grand", 0.055),
 }
 
 DEFAULT_LABEL_SIZE = "medium"

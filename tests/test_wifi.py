@@ -265,7 +265,7 @@ def test_a_join_that_fails_reopens_the_hotspot_and_says_so():
     setup.step(wifi._Join("Home", "wrong", hidden=False))
     assert nm.calls[-3:] == ["close", "join Home", "open"]
     assert setup.state.up
-    assert setup.state.error == "Couldn't join Home"
+    assert setup.state.error == "Connexion à Home impossible"
 
 
 def test_a_join_that_works_closes_it():

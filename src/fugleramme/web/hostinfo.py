@@ -104,7 +104,7 @@ def lan_address(container: bool = False) -> str:
     if container:
         # Docker's own id, which resolves nowhere: the way in is the host's
         # address and its published port, neither visible from in here.
-        host = f"container {host}"
+        host = f"conteneur {host}"
     elif "." not in host:
         host += ".local"  # avahi publishes it; the Pi's bare hostname does not resolve off-box
     try:
@@ -120,4 +120,4 @@ def disk_free(path: Path) -> str:
     # detector/data is created by whatever writes to it first, so on a fresh
     # checkout it need not exist yet. Report the filesystem it will land on.
     usage = shutil.disk_usage(next(p for p in (path, *path.parents) if p.exists()))
-    return f"{usage.free / 1e9:.0f} GB free of {usage.total / 1e9:.0f} GB"
+    return f"{usage.free / 1e9:.0f} Go libres sur {usage.total / 1e9:.0f} Go"

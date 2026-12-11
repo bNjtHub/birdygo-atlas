@@ -58,7 +58,7 @@ function loadPreview() {
   };
   next.onerror = () => {
     if (id !== seq) return;
-    caption.textContent = "Preview unavailable";
+    caption.textContent = "Aperçu indisponible";
   };
   // The token busts the browser's in-page image cache, which ignores no-cache.
   next.src = "preview.png?" + query + (page ? "&page=" + page : "");

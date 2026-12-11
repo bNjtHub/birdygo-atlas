@@ -21,7 +21,7 @@ def test_nothing_picked_or_a_name_too_long_for_an_ssid():
 
 
 def test_names_are_escaped():
-    page = portal.choose("Fugleramme-A215", [("<b>Home</b>", True)], "Couldn't join <i>")
+    page = portal.choose("Fugleramme-A215", [("<b>Home</b>", True)], "Connexion à <i> impossible")
     assert "<b>Home</b>" not in page
     assert "&lt;b&gt;Home&lt;/b&gt;" in page
     assert "&lt;i&gt;" in page
