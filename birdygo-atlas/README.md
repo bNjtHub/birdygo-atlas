@@ -44,3 +44,15 @@ Depuis ce dossier, installer les dépendances Python de [sources/requirements.tx
 Lancer chaque script avec `python sources/nom-du-script.py`. Les fichiers livrables sont écrits dans `outputs/`. Le modèle géométrique est défini en millimètres.
 
 L’oiseau et la palette proviennent de [BirdyGo](https://birdygo.app/). Le visualiseur embarque [Three.js r160](sources/LICENSE-three.txt). Le lettrage utilise [Nunito](sources/LICENSE-Nunito.txt).
+
+## Parabole de 250 mm et abris de jardin
+
+Imprimer quatre [quartiers](outputs/BirdyGo-parabole-250-quart.stl), un [bras porte-micro](outputs/BirdyGo-parabole-250-bras.stl) et le [support à dos plat pour poteau carré](outputs/BirdyGo-parabole-250-support-carre.stl). Le [support pour poteau rond de 40 mm](outputs/BirdyGo-parabole-250-support-discret.stl) est une autre variante.
+
+[Télécharger l’aperçu 3D autonome](outputs/BirdyGo-parabole-250-assemblage.html) puis ouvrir le fichier dans un navigateur. La vue arrière montre les deux colliers inox de 8 mm. Le poteau carré de 40 × 40 mm est indicatif, la portée du bras mesure 38 × 47 mm. L’ajustement de la pince et la tenue au vent restent à valider sur la pièce imprimée.
+
+![Fixation sur poteau carré](outputs/BirdyGo-bras-discret-arriere.png)
+
+L’[abri ouvert avec clip de câble](outputs/BirdyGo-Atlas-abri-clip-cable.stl) et l’[abri à réflecteur de 55 mm](outputs/BirdyGo-Atlas-abri-parabolique.stl) sont deux modèles distincts de la parabole de 250 mm.
+
+Pour les régénérer depuis ce dossier, lancer les scripts de `sources/` dans cet ordre : `atlas-cable-guide.py`, `atlas-parabole.py`, `atlas-parabole-250.py`, `bras-discret.py`, `bras-poteau-carre.py`, puis `preview-parabole250.py`.
