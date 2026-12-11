@@ -1,12 +1,17 @@
-import base64,subprocess,sys
+import base64
+import subprocess
 from pathlib import Path
+
 import imageio_ffmpeg
 from playwright.sync_api import sync_playwright
-p=Path; out=p('outputs'); work=p('sources')
-s=(out/'BirdyGo-Atlas-montage-3D.html').read_text('utf8')
-s=s[:s.index('let angle=-19')]
-s=s.replace('set(2048,2048)','set(1024,1024)')
-s+="""
+
+p = Path
+out = p("outputs")
+work = p("sources")
+s = (out / "BirdyGo-Atlas-montage-3D.html").read_text("utf8")
+s = s[: s.index("let angle=-19")]
+s = s.replace("set(2048,2048)", "set(1024,1024)")
+s += """
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const result=document.createElement('canvas');result.width=720;result.height=1280;const ctx=result.getContext('2d');
 const logo=new Image();logo.src='data:image/svg+xml;base64,LOGO';
@@ -27,17 +32,72 @@ window.frame=t=>{
  return result.toDataURL('image/jpeg',.94).split(',')[1];
 };
 </script></html>"""
-s=s.replace('LOGO',base64.b64encode((out/'BirdyGo-Atlas.svg').read_bytes()).decode())
-fnt=base64.b64encode((sources/'nunito-site.woff2').read_bytes()).decode()
-s=s.replace('<style>','<style>@font-face{font-family:Nunito;src:url(data:font/woff2;base64,'+fnt+') format("woff2");font-weight:200 1000}')
-q=sources/'atlas-film.html';q.write_text(s,encoding='utf8')
-ff=imageio_ffmpeg.get_ffmpeg_exe();dest=out/'BirdyGo-Atlas-teaser-vertical.mp4'
+s = s.replace("LOGO", base64.b64encode((out / "BirdyGo-Atlas.svg").read_bytes()).decode())
+fnt = base64.b64encode((sources / "nunito-site.woff2").read_bytes()).decode()
+s = s.replace(
+    "<style>",
+    "<style>@font-face{font-family:Nunito;src:url(data:font/woff2;base64,"
+    + fnt
+    + ') format("woff2");font-weight:200 1000}',
+)
+q = sources / "atlas-film.html"
+q.write_text(s, encoding="utf8")
+ff = imageio_ffmpeg.get_ffmpeg_exe()
+dest = out / "BirdyGo-Atlas-teaser-vertical.mp4"
 with sync_playwright() as pw:
- br=pw.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'])
- page=br.new_page(viewport={'width':720,'height':1280});page.goto(q.resolve().as_uri());page.evaluate('window.ready')
- run=subprocess.Popen([ff,'-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','25','-vcodec','mjpeg','-i','pipe:0','-i',str(sources/'atlas-teaser-voix.wav'),'-af','adelay=4550:all=1,apad','-t','8','-vf','scale=1080:1920:flags=lanczos,setsar=1','-c:v','libx264','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',str(dest)],stdin=subprocess.PIPE)
- for i in range(200):
-  frame=base64.b64decode(page.evaluate('time=>window.frame(time)',i/25));run.stdin.write(frame)
-  if i in (0,40,90,155): (sources/f'film-frame-{i}.jpg').write_bytes(frame)
- run.stdin.close();assert run.wait()==0;br.close()
-print(dest,dest.stat().st_size)
+    br = pw.chromium.launch(
+        args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox"]
+    )
+    page = br.new_page(viewport={"width": 720, "height": 1280})
+    page.goto(q.resolve().as_uri())
+    page.evaluate("window.ready")
+    run = subprocess.Popen(
+        [
+            ff,
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-f",
+            "image2pipe",
+            "-framerate",
+            "25",
+            "-vcodec",
+            "mjpeg",
+            "-i",
+            "pipe:0",
+            "-i",
+            str(sources / "atlas-teaser-voix.wav"),
+            "-af",
+            "adelay=4550:all=1,apad",
+            "-t",
+            "8",
+            "-vf",
+            "scale=1080:1920:flags=lanczos,setsar=1",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "17",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "160k",
+            "-movflags",
+            "+faststart",
+            str(dest),
+        ],
+        stdin=subprocess.PIPE,
+    )
+    for i in range(200):
+        frame = base64.b64decode(page.evaluate("time=>window.frame(time)", i / 25))
+        run.stdin.write(frame)
+        if i in (0, 40, 90, 155):
+            (sources / f"film-frame-{i}.jpg").write_bytes(frame)
+    run.stdin.close()
+    assert run.wait() == 0
+    br.close()
+print(dest, dest.stat().st_size)

@@ -1,37 +1,82 @@
+import base64
+import json
 from pathlib import Path
-import numpy as np, json,base64
-p=Path
-src=p('sources/atlas-front.py').read_text('utf8')
-exec(src[:src.index("svg=f",src.index("signature=at_origin"))])
-raw=readstl(out/'casquette-AGPTEK-murale.stl')
-groups={}
+
+import numpy as np
+
+p = Path
+src = p("sources/atlas-front.py").read_text("utf8")
+exec(src[: src.index("svg=f", src.index("signature=at_origin"))])
+raw = readstl(out / "casquette-AGPTEK-murale.stl")
+groups = {}
+
+
 def pack(tri):
- verts,idx=np.unique(np.round(tri.reshape(-1,3)*1000).astype('<i4'),axis=0,return_inverse=True)
- enc=lambda x:base64.b64encode(x.tobytes()).decode()
- return [enc(verts),enc(idx.astype('<u2'))]
-groups['13233A']=pack(np.stack([raw[:,:,0]-52,raw[:,:,2],80-raw[:,:,1]],axis=2))
-sx,sy,_,_=(tiny+a+b+c+dot).bounds()
-def conv(s):return s.scale((.067,.067)).translate((.4,-.9)).translate(tuple(-np.array(mark.bounds()[:2]))).scale((.285,.285))
-body=path('body')+path('tail')
-up=path('upper').offset(6)-body
-lo=path('lower').offset(6)-body-up
-pieces={'19A7B3':tiny-conv(up+lo),'F4C542':dot+c+conv(up),'E3A22B':conv(lo),'EEF1EC':a,'4FC3CC':b}
+    verts, idx = np.unique(
+        np.round(tri.reshape(-1, 3) * 1000).astype("<i4"), axis=0, return_inverse=True
+    )
+    enc = lambda x: base64.b64encode(x.tobytes()).decode()
+    return [enc(verts), enc(idx.astype("<u2"))]
+
+
+groups["13233A"] = pack(np.stack([raw[:, :, 0] - 52, raw[:, :, 2], 80 - raw[:, :, 1]], axis=2))
+sx, sy, _, _ = (tiny + a + b + c + dot).bounds()
+
+
+def conv(s):
+    return (
+        s.scale((0.067, 0.067))
+        .translate((0.4, -0.9))
+        .translate(tuple(-np.array(mark.bounds()[:2])))
+        .scale((0.285, 0.285))
+    )
+
+
+body = path("body") + path("tail")
+up = path("upper").offset(6) - body
+lo = path("lower").offset(6) - body - up
+pieces = {
+    "19A7B3": tiny - conv(up + lo),
+    "F4C542": dot + c + conv(up),
+    "E3A22B": conv(lo),
+    "EEF1EC": a,
+    "4FC3CC": b,
+}
 # Colour in the recessed wing strokes and eye using the paths of the original bird.
-for col,s in pieces.items():
- ob=s.translate((-sx,-sy)).extrude(.6);me=ob.to_mesh();v=me.vert_properties[me.tri_verts,:3]
- groups[col]=pack(np.stack([6.5+w-52-v[:,:,0],4+v[:,:,2],5.5+h-v[:,:,1]],axis=2)[:,::-1,:])
-wingpart={}
-for i,el in enumerate(bird.find(".//*[@id='wing']")):
- x1,y1,x2,y2=map(float,re.findall(r'[0-9.]+',el.get('d')))
- wingpart[i]=(el.get('stroke'),conv(capsule(x1,y1,x2,y2,15)))
-wingpart[4]=('#FFFFFF',conv(circle(171,166.6,5.4)))
-for i,(col,s) in wingpart.items():
- ob=s.translate((-sx,-sy)).extrude(.02);me=ob.to_mesh();v=me.vert_properties[me.tri_verts,:3]
- groups[col[1:]+':'+str(i)]=pack(np.stack([6.5+w-52-v[:,:,0],4+v[:,:,2],5.5+h-v[:,:,1]],axis=2)[:,::-1,:])
-s=p('sources/casquette-view.html').read_text('utf8')
-start=s.index('const set=new T.Group()');end=s.index('const arrow=new')
-original=s[start:end].replace('1+random()*2','1.25+random()*2.2').replace('V(.4,.1,-1.2)','V(.4,.1,-1.8)').replace('.045+random()*.29','.02+random()*.18')
-js="""
+for col, s in pieces.items():
+    ob = s.translate((-sx, -sy)).extrude(0.6)
+    me = ob.to_mesh()
+    v = me.vert_properties[me.tri_verts, :3]
+    groups[col] = pack(
+        np.stack([6.5 + w - 52 - v[:, :, 0], 4 + v[:, :, 2], 5.5 + h - v[:, :, 1]], axis=2)[
+            :, ::-1, :
+        ]
+    )
+wingpart = {}
+for i, el in enumerate(bird.find(".//*[@id='wing']")):
+    x1, y1, x2, y2 = map(float, re.findall(r"[0-9.]+", el.get("d")))
+    wingpart[i] = (el.get("stroke"), conv(capsule(x1, y1, x2, y2, 15)))
+wingpart[4] = ("#FFFFFF", conv(circle(171, 166.6, 5.4)))
+for i, (col, s) in wingpart.items():
+    ob = s.translate((-sx, -sy)).extrude(0.02)
+    me = ob.to_mesh()
+    v = me.vert_properties[me.tri_verts, :3]
+    groups[col[1:] + ":" + str(i)] = pack(
+        np.stack([6.5 + w - 52 - v[:, :, 0], 4 + v[:, :, 2], 5.5 + h - v[:, :, 1]], axis=2)[
+            :, ::-1, :
+        ]
+    )
+s = p("sources/casquette-view.html").read_text("utf8")
+start = s.index("const set=new T.Group()")
+end = s.index("const arrow=new")
+original = (
+    s[start:end]
+    .replace("1+random()*2", "1.25+random()*2.2")
+    .replace("V(.4,.1,-1.2)", "V(.4,.1,-1.8)")
+    .replace(".045+random()*.29", ".02+random()*.18")
+)
+js = (
+    """
 const T=THREE;
 const canvas=document.querySelector('canvas'),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,1200);
 const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
@@ -46,7 +91,9 @@ for(const [key,[positions,indices]] of Object.entries(GROUPS)){
  g.setAttribute('position',new T.BufferAttribute(pts,3));g.setIndex(new T.BufferAttribute(new Uint16Array(bytes(indices)),1));
  const flat=g.toNonIndexed();flat.computeVertexNormals();mesh(flat,mat(parseInt(key.split(':')[0],16)));
 }
-""".replace('GROUPS',json.dumps(groups,separators=(',',':')))+original+"""
+""".replace("GROUPS", json.dumps(groups, separators=(",", ":")))
+    + original
+    + """
 opened.forEach(o=>o.visible=false);
 const wall=mesh(new T.BoxGeometry(750,5,700),mat(0xe5e7e2));wall.position.set(0,-2.8,25);
 for(const x of [-35,35]){
@@ -73,5 +120,14 @@ canvas.onpointerup=canvas.onpointercancel=()=>last=null;canvas.onkeydown=e=>{if(
 if(location.search.includes('photo'))document.body.classList.add('photo');
 new ResizeObserver(draw).observe(canvas);view(location.search.includes('detail'));
 """
-html="""<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BirdyGo Atlas · Micro extérieur</title><style>*{box-sizing:border-box}body{margin:0;background:#e4e6e2;color:#13233a;font:16px system-ui}main{display:grid;height:100dvh;grid-template-rows:1fr auto}canvas{width:100%;height:100%;min-height:0;touch-action:none;cursor:grab}nav{background:#eef1ec;padding:14px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px}button{border:1px solid #87959b;color:inherit;background:transparent;border-radius:20px;padding:8px 18px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#13233a;color:#fff}.photo nav{display:none}.photo main{grid-template-rows:1fr}</style><main><canvas aria-label="Casquette BirdyGo Atlas avec micro, bonnette et logo en relief" tabindex="0"></canvas><nav><button id="full">Montage</button><button id="detail">Gros plan du logo</button><small>Glisser pour tourner · Flèches au clavier</small></nav></main>"""
-(out/'BirdyGo-Atlas-montage-3D.html').write_text(html+'<script>'+p('sources/three.min.js').read_text('utf8')+'</script><script>'+js+'</script></html>',encoding='utf8')
+)
+html = """<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BirdyGo Atlas · Micro extérieur</title><style>*{box-sizing:border-box}body{margin:0;background:#e4e6e2;color:#13233a;font:16px system-ui}main{display:grid;height:100dvh;grid-template-rows:1fr auto}canvas{width:100%;height:100%;min-height:0;touch-action:none;cursor:grab}nav{background:#eef1ec;padding:14px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px}button{border:1px solid #87959b;color:inherit;background:transparent;border-radius:20px;padding:8px 18px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#13233a;color:#fff}.photo nav{display:none}.photo main{grid-template-rows:1fr}</style><main><canvas aria-label="Casquette BirdyGo Atlas avec micro, bonnette et logo en relief" tabindex="0"></canvas><nav><button id="full">Montage</button><button id="detail">Gros plan du logo</button><small>Glisser pour tourner · Flèches au clavier</small></nav></main>"""
+(out / "BirdyGo-Atlas-montage-3D.html").write_text(
+    html
+    + "<script>"
+    + p("sources/three.min.js").read_text("utf8")
+    + "</script><script>"
+    + js
+    + "</script></html>",
+    encoding="utf8",
+)

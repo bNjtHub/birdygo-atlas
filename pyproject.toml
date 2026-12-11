@@ -45,27 +45,6 @@ panel = [
     "gpiodevice>=0.0.5",
 ]
 
-# Both fields stay in step: the service reads __version__ from the checkout, which
-# importlib.metadata would not track between `uv sync` runs on the Pi.
-[tool.semantic_release]
-tag_format = "v{version}"
-version_toml = ["pyproject.toml:project.version"]
-version_variables = ["src/fugleramme/__init__.py:__version__"]
-commit_message = "chore: release v{version}"
-# Nothing is published; the Pi runs from the checkout. The build step exists only
-# to re-lock: uv.lock records the project's own version, and a stale one is rewritten
-# by the next `uv sync`, leaving a dirty file where the self-update checks out a tag.
-build_command = "uv lock"
-assets = ["uv.lock"]
-
-[tool.semantic_release.branches.main]
-match = "main"
-
-[tool.semantic_release.changelog]
-# Release notes only; CHANGELOG.md keeps the default template.
-template_dir = ".github/release"
-exclude_commit_patterns = ["^chore: release v"]
-
 [tool.ruff]
 line-length = 100  # what the code was already written to; 88 would rewrap a third of it
 extend-exclude = ["./scripts", "tools/platereview/review*"]  # gitignored, workstation-only
@@ -76,6 +55,11 @@ isort.combine-as-imports = true  # one line per module, aliases and all
 # A missing panel or button chip degrades to web-only rather than raising, and the
 # frame's day is the local one.
 ignore = ["BLE001", "DTZ011"]
+
+# One-off asset scripts: several exec() each other's source, so their names resolve only
+# at run time; a fix for B905/UP031 would be a behaviour change to scripts nobody tests.
+[tool.ruff.lint.per-file-ignores]
+"birdygo-atlas/**" = ["F821", "S102", "B905", "UP031"]
 
 # The app, the docs hook and the artwork tool: the tests would need a round of
 # `assert x is not None` to say what a failing assert already says.
