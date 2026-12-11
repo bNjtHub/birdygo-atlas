@@ -89,6 +89,9 @@ time { border-bottom: 1px dotted var(--faint); cursor: help; }
 
 header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem;
          padding-bottom: 0.75rem; margin-bottom: 0.5rem; }
+.brand { display: block; max-width: 100%; height: auto; }
+form.login .brand { margin: auto; }
+header:has(.brand) { align-items: center; }
 /* Flex, so the template's line breaks between the links set no spaces. */
 header nav { display: flex; align-items: baseline; gap: 1.25rem; }
 header nav a, header nav button.link { padding: 0.5rem 0; }
