@@ -789,7 +789,7 @@ def test_the_detector_tab_names_the_station_and_what_it_last_heard(tmp_path, sta
     assert heard.startswith("dernière détection ")
     assert f'<a href="{url}">#{fake.STATION_ID}</a>' in row
     assert "<h2>BirdWeather</h2>" in page
-    assert 'title="detection &amp; stats">BirdWeather</a>' in page  # the link carries no logo
+    assert 'title="détections et statistiques">BirdWeather</a>' in page  # the link carries no logo
     assert "<dt>Détecteur(s)</dt><dd><span id=" in page  # each station's line has its own
     blob = _config(page)
     assert (blob["birdnetUrl"], blob["birdnetPort"], blob["kind"]) == (url, None, BIRDWEATHER)
@@ -909,8 +909,8 @@ def test_the_connection_test_tells_a_station_s_answers_apart(station):
 
     wrong = admin.connection({"detector_kind": [BIRDNET_GO], "detector_url": [url]}, settings)
     assert wrong["state"] == "refused"
-    assert wrong["text"].startswith("That is a BirdWeather station.")
-    assert wrong["status"] == '<span class="bad">a BirdWeather station</span>'
+    assert wrong["text"].startswith("C'est une station BirdWeather.")
+    assert wrong["status"] == '<span class="bad">une station BirdWeather</span>'
 
     unset = admin.connection({"detector_station": [""]}, settings)
     assert (unset["state"], unset["text"]) == ("unset", "aucune station saisie")
