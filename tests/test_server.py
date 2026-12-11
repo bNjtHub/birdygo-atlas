@@ -561,6 +561,7 @@ def test_every_route_is_either_the_kiosk_or_behind_the_password(tmp_path, source
     known = set(server.FILES) | set(handler.ROUTES) | {"/detector"}  # /detector is POST-only
     scripts = {route for route in server.FILES if route.startswith("/admin/")}
     assert scripts and known - server.GATED - scripts == {
+        "/birdygo-atlas.svg",
         "/",
         "/index.html",
         "/plain",

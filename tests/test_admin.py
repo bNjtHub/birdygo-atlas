@@ -85,7 +85,7 @@ def test_every_asset_the_page_links_is_one_the_server_serves(tmp_path, source):
         urlsplit(urljoin("http://frame/admin", ref)).path
         for ref in re.findall(r'(?:href|src)="((?!#|https?:)[^"?]*)', page)
     }
-    assert linked == {"/", "/admin.css", "/admin/main.js", "/favicon.png"}
+    assert linked == {"/", "/birdygo-atlas.svg", "/admin.css", "/admin/main.js", "/favicon.png"}
     assert linked <= set(server.FILES)
 
 
@@ -97,7 +97,7 @@ def test_the_login_page_links_resolve_from_where_it_is_served():
         urlsplit(urljoin("http://frame" + LOGIN, ref)).path
         for ref in re.findall(r'(?:href|src|action)="([^"?]*)', page)
     }
-    assert linked == {"/", "/admin.css", "/favicon.png", LOGIN}
+    assert linked == {"/", "/birdygo-atlas.svg", "/admin.css", "/favicon.png", LOGIN}
 
 
 SCRIPTS = sorted((STATIC_DIR / "admin").glob("*.js"))
