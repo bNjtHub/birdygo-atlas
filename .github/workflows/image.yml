@@ -1,8 +1,5 @@
-# The container image for a release tag, dispatched by `release.yml`. Separate
-# from it so a slow or broken build cannot fail a version bump.
-#
-# The tag trigger below only catches a tag pushed by hand: one pushed with
-# GITHUB_TOKEN starts no workflow run.
+# Builds and pushes the container image to GHCR for a version tag (v*), or by hand
+# from the Actions tab.
 name: image
 
 on:
@@ -19,12 +16,13 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Public: the package inherited the repo's visibility when it was created.
-  IMAGE: ghcr.io/arnegiacomo/fugleramme
+  # Must be lowercase.
+  IMAGE: ghcr.io/bnjthub/birdygo-atlas
 
 jobs:
   # A native runner per architecture - the arm build under qemu takes the better
-  # part of an hour.
+  # part of an hour. (ubuntu-24.04-arm is free for public repos only; on a private
+  # repo it may be unavailable - drop the arm64 entry then.)
   build:
     strategy:
       fail-fast: false
@@ -59,7 +57,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha,scope=${{ matrix.arch }}
-          # A failed cache write once failed the whole build and left `latest` a release behind.
+          # A failed cache write must not fail the build.
           cache-to: type=gha,mode=max,scope=${{ matrix.arch }},ignore-error=true
       - name: Export the digest
         run: |
@@ -92,30 +90,25 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.IMAGE }}
-          # `type=ref` is what a workflow_dispatch off a branch gets: the semver
-          # patterns produce nothing there, and a create with no -t fails.
+          # Tag push: the version (v1.2.3 -> 1.2.3) and `latest`. Manual run from
+          # main: `latest` and the short sha. A manual run from any other ref gets
+          # only the sha, so a side branch cannot move `latest`.
           tags: |
             type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
-            type=ref,event=branch
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' }}
+            type=sha,format=short,enable=${{ github.event_name == 'workflow_dispatch' }}
       # GHCR reads a multi-arch description from the index only, max 512 characters.
       - name: Create the manifest list
         working-directory: /tmp/digests
         env:
           DESCRIPTION: >-
-            Fugleramme for a homelab or any machine with docker: the bird collage in a
-            browser, web only. Docs: https://arnegiacomo.dev/fugleramme/container/
-            Release notes: https://github.com/arnegiacomo/fugleramme/releases
+            BirdyGo Atlas: the bird collage in a browser, web only.
         run: |
           docker buildx imagetools create \
             --annotation "index:org.opencontainers.image.description=$DESCRIPTION" \
             $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
             $(printf '${{ env.IMAGE }}@sha256:%s ' *)
       - name: Inspect
-        run: docker buildx imagetools inspect "${{ env.IMAGE }}:${{ steps.meta.outputs.version }}"
-
-      # No untagged-version cleanup on purpose: GHCR lists the per-architecture
-      # images as untagged, but the tagged manifest list points at them, so
-      # deleting them breaks `docker pull` for that arch. Pruning here would mean
-      # dropping whole releases, tags and all.
+        # The first tag pushed: `outputs.version` is the branch name on a manual
+        # run, a tag this workflow never pushes.
+        run: docker buildx imagetools inspect "${{ fromJSON(steps.meta.outputs.json).tags[0] }}"

@@ -1,10 +1,9 @@
-# Bumps reach the Pis only with the next release.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     cooldown:
       default-days: 7  # a compromised release is usually pulled within days
     commit-message:
@@ -17,7 +16,7 @@ updates:
   - package-ecosystem: uv
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     cooldown:
       default-days: 7
     versioning-strategy: lockfile-only  # keep the commented floors in pyproject.toml
