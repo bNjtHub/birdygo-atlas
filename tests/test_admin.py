@@ -1042,7 +1042,7 @@ def test_the_wifi_setup_is_offered_only_on_the_pis_own_service(tmp_path, monkeyp
 
     monkeypatch.setattr(updates, "can_reboot", lambda: True)
     refused = field(Settings(), Status(wifi=wifi.State(problem="sudo refuses nmcli")))
-    assert admin.INSTALL_COMMAND in refused
+    assert "sudo refuses" in refused
     assert "disabled" in refused
 
     ready = Status(wifi=wifi.State(available=True, up=True, name="Fugleramme-A215"))

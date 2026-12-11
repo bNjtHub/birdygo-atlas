@@ -42,7 +42,7 @@ Covers `install.sh`, `run.sh`, `updates.py` and the `Dockerfile`.
 
 ## Releases
 
-- Cut by hand: `release.yml`'s `workflow_dispatch` runs python-semantic-release on `main` once its ci is green, bumping by the commit types since the last tag (`CONTRIBUTING.md`). Its `force` input bumps when only `chore` is queued, and is the only way to a major: on `auto` the run stops if the commits ask for one.
+- The image is published by `.github/workflows/image.yml` to `ghcr.io/bnjthub/birdygo-atlas`, run by hand (`workflow_dispatch`) or by a pushed `v*` tag. There is no release workflow, no semantic-release and no GitHub release: the tag is the only version marker.
 
 ## The image is the kiosk alone
 
@@ -57,4 +57,4 @@ Covers `install.sh`, `run.sh`, `updates.py` and the `Dockerfile`.
 - **A failed update puts the checkout back.** `apply` records `HEAD` first; if the new tag's dependencies do not install, it checks that commit out again before raising, so a restart never runs the new code on the old environment. `update_error` still stops further automatic tries until the admin retries.
 - **`updates.apply` refuses in a container** (`updates.in_container`, the image's own `FUGLERAMME_CONTAINER`): there is no checkout to move onto a tag, no systemd to restart it, and handing the frame the docker socket buys a button. `available()` still runs - knowing a release is out is the half that works - and the admin drops the Install button, shows the auto-update toggle disabled, and prints `updates.CONTAINER_COMMAND` in its place. An install that sets `FUGLERAMME_CONTAINER` without being the image (the community Proxmox LXC) names its own command in `FUGLERAMME_UPDATE_COMMAND` (`updates.update_command`). Like `FUGLERAMME_LOG_LEVEL` it is launch-only, not a setting: how the frame was installed is not the admin's to change. The admin shows that command on every screen, without the link to the container docs.
 - **The panel half stays on systemd + git, not in an image.** A git update ships about 2.5 MB to a Pi on wifi; pulling a new image ships the whole artwork tree, near 1 GB, and layer ordering does not help because the assets layer is the one that keeps changing. The letter-range COPY layers above are what make that bearable for the kiosk image, where the machine is on ethernet.
-- `image.yml` is a separate workflow from `release.yml`, which dispatches it for the tag it cuts - a tag pushed with `GITHUB_TOKEN` starts no workflow, so `image.yml`'s own tag trigger only fires for a tag pushed by hand. The release's job is to cut the tag; a slow or broken image build must never delay or fail a version bump. Native runners per architecture, pushed by digest, with a merge job for the manifest list.
+- `image.yml` is the only release workflow: a `v*` tag push or a manual `workflow_dispatch` starts it. Native runners per architecture, pushed by digest, with a merge job for the manifest list.

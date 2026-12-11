@@ -90,11 +90,6 @@ CHECKBOXES = "checkboxes"  # hidden field naming the checkboxes a form carries
 # No stored password reaches the page; posting this back unchanged means "leave it alone".
 PASSWORD_SET = "•" * 8
 
-# The install writes the sudo rule the Wi-Fi setup needs, and is safe to run again.
-INSTALL_COMMAND = (
-    "curl -fsSL https://raw.githubusercontent.com/arnegiacomo/fugleramme/main/install.sh | bash"
-)
-
 _LOOPBACK = ("127.0.0.1", "localhost", "::1", "0.0.0.0")
 
 _ASPECT = {0: "(landscape)", 90: "(portrait)"}
@@ -143,7 +138,7 @@ _ENV.globals.update(
     flags=_flags,
     version=__version__,
     BUG_URL=f"{NEW_ISSUE_URL}?{urlencode({'template': 'bug_report.yml', 'version': f'v{__version__}'})}",
-    RELEASE_URL=f"https://github.com/arnegiacomo/fugleramme/releases/tag/v{__version__}",
+    RELEASE_URL="https://github.com/bNjtHub/birdygo-atlas/commits/main",
     BIRDNET_GO=BIRDNET_GO,
     BIRDWEATHER=BIRDWEATHER,
     BIRDWEATHER_SITE=BIRDWEATHER_SITE,
@@ -151,7 +146,6 @@ _ENV.globals.update(
     CONTAINER_COMMAND=updates.CONTAINER_COMMAND,
     DEFAULT_LIMIT=DEFAULT_LIMIT,
     DOCS_URL=DOCS_URL,
-    INSTALL_COMMAND=INSTALL_COMMAND,
     KEY_LIMIT=KEY_LIMIT,
     LIMIT_CEILING=LIMIT_CEILING,
     LOGIN=LOGIN,

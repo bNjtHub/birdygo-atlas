@@ -22,7 +22,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Fugleramme version
+      label: BirdyGo Atlas version
       description: The System tab of the admin page, or `git describe --tags` in the checkout.
       placeholder: v0.15.1
     validations:
@@ -50,6 +50,6 @@ body:
     attributes:
       label: Logs
       description: |
-        `journalctl -u fugleramme-frame -n 100 --no-pager`, and if Fugleramme runs
+        `journalctl -u fugleramme-frame -n 100 --no-pager`, and if BirdyGo Atlas runs
         BirdNET-Go for you, `docker compose -f detector/docker-compose.yml logs --tail 100`.
       render: text

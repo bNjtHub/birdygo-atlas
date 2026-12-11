@@ -64,20 +64,13 @@ feat: #23 add a mic-less display mode
 docs: fix the passepartout measurements
 ```
 
-The type decides what the next release bumps:
-
-| Type | Bump |
-| --- | --- |
-| `feat` | minor |
-| `fix`, `perf` | patch |
-| anything else (e.g. `docs`) | none |
-
-A major is never bumped by a commit. I cut those by hand.
+Commit types don't bump anything: versions aren't computed from them, and
+releases are cut by hand (the image is published by `.github/workflows/image.yml`).
 
 PRs are squashed, so the title is the message that counts.
 
 **Artwork is `chore`, not `fix`** - `chore(assets): add Sturnus unicolor`. A new
-bird isn't a change to the software, so it rides along in the next release without bumping the version.
+bird isn't a change to the software.
 
 ## Artwork
 

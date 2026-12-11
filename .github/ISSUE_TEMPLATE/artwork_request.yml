@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Already cut the bird yourself? [Open a PR instead](https://github.com/arnegiacomo/fugleramme/blob/main/docs/adding-artwork.md).
+        Already cut the bird yourself? [Open a PR instead](https://github.com/bNjtHub/birdygo-atlas/blob/main/docs/adding-artwork.md).
   - type: textarea
     id: species
     attributes:

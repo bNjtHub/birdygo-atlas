@@ -1,11 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Idea, feature request or question
-    url: https://github.com/arnegiacomo/fugleramme/discussions
-    about: Anything that isn't a bug. Start a big feature here before building it.
   - name: Detection, mic, MQTT or BirdWeather uploads
     url: https://github.com/tphakala/birdnet-go/issues
     about: Missed or wrong species belong with BirdNET-Go, or with the station if the frame reads BirdWeather.
   - name: Artwork you have already cut
-    url: https://github.com/arnegiacomo/fugleramme/blob/main/CONTRIBUTING.md#artwork
+    url: https://github.com/bNjtHub/birdygo-atlas/blob/main/CONTRIBUTING.md#artwork
     about: Open a PR instead - no issue needed.
