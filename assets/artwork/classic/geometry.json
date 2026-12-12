@@ -59,6 +59,42 @@
    1200
   ]
  },
+ "birds/acanthiza-chrysorrhoa.webp": {
+  "box": [
+   0.11220812237869512,
+   0.411285650350323,
+   0.46033326332710256,
+   0.5352878165675968
+  ],
+  "cut": [
+   717,
+   1200
+  ]
+ },
+ "birds/acanthiza-lineata.webp": {
+  "box": [
+   0.05344766230909411,
+   0.5776515960693359,
+   0.38480289464781203,
+   0.730892562866211
+  ],
+  "cut": [
+   1031,
+   1200
+  ]
+ },
+ "birds/acanthiza-nana.webp": {
+  "box": [
+   0.4,
+   0.4,
+   0.61,
+   0.52
+  ],
+  "cut": [
+   1023,
+   1200
+  ]
+ },
  "birds/acanthiza-pusilla.webp": {
   "box": [
    0.022694,
@@ -176,6 +212,18 @@
   ],
   "cut": [
    797,
+   1200
+  ]
+ },
+ "birds/acrocephalus-australis.webp": {
+  "box": [
+   0.23462387367531104,
+   0.31817964553833006,
+   0.7715849699797453,
+   0.5710076522827149
+  ],
+  "cut": [
+   648,
    1200
   ]
  },
@@ -489,6 +537,18 @@
   "cut": [
    1200,
    991
+  ]
+ },
+ "birds/ailuroedus-crassirostris.webp": {
+  "box": [
+   0.031,
+   0.4944,
+   0.6299,
+   0.8349
+  ],
+  "cut": [
+   917,
+   1200
   ]
  },
  "birds/aix-galericulata.webp": {
@@ -2387,6 +2447,18 @@
    1200
   ]
  },
+ "birds/baeolophus-atricristatus.webp": {
+  "box": [
+   0.2039,
+   0.0378,
+   0.8639,
+   0.6193
+  ],
+  "cut": [
+   885,
+   1200
+  ]
+ },
  "birds/baeolophus-bicolor-2.webp": {
   "box": [
    0.0,
@@ -3092,6 +3164,18 @@
   ],
   "cut": [
    785,
+   1200
+  ]
+ },
+ "birds/cacatua-tenuirostris.webp": {
+  "box": [
+   0.13256208003793724,
+   0.09142388343811035,
+   0.5680493850603352,
+   0.9014971920577823
+  ],
+  "cut": [
+   1094,
    1200
   ]
  },
@@ -3815,6 +3899,18 @@
    1050
   ]
  },
+ "birds/caracara-plancus.webp": {
+  "box": [
+   0.0662047892556367,
+   0.518848312775121,
+   0.8722115447539178,
+   0.9282516364970618
+  ],
+  "cut": [
+   774,
+   1200
+  ]
+ },
  "birds/cardellina-canadensis-2.webp": {
   "box": [
    0.019711684633361728,
@@ -4053,6 +4149,18 @@
   "cut": [
    1200,
    836
+  ]
+ },
+ "birds/centropus-phasianinus.webp": {
+  "box": [
+   0.0228,
+   0.0981,
+   0.8838,
+   0.8416
+  ],
+  "cut": [
+   897,
+   1200
   ]
  },
  "birds/centropus-sinensis.webp": {
@@ -4847,6 +4955,18 @@
    871
   ]
  },
+ "birds/cisticola-exilis.webp": {
+  "box": [
+   0.3295,
+   0.4133,
+   0.5836,
+   0.6136
+  ],
+  "cut": [
+   1001,
+   1200
+  ]
+ },
  "birds/cisticola-juncidis.webp": {
   "box": [
    0.4297583740404745,
@@ -5469,6 +5589,18 @@
   "cut": [
    1200,
    695
+  ]
+ },
+ "birds/corcorax-melanorhamphos.webp": {
+  "box": [
+   0.0123,
+   0.3673,
+   0.9724,
+   0.9617
+  ],
+  "cut": [
+   835,
+   1200
   ]
  },
  "birds/cormobates-leucophaea.webp": {
@@ -6500,6 +6632,18 @@
   ],
   "cut": [
    972,
+   1200
+  ]
+ },
+ "birds/dicaeum-hirundinaceum.webp": {
+  "box": [
+   0.0737,
+   0.0204,
+   0.925,
+   0.3443
+  ],
+  "cut": [
+   758,
    1200
   ]
  },
@@ -7715,6 +7859,18 @@
    1200
   ]
  },
+ "birds/falco-cenchroides.webp": {
+  "box": [
+   0.16733294957172995,
+   0.3421886808581303,
+   0.9398712442185855,
+   0.7263878631591797
+  ],
+  "cut": [
+   910,
+   1200
+  ]
+ },
  "birds/falco-columbarius-2.webp": {
   "box": [
    0.09565679424774276,
@@ -8759,6 +8915,18 @@
    1200
   ]
  },
+ "birds/gerygone-olivacea.webp": {
+  "box": [
+   0.0166,
+   0.1025,
+   0.5293,
+   0.3831
+  ],
+  "cut": [
+   1119,
+   1200
+  ]
+ },
  "birds/glareola-pratincola.webp": {
   "box": [
    0.10188600540161133,
@@ -9131,6 +9299,18 @@
    1200
   ]
  },
+ "birds/haliastur-indus.webp": {
+  "box": [
+   0.2626,
+   0.0144,
+   0.907,
+   0.8491
+  ],
+  "cut": [
+   1009,
+   1200
+  ]
+ },
  "birds/haliastur-sphenurus.webp": {
   "box": [
    0.15534281046365325,
@@ -9225,6 +9405,18 @@
   "cut": [
    1093,
    1150
+  ]
+ },
+ "birds/himantopus-leucocephalus.webp": {
+  "box": [
+   0.2842,
+   0.0327,
+   0.8933,
+   0.5859
+  ],
+  "cut": [
+   1200,
+   783
   ]
  },
  "birds/himantopus-mexicanus-2.webp": {
@@ -9645,6 +9837,18 @@
   "cut": [
    1200,
    960
+  ]
+ },
+ "birds/icterus-parisorum.webp": {
+  "box": [
+   0.0605,
+   0.0417,
+   0.8989,
+   0.8833
+  ],
+  "cut": [
+   1157,
+   1200
   ]
  },
  "birds/icterus-spurius-2.webp": {
@@ -10703,6 +10907,18 @@
    717
   ]
  },
+ "birds/lichmera-indistincta.webp": {
+  "box": [
+   0.0403,
+   0.1779,
+   0.5335,
+   0.3412
+  ],
+  "cut": [
+   928,
+   1200
+  ]
+ },
  "birds/limnodromus-scolopaceus.webp": {
   "box": [
    0.0883,
@@ -11267,6 +11483,30 @@
    1200
   ]
  },
+ "birds/malurus-melanocephalus-2.webp": {
+  "box": [
+   0.37044560224160383,
+   0.5912055969238281,
+   0.730023263514727,
+   0.8632990264892578
+  ],
+  "cut": [
+   522,
+   1200
+  ]
+ },
+ "birds/malurus-melanocephalus.webp": {
+  "box": [
+   0.4700918866050267,
+   0.16159701209124122,
+   0.74868988681677,
+   0.37975998143727696
+  ],
+  "cut": [
+   522,
+   1200
+  ]
+ },
  "birds/malurus-splendens.webp": {
   "box": [
    0.30811074380165293,
@@ -11468,6 +11708,18 @@
   ],
   "cut": [
    927,
+   1200
+  ]
+ },
+ "birds/melanerpes-aurifrons.webp": {
+  "box": [
+   0.1639,
+   0.0,
+   1.0,
+   0.6263
+  ],
+  "cut": [
+   829,
    1200
   ]
  },
@@ -11771,6 +12023,18 @@
    1200
   ]
  },
+ "birds/melithreptus-lunatus.webp": {
+  "box": [
+   0.4,
+   0.58,
+   0.575,
+   0.92
+  ],
+  "cut": [
+   1123,
+   1200
+  ]
+ },
  "birds/melospiza-georgiana-2.webp": {
   "box": [
    0.24308299907604883,
@@ -12009,6 +12273,18 @@
   "cut": [
    1200,
    1036
+  ]
+ },
+ "birds/merops-ornatus.webp": {
+  "box": [
+   0.26,
+   0.4818,
+   0.8873,
+   0.8863
+  ],
+  "cut": [
+   716,
+   1200
   ]
  },
  "birds/microeca-fascinans.webp": {
@@ -12431,6 +12707,30 @@
    903
   ]
  },
+ "birds/myiagra-inquieta.webp": {
+  "box": [
+   0.1611,
+   0.3318,
+   0.7693,
+   0.557
+  ],
+  "cut": [
+   743,
+   1200
+  ]
+ },
+ "birds/myiagra-rubecula.webp": {
+  "box": [
+   0.1712,
+   0.291,
+   0.9413,
+   0.6273
+  ],
+  "cut": [
+   1046,
+   1182
+  ]
+ },
  "birds/myiarchus-cinerascens.webp": {
   "box": [
    0.009735816717147827,
@@ -12515,6 +12815,18 @@
    1200
   ]
  },
+ "birds/neochmia-temporalis.webp": {
+  "box": [
+   0.4413,
+   0.1481,
+   0.7941,
+   0.256
+  ],
+  "cut": [
+   870,
+   1200
+  ]
+ },
  "birds/neophron-percnopterus.webp": {
   "box": [
    0.037868958643337315,
@@ -12524,6 +12836,18 @@
   ],
   "cut": [
    917,
+   1200
+  ]
+ },
+ "birds/nesoptilotis-leucotis.webp": {
+  "box": [
+   0.3800267691564078,
+   0.22553878784179687,
+   0.9802749787918245,
+   0.442757568359375
+  ],
+  "cut": [
+   742,
    1200
   ]
  },
@@ -12584,6 +12908,18 @@
   ],
   "cut": [
    999,
+   1200
+  ]
+ },
+ "birds/ninox-strenua.webp": {
+  "box": [
+   0.03,
+   0.02,
+   0.78,
+   0.9445
+  ],
+  "cut": [
+   918,
    1200
   ]
  },
@@ -13799,6 +14135,18 @@
    825
   ]
  },
+ "birds/petroica-boodang.webp": {
+  "box": [
+   0.022898287554971534,
+   0.4574460601806641,
+   0.4811435275607639,
+   0.5895056915283203
+  ],
+  "cut": [
+   689,
+   1200
+  ]
+ },
  "birds/petroica-goodenovii.webp": {
   "box": [
    0.4148,
@@ -14769,6 +15117,18 @@
   "cut": [
    1079,
    1200
+  ]
+ },
+ "birds/platycercus-adscitus.webp": {
+  "box": [
+   0.02922618062686272,
+   0.06354665393194053,
+   0.6789088890656081,
+   0.8666019254090207
+  ],
+  "cut": [
+   1200,
+   1132
   ]
  },
  "birds/platycercus-elegans.webp": {
@@ -16017,6 +16377,18 @@
   "cut": [
    1200,
    1077
+  ]
+ },
+ "birds/quiscalus-mexicanus.webp": {
+  "box": [
+   0.04353289642608235,
+   0.009005073004904154,
+   0.9908776944991258,
+   0.7930252303834151
+  ],
+  "cut": [
+   448,
+   1158
   ]
  },
  "birds/quiscalus-quiscula.webp": {
@@ -18035,6 +18407,30 @@
    716
   ]
  },
+ "birds/stizoptera-bichenovii-2.webp": {
+  "box": [
+   0.2543,
+   0.2922,
+   0.9871,
+   0.765
+  ],
+  "cut": [
+   1200,
+   984
+  ]
+ },
+ "birds/stizoptera-bichenovii.webp": {
+  "box": [
+   0.6605,
+   0.2876,
+   0.819,
+   0.7062
+  ],
+  "cut": [
+   1161,
+   1200
+  ]
+ },
  "birds/strepera-graculina.webp": {
   "box": [
    0.1517507045665763,
@@ -18537,6 +18933,18 @@
   "cut": [
    1190,
    914
+  ]
+ },
+ "birds/taeniopygia-guttata.webp": {
+  "box": [
+   0.2848595816744285,
+   0.01643881796642388,
+   0.5626421792565348,
+   0.31310295530064186
+  ],
+  "cut": [
+   1200,
+   841
   ]
  },
  "birds/tarsiger-cyanurus.webp": {
