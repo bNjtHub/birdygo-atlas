@@ -1,12 +1,31 @@
+import base64
 from pathlib import Path
-import base64,zlib,numpy as np
+
+import numpy as np
 from playwright.sync_api import sync_playwright
-out=Path('outputs'); stem='BirdyGo-parabole-250-assemblage'
+
+out = Path("outputs")
+stem = "BirdyGo-parabole-250-assemblage"
+
+
 def asset(name):
-    t=np.frombuffer((out/('BirdyGo-parabole-250-'+name+'.stl')).read_bytes(),dtype=np.dtype([('n','<f4',3),('v','<f4',(3,3)),('a','<u2')]),offset=84)['v']
-    v,i=np.unique(t.reshape(-1,3),axis=0,return_inverse=True)
-    return '['+','.join("'"+base64.b64encode(b).decode()+"'" for b in [v.astype('<f4').tobytes(),i.astype('<u2').tobytes()])+']'
-page="""<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BirdyGo Atlas · Parabole 250</title><style>*{box-sizing:border-box}body{margin:0;background:#f2f1e9;color:#203e3c;font-family:Segoe UI,Arial,sans-serif}canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}header,footer{position:absolute;left:4vw}header{top:4vh;pointer-events:none}h1{font-size:clamp(23px,3vw,42px);margin:0;letter-spacing:-.04em}p{margin:5px 0;font-size:15px}footer{bottom:3vh;display:flex;gap:8px;align-items:center;flex-wrap:wrap}button{border:1px solid #879c94;background:#fff9;border-radius:20px;padding:8px 14px;color:#203e3c;cursor:pointer}button[aria-pressed=true]{background:#234e49;color:white}</style><header><h1>BirdyGo Atlas</h1><p>Parabole Ø 250 mm · Bras compact · poteau carré 40 × 40 mm (exemple)</p></header><footer><button id="all">Ensemble</button><button id="detail">Fixation du micro</button><button id="fur" aria-pressed="true">Bonnette</button><button id="back">Fixation arrière</button><button id="exploded">Vue éclatée</button></footer><script>THREELIB</script><script>
+    t = np.frombuffer(
+        (out / ("BirdyGo-parabole-250-" + name + ".stl")).read_bytes(),
+        dtype=np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")]),
+        offset=84,
+    )["v"]
+    v, i = np.unique(t.reshape(-1, 3), axis=0, return_inverse=True)
+    return (
+        "["
+        + ",".join(
+            "'" + base64.b64encode(b).decode() + "'"
+            for b in [v.astype("<f4").tobytes(), i.astype("<u2").tobytes()]
+        )
+        + "]"
+    )
+
+
+page = """<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BirdyGo Atlas · Parabole 250</title><style>*{box-sizing:border-box}body{margin:0;background:#f2f1e9;color:#203e3c;font-family:Segoe UI,Arial,sans-serif}canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}header,footer{position:absolute;left:4vw}header{top:4vh;pointer-events:none}h1{font-size:clamp(23px,3vw,42px);margin:0;letter-spacing:-.04em}p{margin:5px 0;font-size:15px}footer{bottom:3vh;display:flex;gap:8px;align-items:center;flex-wrap:wrap}button{border:1px solid #879c94;background:#fff9;border-radius:20px;padding:8px 14px;color:#203e3c;cursor:pointer}button[aria-pressed=true]{background:#234e49;color:white}</style><header><h1>BirdyGo Atlas</h1><p>Parabole Ø 250 mm · Bras compact · poteau carré 40 × 40 mm (exemple)</p></header><footer><button id="all">Ensemble</button><button id="detail">Fixation du micro</button><button id="fur" aria-pressed="true">Bonnette</button><button id="back">Fixation arrière</button><button id="exploded">Vue éclatée</button></footer><script>THREELIB</script><script>
 const T=THREE,scene=new T.Scene(),render=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});document.body.appendChild(render.domElement);scene.background=new T.Color(0xf2f1e9);render.setPixelRatio(Math.min(2,devicePixelRatio));render.outputColorSpace=T.SRGBColorSpace;
 const group=new T.Group();scene.add(group);const vec=(x,y,z)=>new T.Vector3(x,y,z),mat=(color,metalness=0)=>new T.MeshStandardMaterial({color,roughness:.72,metalness});
 function mesh(g,m,parent=group){const o=new T.Mesh(g,m);parent.add(o);return o}
@@ -31,8 +50,32 @@ let cam=new T.PerspectiveCamera(32,1,1,2000);cam.up.set(0,1,0);let target=vec(0,
 function view(mode){parts(mode===3);target=mode===1?vec(1,0,57):(mode===2?vec(55,10,-10):vec(10,0,0));yaw=[-.73,-.85,2.00,-1.30][mode];pitch=mode===2?-.40:mode===1?.06:.20;dist=[765,160,490,900][mode];draw()}
 document.getElementById('all').onclick=()=>view(0);detail.onclick=()=>view(1);back.onclick=()=>view(2);exploded.onclick=()=>view(3);fur.onclick=()=>{puff.visible=!puff.visible;fur.setAttribute('aria-pressed',puff.visible);draw()};let c=render.domElement,xy;c.onpointerdown=e=>{xy=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!xy)return;yaw-=(e.clientX-xy[0])*.009;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-xy[1])*.009));xy=[e.clientX,e.clientY];draw()};c.onpointerup=c.onpointercancel=()=>xy=null;c.onwheel=e=>{e.preventDefault();dist=Math.max(80,Math.min(1600,dist*Math.exp(e.deltaY*.001)));draw()};onresize=draw;draw();
 </script></html>"""
-page=page.replace('POLE_MODEL',Path('sources/pole-preview.js').read_text(encoding='utf8')).replace('THREELIB',Path('sources/three.min.js').read_text(encoding='utf8')).replace('geom(QUART)','geom('+asset('quart')+')').replace('geom(ARM)','geom('+asset('bras')+')')
-page=page.replace('geom(BRACKET)','geom('+asset('support-carre')+')')
-dest=out/(stem+'.html');dest.write_text(page,encoding='utf8')
+page = (
+    page.replace("POLE_MODEL", Path("sources/pole-preview.js").read_text(encoding="utf8"))
+    .replace("THREELIB", Path("sources/three.min.js").read_text(encoding="utf8"))
+    .replace("geom(QUART)", "geom(" + asset("quart") + ")")
+    .replace("geom(ARM)", "geom(" + asset("bras") + ")")
+)
+page = page.replace("geom(BRACKET)", "geom(" + asset("support-carre") + ")")
+dest = out / (stem + ".html")
+dest.write_text(page, encoding="utf8")
 with sync_playwright() as pw:
- b=pw.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader']);p=b.new_page(viewport={'width':1060,'height':760});errors=[];p.on('pageerror',lambda e: errors.append(str(e)));p.goto(dest.resolve().as_uri());p.wait_for_selector('canvas');p.locator('footer').evaluate("e=>e.style.visibility='hidden'");p.screenshot(path=str(out/(stem+'.png')));p.locator('footer').evaluate("e=>e.style.visibility=''");p.click('#back');p.screenshot(path=str(out/'BirdyGo-bras-discret-arriere.png'));p.click('#exploded');p.screenshot(path=str(out/'BirdyGo-parabole-250-fixation.png'));p.click('#all');p.click('#detail');p.click('#fur');assert p.locator('#fur').get_attribute('aria-pressed')=='false';assert not errors,errors;b.close()
+    b = pw.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+    p = b.new_page(viewport={"width": 1060, "height": 760})
+    errors = []
+    p.on("pageerror", lambda e: errors.append(str(e)))
+    p.goto(dest.resolve().as_uri())
+    p.wait_for_selector("canvas")
+    p.locator("footer").evaluate("e=>e.style.visibility='hidden'")
+    p.screenshot(path=str(out / (stem + ".png")))
+    p.locator("footer").evaluate("e=>e.style.visibility=''")
+    p.click("#back")
+    p.screenshot(path=str(out / "BirdyGo-bras-discret-arriere.png"))
+    p.click("#exploded")
+    p.screenshot(path=str(out / "BirdyGo-parabole-250-fixation.png"))
+    p.click("#all")
+    p.click("#detail")
+    p.click("#fur")
+    assert p.locator("#fur").get_attribute("aria-pressed") == "false"
+    assert not errors, errors
+    b.close()
