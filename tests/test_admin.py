@@ -86,7 +86,10 @@ def test_every_asset_the_page_links_is_one_the_server_serves(tmp_path, source):
         for ref in re.findall(r'(?:href|src)="((?!#|https?:)[^"?]*)', page)
     }
     assert linked == {"/", "/birdygo-atlas.svg", "/admin.css", "/admin/main.js", "/favicon.png"}
-    assert linked <= set(server.FILES)
+    handler = server.make_handler(
+        source(), tmp_path, SettingsStore(tmp_path / "s.json"), None, Status()
+    )
+    assert linked <= server.FILES.keys() | handler.ROUTES.keys()
 
 
 def test_the_login_page_links_resolve_from_where_it_is_served():
