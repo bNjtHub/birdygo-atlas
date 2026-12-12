@@ -1,6 +1,6 @@
 # Container
 
-Fugleramme as a container image, for a homelab or any machine with docker.
+BirdyGo Atlas as a container image, for a homelab or any machine with Docker.
 Connect it to a BirdNET-Go you already run, bring both up together, or use a
 public [BirdWeather station](operations.md#using-birdweather-instead-of-birdnet-go), and see
 the collage in a browser.
@@ -12,8 +12,9 @@ the collage in a browser.
 ## Both at once
 
 ```bash
-mkdir fugleramme && cd fugleramme
-curl -fsSL https://raw.githubusercontent.com/arnegiacomo/fugleramme/main/examples/docker-compose.yml -o docker-compose.yml
+docker login ghcr.io
+mkdir birdygo && cd birdygo
+gh api repos/bNjtHub/birdygo-atlas/contents/examples/docker-compose.yml -H 'Accept: application/vnd.github.raw+json' > docker-compose.yml
 docker compose up -d
 ```
 
@@ -28,7 +29,7 @@ dashboard on `:8090`. Configure your location and audio source next: [Configurin
 ```yaml
 services:
   fugleramme:
-    image: ghcr.io/arnegiacomo/fugleramme:latest
+    image: ghcr.io/bnjthub/birdygo-atlas:${ATLAS_VERSION:-latest}
     environment:
       FUGLERAMME_DETECTOR_URL: http://birdnet.local:8080
       TZ: Europe/Oslo
@@ -101,7 +102,8 @@ hand-edited settings file).
 Use the seed values to bring a fresh frame up the way you want it, and the admin page for
 everything afterwards. To start over, delete the volume (no detections will be lost - only your settings).
 
-Three more variables are not settings, so they apply on every start:
+These variables apply on every start:
+`FUGLERAMME_GALLERY` (set to `1` for the [local gallery](birdygo-gallery.md)),
 `FUGLERAMME_DETECTOR_TIMEOUT` (seconds to wait for BirdNET-Go, default 30),
 `FUGLERAMME_LOG_LEVEL` (`DEBUG` logs every request to it) and
 `FUGLERAMME_BASE_PATH` (serves the frame [under a path](operations.md#under-a-path)).
@@ -118,11 +120,12 @@ mkdir -p ./data && sudo chown 1000:1000 ./data
 
 ## Updates
 
-The System tab will still notify if there's a new update, but an image is replaced rather
-than updated in place, so there is no Install button:
+The host pulls the private image. Set `ATLAS_VERSION` in the Compose directory's
+`.env` file to pin a release or return to an earlier one. For the example above:
 
 ```bash
-docker compose pull && docker compose up -d
+docker compose pull fugleramme
+docker compose up -d --no-deps fugleramme
 ```
 
 The volume is untouched. The artwork is split across many layers, so an update
@@ -137,5 +140,5 @@ doesn't update on its own.
 | Tag | Moves |
 | --- | --- |
 | `latest` | every release |
-| `0.28` | patches within a minor version |
-| `0.28.0` | never |
+| `1.2.3` (example) | a specific release |
+| `sha-abcdef0` (example) | a specific build |

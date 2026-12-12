@@ -27,6 +27,7 @@ detector/.env
 
 # Per-Pi install choices (ports, where BirdNET-Go runs), written by install.sh
 frame.env
+birdygo-atlas/deploiement/.env
 
 # Built docs site
 site/

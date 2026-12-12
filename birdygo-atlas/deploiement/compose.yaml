@@ -3,13 +3,14 @@ services:
   birdygo-atlas:
     # Image privée : faire `docker login ghcr.io` avant de la télécharger,
     # ou la construire en local avec `--build`.
-    image: ghcr.io/bnjthub/birdygo-atlas:latest
+    image: ghcr.io/bnjthub/birdygo-atlas:${ATLAS_VERSION:-latest}
     build: ../..
     restart: unless-stopped
     ports:
       - "8185:8080"
     environment:
       TZ: Europe/Paris
+      FUGLERAMME_GALLERY: "${FUGLERAMME_GALLERY:-0}"
       FUGLERAMME_PRIMARY_LANGUAGE: fr
       FUGLERAMME_DETECTOR_URL: http://birdnet-go:8080
       FUGLERAMME_DETECTOR_PUBLIC_URL: ${ATLAS_DETECTOR_PUBLIC_URL:-}
