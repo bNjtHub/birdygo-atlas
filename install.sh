@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# One-command bootstrap for a fresh Pi:
-#   curl -fsSL https://raw.githubusercontent.com/arnegiacomo/fugleramme/main/install.sh | bash
+# Bootstrap for a fresh Pi. See docs/birdygo-updates.md for private repository access.
 # Clones the repo, installs missing dependencies, optionally enables USB gadget
 # mode, then hands off to run.sh. The split is the reboot: what only takes effect
 # on boot lives here, what is safe to re-run against a live frame lives in run.sh.
 # Idempotent. Pass options through the pipe with `bash -s -- -y`.
 set -euo pipefail
+set +x  # credentials must never be traced, even when called with bash -x
 export PATH="$HOME/.local/bin:$PATH"
 
-REPO_URL="https://github.com/arnegiacomo/fugleramme.git"
+REPO_URL="https://github.com/bNjtHub/birdygo-atlas.git"
+RELEASES_API="https://api.github.com/repos/bNjtHub/birdygo-atlas/releases/latest"
+TOKEN_FILE="$HOME/.config/birdygo-atlas/update-token"
 REPO_DIR="${FUGLERAMME_DIR:-$HOME/fugleramme}"
 # Empty means the latest release: main can carry work that has not shipped.
 REPO_REF="${FUGLERAMME_REF:-}"
@@ -253,16 +255,65 @@ ensure_docker() {
   curl -fsSL https://get.docker.com | sudo sh
 }
 
-latest_release() {
-  git ls-remote --tags --refs "$REPO_URL" 'v*' | sed 's|.*refs/tags/||' | sort -V | tail -n 1
+read_update_token() {
+  local mode
+  if [[ ! -f "$TOKEN_FILE" || ! -O "$TOKEN_FILE" || ! -r "$TOKEN_FILE" ]]; then
+    echo "Create $TOKEN_FILE with a read-only GitHub token for BirdyGo Atlas." >&2
+    exit 1
+  fi
+  mode="$(stat -c '%a' "$TOKEN_FILE")"
+  if ((8#$mode & 077)); then
+    echo "Set permissions on the token file to 600 before running this installer." >&2
+    exit 1
+  fi
+  unset UPDATE_TOKEN
+  UPDATE_TOKEN="$(cat -- "$TOKEN_FILE")"
+  if [[ ! "$UPDATE_TOKEN" =~ ^[a-zA-Z0-9_]+$ ]]; then
+    echo "The token file must contain one GitHub token." >&2
+    exit 1
+  fi
 }
 
+latest_release() {
+  # curl reads the secret header on stdin. The request never follows redirects.
+  printf 'Authorization: Bearer %s\n' "$UPDATE_TOKEN" |
+    curl -qfsS --proto '=https' --max-time 20 --header @- \
+      --header 'Accept: application/vnd.github+json' "$RELEASES_API" |
+    python3 -c '
+import json, re, sys
+release = json.load(sys.stdin)
+tag = release.get("tag_name", "")
+if release.get("draft") or release.get("prerelease") or not re.fullmatch(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", tag):
+    sys.exit(1)
+print(tag)
+'
+}
+
+repo_git() (
+  local auth
+  # The credential stays in this subshell and the one Git process it launches.
+  auth="$(printf 'x-access-token:%s' "$UPDATE_TOKEN" | base64 -w 0)"
+  unset GIT_CONFIG_PARAMETERS GIT_CURL_VERBOSE GIT_SSL_NO_VERIFY \
+    GIT_TRACE GIT_TRACE_CURL GIT_TRACE_PACKET GIT_TRACE2 GIT_TRACE2_EVENT GIT_TRACE2_PERF
+  export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS='' SSH_ASKPASS=''
+  export GIT_CONFIG_COUNT=5
+  export GIT_CONFIG_KEY_0="http.$REPO_URL.extraHeader" GIT_CONFIG_VALUE_0=''
+  export GIT_CONFIG_KEY_1="http.$REPO_URL.extraHeader" GIT_CONFIG_VALUE_1="Authorization: Basic $auth"
+  export GIT_CONFIG_KEY_2="http.$REPO_URL.sslVerify" GIT_CONFIG_VALUE_2=true
+  export GIT_CONFIG_KEY_3="http.$REPO_URL.followRedirects" GIT_CONFIG_VALUE_3=false
+  export GIT_CONFIG_KEY_4=credential.helper GIT_CONFIG_VALUE_4=''
+  if ! git "$@" 2>/dev/null; then
+    echo "Could not fetch BirdyGo Atlas. Check network access, the GitHub token and the version." >&2
+    exit 1
+  fi
+)
+
 ensure_repo() {
-  [[ -n $REPO_REF ]] || REPO_REF=$(latest_release)
+  [[ -n $REPO_REF ]] || REPO_REF=$(latest_release 2>/dev/null) || need "access to a published BirdyGo Atlas release"
   [[ -n $REPO_REF ]] || need "a release to install"
   echo "   installing $REPO_REF"
   if [[ -d "$REPO_DIR/.git" ]]; then
-    git -C "$REPO_DIR" fetch --depth 1 origin "$REPO_REF"
+    repo_git -C "$REPO_DIR" fetch --depth 1 -- "$REPO_URL" "$REPO_REF"
     # Detached, like the self-update leaves it. --force: uv sync rewrites uv.lock,
     # which a plain checkout refuses to cross. Only tracked files are discarded,
     # and everything the Pi owns is gitignored.
@@ -274,7 +325,7 @@ ensure_repo() {
     exit 1
   fi
   # Shallow: the Pi only needs the current tree, not every past version of the artwork.
-  git -c advice.detachedHead=false clone --depth 1 --branch "$REPO_REF" "$REPO_URL" "$REPO_DIR"
+  repo_git -c advice.detachedHead=false clone --depth 1 --branch "$REPO_REF" "$REPO_URL" "$REPO_DIR"
 }
 
 ensure_mic() {
@@ -415,11 +466,14 @@ main() {
 
   require_pi
   require_network
+  read_update_token
 
   choose_detector
 
   echo "==> dependencies"
   ensure_apt_pkg git git
+  ensure_apt_pkg curl curl
+  ensure_apt_pkg python3 python3
   ensure_uv
   if [[ $DETECTOR_MODE == bundled ]]; then
     ensure_docker
@@ -428,6 +482,7 @@ main() {
 
   echo "==> repo"
   ensure_repo
+  unset UPDATE_TOKEN
   write_frame_env
   drop_bundled_detector
 

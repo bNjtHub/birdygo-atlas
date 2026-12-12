@@ -35,12 +35,15 @@ class Sprite(Protocol):
     @property
     def mask(self) -> np.ndarray: ...
 
+    @property
+    def pose(self) -> str | None: ...
+
 
 Placed = list[tuple[Sprite, int, int]]
 # (sprites, width, height, anchor): `anchor` is the point of the first sprite
 # pinned to the middle of the page.
 Packer = Callable[[Iterable[Sprite], int, int, tuple[int, int] | None], Placed | None]
-Cost = Callable[["Board", np.ndarray], np.ndarray]
+Cost = Callable[["Board", np.ndarray, str | None], np.ndarray]
 
 _STEP = 6  # spiral: pixels between candidate positions
 _PROBE_BANDS = 8
@@ -253,22 +256,34 @@ def scored(
         if spot:
             y, x = spot[1] // K, spot[0] // K
         else:
-            best = np.unravel_index(np.argmin(np.where(ok, cost(board, mask), np.inf)), ok.shape)
+            scores = cost(board, mask, sprite.pose)
+            best = np.unravel_index(np.argmin(np.where(ok, scores, np.inf)), ok.shape)
             y, x = int(best[0]), int(best[1])
         board.take(mask, y, x)
         placed.append((sprite, x * K, y * K))
     return placed
 
 
-def _voids(board: Board, mask: np.ndarray, cling: float = 0.8, pull: float = 0.02) -> np.ndarray:
+def _voids(board: Board, mask: np.ndarray, _pose: str | None = None) -> np.ndarray:
     """Put each bird on the emptiest paper it fits on, nestled against what is
     already there. The big birds spread over the whole sheet and the small ones
-    fill what is left, corners included. `cling` weighs touching a neighbour,
-    `pull` a slight preference for the middle."""
+    fill what is left, corners included, with a slight preference for the middle."""
     area = max(1.0, float(mask.sum()))
     empty = board.against(board.emptiness(), mask) / area
     touch = board.against(board.halo(), mask) / area**0.5
-    return -empty - cling * touch + pull * board.centres(mask)
+    return -empty - 0.8 * touch + 0.02 * board.centres(mask)
+
+
+_POSE_HEIGHT = {"flight": 0.19, "branch": 0.47, "ground": 0.76, "water": 0.88}
+
+
+def _natural(board: Board, mask: np.ndarray, pose: str | None) -> np.ndarray:
+    """Prefer a height that suits the plate, using the same legal offsets as Voids."""
+    score = _voids(board, mask)
+    if pose is None or pose not in _POSE_HEIGHT:
+        return score
+    centre = (board.yy + mask.shape[0] / 2) / board.H
+    return score + 3 * np.abs(centre - _POSE_HEIGHT[pose])
 
 
 class Layout(NamedTuple):
@@ -280,10 +295,18 @@ class Layout(NamedTuple):
     refine: int
 
 
+NATURAL_LAYOUT = "natural"
+
 LAYOUTS = {
     "spiral": Layout("Spirale", "part du centre et s'étend", spiral, 0),
     "voids": Layout(
         "Vides", "remplit d'abord la place la plus vide", partial(scored, cost=_voids), 3
+    ),
+    NATURAL_LAYOUT: Layout(
+        "Naturelle",
+        "privilégie le haut pour le vol et le bas pour le sol ou l'eau",
+        partial(scored, cost=_natural),
+        3,
     ),
 }
 

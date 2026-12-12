@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block body %}
-<form class="login" method="post" action="{{ LOGIN.rsplit('/', 1)[1] }}">
+<form class="login" method="post" action="{{ LOGIN.rsplit('/', 1)[1] }}{% if gallery %}?next=gallery{% endif %}">
   <h1><img class="brand" src="{{ root }}birdygo-atlas.svg" width="174" height="64" alt="BirdyGo Atlas"></h1>
   <label><span>Mot de passe administrateur</span>
     <input type="password" name="password" autocomplete="current-password" autofocus></label>

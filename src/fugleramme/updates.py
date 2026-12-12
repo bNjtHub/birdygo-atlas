@@ -1,4 +1,4 @@
-"""Release checks and the self-update, driven by GitHub tags.
+"""Release checks and the self-update for the private BirdyGo Atlas repository.
 
 `Restart=always` on the unit means updating needs no privileges: check out the
 tag, sync, exit, and systemd brings the new code up. A container has neither a
@@ -7,40 +7,89 @@ checkout nor systemd, so there it only ever checks: the image is the unit.
 
 from __future__ import annotations
 
+import base64
 import json
 import logging
 import os
 import re
 import shutil
 import sqlite3
+import stat
 import subprocess
+import sys
 import threading
 import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 from . import __version__
-from .config import DEFAULT_DB_PATH, RELEASES_API, REPO_HTTPS_URL, REPO_ROOT
+from .config import BIRDYGO_REPO_URL, DEFAULT_DB_PATH, RELEASES_API, REPO_ROOT
 
 log = logging.getLogger(__name__)
 
-_OK_TTL = 3600  # unauthenticated GitHub allows 60 requests/hour per IP
+_OK_TTL = 3600
 _FAIL_TTL = 300
 _next_check = 0.0
-_result: str | None = None
+_check_lock = threading.Lock()
 
 CONTAINER_COMMAND = "docker compose pull && docker compose up -d"
+_FETCH_URL = f"{BIRDYGO_REPO_URL}.git"
 
 _STALL_SECONDS = 300  # a big release is slow, not stuck: every progress line resets it
 _PROGRESS = re.compile(r"^(?:remote: )?([A-Za-z][A-Za-z ]+):\s+(\d+)%")
+_TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+_TOKEN = re.compile(r"[a-zA-Z0-9_]+")
 
 Progress = Callable[[str, int | None], None]
 
 
+@dataclass(frozen=True)
+class ReleaseCheck:
+    tag: str | None = None
+    error: str | None = None
+
+
+_result = ReleaseCheck()
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_release_opener = urllib.request.build_opener(_NoRedirect())
+
+
+def _token_file() -> Path:
+    return Path.home() / ".config" / "birdygo-atlas" / "update-token"
+
+
+def _token() -> str:
+    path = _token_file()
+    try:
+        info = path.stat()
+        if not stat.S_ISREG(info.st_mode) or (
+            sys.platform != "win32" and (info.st_uid != os.getuid() or info.st_mode & 0o077)
+        ):
+            raise RuntimeError(
+                "Le fichier du jeton doit appartenir au compte du cadre (chmod 600)."
+            )
+        token = path.read_text(encoding="ascii").strip()
+    except FileNotFoundError:
+        raise RuntimeError("Accès au dépôt privé non configuré sur cet appareil.") from None
+    except (OSError, UnicodeError):
+        raise RuntimeError("Impossible de lire le fichier du jeton de mise à jour.") from None
+    if not _TOKEN.fullmatch(token):
+        raise RuntimeError("Le fichier doit contenir un jeton GitHub valide.")
+    return token
+
+
 def _version(tag: str) -> tuple[int, ...]:
-    return tuple(int(part) for part in tag.lstrip("v").split(".")[:3])
+    release = _TAG.fullmatch(tag) if len(tag) <= 255 else None
+    return tuple(map(int, release.groups())) if release else ()
 
 
 def _uv() -> str:
@@ -48,28 +97,47 @@ def _uv() -> str:
     return shutil.which("uv") or str(Path.home() / ".local" / "bin" / "uv")
 
 
-def _fetch_latest() -> tuple[str | None, bool]:
-    """(tag of a newer release or None, whether the check itself succeeded)."""
+def _fetch_latest() -> ReleaseCheck:
+    try:
+        token = _token()
+    except RuntimeError as error:
+        return ReleaseCheck(error=str(error))
     request = urllib.request.Request(
-        RELEASES_API, headers={"Accept": "application/vnd.github+json"}
+        RELEASES_API,
+        headers={"Accept": "application/vnd.github+json", "Authorization": f"Bearer {token}"},
     )
     try:
-        with urllib.request.urlopen(request, timeout=5) as response:
-            tag = json.load(response).get("tag_name")
-        return (tag if tag and _version(tag) > _version(__version__) else None), True
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
-        log.warning("Update check failed: %s", exc)
-        return None, False
+        with _release_opener.open(request, timeout=5) as response:
+            release = json.load(response)
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return ReleaseCheck(error="Dépôt privé ou version publiée introuvable sur GitHub.")
+        if error.code in (401, 403):
+            return ReleaseCheck(error="Accès refusé par GitHub. Vérifiez le jeton du dépôt privé.")
+        return ReleaseCheck(error=f"Vérification indisponible sur GitHub (HTTP {error.code}).")
+    except (OSError, ValueError):
+        return ReleaseCheck(error="Impossible de vérifier les mises à jour auprès de GitHub.")
+    if not isinstance(release, dict):
+        return ReleaseCheck(error="Version publiée non reconnue sur GitHub.")
+    tag = release.get("tag_name")
+    if not isinstance(tag, str) or not (version := _version(tag)):
+        return ReleaseCheck(error="Version publiée non reconnue sur GitHub.")
+    if release.get("draft") or release.get("prerelease"):
+        return ReleaseCheck(error="Aucune version stable publiée sur GitHub.")
+    installed = _version(f"v{__version__}")
+    return ReleaseCheck(tag=tag if installed and version > installed else None)
 
 
-def available(force: bool = False) -> str | None:
-    """Tag of a newer release, or None. Cached; a failed check is retried sooner."""
+def check(force: bool = False) -> ReleaseCheck:
+    """Check the private release source. Failed checks are cached for less time."""
     global _next_check, _result
-    now = time.monotonic()
-    if force or now >= _next_check:
-        _result, ok = _fetch_latest()
-        _next_check = now + (_OK_TTL if ok else _FAIL_TTL)
-    return _result
+    if not (can_reboot() or in_container()):
+        return ReleaseCheck()
+    with _check_lock:
+        if force or time.monotonic() >= _next_check:
+            _result = _fetch_latest()
+            _next_check = time.monotonic() + (_FAIL_TTL if _result.error else _OK_TTL)
+        return _result
 
 
 def in_container() -> bool:
@@ -113,41 +181,73 @@ def reboot() -> None:
 def apply(tag: str, progress: Progress | None = None) -> None:
     """Move the checkout onto `tag`. Raises on failure; the caller exits on success."""
     if in_container():
-        # Handing the frame the docker socket is the only way round this, for a button.
-        raise RuntimeError(f"Running in a container: update with `{update_command()}`")
+        raise RuntimeError(f"Mettez à jour le conteneur depuis son hôte avec `{update_command()}`.")
+    if not can_reboot():
+        raise RuntimeError("L’installation est réservée au service du Raspberry Pi.")
+    installed = _version(f"v{__version__}")
+    if not installed or _version(tag) <= installed:
+        raise RuntimeError("Cette version ne peut pas être installée.")
+    if check().tag != tag:
+        raise RuntimeError("Vérifiez les mises à jour avant d’installer cette version.")
+    token = _token()
     previous = _head()
+    ref = f"refs/tags/{tag}"
     # One tag, shallow: a full fetch would pull every past version of the artwork.
-    _run(
-        ["git", "fetch", "--progress", "--depth", "1", REPO_HTTPS_URL, "tag", tag, "--force"],
-        "Téléchargement",
-        progress,
-    )
+    try:
+        _run(
+            ["git", "fetch", "--progress", "--depth", "1", _FETCH_URL, f"{ref}:{ref}"],
+            "Téléchargement",
+            progress,
+            env=_fetch_environment(token),
+        )
+    except (OSError, RuntimeError):
+        raise RuntimeError("Impossible de télécharger la version depuis le dépôt privé.") from None
+    _ensure_clean_checkout()
     # A checkout cut short by power loss or the stall guard leaves this behind, and git
     # refuses every checkout after it. Nothing else runs git here, so it is stale.
     lock = REPO_ROOT / ".git" / "index.lock"
     if lock.is_file():
         lock.unlink()
-    # --force: `uv sync` rewrites uv.lock in place, and a plain checkout refuses to
-    # run against that. Only tracked files are discarded; data/ and config are ignored.
-    _run(["git", "checkout", "--progress", "--force", "--detach", tag], "Extraction", progress)
+    # Older installs can have a rewritten uv.lock. Only tracked files are discarded.
+    syncing = False
     try:
-        try:
-            _run([_uv(), "sync", "--extra", "panel"], "Installation des dépendances", progress)
-        except RuntimeError:
-            # Same fallback as run.sh: no panel driver still leaves a working kiosk.
-            _run([_uv(), "sync"], "Installation des dépendances", progress)
+        _run(["git", "checkout", "--progress", "--force", "--detach", ref], "Extraction", progress)
+        syncing = True
+        _sync(progress)
     except Exception:
         # The next restart would run the new code on the old dependencies, and keep failing.
         # Not only RuntimeError: a missing uv is the FileNotFoundError Popen raises.
+        if not syncing:
+            lock.unlink(missing_ok=True)
         _run(
             ["git", "checkout", "--progress", "--force", "--detach", previous],
             "Retour arrière",
             progress,
         )
+        if syncing:
+            try:
+                _sync(progress)
+            except (OSError, RuntimeError) as exc:
+                log.warning("Previous dependencies could not be restored: %s", exc)
         raise
     # After the install has held, so a failed update leaves the tags as they were.
-    _drop_stale_tags(tag, progress)
+    try:
+        _drop_stale_tags(tag, progress)
+    except (RuntimeError, OSError) as exc:
+        log.warning("Old release tags could not be removed: %s", exc)
     _converge_detector(progress)
+
+
+def _sync(progress: Progress | None = None) -> None:
+    try:
+        _run(
+            [_uv(), "sync", "--locked", "--extra", "panel"],
+            "Installation des dépendances",
+            progress,
+        )
+    except RuntimeError:
+        # Same fallback as run.sh: no panel driver still leaves a working kiosk.
+        _run([_uv(), "sync", "--locked"], "Installation des dépendances", progress)
 
 
 def _head() -> str:
@@ -159,6 +259,28 @@ def _head() -> str:
         env=_env(),
         check=True,
     ).stdout.strip()
+
+
+def _ensure_clean_checkout() -> None:
+    # Older installs rewrote uv.lock on every sync. Leave all other local edits alone.
+    changed = subprocess.run(
+        [
+            "git",
+            "status",
+            "--porcelain",
+            "--untracked-files=normal",
+            "--",
+            ".",
+            ":(exclude)uv.lock",
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        env=_env(),
+        check=True,
+    ).stdout
+    if changed:
+        raise RuntimeError("Le dossier d’installation contient des modifications locales.")
 
 
 def _converge_detector(progress: Progress | None = None) -> None:
@@ -220,11 +342,17 @@ def _drop_stale_tags(keep: str, progress: Progress | None = None) -> None:
         env=_env(),
         check=False,
     ).stdout.split()
-    if stale := [t for t in listed if t != keep]:
+    if stale := [t for t in listed if t != keep and _version(t)]:
         _run(["git", "tag", "--delete", *stale], "Nettoyage", progress)
 
 
-def _run(cmd: list[str], phase: str, progress: Progress | None = None) -> None:
+def _run(
+    cmd: list[str],
+    phase: str,
+    progress: Progress | None = None,
+    *,
+    env: dict[str, str] | None = None,
+) -> None:
     if progress:
         progress(phase, None)
     proc = subprocess.Popen(
@@ -233,7 +361,7 @@ def _run(cmd: list[str], phase: str, progress: Progress | None = None) -> None:
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE,
         text=True,
-        env=_env(),
+        env=_env() if env is None else env,
     )
     stderr = proc.stderr
     assert stderr is not None  # stderr=PIPE
@@ -251,7 +379,7 @@ def _run(cmd: list[str], phase: str, progress: Progress | None = None) -> None:
             if progress:
                 match = _PROGRESS.match(line)
                 if match:
-                    progress(match.group(1), int(match.group(2)))
+                    progress(phase, int(match.group(2)))
                 else:
                     progress(phase, None)
 
@@ -278,3 +406,27 @@ def _env() -> dict[str, str]:
         "UV_HTTP_TIMEOUT": str(_STALL_SECONDS),  # uv's own default is 30s per request
         "GIT_TERMINAL_PROMPT": "0",
     }
+
+
+def _fetch_environment(token: str) -> dict[str, str]:
+    # The empty first header discards any inherited extra headers for this URL.
+    auth = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+    scope = f"http.{_FETCH_URL}"
+    config = (
+        (f"{scope}.extraHeader", ""),
+        (f"{scope}.extraHeader", f"Authorization: Basic {auth}"),
+        (f"{scope}.sslVerify", "true"),
+        (f"{scope}.followRedirects", "false"),
+        ("credential.helper", ""),
+    )
+    env = {
+        key: value
+        for key, value in _env().items()
+        if not key.startswith(("GIT_TRACE", "GIT_CONFIG_"))
+        and key not in {"GIT_CURL_VERBOSE", "GIT_SSL_NO_VERIFY"}
+    }
+    env.update(GIT_CONFIG_COUNT=str(len(config)), GIT_ASKPASS="", SSH_ASKPASS="")
+    for index, (key, value) in enumerate(config):
+        env[f"GIT_CONFIG_KEY_{index}"] = key
+        env[f"GIT_CONFIG_VALUE_{index}"] = value
+    return env

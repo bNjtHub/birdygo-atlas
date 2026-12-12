@@ -35,6 +35,7 @@ from .names import PERCH_REGIONS
 from .render.collage import DEFAULT_MARGIN, DEFAULT_RANKING, NO_LIMIT, RANKINGS
 from .render.fonts import DEFAULT_FONT, DEFAULT_LABEL_SIZE, FONTS, LABEL_SIZES
 from .render.packing import DEFAULT_LAYOUT, LAYOUTS
+from .render.seasonal import DECOR_OPTIONS
 from .source import (
     BIRDNET_GO,
     BIRDWEATHER,
@@ -151,6 +152,7 @@ class Settings:
     perch_regions: str = ""
     # How the collage packs its birds; a plate has one bird and ignores it.
     layout: str = DEFAULT_LAYOUT
+    seasonal_decor: str = "off"
     # The collage with the latest bird drawn large in the middle (#185).
     spotlight: bool = False
     auto_update: bool = False
@@ -410,6 +412,9 @@ def _coerce(raw: dict, base: Settings | None = None) -> Settings:
         style=_style(raw, d.style),
         perch_regions=_perch_regions(raw.get("perch_regions"), d.perch_regions),
         layout=_one_of(str(raw.get("layout", d.layout)), LAYOUTS, d.layout),
+        seasonal_decor=_one_of(
+            str(raw.get("seasonal_decor", d.seasonal_decor)), DECOR_OPTIONS, d.seasonal_decor
+        ),
         spotlight=_as_bool(raw.get("spotlight"), d.spotlight),
         auto_update=_as_bool(raw.get("auto_update"), d.auto_update),
         show_names=_as_bool(raw.get("show_names"), d.show_names),

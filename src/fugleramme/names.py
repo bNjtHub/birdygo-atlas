@@ -57,8 +57,7 @@ PERCH_REGIONS: dict[str, str] = {
 }
 
 # What a bird's plate has drawn under it, as its manifest "pose" names it (#437):
-# the lowest thing on the plate, and what to look for. Recorded for every shipped
-# bird and read by nothing in the frame yet.
+# the lowest thing on the plate, and what to look for. Recorded for every shipped bird.
 POSES: dict[str, str] = {
     "branch": "twig, reed, trunk, stump, post",
     "ground": "turf, shore, mud, rock, shallows",
@@ -323,3 +322,9 @@ def origin_of(path: Path) -> str:
 def region_of(path: Path) -> str:
     """The region a perch is native to, or "" when it names none."""
     return record_of(path).get("region", "")
+
+
+def pose_of(path: Path) -> str | None:
+    """What the plate is supported by, if the manifest names a known pose."""
+    pose = record_of(path).get("pose", "")
+    return pose if pose in POSES else None

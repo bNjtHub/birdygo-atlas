@@ -27,6 +27,10 @@
   <h2>Disposition {{ hint(layout_hint) }}</h2>
   {{ radios("layout", layouts, settings.layout) }}
   {% call checkbox("spotlight", settings.spotlight, declared=true) %}Mode vedette {{ hint("Met en avant au centre le dernier oiseau entendu.") }}{% endcall %}
+  <label>
+    <span>Décor saisonnier {{ hint("Suit le calendrier local de l'hémisphère choisi, avec un motif de passage au printemps et en automne.") }}</span>
+    <select name="seasonal_decor"{{ flags(disabled=not windowed) }}>{{ options(decor_options, settings.seasonal_decor) }}</select>
+  </label>
 </div>
 
 <div class="card" id="names">

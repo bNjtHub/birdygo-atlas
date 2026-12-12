@@ -4,10 +4,12 @@ so switching layouts is not answered from the cache."""
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import sys
 from collections import Counter
+from dataclasses import replace
 from pathlib import Path
 from typing import NamedTuple
 from unittest.mock import patch
@@ -204,6 +206,47 @@ def test_the_layout_is_part_of_the_collage_cache_key(crowded):
         for layout in ("spiral", "voids")
     ]
     assert not np.array_equal(*pages)  # the cache would have served the first twice
+
+
+def test_natural_layout_prefers_heights_without_clipping_or_overlapping():
+    poses = ("flight", "branch", "ground", "water")
+    mask = np.ones((35, 40), dtype=bool)
+    sprites = [_Sprite(i, 40, mask, pose=pose) for i, pose in enumerate(poses)]
+    width, height = 240, 260
+    natural = LAYOUTS["natural"].pack(sprites, width, height)
+    assert natural is not None
+    assert [y for _, _, y in natural] == sorted(y for _, _, y in natural)
+    occupied = np.zeros((height, width), dtype=bool)
+    for _, x, y in natural:
+        assert 0 <= x <= width - 40 and 0 <= y <= height - 35
+        at = occupied[y : y + 35, x : x + 40]
+        assert not at.any()
+        at |= mask
+    untagged = [replace(sprite, pose=None) for sprite in sprites]
+    assert LAYOUTS["natural"].pack(untagged, width, height) == LAYOUTS["voids"].pack(
+        untagged, width, height
+    )
+
+
+@pytest.mark.parametrize("name_key", [False, True])
+def test_natural_collage_reads_the_current_plate_pose(tmp_path, name_key):
+    birds = tmp_path / "birds"
+    birds.mkdir()
+    art = birds / "turdus-merula.png"
+    Image.new("RGBA", (90, 50), (100, 25, 30, 255)).save(art)
+    manifest = tmp_path / "manifest.json"
+
+    def centre(pose: str) -> float:
+        manifest.write_text(json.dumps({f"birds/{art.name}": {"pose": pose}}))
+        page = np.asarray(
+            render_collage(
+                [("Turdus merula", art)], (480, 360), layout="natural", name_key=name_key
+            )
+        )
+        red = (page[:, :, 0] > 80) & (page[:, :, 1] < 60)
+        return red.nonzero()[0].mean()
+
+    assert centre("flight") < centre("water")
 
 
 @pytest.mark.parametrize("layout", sorted(LAYOUTS))

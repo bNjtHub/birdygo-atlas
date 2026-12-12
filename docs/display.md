@@ -72,11 +72,16 @@ How the birds are arranged on the page. Default is **Spiral**.
 | --- | --- |
 | Spiral | Big birds in the middle, small ones around them |
 | Voids | Birds spread out to fill the whole sheet, corners included |
+| Natural | Flying birds tend toward the top, perched birds toward the middle, and ground and water birds toward the bottom |
 
 **Spotlight mode** places the latest heard bird in the middle, with the rest
 packed around it. Default is **off**.
 
 ![A large Common Kingfisher in the middle of the collage](assets/spotlight.jpg)
+
+**Seasonal decor** adds botanical details that follow the seasons in the hemisphere you choose.
+A dotted trail evokes migration in spring and autumn. The frame uses its local calendar and
+continues to show the birds it hears. Default is **off**.
 
 ### Labels
 

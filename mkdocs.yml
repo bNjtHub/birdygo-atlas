@@ -57,3 +57,7 @@ nav:
   - Birds:
     - Species coverage: species.md
     - Adding artwork: adding-artwork.md
+  - BirdyGo Atlas:
+    - Galerie: birdygo-gallery.md
+    - Composition: birdygo-render.md
+    - Mises à jour: birdygo-updates.md

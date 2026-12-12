@@ -23,8 +23,10 @@ Press **Reboot** on the admin page's System tab to restart the Pi. (Disabled for
 
 ## Updates
 
-The frame checks GitHub hourly for new releases and shows it on the admin
-page's System tab. Press **Install** to update, or toggle on *Install new releases automatically* so that the frame updates itself.
+The frame checks the private BirdyGo Atlas repository hourly for stable releases
+and shows them on the admin page's System tab. Set up [access to the private
+repository](birdygo-updates.md), then press **Installer** to update or enable
+automatic updates.
 
 Installing takes a minute or two, and the page shows how far it has got. The
 frame restarts itself and comes back on the new
@@ -35,19 +37,6 @@ Some updates also bring a new version of BirdNET-Go, which is a few hundred mega
 
 The frame has to be online to check for or install updates, whichever way you do
 it. The System tab tells you whether it is.
-
-### Over SSH
-
-To update by hand, using the version shown in the admin page:
-
-```bash
-ssh <user>@<host>.local
-cd ~/fugleramme
-git fetch --tags
-git checkout <version>
-uv sync
-sudo systemctl restart fugleramme-frame
-```
 
 ## Re-running the install
 

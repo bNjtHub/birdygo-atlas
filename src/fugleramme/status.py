@@ -60,6 +60,7 @@ class Status:
     push_error: str | None = None
     # Update state: the admin view writes `requested`, the loop does the work.
     update_available: str | None = None
+    update_check_error: str | None = None
     update_requested: str | None = None
     updating: bool = False
     update_error: str | None = None

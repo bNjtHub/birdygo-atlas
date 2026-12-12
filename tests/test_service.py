@@ -8,6 +8,7 @@ import logging
 import re
 import signal
 from dataclasses import replace
+from datetime import date
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -15,7 +16,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from fugleramme import api, modes, service
+from fugleramme import api, fake, gallery, modes, service
 from fugleramme.config import Config
 from fugleramme.settings import Settings, SettingsStore
 from fugleramme.status import MatTest, Status
@@ -72,7 +73,7 @@ def test_the_loop_holds_its_last_page_when_the_detector_goes_away(
             raise _Stop
 
     with (
-        patch.object(service.updates, "available", return_value=None),
+        patch.object(service.updates, "check", return_value=service.updates.ReleaseCheck()),
         patch.object(service.modes, "render", side_effect=modes.render) as render,
         patch.object(service.time, "sleep", sleep),
         pytest.raises(_Stop),
@@ -130,7 +131,7 @@ def test_a_render_error_holds_the_page_instead_of_ending_the_service(
             SettingsStore(config.config_path, Settings(detector_url=url)).update(rotation=90)
 
     with (
-        patch.object(service.updates, "available", return_value=None),
+        patch.object(service.updates, "check", return_value=service.updates.ReleaseCheck()),
         patch.object(service.modes, "render", render),
         patch.object(service.time, "sleep", sleep),
         pytest.raises(_Stop),
@@ -212,7 +213,7 @@ def test_the_loop_names_the_species_it_has_no_artwork_for(
             raise _Stop
 
     with (
-        patch.object(service.updates, "available", return_value=None),
+        patch.object(service.updates, "check", return_value=service.updates.ReleaseCheck()),
         patch.object(service.time, "sleep", sleep),
         pytest.raises(_Stop),
     ):
@@ -255,7 +256,7 @@ def test_the_refresh_floor_paces_the_birds_but_never_a_saved_setting(
             raise _Stop
 
     with (
-        patch.object(service.updates, "available", return_value=None),
+        patch.object(service.updates, "check", return_value=service.updates.ReleaseCheck()),
         patch.object(service.modes, "render", side_effect=modes.render) as render,
         patch.object(service.time, "sleep", sleep),
         pytest.raises(_Stop),
@@ -296,7 +297,7 @@ def test_signing_in_does_not_let_the_birds_past_the_refresh_floor(
             raise _Stop
 
     with (
-        patch.object(service.updates, "available", return_value=None),
+        patch.object(service.updates, "check", return_value=service.updates.ReleaseCheck()),
         patch.object(service.modes, "render", side_effect=modes.render) as render,
         patch.object(service.time, "sleep", sleep),
         pytest.raises(_Stop),
@@ -310,6 +311,46 @@ def test_no_floor_is_the_shipped_default(tmp_path):
     """A frame that updates into this keeps the behaviour it had."""
     assert SettingsStore(tmp_path / "s.json").get().refresh_minutes == 0
     assert service._due(0, service.time.monotonic())
+
+
+def test_gallery_captures_the_kiosk_page_without_requiring_a_browser(
+    tmp_path, images, detector, monkeypatch
+):
+    rows = fake.generate(3, seed=0, heard=["Pica pica"])
+    url, _httpd = detector(rows=rows)
+    monkeypatch.setenv("FUGLERAMME_GALLERY", "1")
+    now = [0.0]
+    clock = SimpleNamespace(monotonic=lambda: now[0])
+    monkeypatch.setattr(api, "time", clock)
+    monkeypatch.setattr(gallery, "time", clock)
+    config = Config(images, url, tmp_path / "frame.png", "127.0.0.1", 0, tmp_path / "s.json")
+    config.config_path.write_text('{"web_resolution": "720p"}')
+    captured = tmp_path / "gallery" / f"{date.today()}.png"
+    status = Status()
+
+    def sleep(_seconds):
+        now[0] += 65
+        if now[0] == 65:
+            assert not captured.exists()  # only artwork-free species so far
+            rows[:] = fake.generate(4, seed=0, heard=["Turdus merula"])
+            status.mat_test = MatTest(4, (4, 4, 4, 4), service.time.monotonic() + 60)
+        elif now[0] == 130:
+            assert not captured.exists()
+            status.mat_test = None
+        else:
+            raise _Stop
+
+    with (
+        patch.object(service.updates, "check", return_value=service.updates.ReleaseCheck()),
+        patch.object(service, "Status", return_value=status),
+        patch.object(service, "serve"),
+        patch.object(service.time, "sleep", sleep),
+        pytest.raises(_Stop),
+    ):
+        service.run(config)
+
+    with Image.open(captured) as image:
+        assert image.mode == "RGB" and image.size == (960, 720)
 
 
 @pytest.mark.parametrize(
@@ -362,7 +403,7 @@ def test_with_the_e6_page_on_the_loop_hands_over_a_page_at_the_external_panel_s_
     )
 
     with (
-        patch.object(service.updates, "available", return_value=None),
+        patch.object(service.updates, "check", return_value=service.updates.ReleaseCheck()),
         patch.object(service, "init_panel", return_value=panel),
         patch.object(service.buttons, "watch"),
         patch.object(service, "Status", status),
@@ -436,7 +477,7 @@ def test_signal_runs_the_shutdown_handler(tmp_path, images, detector, signal_cod
         signal.raise_signal(signal_code)
 
     with (
-        patch.object(service.updates, "available", return_value=None),
+        patch.object(service.updates, "check", return_value=service.updates.ReleaseCheck()),
         patch.object(service.time, "sleep", sleep),
         patch.object(service, "serve", return_value=mock_server),
         pytest.raises(SystemExit, match="0"),
@@ -484,7 +525,7 @@ def test_a_margin_test_paints_the_glass_and_goes_past_the_floor_both_ways(
             raise _Stop
 
     with (
-        patch.object(service.updates, "available", return_value=None),
+        patch.object(service.updates, "check", return_value=service.updates.ReleaseCheck()),
         patch.object(service, "init_panel", return_value=panel),
         patch.object(service.buttons, "watch"),
         patch.object(service, "Status", return_value=status),

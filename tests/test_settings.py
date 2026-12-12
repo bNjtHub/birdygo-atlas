@@ -229,6 +229,13 @@ def test_unknown_layout_falls_back_to_the_default(tmp_path):
     assert SettingsStore(path).get().layout == DEFAULT_LAYOUT
 
 
+@pytest.mark.parametrize("stored", [{}, {"seasonal_decor": "unknown"}])
+def test_old_or_invalid_decor_settings_leave_the_paper_plain(tmp_path, stored):
+    path = tmp_path / "settings.json"
+    path.write_text(json.dumps(stored))
+    assert SettingsStore(path).get().seasonal_decor == "off"
+
+
 def test_language_codes_are_kept_by_shape_not_by_availability(tmp_path):
     path = tmp_path / "s.json"
     # Any locale-code shape is kept: which ones BirdNET-Go serves is a render-time

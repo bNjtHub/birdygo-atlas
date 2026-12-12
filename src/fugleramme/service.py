@@ -21,8 +21,10 @@ import sys
 import threading
 import time
 from dataclasses import replace
+from datetime import date
+from functools import partial
 
-from . import __version__, buttons, languages, modes, taxa, updates, wifi
+from . import __version__, buttons, gallery, languages, modes, taxa, updates, wifi
 from .api import Configured
 from .config import Config
 from .languages import namer
@@ -85,9 +87,10 @@ def _paced(settings: Settings) -> Settings:
 
 def _update(status: Status, auto: bool) -> bool:
     """Refresh the release check and install if asked. True once the tag is checked out."""
-    status.update_available = updates.available()
-    if updates.in_container():
-        return False  # the release check is still worth having; the install is the host's
+    checked = updates.check()
+    status.update_available, status.update_check_error = checked.tag, checked.error
+    if not updates.can_reboot():
+        return False
     if auto and status.update_available and not status.update_error:
         status.update_requested = status.update_available
     if not status.update_requested:
@@ -178,6 +181,13 @@ def _log_artless(ctx: modes.Context, last: list[str] | None) -> list[str]:
     return artless
 
 
+def _gallery_page(
+    ctx: modes.Context, settings: Settings, attached: tuple[int, int] | None
+) -> bytes | None:
+    kiosk = modes.kiosk_context(ctx.source, ctx.images_dir, settings, ctx.namer, attached)
+    return modes.png_bytes(kiosk) if modes.has_birds(kiosk) else None
+
+
 def run(config: Config) -> None:
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
     # Ours only: PIL's debug level is a line per PNG chunk, fontTools' info a line per subset step.
@@ -193,6 +203,7 @@ def run(config: Config) -> None:
     # Per-bird picks, unread since the pick went by day (#302). Remove after 2027-01-21.
     (config.config_path.parent / "artwork.json").unlink(missing_ok=True)
     status = Status()
+    archive = gallery.from_env(config.config_path.parent)
 
     setup = _wifi_setup(config.port, store, status)
     server = serve(
@@ -204,6 +215,7 @@ def run(config: Config) -> None:
         panel,
         status,
         setup,
+        archive,
     )
 
     def _shutdown(signum: int, frame: object) -> None:
@@ -236,7 +248,8 @@ def run(config: Config) -> None:
         settings = store.get()
         if _update(status, settings.auto_update):
             return  # new code is checked out; systemd restarts us into it
-        size = settings.oriented(resolution_of(panel, settings.external_panel_size))
+        glass = resolution_of(panel, settings.external_panel_size)
+        size = settings.oriented(glass)
         hotspot = status.wifi
         if panel is not None and hotspot is not None and hotspot.up:
             # The setup screen stands in for the birds while the hotspot is up, and they come
@@ -248,6 +261,8 @@ def run(config: Config) -> None:
                 last_key, last_render = key, None
             if pending is not None and _push(panel, pending, status):
                 pending = None
+            if archive is not None:
+                archive.capture(date.today())
             time.sleep(_POLL_SECONDS)
             continue
         # The external panel's own page, rendered apart only when this frame's Inky
@@ -323,4 +338,11 @@ def run(config: Config) -> None:
                 render_error = cause
         if panel is not None and pending is not None and _push(panel, pending, status):
             pending = None
+        if archive is not None:
+            shown = status.wifi
+            if unreachable or render_error or (shown and shown.up) or status.testing() is not None:
+                archive.capture(date.today())
+            else:
+                attached = glass if panel is not None or settings.external_panel else None
+                archive.capture(date.today(), partial(_gallery_page, ctx, settings, attached))
         time.sleep(_POLL_SECONDS)

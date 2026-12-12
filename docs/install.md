@@ -28,17 +28,17 @@ ssh <user>@<host>.local
 
 ## 3. Install the frame
 
-One command:
+Set up the [private repository token](birdygo-updates.md) on the Pi. Download `install.sh` from the BirdyGo Atlas repository while signed in to GitHub and copy it to the Pi. Run it from your SSH session:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/arnegiacomo/fugleramme/main/install.sh | bash
+bash install.sh
 ```
 
 It asks before installing anything and helps you set up the required dependencies. If no USB mic is detected, it asks whether to
 continue without one. If lazy: pass `-y` to accept every prompt (installs, ports, run BirdNET-Go locally, mic-check and so on). A port that is already in use is skipped to the next free one:
 
 ```bash
-... | bash -s -- -y
+bash install.sh -y
 ```
 
 This clones the repo, installs missing deps, and enables the frame as a systemd
@@ -50,7 +50,7 @@ back on its own.
 
 The installer asks **Do you have BirdNET-Go installed?**
 
-1. **No** - the default. Fugleramme brings up BirdNET-Go in Docker alongside the
+1. **No** - the default. BirdyGo Atlas brings up BirdNET-Go in Docker alongside the
    frame. Pick this if you're starting fresh.
 2. **Yes, on this machine** - give its address. The default offered is
    `http://127.0.0.1:8080`, which is where BirdNET-Go puts itself if you follow [the official installation guide](https://github.com/tphakala/birdnet-go#quick-install).
@@ -109,7 +109,7 @@ Congrats, you've now successfully set up your frame; happy birding! 🦤 🎶
 
 If something doesn't come up on the screen, see [Troubleshooting](troubleshooting.md).
 
-If Fugleramme installed BirdNET-Go for you, next up is [setting up
+If BirdyGo Atlas installed BirdNET-Go for you, next up is [setting up
 BirdNET-Go](birdnetgo-config.md), so that you can get your audio source
 connected. If you pointed the frame at a BirdNET-Go you already run, you're
 good-to-go!

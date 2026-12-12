@@ -60,12 +60,14 @@ DEFAULT_DETECTOR_URL = f"http://127.0.0.1:{BIRDNET_PORT}"
 # Published docs site (mkdocs.yml site_url).
 DOCS_URL = "https://arnegiacomo.dev/fugleramme/"
 
-# Self-update source. HTTPS, not the ssh origin: a service fetch has no agent.
-REPO_HTTPS_URL = "https://github.com/arnegiacomo/fugleramme.git"
-RELEASES_API = "https://api.github.com/repos/arnegiacomo/fugleramme/releases/latest"
+# Both update requests are pinned to the private BirdyGo Atlas repository.
+GITHUB_REPOSITORY = "bNjtHub/birdygo-atlas"
+BIRDYGO_REPO_URL = f"https://github.com/{GITHUB_REPOSITORY}"
+RELEASES_API = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/releases/latest"
 
-# Where the admin sends a list of birds without art.
-NEW_ISSUE_URL = "https://github.com/bNjtHub/birdygo-atlas/issues/new"
+# Artwork attribution links point to the public upstream copy.
+REPO_HTTPS_URL = "https://github.com/arnegiacomo/fugleramme.git"
+NEW_ISSUE_URL = f"https://github.com/{GITHUB_REPOSITORY}/issues/new"
 
 # Repo root: src/fugleramme/config.py -> repo root is three parents up.
 REPO_ROOT = Path(__file__).resolve().parents[2]

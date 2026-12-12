@@ -36,7 +36,7 @@ from typing import NamedTuple
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from ..names import canonical, drawable_keys, image_for, normalize
+from ..names import canonical, drawable_keys, image_for, normalize, pose_of
 from ..source import Source
 from . import fonts, packing
 from .page import (
@@ -59,6 +59,7 @@ from .page import (
     trim,
 )
 from .paper import PAD, process_sprite
+from .seasonal import Season, decorate
 from .sizes import SIZE_EXPONENT, bird_centre, mass_of, span_ratio
 
 log = logging.getLogger(__name__)
@@ -184,21 +185,27 @@ class _Sprite:
     art_at: tuple[int, int] = (0, 0)
     label_at: tuple[int, int] | None = None
     label_w: int = 0  # the reserved box; the redrawn name is centred in it
+    pose: str | None = None
 
 
-def _center(placed, width: int, height: int):
-    """Shift the packed cluster so its bounding box is centred on the canvas."""
+def _center(placed, width: int, height: int, *, vertical: bool = True):
+    """Shift the packed cluster so its bounding box is centred along the chosen axes."""
     xs0 = min(x for _, x, _ in placed)
     ys0 = min(y for _, _, y in placed)
     xs1 = max(x + s.mask.shape[1] for s, x, _ in placed)
     ys1 = max(y + s.mask.shape[0] for s, _, y in placed)
     dx = (width - (xs1 - xs0)) // 2 - xs0
-    dy = (height - (ys1 - ys0)) // 2 - ys0
+    dy = (height - (ys1 - ys0)) // 2 - ys0 if vertical else 0
     return [(sprite, x + dx, y + dy) for sprite, x, y in placed]
 
 
 def _with_label(
-    index: int, dim: int, art_mask: np.ndarray, label: Image.Image, gap: int
+    index: int,
+    dim: int,
+    art_mask: np.ndarray,
+    label: Image.Image,
+    gap: int,
+    pose: str | None = None,
 ) -> _Sprite:
     """Join a bird and its name into one packable footprint.
 
@@ -226,7 +233,7 @@ def _with_label(
     mask = np.zeros((height, width), dtype=bool)
     mask[:ah, ax : ax + aw] = art_mask
     mask[top : top + lh, lx : lx + lw] = True
-    return _Sprite(index, dim, mask, (ax, 0), (lx, top), lw)
+    return _Sprite(index, dim, mask, (ax, 0), (lx, top), lw, pose)
 
 
 def _flip(name: str) -> bool:
@@ -258,6 +265,7 @@ def _layout(
     layout: str,
     mask_of: _Mask = text_room,
     pin: _Pin | None = None,
+    poses: tuple[str | None, ...] = (),
 ):
     """Shrink the set until every bird, name included, fits, then bisect back
     toward the size that failed, for as many steps as the layout affords.
@@ -266,6 +274,8 @@ def _layout(
     converge at all. A `pin` comes first in `order`."""
     chosen = packing.layout_of(layout)
     art, centre_at = _held(pin, alphas[pin.entry], flips[pin.entry]) if pin else (None, (0, 0))
+    # Recentering vertically would slide a lone swimming bird off its waterline.
+    vertical = not any(poses)
 
     @cache  # one font per size. Only the size is packed; the draw pass re-rasterizes
     def font_at(px: int) -> ImageFont.FreeTypeFont:
@@ -301,9 +311,10 @@ def _layout(
                 return held(px)
             dim = max(24, int(base * shrink * weights[i]))
             mask = _footprint(_scaled(alphas[i], dim, flips[i]))
+            pose = poses[i] if poses else None
             if not font_key:
-                return _Sprite(i, dim, mask)
-            return _with_label(i, dim, mask, label_of(px, i), round(px * 0.35))
+                return _Sprite(i, dim, mask, pose=pose)
+            return _with_label(i, dim, mask, label_of(px, i), round(px * 0.35), pose)
 
         # Made as the packer takes them: a pack that fails never asks for the rest.
         sprites: Iterable[_Sprite] = (sprite(i) for i in order)
@@ -316,7 +327,7 @@ def _layout(
         placed = chosen.pack(sprites, width, height, anchor)
         if placed is None:
             return None
-        return (placed if pin else _center(placed, width, height)), px
+        return (placed if pin else _center(placed, width, height, vertical=vertical)), px
 
     fit = None
     failed = None  # the smallest size that did not fit, if any did
@@ -374,6 +385,7 @@ def _placements(
     margin: Edges,
     mask_of: _Mask,
     spotlight: str | None = None,
+    poses: tuple[str | None, ...] = (),
 ) -> tuple[tuple[_Placed, ...], int]:
     """Pack the page, or return the cached packing. A kiosk locked to the panel
     packs identically to it - only `scale` and the paper differ - so whichever
@@ -420,10 +432,10 @@ def _placements(
             order = [index, *order]
         args = (names, alphas, order, weights, flips, base, *box)
 
-        placed, used_px = _layout(*args, font_key, name_px, label_text, layout, mask_of, pin)
+        placed, used_px = _layout(*args, font_key, name_px, label_text, layout, mask_of, pin, poses)
         if placed is None and font_key:  # birds beat blank paper
             log.warning("No layout fits %d species with names at %dx%d", len(names), *box)
-            placed, used_px = _layout(*args, None, name_px, label_text, layout, mask_of, pin)
+            placed, used_px = _layout(*args, None, name_px, label_text, layout, mask_of, pin, poses)
 
         result = (
             tuple(
@@ -461,6 +473,9 @@ def render_collage(
     spotlight: str | None = None,
     glass: int | None = None,
     name_key_first: bool = False,
+    *,
+    season: Season | None = None,
+    day: int | None = None,
 ) -> Image.Image:
     """Composite the given (name, image) entries into a tightly packed collage.
 
@@ -474,12 +489,16 @@ def render_collage(
     spotlight: the entry drawn large in the middle, the rest packed round it.
     glass: the short side of the screen the page is for, if not this output's.
     name_key_first: the key left of the birds or above them, not right or below.
+    season: seasonal ink motifs behind the birds and names.
+    day: the day used to pick an empty page's perch.
     """
     canvas = blank(resolution, textured)
+    if season is not None:
+        decorate(canvas, margin, season)
 
     kept = [(name, path) for name, path in entries if path is not None]
     if not kept:
-        draw_perch(canvas, perches, day_ordinal(), textured)
+        draw_perch(canvas, perches, day if day is not None else day_ordinal(), textured)
         return canvas
     glass = glass or min(resolution)
     if show_names and name_key:
@@ -560,6 +579,7 @@ def _draw_birds(
     names = [name for name, _ in kept]
     flips = [_flip(name) for name in names]
     labels = tuple(label_text(name) for name in names) if font_key else None
+    poses = tuple(pose_of(path) for _, path in kept) if layout == packing.NATURAL_LAYOUT else ()
     key = (
         tuple((name, str(path)) for name, path in kept),
         width,
@@ -568,6 +588,7 @@ def _draw_birds(
         name_px,
         labels,
         layout,
+        poses,
         margin,
         spotlight,
         glass,  # how small a second language may get
@@ -585,6 +606,7 @@ def _draw_birds(
         margin,
         mask_of,
         spotlight,
+        poses,
     )
 
     for p in placed:

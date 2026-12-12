@@ -25,6 +25,28 @@ Pour construire l’image en local à la place :
 docker compose -f birdygo-atlas/deploiement/compose.yaml up -d --build
 ```
 
+## Personnaliser le cadre
+
+- [Composition naturelle et saisons](docs/birdygo-render.md) pour adapter le décor et la disposition des oiseaux.
+- [Galerie locale](docs/birdygo-gallery.md) pour conserver les compositions des jours précédents. Avec Docker, ajouter `FUGLERAMME_GALLERY=1` au fichier `birdygo-atlas/deploiement/.env` puis relancer Compose.
+- [Mises à jour du Raspberry Pi](docs/birdygo-updates.md) pour utiliser les versions privées de BirdyGo Atlas.
+
+## Choisir une version Docker
+
+Sans réglage, Compose suit `latest`. Pour conserver une version précise, choisir une [version publiée](https://github.com/bNjtHub/birdygo-atlas/releases) et inscrire son numéro sans le `v` dans `birdygo-atlas/deploiement/.env`, par exemple `ATLAS_VERSION=1.2.3`. Depuis la racine du dépôt, exécuter les commandes suivantes pour une installation existante.
+
+```sh
+cd birdygo-atlas/deploiement
+docker compose pull birdygo-atlas
+docker compose up -d --no-deps --no-build birdygo-atlas
+```
+
+Pour revenir en arrière, remettre le numéro précédent dans ce fichier et relancer les deux commandes Docker. Les volumes restent en place et BirdNET-Go continue de tourner. Sauvegarder les données avant toute mise à jour qui modifie leur format.
+
+### Publier une version
+
+Le numéro doit être identique dans `pyproject.toml` et `src/fugleramme/__init__.py`. Régénérer `uv.lock` avec `uv lock` après un changement de version. Une fois le code vérifié sur `main`, pousser le tag correspondant, par exemple `v1.2.3`. Le workflow `image` lance les tests, publie l’image AMD64 et ARM64 avec les étiquettes de version, de commit et `latest`, puis crée la version GitHub pour le Pi. Un lancement manuel sur une branche publie uniquement l’étiquette de commit `sha-…`.
+
 ## Atelier
 
 Le dossier [birdygo-atlas](birdygo-atlas/README.md) contient la casquette imprimable, les logos, les aperçus 3D, les teasers et l’installation du micro.
@@ -39,10 +61,21 @@ Les variables d’environnement gardent leur préfixe `FUGLERAMME_`.
 
 ## Mettre à jour depuis Fugleramme
 
-Le dépôt amont est déclaré comme remote `upstream`. Pour récupérer ses changements :
+Le [workflow Fugleramme](https://github.com/bNjtHub/birdygo-atlas/actions/workflows/upstream.yml) vérifie la source chaque lundi à 05 h 23 UTC ou sur demande depuis `main`. En présence de nouveautés, il prépare une branche `sync/fugleramme-…` et vérifie les différences. Pour les illustrations et la documentation seules, il lance aussi la suite de tests. Si le code ou la configuration change, examiner la branche avant d’ouvrir la pull request qui lancera les tests dans le dépôt privé.
+
+Le résumé du workflow fournit le lien de comparaison. Choisir **Create a merge commit** pour garder l’historique commun. Une fusion par squash ferait réapparaître les mêmes changements au contrôle suivant.
+
+En cas de conflit ou de modification des workflows, la synchronisation s’arrête avant publication. Pour examiner la fusion localement, ajouter d’abord le dépôt source s’il manque dans `git remote -v`.
+
+```sh
+git remote add upstream https://github.com/arnegiacomo/fugleramme.git
+```
+
+Depuis une copie à jour de `main`, créer une branche de travail.
 
 ```sh
 git fetch upstream
+git switch -c integration-fugleramme
 git merge upstream/main
 ```
 

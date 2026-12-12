@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import re
 import sqlite3
 import subprocess
@@ -33,9 +34,9 @@ _PROBE = updates.in_container
 
 @pytest.fixture(autouse=True)
 def _clear_cache():
-    updates._next_check, updates._result = 0.0, None
+    updates._next_check, updates._result = 0.0, updates.ReleaseCheck()
     yield
-    updates._next_check, updates._result = 0.0, None
+    updates._next_check, updates._result = 0.0, updates.ReleaseCheck()
 
 
 @pytest.fixture(autouse=True)
@@ -43,6 +44,23 @@ def _a_checkout(monkeypatch):
     """Pinned rather than probed, so running the suite inside a container does
     not turn every self-update test into the container case."""
     monkeypatch.setattr(updates, "in_container", lambda: False)
+    monkeypatch.setenv("INVOCATION_ID", "pi-service")
+    monkeypatch.setattr(updates, "__version__", "0.1.0")
+
+
+@pytest.fixture(autouse=True)
+def _token_file(monkeypatch, tmp_path):
+    path = tmp_path / "update-token"
+    path.write_text("test_token\n")
+    path.chmod(0o600)
+    monkeypatch.setattr(updates, "_token_file", lambda: path)
+    return path
+
+
+@pytest.fixture
+def _release_checked(monkeypatch):
+    monkeypatch.setattr(updates, "check", lambda: updates.ReleaseCheck(tag="v0.2.0"))
+    monkeypatch.setattr(updates, "_ensure_clean_checkout", lambda: None)
 
 
 def _release(tag: str):
@@ -61,9 +79,9 @@ def _release(tag: str):
 def test_only_newer_tags_count(latest, installed, expected):
     with (
         patch.object(updates, "__version__", installed),
-        patch("urllib.request.urlopen", return_value=_ctx(_release(latest))),
+        patch.object(updates._release_opener, "open", return_value=_ctx(_release(latest))),
     ):
-        assert updates.available() == expected
+        assert updates.check() == updates.ReleaseCheck(tag=expected)
 
 
 def _ctx(body):
@@ -78,26 +96,66 @@ def _ctx(body):
 
 
 def test_check_is_cached_until_forced():
-    with patch("urllib.request.urlopen", return_value=_ctx(_release("v9.9.9"))) as get:
-        updates.available()
-        updates.available()
+    with patch.object(
+        updates._release_opener, "open", return_value=_ctx(_release("v9.9.9"))
+    ) as get:
+        updates.check()
+        updates.check()
         assert get.call_count == 1
-        updates.available(force=True)
+        updates.check(force=True)
         assert get.call_count == 2
 
 
 def test_failed_check_retries_sooner_than_a_good_one():
-    with patch("urllib.request.urlopen", side_effect=OSError("no route")):
-        assert updates.available() is None
+    with patch.object(updates._release_opener, "open", side_effect=OSError("no route")):
+        assert updates.check().error
         failed_at = updates._next_check
-    with patch("urllib.request.urlopen", return_value=_ctx(_release("v9.9.9"))):
-        updates.available(force=True)
+    with patch.object(updates._release_opener, "open", return_value=_ctx(_release("v9.9.9"))):
+        updates.check(force=True)
     assert failed_at < updates._next_check
+
+
+def test_release_check_authenticates_only_to_birdygo_atlas():
+    with patch.object(
+        updates._release_opener, "open", return_value=_ctx(_release("v9.9.9"))
+    ) as get:
+        assert updates.check().tag == "v9.9.9"
+    request = get.call_args.args[0]
+    assert request.full_url == "https://api.github.com/repos/bNjtHub/birdygo-atlas/releases/latest"
+    assert request.get_header("Authorization") == "Bearer test_token"
+    assert (
+        updates._NoRedirect().redirect_request(request, None, 302, "", {}, "https://other.invalid")
+        is None
+    )
+
+
+def test_missing_token_and_dev_run_do_not_contact_github(monkeypatch, _token_file):
+    _token_file.unlink()
+    with patch.object(updates._release_opener, "open") as get:
+        assert "non configuré" in updates.check().error
+        monkeypatch.delenv("INVOCATION_ID")
+        assert updates.check(force=True) == updates.ReleaseCheck()
+    get.assert_not_called()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX token permissions")
+def test_world_readable_token_is_refused(_token_file):
+    _token_file.chmod(0o644)
+    with patch.object(updates._release_opener, "open") as get:
+        assert "chmod 600" in updates.check().error
+    get.assert_not_called()
+
+
+@pytest.mark.parametrize("tag", ["v2.0.0-rc.1", "v2.0", "2.0.0", "--anything"])
+def test_only_stable_tag_syntax_is_accepted(tag):
+    with patch.object(updates._release_opener, "open", return_value=_ctx(_release(tag))):
+        checked = updates.check()
+    assert checked.tag is None and checked.error
 
 
 def test_auto_update_installs_and_signals_a_restart():
     with (
-        patch.object(service.updates, "available", return_value="v0.2.0"),
+        patch.object(service.updates, "check", return_value=updates.ReleaseCheck(tag="v0.2.0")),
         patch.object(service.updates, "apply") as apply,
     ):
         status = Status()
@@ -125,7 +183,9 @@ def test_admin_buttons_drive_the_status_object(tmp_path):
     threading.Thread(target=lambda: httpd.serve_forever(poll_interval=0.01), daemon=True).start()
     url = f"http://127.0.0.1:{httpd.server_address[1]}/admin"
     try:
-        with patch.object(server.updates, "available", return_value="v0.2.0") as check:
+        with patch.object(
+            server.updates, "check", return_value=updates.ReleaseCheck(tag="v0.2.0")
+        ) as check:
             _post(url, "action=check")
             assert check.call_args.kwargs == {"force": True}
         assert status.update_available == "v0.2.0"
@@ -168,14 +228,57 @@ def _post(url: str, body: str):
         return response.status
 
 
-def test_checkout_is_forced_past_a_dirty_tree():
+def test_checkout_is_forced_past_a_dirty_tree(_release_checked):
     """`uv sync` rewrites uv.lock on every run, so the Pi's checkout is always
     dirty; a plain checkout would abort and strand the frame on its old version."""
     checkout = next(c.args[0] for c in _apply_calls() if c.args[0][:2] == ["git", "checkout"])
-    assert "--force" in checkout and checkout[-2:] == ["--detach", "v0.2.0"]
+    assert "--force" in checkout and checkout[-2:] == ["--detach", "refs/tags/v0.2.0"]
 
 
-def test_a_lock_left_by_a_killed_checkout_does_not_block_the_next(tmp_path):
+def test_install_rejects_an_unchecked_tag_before_touching_git(_release_checked):
+    with (
+        patch.object(updates, "_head") as head,
+        pytest.raises(RuntimeError, match="Vérifiez les mises à jour"),
+    ):
+        updates.apply("v0.3.0")
+    head.assert_not_called()
+
+
+def test_git_fetch_only_exposes_the_token_in_its_scoped_environment(_release_checked):
+    calls = _apply_calls()
+    fetch = next(c for c in calls if c.args[0][:2] == ["git", "fetch"])
+    url = "https://github.com/bNjtHub/birdygo-atlas.git"
+    assert fetch.args[0][-2:] == [url, "refs/tags/v0.2.0:refs/tags/v0.2.0"]
+    assert fetch.kwargs["env"]["GIT_CONFIG_KEY_1"] == f"http.{url}.extraHeader"
+    assert fetch.kwargs["env"]["GIT_CONFIG_VALUE_1"].startswith("Authorization: Basic ")
+    assert fetch.kwargs["env"]["GIT_CONFIG_VALUE_3"] == "false"
+    assert "test_token" not in str(fetch.args)
+    assert all(not c.kwargs for c in calls if c is not fetch)
+
+
+def test_checkout_protects_local_edits_except_historically_rewritten_lock(tmp_path, monkeypatch):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+
+    def git(*args):
+        subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
+
+    git("init")
+    (repo / "uv.lock").write_text("installed release")
+    git("add", "uv.lock")
+    (repo / "uv.lock").write_text("rewritten lock")
+    monkeypatch.setattr(updates, "REPO_ROOT", repo)
+    updates._ensure_clean_checkout()
+
+    (repo / "local.txt").write_text("my edits")
+    with pytest.raises(RuntimeError, match="modifications locales"):
+        updates._ensure_clean_checkout()
+    git("add", "local.txt")
+    with pytest.raises(RuntimeError, match="modifications locales"):
+        updates._ensure_clean_checkout()
+
+
+def test_a_lock_left_by_a_killed_checkout_does_not_block_the_next(tmp_path, _release_checked):
     """One cut-short checkout would otherwise end the auto-update for good. Only the
     checkout is real here."""
     repo = tmp_path / "repo"
@@ -196,7 +299,7 @@ def test_a_lock_left_by_a_killed_checkout_does_not_block_the_next(tmp_path):
     (repo / ".git" / "index.lock").write_bytes(b"")
     real_run = updates._run
 
-    def run(cmd, phase, progress=None):
+    def run(cmd, phase, progress=None, **_):
         if cmd[:2] == ["git", "checkout"]:
             real_run(cmd, phase, progress)
 
@@ -205,7 +308,26 @@ def test_a_lock_left_by_a_killed_checkout_does_not_block_the_next(tmp_path):
     assert not (repo / ".git" / "index.lock").exists()
 
 
-def test_git_progress_reaches_the_admin_page():
+def test_an_interrupted_checkout_clears_its_lock_before_rollback(tmp_path, _release_checked):
+    lock = tmp_path / ".git" / "index.lock"
+    lock.parent.mkdir()
+
+    def run(cmd, *_args, **_kwargs):
+        if cmd[-1] == "refs/tags/v0.2.0":
+            lock.touch()
+            raise RuntimeError("checkout interrupted")
+        if cmd[-1] == "old-commit":
+            assert not lock.exists()
+
+    with (
+        patch.multiple(updates, REPO_ROOT=tmp_path, _run=run),
+        patch.object(updates, "_head", return_value="old-commit"),
+        pytest.raises(RuntimeError, match="checkout interrupted"),
+    ):
+        updates.apply("v0.2.0")
+
+
+def test_git_progress_reaches_the_admin_page(_release_checked):
     """git writes progress to stderr, \\r-separated and only under --progress."""
     assert all(
         "--progress" in c.args[0]
@@ -226,7 +348,7 @@ def test_git_progress_reaches_the_admin_page():
         "Downloading",
         lambda phase, percent: seen.append((phase, percent)),
     )
-    assert ("Receiving objects", 45) in seen
+    assert ("Downloading", 45) in seen
     assert seen[0] == ("Downloading", None)  # a phase is shown before any output
     assert seen[-1] == ("Downloading", None)  # a line without a percent keeps the label
 
@@ -237,10 +359,10 @@ def test_a_stalled_download_fails_but_a_slow_one_does_not(monkeypatch):
         updates._run([sys.executable, "-c", "import time; time.sleep(30)"], "Downloading")
 
 
-def test_stale_tags_are_pruned_through_the_patched_seam():
+def test_stale_tags_are_pruned_through_the_patched_seam(_release_checked):
     """Every git call in apply() must go through _run. A tag delete issued straight
     to subprocess escapes this patch and deletes the tags of whoever runs the tests."""
-    listing = subprocess.CompletedProcess([], 0, stdout="v0.1.0\nv0.2.0\nv0.3.0\n")
+    listing = subprocess.CompletedProcess([], 0, stdout="v0.1.0\nv0.2.0\nv0.3.0\nlocal-backup\n")
     with (
         patch.object(updates, "_run") as run,
         patch.object(updates.subprocess, "run", return_value=listing),
@@ -264,10 +386,10 @@ def _apply_calls():
         FileNotFoundError("uv is not installed"),  # what Popen raises for a missing binary
     ],
 )
-def test_a_failed_dependency_sync_puts_the_checkout_back(failure):
+def test_a_failed_dependency_sync_puts_the_checkout_back(failure, _release_checked):
     """Left on the new tag, the next restart runs new code on the old environment."""
 
-    def run(cmd, *_):
+    def run(cmd, *_, **_kwargs):
         if cmd[1:2] == ["sync"]:
             raise failure
 
@@ -284,13 +406,13 @@ def test_a_failed_dependency_sync_puts_the_checkout_back(failure):
         updates.apply("v0.2.0")
 
     checkouts = [c.args[0] for c in call.call_args_list if c.args[0][:2] == ["git", "checkout"]]
-    assert [c[-1] for c in checkouts] == ["v0.2.0", "abc123"]  # onto the tag, then back
+    assert [c[-1] for c in checkouts] == ["refs/tags/v0.2.0", "abc123"]
     assert not converge.called
 
 
 def test_a_failed_install_does_not_retry_every_tick():
     with (
-        patch.object(service.updates, "available", return_value="v0.2.0"),
+        patch.object(service.updates, "check", return_value=updates.ReleaseCheck(tag="v0.2.0")),
         patch.object(service.updates, "apply", side_effect=RuntimeError("dirty tree")) as apply,
     ):
         status = Status()
@@ -421,7 +543,7 @@ def test_applying_a_tag_in_a_container_refuses_before_touching_git(_in_a_contain
 
 def test_auto_update_in_a_container_checks_but_never_installs(_in_a_container):
     with (
-        patch.object(service.updates, "available", return_value="v0.2.0"),
+        patch.object(service.updates, "check", return_value=updates.ReleaseCheck(tag="v0.2.0")),
         patch.object(service.updates, "apply") as apply,
     ):
         status = Status()
@@ -465,7 +587,7 @@ def test_refusing_names_the_installs_own_command(_in_a_container, monkeypatch):
     monkeypatch.setenv("FUGLERAMME_UPDATE_COMMAND", "update")
     with (
         patch.object(updates, "_run") as run,
-        pytest.raises(RuntimeError, match="update with `update`"),
+        pytest.raises(RuntimeError, match="avec `update`"),
     ):
         updates.apply("v0.2.0")
     assert not run.called

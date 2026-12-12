@@ -20,6 +20,7 @@ from .. import __version__, birdweather, modes, updates
 from ..api import probe
 from ..config import (
     BIRDNET_PORT,
+    BIRDYGO_REPO_URL,
     DEFAULT_PANEL_SIZE,
     DOCS_URL,
     NEW_ISSUE_URL,
@@ -54,6 +55,7 @@ from ..names import (
 from ..render.collage import KEY_LIMIT, NO_LIMIT, RANKINGS, by_species
 from ..render.fonts import FONTS, LABEL_SIZES, face, load, needs_shaping
 from ..render.packing import LAYOUTS
+from ..render.seasonal import DECOR_OPTIONS
 from ..settings import (
     ALL_TIME,
     DEFAULT_LIMIT,
@@ -146,12 +148,12 @@ _ENV.globals.update(
     flags=_flags,
     version=__version__,
     BUG_URL=f"{NEW_ISSUE_URL}?{urlencode({'template': 'bug_report.yml', 'version': f'v{__version__}'})}",
-    RELEASE_URL="https://github.com/bNjtHub/birdygo-atlas/commits/main",
+    RELEASE_URL=f"{BIRDYGO_REPO_URL}/releases",
+    UPDATE_DOCS_URL=f"{BIRDYGO_REPO_URL}/blob/main/docs/birdygo-updates.md",
     BIRDNET_GO=BIRDNET_GO,
     BIRDWEATHER=BIRDWEATHER,
     BIRDWEATHER_SITE=BIRDWEATHER_SITE,
     CHECKBOXES=CHECKBOXES,
-    CONTAINER_COMMAND=updates.CONTAINER_COMMAND,
     DEFAULT_LIMIT=DEFAULT_LIMIT,
     DOCS_URL=DOCS_URL,
     KEY_LIMIT=KEY_LIMIT,
@@ -577,10 +579,10 @@ def _typed(page: str) -> str:
     return found if page == f"{BIRDWEATHER_SITE}/stations/{found}" else page
 
 
-def login_page(error: str = "") -> str:
+def login_page(error: str = "", *, gallery: bool = False) -> str:
     """The door (#52). Rendered by the frame, styled like the admin behind it -
     the browser's own credential prompt is nobody's idea of this product."""
-    return _render("login.html", error=error, root="../")
+    return _render("login.html", error=error, gallery=gallery, root="../")
 
 
 def birdnet_link(url: str, kind: str = BIRDNET_GO, public_url: str = "") -> tuple[str, int | None]:
@@ -729,6 +731,7 @@ def display_tab(
         rankings=list(RANKINGS.items()),
         layouts=[(key, layout.label) for key, layout in LAYOUTS.items()],
         layout_hint="\n\n".join(f"{layout.label}: {layout.blurb}" for layout in LAYOUTS.values()),
+        decor_options=list(DECOR_OPTIONS.items()),
         names_failure=names_failure.replace(NEEDS_PASSWORD, ASKS_PASSWORD),
         languages=_language_options(languages, settings.primary_language),
         second_languages=_language_options(languages, settings.secondary_language, optional=True),

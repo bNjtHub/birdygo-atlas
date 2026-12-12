@@ -33,6 +33,7 @@ from .render import fonts
 from .render.collage import KEY_LIMIT, NO_LIMIT, gather_entries, render_collage, selected_species
 from .render.page import NEW, Edges, day_ordinal, perch_of
 from .render.plate import effective_margin, render_plate
+from .render.seasonal import Season, season_for
 from .render.setup import setup_page
 from .source import Source, Species
 
@@ -75,6 +76,7 @@ class Context:
     # The short side of the screen the page is for, when it is drawn at another
     # size (a kiosk locked to the panel): how small a second language may get.
     glass: int | None = None
+    season: Season | None = None
 
     def perches(self):
         return perches_for(self.images_dir, self.style, self.perch_regions)
@@ -98,12 +100,13 @@ def context(
     """`panel`: the page is the panel's or follows it, and takes its edges.
     `glass`: the short side of the screen it is for, if not `resolution`'s."""
     keyed = settings.show_names and settings.name_key
+    day = day_ordinal()
     return Context(
         mode=settings.mode,
         source=source,
         images_dir=images_dir,
         style=resolve(settings.style, images_dir),
-        day=day_ordinal(),
+        day=day,
         namer=namer,
         resolution=resolution,
         show_names=settings.show_names,
@@ -120,6 +123,26 @@ def context(
         textured=textured,
         glass=glass,
         perch_regions=tuple(settings.perch_regions.replace(",", " ").split()),
+        season=season_for(day, settings.seasonal_decor),
+    )
+
+
+def kiosk_context(
+    source: Source,
+    images_dir: Path,
+    settings: Settings,
+    namer: Namer,
+    attached: tuple[int, int] | None,
+) -> Context:
+    locked = settings.web_lock and attached is not None
+    return context(
+        source,
+        images_dir,
+        settings,
+        namer,
+        settings.web_size(attached),
+        panel=locked,
+        glass=min(attached) if locked and attached is not None else None,
     )
 
 
@@ -256,6 +279,8 @@ def _collage(ctx: Context) -> Image.Image:
         spotlit,
         ctx.glass,
         ctx.name_key_first,
+        season=ctx.season,
+        day=ctx.day,
     )
 
 
@@ -390,6 +415,7 @@ def state_key(ctx: Context) -> tuple:
         ctx.font_key,
         ctx.label_size,
         ctx.layout if mode.windowed else None,
+        ctx.season if mode.windowed else None,
         (ctx.name_key, ctx.name_key_first) if mode.windowed else None,
         # The plate clamps to its own margin, so a nudge under it must not repaint.
         ctx.margin if mode.windowed else effective_margin(ctx.margin),
@@ -426,9 +452,13 @@ def subjects(ctx: Context) -> list[str]:
     return mode_of(ctx.mode).subjects(ctx)
 
 
+def has_birds(ctx: Context) -> bool:
+    return any(mode_of(ctx.mode).key(ctx))
+
+
 def perch(ctx: Context) -> Path | None:
     """The perch the page draws, or None while it draws birds."""
-    if any(mode_of(ctx.mode).key(ctx)):
+    if has_birds(ctx):
         return None
     return perch_of(ctx.perches(), ctx.day)
 

@@ -193,13 +193,21 @@ def test_every_species_name_carries_its_scientific_name_for_the_birdnet_link(tmp
     assert 'data-species="Corvus cornix"' in html
 
 
-def test_the_update_row_offers_the_install_only_once_a_release_is_known(tmp_path):
+def test_the_update_row_offers_the_install_only_once_a_release_is_known(tmp_path, monkeypatch):
+    from fugleramme import updates
+
+    monkeypatch.setattr(updates, "can_reboot", lambda: True)
+    monkeypatch.setattr(updates, "in_container", lambda: False)
+
     def row(status: Status) -> str:
         tab = admin.system_tab(Settings(), status, PANEL, True, tmp_path)
         return re.search(r'<dd class="update">(.*?)</dd>', tab, re.DOTALL).group(1)
 
     status = Status()
     assert "Vérifier" in row(status)
+    status.update_check_error = "Accès au dépôt privé non configuré"
+    assert "Configurer l’accès" in row(status) and "à jour" not in row(status)
+    status.update_check_error = None
 
     status.update_available = "v9.9.9"
     assert "Installer" in row(status)
@@ -343,6 +351,19 @@ def test_the_collage_fields_render_and_a_plate_mode_save_leaves_the_layout_alone
     store.update(layout="voids", spotlight=True)
     saved = store.update(**admin.form_changes({"mode": ["latest"]}))
     assert saved.layout == "voids" and saved.spotlight
+
+
+def test_the_decor_choice_is_saved_and_unset_by_the_display_form(tmp_path, source):
+    settings = Settings()
+    ctx = modes.context(source(rows=[]), tmp_path, settings, namer("sci", "", tmp_path), PANEL)
+    page = admin.display_tab(ctx, settings, [], "", {})
+    assert 'name="seasonal_decor"' in page and "Hémisphère sud" in page
+    assert 'name="layout" value="natural"' in page
+    store = SettingsStore(tmp_path / "s.json")
+    for choice in ("south", "off"):
+        form = {"seasonal_decor": [choice]}
+        store.update(**admin.form_changes(form))
+        assert SettingsStore(store.path).get().seasonal_decor == choice
 
 
 def test_the_spotlight_box_saves_both_ways(tmp_path, source):

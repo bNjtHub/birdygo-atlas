@@ -15,7 +15,7 @@ import time
 import urllib.parse
 import urllib.request
 from dataclasses import replace
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from http.server import ThreadingHTTPServer
 from types import SimpleNamespace
 from urllib.parse import urljoin
@@ -25,6 +25,7 @@ from PIL import Image
 
 from fugleramme import api, birdweather, fake
 from fugleramme.api import ApiSource
+from fugleramme.gallery import RETENTION_DAYS, Gallery
 from fugleramme.settings import Settings, SettingsStore
 from fugleramme.status import Status
 from fugleramme.web import LOGIN, LOGOUT, STATIC_DIR, admin, base_path, server
@@ -33,7 +34,7 @@ SETTINGS = "s.json"
 PASSWORD = "wren-house"
 
 
-def _serve(tmp_path, source, store=None, panel=None, status=None):
+def _serve(tmp_path, source, store=None, panel=None, status=None, archive=None):
     """A served frame with artwork for two of the fake's species."""
     style = tmp_path / "images" / "classic"
     (style / "birds").mkdir(parents=True)
@@ -46,6 +47,7 @@ def _serve(tmp_path, source, store=None, panel=None, status=None):
         store or SettingsStore(tmp_path / SETTINGS),
         panel,
         status or Status(),
+        archive=archive,
     )
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=lambda: httpd.serve_forever(poll_interval=0.01), daemon=True).start()
@@ -584,7 +586,7 @@ def test_every_route_is_either_the_kiosk_or_behind_the_password(tmp_path, source
 def test_a_password_sends_a_browser_to_the_login_page(locked):
     """The frame's own page, never the browser's credential prompt: the door has
     to look like the product it opens."""
-    for route in sorted(server.GATED):
+    for route in sorted(server.GATED - server.GALLERY_ROUTES):
         status, headers, _body = _fetch(locked + route, headers=BROWSER, follow=False)
         assert (status, headers["Location"]) == (303, LOGIN)
         assert "WWW-Authenticate" not in headers
@@ -592,6 +594,65 @@ def test_a_password_sends_a_browser_to_the_login_page(locked):
     # The admin's own fetches are not browsing: they get an answer, not a page.
     assert _fetch(locked + "/species")[0] == 401
     assert _fetch(locked + LOGIN, headers=BROWSER)[0] == 200
+
+
+def test_disabled_gallery_is_absent_and_its_routes_are_not_served(locked):
+    assert b'id="gallery"' not in _fetch(locked + "/")[2]
+    for route in server.GALLERY_ROUTES:
+        assert _fetch(locked + route, headers=BROWSER, follow=False)[0] == 404
+
+
+def test_gallery_serves_only_previous_days_even_when_the_detector_is_down(
+    tmp_path, source, monkeypatch
+):
+    monkeypatch.setattr(server, "BASE_PATH", "/frame")
+    today = date.today()
+    yesterday = today - timedelta(days=1)
+    expired = today - timedelta(days=RETENTION_DAYS + 1)
+    archive = Gallery(tmp_path / "gallery")
+    archive.directory.mkdir()
+    buffer = io.BytesIO()
+    Image.new("RGB", (6, 4), "gold").save(buffer, format="PNG")
+    for day in (today, yesterday, expired):
+        (archive.directory / f"{day}.png").write_bytes(buffer.getvalue())
+    for origin in _serve(tmp_path, source(down=True), archive=archive):
+        base = origin + "/frame"
+        assert b'href="gallery"' in _fetch(base + "/")[2]
+        status, headers, body = _fetch(base + "/gallery")
+        assert status == 200 and headers["Cache-Control"] == "no-store"
+        assert f'href="gallery.png?date={yesterday}"'.encode() in body
+        assert f"date={today}".encode() not in body and f"date={expired}".encode() not in body
+        status, headers, body = _fetch(base + f"/gallery.png?date={yesterday}")
+        assert status == 200 and headers["Cache-Control"] == "no-store"
+        assert (headers["Content-Type"], body) == ("image/png", buffer.getvalue())
+        for day in (today, expired, "..%2fother", "2026-1-01", "2026-02-31"):
+            assert _fetch(base + f"/gallery.png?date={day}")[0] == 404
+
+
+def test_gallery_and_its_images_share_the_admin_gate(tmp_path, source):
+    yesterday = date.today() - timedelta(days=1)
+    archive = Gallery(tmp_path / "gallery")
+    archive.capture(yesterday, lambda: b"snapshot")
+    store = SettingsStore(
+        tmp_path / SETTINGS, Settings(admin_password=PASSWORD, require_sign_in=True)
+    )
+    for base in _serve(tmp_path, source(), store=store, archive=archive):
+        assert _fetch(base + "/")[0] == 200
+        status, headers, _ = _fetch(base + "/gallery", headers=BROWSER, follow=False)
+        assert (status, headers["Location"]) == (303, f"{LOGIN}?next=gallery")
+        login = base + headers["Location"]
+        assert b'action="login?next=gallery"' in _fetch(login)[2]
+        image = base + f"/gallery.png?date={yesterday}"
+        assert _fetch(image)[0] == 401
+        status, headers, _ = _post(login, {"password": PASSWORD})
+        assert (status, headers["Location"]) == (303, "/gallery")
+        signed_in = {"Cookie": headers["Set-Cookie"].split(";")[0]}
+        assert _fetch(base + "/gallery", headers=signed_in)[0] == 200
+        assert _fetch(image, headers=signed_in)[2] == b"snapshot"
+        status, headers, _ = _fetch(
+            base + LOGIN + "?next=//example.test", headers=signed_in, follow=False
+        )
+        assert (status, headers["Location"]) == (303, "/admin")
 
 
 def test_a_password_leaves_the_kiosk_open(locked):

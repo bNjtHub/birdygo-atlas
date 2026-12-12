@@ -7,7 +7,7 @@ from __future__ import annotations
 import os
 import sys
 from dataclasses import replace
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +22,7 @@ from fugleramme.render.collage import KEY_LIMIT, NO_LIMIT
 from fugleramme.render.page import NEW, NO_MARGIN
 from fugleramme.render.paper import PANEL_PAPER
 from fugleramme.render.plate import effective_margin, render_plate
+from fugleramme.render.seasonal import Season, season_for
 from fugleramme.settings import MARGIN_CEILING, Settings
 
 NOW = datetime.now().astimezone()
@@ -100,6 +101,40 @@ def test_every_mode_is_offered_and_the_default_is_the_collage():
     assert list(modes.MODES) == ["collage", "latest", "arrival"]
     assert [k for k, m in modes.MODES.items() if m.windowed] == ["collage"]
     assert modes.mode_of("gone") is modes.MODES["collage"]
+
+
+@pytest.mark.parametrize(
+    ("month", "north", "south"),
+    [
+        (3, Season.SPRING, Season.AUTUMN),
+        (6, Season.SUMMER, Season.WINTER),
+        (9, Season.AUTUMN, Season.SPRING),
+        (12, Season.WINTER, Season.SUMMER),
+    ],
+)
+def test_seasonal_decor_follows_the_local_calendar(month, north, south):
+    start = date(2026, month, 1).toordinal()
+    assert season_for(start - 1, "north") != north
+    assert season_for(start, "north") == north
+    assert season_for(start, "south") == south
+    assert season_for(start, "off") is None
+
+
+@pytest.mark.parametrize("heard", [False, True])
+def test_seasonal_decor_changes_the_collage_without_changing_its_birds(
+    images, source, tmp_path, monkeypatch, heard
+):
+    monkeypatch.setattr(modes, "day_ordinal", lambda: date(2026, 3, 1).toordinal())
+    station = source(rows=[_row(1, BLACKBIRD, 1)] if heard else [])
+    plain = _ctx(station, images, tmp_path, "collage")
+    season = _ctx(station, images, tmp_path, "collage", seasonal_decor="north")
+    assert modes.state_key(season) != modes.state_key(plain)
+    assert modes.subjects(season) == modes.subjects(plain)
+    assert modes.perch(season) == modes.perch(plain)
+    assert modes.png_bytes(season) != modes.png_bytes(plain)
+
+    latest = _ctx(station, images, tmp_path, "latest")
+    assert modes.state_key(latest) == modes.state_key(replace(latest, season=Season.SPRING))
 
 
 @pytest.mark.parametrize("mode", list(modes.MODES))

@@ -34,7 +34,7 @@ import socket
 import threading
 import time
 from dataclasses import replace
-from datetime import datetime
+from datetime import date, datetime
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -42,6 +42,7 @@ from typing import ClassVar
 from urllib.parse import parse_qs, urlencode, urlparse
 
 from .. import __version__, buttons, e6, modes, updates, wifi
+from ..gallery import Gallery
 from ..languages import namer
 from ..panel import Panel, resolution_of, to_glass
 from ..render.fonts import FONTS_DIR, TITLE_CUT
@@ -50,7 +51,7 @@ from ..render.paper import paper_tile
 from ..settings import Settings, SettingsStore, merged
 from ..source import Source, Unavailable
 from ..status import MAT_TEST_SECONDS, Frame, MatTest, Status, under_test
-from . import BASE_PATH, LOGIN, LOGOUT, STATIC_DIR, admin, portal
+from . import BASE_PATH, LOGIN, LOGOUT, STATIC_DIR, admin, kiosk, portal
 
 log = logging.getLogger(__name__)
 
@@ -58,6 +59,8 @@ REQUEST_TIMEOUT = 15
 
 HTML = "text/html; charset=utf-8"
 JSON = "application/json"
+GALLERY_INDEX = "/gallery"
+GALLERY_ROUTES = frozenset({GALLERY_INDEX, "/gallery.png"})
 
 # What a password covers (#52). The kiosk stays open whatever is set: it is the
 # product, and the demo page and the container's healthcheck read it as strangers.
@@ -71,6 +74,7 @@ GATED = frozenset(
         "/detector",
         "/mat-test",
         LOGOUT,
+        *GALLERY_ROUTES,
     }
 )
 
@@ -89,8 +93,6 @@ MAX_BODY = 1024 * 1024  # what BirdNET-Go's API takes; a settings form is bytes
 
 # Served verbatim. The admin's link carries ?v=<version>, so an update busts the cache.
 FILES = {
-    "/": ("kiosk.html", HTML),
-    "/index.html": ("kiosk.html", HTML),
     "/plain": ("plain.html", HTML),
     "/admin.css": ("admin.css", "text/css; charset=utf-8"),
     # What a phone or tablet saves to its home screen. iOS asks for the touch icon
@@ -179,7 +181,10 @@ def make_handler(
     status: Status,
     setup: wifi.Setup | None = None,
     home: str = "",
+    archive: Gallery | None = None,
 ):
+    kiosk_page = kiosk.page(archive is not None)
+
     def glass(settings: Settings) -> tuple[int, int] | None:
         """The panel the page is laid out for, or None: nothing for the kiosk to lock to."""
         if panel or settings.external_panel:
@@ -297,13 +302,14 @@ def make_handler(
             morsel = jar.get(COOKIE)
             return morsel.value if morsel else ""
 
-        def _ask_to_sign_in(self):
+        def _ask_to_sign_in(self, gallery: bool = False):
             """A browser is sent to the login page; anything else is told plainly.
             The admin's own fetches land here when a session runs out mid-page."""
+            location = f"{LOGIN}?next=gallery" if gallery else LOGIN
             if "text/html" not in self.headers.get("Accept", ""):
-                self._send(401, f"sign in at {BASE_PATH}{LOGIN}".encode(), "text/plain")
+                self._send(401, f"sign in at {BASE_PATH}{location}".encode(), "text/plain")
                 return
-            self._redirect(LOGIN)
+            self._redirect(location)
 
         def _redirect(self, location: str, cookie: str = ""):
             self.send_response(303)
@@ -314,12 +320,18 @@ def make_handler(
             self.end_headers()
 
         def _login_page(self, error: str = "", status: int = 200):
-            self._send(status, admin.login_page(error).encode(), HTML, _retry_after(status))
+            page = admin.login_page(error, gallery=self._sign_in_next() == GALLERY_INDEX)
+            self._send(status, page.encode(), HTML, _retry_after(status))
+
+        def _sign_in_next(self) -> str:
+            if archive is not None and self._query().get("next") == ["gallery"]:
+                return GALLERY_INDEX
+            return "/admin"
 
         def _sign_in(self, form: dict[str, list[str]]):
             settings = store.get()
             if not settings.admin_locked:
-                self._redirect("/admin")  # nothing to sign in to, and no secret to mint
+                self._redirect(self._sign_in_next())  # no secret to mint
                 return
             refused, code = self._password_refused(form, settings, "admin sign-in")
             if refused:
@@ -333,7 +345,7 @@ def make_handler(
                 settings = store.update(session_secret=secrets.token_urlsafe(32))
             expires = int(time.time()) + SESSION_SECONDS
             cookie = _set_cookie(_sign(_key(settings), expires), SESSION_SECONDS)
-            self._redirect("/admin", cookie)
+            self._redirect(self._sign_in_next(), cookie)
 
         def _press_refused(self, form: dict[str, list[str]]) -> tuple[str, int]:
             """Whether a press is refused, and with what. A headless client cannot
@@ -434,16 +446,12 @@ def make_handler(
             return parse_qs(urlparse(self.path).query, keep_blank_values=True)
 
         def _context(self, settings: Settings) -> modes.Context:
-            attached = glass(settings)
-            locked = settings.web_lock and attached is not None
-            return modes.context(
+            return modes.kiosk_context(
                 source,
                 images_dir,
                 settings,
                 namer(settings.primary_language, settings.secondary_language, store.path.parent),
-                settings.web_size(attached),
-                panel=locked,
-                glass=min(attached) if locked and attached else None,
+                glass(settings),
             )
 
         def _edited(self) -> Settings:
@@ -621,12 +629,32 @@ def make_handler(
         def _health(self):
             self._send(200, b"ok", "text/plain")
 
+        def _kiosk(self):
+            self._send_cached(kiosk_page, HTML)
+
+        def _gallery(self):
+            assert archive is not None
+            self._send(200, kiosk.gallery_page(archive.days(date.today())), HTML)
+
+        def _gallery_png(self):
+            assert archive is not None
+            day = self._query().get("date", [""])[0]
+            png = archive.image(day, date.today())
+            if png is None:
+                self._send(404, b"not found", "text/plain")
+                return
+            self._send(200, png, "image/png", {"X-Robots-Tag": "noindex"})
+
         ROUTES: ClassVar[dict] = {
+            "/": _kiosk,
+            "/index.html": _kiosk,
             "/collage.png": _page_png,
             "/frame.e6": _e6,
             "/frame.png": _frame_png,
             "/preview.png": _preview_png,
             "/state": _state,
+            GALLERY_INDEX: _gallery,
+            "/gallery.png": _gallery_png,
             "/info": _info,
             "/paper.png": _paper,
             "/title.ttf": _title,
@@ -642,14 +670,17 @@ def make_handler(
                 self._portal()
                 return
             route = urlparse(self.path).path
+            if route in GALLERY_ROUTES and archive is None:
+                self._send(404, b"not found", "text/plain")
+                return
             if route == LOGIN:
                 if self._allowed():
-                    self._redirect("/admin")  # signed in, or nothing to sign in to
+                    self._redirect(self._sign_in_next())  # signed in, or nothing to sign in to
                 else:
                     self._login_page()
                 return
             if route in GATED and not self._allowed():
-                self._ask_to_sign_in()
+                self._ask_to_sign_in(gallery=route == GALLERY_INDEX)
                 return
             if route in FILES:
                 name, content_type = FILES[route]
@@ -746,8 +777,9 @@ def make_handler(
             action = form.get("action", [""])[0]
             if action == "check":
                 status.update_error = None
-                status.update_available = updates.available(force=True)
-            elif action == "update" and status.update_available and not updates.in_container():
+                checked = updates.check(force=True)
+                status.update_available, status.update_check_error = checked.tag, checked.error
+            elif action == "update" and status.update_available and updates.can_reboot():
                 # The loop installs it: exiting mid-render or mid-push is not safe here.
                 status.update_requested = status.update_available
             elif action == "reboot" and updates.can_reboot():
@@ -783,12 +815,15 @@ def serve(
     panel: Panel | None = None,
     status: Status | None = None,
     setup: wifi.Setup | None = None,
+    archive: Gallery | None = None,
 ) -> ThreadingHTTPServer:
     """Start the kiosk on a daemon thread. Port 0 asks the OS for one - read it
     back from `server_address[1]`."""
     # Where a phone finds the frame once the setup hotspot has put it on a network.
     home = f"http://{socket.gethostname()}.local:{port}"
-    handler = make_handler(source, images_dir, store, panel, status or Status(), setup, home)
+    handler = make_handler(
+        source, images_dir, store, panel, status or Status(), setup, home, archive
+    )
     httpd = ThreadingHTTPServer((host, port), handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd
