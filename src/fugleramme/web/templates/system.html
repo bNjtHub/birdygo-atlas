@@ -1,0 +1,99 @@
+{# The System tab: updates, the Wi-Fi setup (#308), the machine and the theme.
+   `pi` is whether this is the Pi's own service (updates.can_reboot): only it
+   may reboot or run a setup hotspot. #}
+{% from "macros.html" import checkbox, hint, radios, stamp, action %}
+{% from "rows.html" import state %}
+<section id="tab-system" role="tabpanel" aria-labelledby="system-tab" hidden>
+<div class="card">
+  <h2>Mises à jour</h2>
+  <dl class="status">
+    <dt>Version</dt><dd><a href="{{ RELEASE_URL }}" target="_blank" rel="noopener">v{{ version }}</a></dd>
+    <dt>Mise à jour</dt><dd class="update">
+      {#- `requested` counts as installing: the loop only picks it up a tick later.
+          A phase with no percent leaves the bar valueless, which renders indeterminate. #}
+      {% if status.updating or status.update_requested %}
+      {% set percent = status.update_percent %}
+      <span id="phase">{{ status.update_phase or "installation…" }}{% if percent is not none %} {{ percent }}%{% endif %}</span><progress id="bar" max="100"{% if percent is not none %} value="{{ percent }}"{% endif %}></progress>
+      {% elif container %}
+      {% if status.update_available %}<span class="warn">{{ status.update_available }} disponible</span>{% endif %}
+      <span>Depuis l’hôte du conteneur</span><pre class="cmd own">{{ update_command }}</pre>
+      {% elif not pi %}
+      <span>Réservée au service du Raspberry Pi</span>
+      {% elif status.update_error %}
+      {{ state("bad", status.update_error) }}{{ action("check", "Réessayer") }}
+      {% elif status.update_check_error %}
+      {{ state("bad", status.update_check_error) }}{{ action("check", "Vérifier") }}
+      <a href="{{ UPDATE_DOCS_URL }}" target="_blank" rel="noopener">Configurer l’accès</a>
+      {% elif status.update_available %}
+      <span class="warn">{{ status.update_available }} disponible</span>
+      {{ action("update", "Installer") }}
+      {% else %}
+      <span id="state">à jour</span>{{ action("check", "Vérifier") }}
+      {% endif -%}
+    </dd>
+  </dl>
+  {% if not pi or status.update_check_error %}
+  <div class="block off">{% call checkbox("auto_update", settings.auto_update, disabled=true) %}Installer automatiquement les nouvelles versions{% endcall %}</div>
+  {% else %}
+  <form class="block" method="post" action="admin">
+    {% call checkbox("auto_update", settings.auto_update, declared=true) %}Installer automatiquement les nouvelles versions{% endcall %}
+  </form>
+  {% endif %}
+</div>
+{% if pi %}
+<div class="card">
+  {% set wifi = status.wifi %}
+  <h2>Configuration Wi-Fi</h2>
+  {% if wifi and not wifi.available %}
+  <div class="block off">
+    {% call checkbox("wifi_setup", false, disabled=true) %}Lancer la configuration Wi-Fi quand le cadre est hors ligne{% endcall %}
+    {# Why the setup cannot run, as wifi.Setup.start leaves it on the state. #}
+    <p class="note warn">
+      {%- if wifi.problem == "sudo refuses nmcli" -%}
+      BirdyGo Atlas n'a pas le droit de modifier le Wi-Fi de ce Pi : sudo refuse <code class="cmd">nmcli</code>.
+      {%- elif wifi.problem == "no Wi-Fi" -%}
+      Ce Pi n'a pas de Wi-Fi.
+      {%- else -%}
+      {{ wifi.problem }}
+      {%- endif -%}
+    </p>
+  </div>
+  {% else %}
+  <form class="block" method="post" action="admin">
+    {% call checkbox("wifi_setup", settings.wifi_setup, declared=true) %}Lancer la configuration Wi-Fi quand le cadre est hors ligne{% endcall %}
+    <label><span>Mot de passe du point d'accès {{ hint("Le cadre crée un point d'accès pour la configuration Wi-Fi. Il est ouvert, sauf si vous définissez un mot de passe.") }}</span><input minlength="8" maxlength="63" type="text" name="hotspot_password" value="{{ settings.hotspot_password }}"></label>
+    {% if wifi and wifi.up %}
+    <p class="note">La configuration Wi-Fi est en cours. Rejoignez {{ wifi.name }} pour l'utiliser.</p>
+    {% endif %}
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+<div class="card">
+  <h2>Système</h2>
+  <dl class="status">
+    <dt>Écran Inky</dt><dd>{{ "détecté · %d×%d" % panel_size if detected else "non détecté" }}</dd>
+    <dt>Hôte</dt><dd>{{ host }}</dd>
+    <dt>Internet</dt><dd>{{ state("ok", "en ligne") if online else state("bad", "hors ligne") }}{% if iface %} · {{ iface }}{% endif %}</dd>
+    <dt>Disque</dt><dd>{{ disk }}</dd>
+    <dt>Démarré</dt><dd class="action">{{ stamp(status.started_at) }}
+      {%- if pi %}{{ action("reboot", "Redémarrer") }}{% if status.reboot_error %}{{ state("bad", status.reboot_error) }}{% endif %}{% endif -%}
+    </dd>
+    <dt>Taille de la vue web</dt><dd>{{ "%d×%d" % web_size }}</dd>
+  </dl>
+</div>
+<div class="card">
+  <h2>Activité</h2>
+  <dl class="status">
+    <dt>Dernière génération</dt><dd>
+      {%- if status.rendered_at %}{{ stamp(status.rendered_at) }}{% else %}pas encore{% endif %}
+      {%- if status.push_error %} · envoi à l'écran en échec ({{ status.push_error }}){% endif -%}
+    </dd>
+  </dl>
+</div>
+{# This browser's alone, so no form holds it and nothing posts it. #}
+<div class="card">
+  <h2>Thème {{ hint("S'applique immédiatement - ce navigateur uniquement") }}</h2>
+  {{ radios("theme", [("", "Auto (suit le système)"), ("light", "Clair"), ("dark", "Sombre")], "") }}
+</div>
+</section>

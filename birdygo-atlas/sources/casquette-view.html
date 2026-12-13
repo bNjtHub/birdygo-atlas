@@ -1,0 +1,75 @@
+<div id="casquette-agptek">
+  <div class="viz-row">
+    <button class="btn" type="button" aria-pressed="true">Micro en place</button>
+    <button class="btn" type="button" aria-pressed="false">Détail du clipsage</button>
+    <label class="form-label">Rotation <input class="form-range" type="range" min="-155" max="155" value="-28" aria-label="Angle de vue"></label>
+  </div>
+  <canvas style="width:100%;height:auto;aspect-ratio:1.55;display:block" role="img" aria-label="Casquette en trois dimensions, microphone fixé sur le côté de la languette centrale"></canvas>
+  <div class="text-small" aria-live="polite"></div>
+</div>
+<script>/*LIBRARY*/</script>
+<script>
+(()=>{
+const root=document.getElementById('casquette-agptek'),canvas=root.querySelector('canvas'),caption=root.querySelector('[aria-live]'),range=root.querySelector('input'),buttons=[...root.querySelectorAll('button')];
+const T=THREE,scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,900);
+const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const V=(x,y,z)=>new T.Vector3(x,y,z),mat=(color)=>new T.MeshStandardMaterial({color,roughness:.78,side:T.DoubleSide});
+const enamel=mat(0x719b97),steel=mat(0xa6aeb2),rubber=mat(0x303338),bronze=mat(0xe4aa67);
+function mesh(g,m,p=scene){const o=new T.Mesh(g,m);p.add(o);return o}
+const geom=new T.BufferGeometry(),pts=/*TRIANGLES*/;
+geom.setAttribute('position',new T.Float32BufferAttribute(pts,3));geom.computeVertexNormals();mesh(geom,enamel);
+const set=new T.Group();scene.add(set);
+function rod(a,b,r,m,parent=set,r2=r){
+ const dir=b.clone().sub(a),o=mesh(new T.CylinderGeometry(r2,r,dir.length(),20),m,parent);
+ o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(V(0,1,0),dir.normalize());return o;
+}
+function bar(a,b,width,height,m){
+ const d=b.clone().sub(a),o=mesh(new T.BoxGeometry(width,d.length(),height),m,set);
+ o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return o;
+}
+const pivot=V(0,49,35);
+function jaws(open){
+ const pieces=[];
+ for(const side of [-1,1]){
+ const tip=V(side*(open?4:1.65),37,35),hinge=V(side*2.7,49,35),handle=V(side*(open?3.5:6),59,35);
+ pieces.push(bar(tip,hinge,1.3,5,steel),bar(hinge,handle,1.8,5,rubber));
+ }return pieces;
+}
+const closed=jaws(false),opened=jaws(true);
+rod(V(-4,49,35),V(4,49,35),2.6,bronze);
+rod(V(3,50,35),V(12,49,35),2.2,rubber);
+rod(V(12,48,41),V(12,48,25),4,rubber);
+rod(V(12,48,38),V(12,48,34),4.6,steel);
+const cable=new T.CatmullRomCurve3([V(12,48,41),V(13,50,45),V(20,54,46),V(30,57,38),V(34,58,18),V(34,54,1),V(32,50,-10)]);
+mesh(new T.TubeGeometry(cable,48,1,8,false),rubber,set);
+const fur=new T.Group();set.add(fur);
+// The capsule enters the top of the windscreen. Offset its lower bulb away from the support.
+const fc=V(17,48,13),rad=V(17,18,19.5);
+const ball=mesh(new T.SphereGeometry(1,48,32),mat(0x55585a),fur);ball.position.copy(fc);ball.scale.copy(rad);
+let seed=197;function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const hairs=[],colors=[];
+for(let i=0;i<14500;i++){
+ const z=random()*2-1,t=random()*2*Math.PI,r=Math.sqrt(1-z*z),n=V(r*Math.cos(t),r*Math.sin(t),z);
+ const a=n.clone().multiply(rad).add(fc),b=a.clone().addScaledVector(n,1+random()*2).add(V(.4,.1,-1.2));
+ const lum=.045+random()*.29; hairs.push(...a.toArray(),...b.toArray());colors.push(lum*.65,lum*.66,lum*.67,lum,lum,lum);
+}
+const hg=new T.BufferGeometry();hg.setAttribute('position',new T.Float32BufferAttribute(hairs,3));hg.setAttribute('color',new T.Float32BufferAttribute(colors,3));fur.add(new T.LineSegments(hg,new T.LineBasicMaterial({vertexColors:true})));
+const arrow=new T.ArrowHelper(V(0,-1,0),V(-7,69,34),16,0xd18c45,4,3);
+scene.add(arrow);
+scene.add(new T.HemisphereLight(0xfffaf0,0xc0d4e2,2));
+const light=new T.DirectionalLight(0xfff0d7,2.4);light.position.set(-80,120,125);scene.add(light);
+let detail=false;
+function render(){
+ const w=canvas.clientWidth;if(!w)return;const h=Math.round(w/1.55),span=detail?43:113;
+ renderer.setSize(w,h,false);camera.top=span/2;camera.bottom=-span/2;camera.left=-span*w/h/2;camera.right=-camera.left;
+ const a=Number(range.value)*Math.PI/180,focus=detail?V(0,48,35):V(0,32,36);
+ camera.position.copy(focus).add(V(190*Math.sin(a),190*Math.cos(a),detail?-41:-28));camera.up.set(0,0,1);camera.lookAt(focus);camera.updateProjectionMatrix();renderer.render(scene,camera);
+}
+function show(d){detail=d;fur.visible=!d;arrow.visible=d;closed.forEach(o=>o.visible=!d);opened.forEach(o=>o.visible=d);set.position.y=d?15:0;
+ range.value=d?-58:-28;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(d))));
+ caption.textContent=d?'Pince ouverte, fourrure masquée. Engage le bord libre de la languette entre les deux mâchoires, dans le sens de la flèche.':'Montage clipsé. La fourrure entoure la capsule sous le toit et le câble redescend librement.';
+ render();}
+buttons.forEach((b,i)=>b.onclick=()=>show(Boolean(i)));range.oninput=render;new ResizeObserver(render).observe(root);show(false);
+})();
+</script>

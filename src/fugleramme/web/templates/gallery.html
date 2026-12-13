@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>Galerie - BirdyGo Atlas</title>
+<style>
+  html { color-scheme: light; background: #f2ede2 url(paper.png); color: #33312c; }
+  body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; }
+  main { max-width: 77rem; margin: auto; padding: 1.5rem clamp(1rem, 3vw, 3rem) 3rem; }
+  a { color: inherit; text-underline-offset: .2em; }
+  a:focus-visible { outline: 2px solid #5c5a54; outline-offset: 3px; }
+  h1 { font: 2.25rem/1.2 Georgia, serif; margin: 1.5rem 0 1rem; }
+  ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  li a { display: block; padding: .5rem; border: 1px solid #dcd6c8; background: #f8f4ea; }
+  img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+  time { display: block; padding: .5rem .25rem .25rem; }
+</style>
+</head>
+<body>
+<main>
+  <a href="./">Retour au cadre</a>
+  <h1>Galerie</h1>
+  {% if entries %}
+  <ul>
+    {% for day, label in entries %}
+    <li><a href="gallery.png?date={{ day }}" aria-label="Voir la composition du {{ label }}">
+      <img src="gallery.png?date={{ day }}" alt="" loading="lazy">
+      <time datetime="{{ day }}">{{ label }}</time>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Les compositions des jours précédents apparaîtront ici.</p>
+  {% endif %}
+</main>
+</body>
+</html>

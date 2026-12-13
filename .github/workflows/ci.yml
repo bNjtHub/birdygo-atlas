@@ -1,0 +1,62 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      revision:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: ${{ !inputs.revision }}
+      # --locked fails on a lock that has drifted from pyproject.toml. The next
+      # `uv sync` would rewrite it anyway, and the dirty file then blocks the
+      # self-update's checkout - better to hear about it here.
+      - run: uv sync --locked
+      # No paths: ruff reads its own excludes, mypy its own file list.
+      - run: uv run ruff format --check
+      - run: uv run ruff check
+      - run: uv run mypy
+      # Prints a hung test's stack after 120s.
+      - run: uv run pytest -q -o faulthandler_timeout=120
+        timeout-minutes: 15
+      # The panel extra is Pi-only, so nothing here touches inky, gpiod or SPI.
+
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
+      # install.sh is curl'able and neither script is reachable from pytest.
+      - run: shellcheck install.sh run.sh examples/wallpaper-macos.sh examples/inky/install.sh .claude/skills/pi-test/scripts/pi.sh
+      - name: Check Atlas image selection and gallery defaults
+        run: |
+          cd birdygo-atlas/deploiement
+          docker compose config --format json | jq -e '
+            .services["birdygo-atlas"] |
+            .image == "ghcr.io/bnjthub/birdygo-atlas-oss:latest" and .environment.FUGLERAMME_GALLERY == "0"'
+          ATLAS_VERSION=1.2.3 FUGLERAMME_GALLERY=1 docker compose config --format json | jq -e '
+            .services["birdygo-atlas"] |
+            .image == "ghcr.io/bnjthub/birdygo-atlas-oss:1.2.3" and .environment.FUGLERAMME_GALLERY == "1"'

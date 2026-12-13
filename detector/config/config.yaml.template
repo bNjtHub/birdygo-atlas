@@ -1,0 +1,63 @@
+# Template for the per-Pi config. setup.sh copies this to config.yaml (gitignored).
+# Only keys differing from BirdNET-Go's defaults are set; the capture device is
+# picked in the BirdNET-Go UI (Settings -> Audio), not here.
+# Reference: https://github.com/tphakala/birdnet-go/wiki
+
+birdnet:
+  locale: en-us
+  threshold: 0.8
+  latitude: 60.39
+  longitude: 5.32
+  overlap: 2.2               # 0.8s stride over the 3s window, ~4 looks at each sound; upstream default 0 looks once
+  rangefilter:
+    threshold: 0.05          # up from the 0.01 default: cut species unlikely at this lat/lon + week
+
+realtime:
+  interval: 15               # min seconds between repeat detections of a species
+  falsepositivefilter:
+    level: 2                 # 0 off, 1 lenient, 2 moderate, 3 balanced, 4 strict, 5 max (4+ need an RPi 4)
+  dynamicthreshold:
+    enabled: false           # defaults to true upstream: lets a confident hit lower the bar to 0.2 for 24h
+  audio:
+    export:
+      enabled: true          # 15s mp3 per detection; path/bitrate/retention stay at upstream defaults (usage policy, 80% disk)
+
+output:
+  sqlite:
+    enabled: true
+    path: /data/birdnet.db
+
+# BirdNET-Go defaults every module to debug, which cost ~82MB/day. default_level
+# alone will not do it - the per-module defaults outrank it, so each is named.
+# Flip one back to debug to troubleshoot that module.
+logging:
+  default_level: info
+  file_output:
+    max_size: 10             # MB before rotation; modules inherit these caps
+    max_age: 7
+    max_rotated_files: 2
+    compress: true
+  modules:
+    access: {level: info}
+    analysis: {level: info}
+    api: {level: info}
+    audio: {level: info}
+    auth: {level: info}
+    backup: {level: info}
+    birdnet: {level: info}
+    birdweather: {level: info}
+    config: {level: info}
+    datastore: {level: info}
+    diskmanager: {level: info}
+    ebird: {level: info}
+    events: {level: info}
+    imageprovider: {level: info}
+    monitor: {level: info}
+    mqtt: {level: info}
+    notifications: {level: info}
+    securefs: {level: info}
+    security: {level: info}
+    spectrogram: {level: info}
+    support: {level: info}
+    telemetry: {level: info}
+    weather: {level: info}

@@ -1,0 +1,431 @@
+/* The admin and its login page. The colours are tokens, so dark mode redefines
+   them alone: following the system, unless this browser picked one (base.html).
+   The accent is the teal of the BirdyGo mark; the dark surfaces lean to its navy.
+   Every text colour holds WCAG AA (4.5:1) on the surfaces it is set on. */
+:root {
+  color-scheme: light;
+  --bg: #f4f6f3;
+  --card: #fff;
+  --inset: #eef1ec;
+  --field: #fff;
+  --text: #14202b;
+  --muted: #55616b;
+  --faint: #7d8a86;
+  --line: #dde2dc;
+  --line-strong: #c3cbc3;
+  --field-line: #7d8a86;
+  --accent: #0b6b74;
+  --accent-soft: #dcecee;
+  --on-accent: #fff;
+  --ok: #2e6b3a;
+  --bad: #a4392f;
+  --warn: #7d6419;
+  --shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+  --shadow-up: 0 -4px 14px rgb(0 0 0 / 0.1);
+  --radius: 10px;
+  --radius-sm: 8px;
+  --gap: 1rem;
+  --tap: 2.75rem;  /* a field or a primary button */
+  --tap-small: 2.5rem;  /* a quieter button: still 40px */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f1620;
+    --card: #16202c;
+    --inset: #1b2836;
+    --field: #0f1620;
+    --text: #e8ecef;
+    --muted: #a9b4c0;
+    --faint: #8795a5;
+    --line: #263445;
+    --line-strong: #3a4b60;
+    --field-line: #7b8a9b;
+    --accent: #4fc3cc;
+    --accent-soft: #17313a;
+    --on-accent: #07202a;
+    --ok: #7bc287;
+    --bad: #f0948a;
+    --warn: #e0c066;
+    --shadow: 0 4px 14px rgb(0 0 0 / 0.5);
+    --shadow-up: 0 -4px 14px rgb(0 0 0 / 0.4);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1620;
+  --card: #16202c;
+  --inset: #1b2836;
+  --field: #0f1620;
+  --text: #e8ecef;
+  --muted: #a9b4c0;
+  --faint: #8795a5;
+  --line: #263445;
+  --line-strong: #3a4b60;
+  --field-line: #7b8a9b;
+  --accent: #4fc3cc;
+  --accent-soft: #17313a;
+  --on-accent: #07202a;
+  --ok: #7bc287;
+  --bad: #f0948a;
+  --warn: #e0c066;
+  --shadow: 0 4px 14px rgb(0 0 0 / 0.5);
+  --shadow-up: 0 -4px 14px rgb(0 0 0 / 0.4);
+}
+
+/* -- the page ---------------------------------------------------------------- */
+
+/* Whatever display a rule gives an element, `hidden` still hides it. */
+[hidden] { display: none !important; }
+body { font: 1rem/1.5 system-ui, sans-serif; color: var(--text); background: var(--bg);
+       max-width: 66rem; margin: 1.5rem auto; padding: 0 var(--gap); accent-color: var(--accent); }
+a { color: var(--accent); text-underline-offset: 2px; }
+/* The weight range opens the variable font's axis; without it the browser draws its default, Light. */
+@font-face { font-family: Title; src: url(title.ttf); font-weight: 300 700; }
+h1 { font: italic 450 2.6rem/1 Title, Georgia, serif; margin: 0; }
+h2 { font-size: 1.1rem; font-weight: 600; margin: 0 0 var(--gap); position: relative; }  /* a hint's bubble hangs off it */
+small { color: var(--muted); font-size: 0.875rem; font-weight: 400; }
+time { border-bottom: 1px dotted var(--faint); cursor: help; }
+
+header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem;
+         padding-bottom: 0.75rem; margin-bottom: 0.5rem; }
+.brand { display: block; max-width: 100%; height: auto; }
+form.login .brand { margin: auto; }
+header:has(.brand) { align-items: center; }
+/* Flex, so the template's line breaks between the links set no spaces. */
+header nav { display: flex; align-items: baseline; gap: 1.25rem; }
+header nav a, header nav button.link { padding: 0.5rem 0; }
+#menu { display: none; background: none; border: 0; padding: 0.75rem; margin: -0.75rem; border-radius: var(--radius-sm);
+        min-height: 0; color: var(--accent); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#menu svg { display: block; }
+#menu[aria-expanded="true"] { background: var(--accent-soft); }
+/* Several stations: the nav's link is a button opening a list of them. Without
+   anchor positioning the list opens in the middle of the page, as a popover does. */
+header nav button.link { font: inherit; color: var(--accent); text-decoration: underline; background: none;
+                         border: 0; min-height: 0; padding: 0.5rem 0; cursor: pointer; anchor-name: --stations; }
+#stations { padding: 0.35rem 0; color: var(--text); background: var(--card); border: 1px solid var(--line);
+            border-radius: var(--radius-sm); box-shadow: var(--shadow); }
+#stations a { display: block; padding: 0.6rem 1rem; }
+@supports (position-area: bottom) {
+  #stations { position-anchor: --stations; position-area: bottom span-left; inset: auto; margin: 0.25rem 0 0; }
+}
+
+/* Scrolls sideways rather than wrapping when the labels do not fit a phone. */
+nav.tabs { display: flex; gap: 0.25rem; margin: 0 0 1.5rem; border-bottom: 1px solid var(--line);
+           overflow-x: auto; scrollbar-width: none; }
+nav.tabs::-webkit-scrollbar { display: none; }
+nav.tabs button { flex: none; font: inherit; font-size: 1.05rem; min-height: 3rem; padding: 0.5rem 1.1rem;
+                  margin: 0 0 -1px; cursor: pointer; white-space: nowrap;
+                  color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; }
+nav.tabs button:hover { color: var(--text); background: var(--accent-soft); }
+nav.tabs button:focus-visible { outline-offset: -3px; }  /* the scroller would clip it outside */
+/* Not bold: a wider label would shift the tabs beside it. */
+nav.tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+/* A tab holding unsaved changes. In its corner, out of the flow: beside the label
+   it would widen the tab, and on a phone there is no room for it. */
+nav.tabs button { position: relative; }
+nav.tabs button.dirty::after { content: ""; position: absolute; top: 0.55rem; right: 0.45rem; width: 0.5rem; height: 0.5rem;
+                               border-radius: 50%; background: var(--warn); }
+
+footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.25rem 0.5rem;
+         margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.95rem; }
+footer a { color: var(--muted); white-space: nowrap; padding: 0.4rem 0.2rem; }
+/* inline-block, or the link's underline runs under the dot too. */
+footer a + a::before { content: "·"; display: inline-block; margin-right: 0.5rem; color: var(--faint); }
+
+/* -- cards and fields -------------------------------------------------------- */
+
+/* A group of fields under its heading. */
+.card { margin: 0 0 var(--gap); padding: 1.1rem 1.25rem; background: var(--card);
+        border: 1px solid var(--line); border-radius: var(--radius); }
+/* Not a setting but a reading, so it takes the status rows' fill. */
+.card.info { background: var(--inset); border-color: transparent; }
+.card > :last-child { margin-bottom: 0; }
+/* Not the settings column: the other tabs' fields would run a line across the page. */
+#tab-detector, #tab-security, #tab-system { max-width: 47.5rem; }
+
+label, .field { display: block; margin: 0 0 1.1rem; }
+/* A field's caption. The bubble hangs off it, not the badge, so it starts at the
+   column edge and cannot run out of the column. */
+label:not(.src) > span:first-child, .field > span:first-child {
+  display: block; position: relative; font-weight: 600; margin-bottom: 0.4rem;
+}
+.sub { display: block; margin: 0.75rem 0 0; }
+.sub small { display: block; position: relative; margin-bottom: 0.3rem; }
+/* A setting that does not apply now: shown, so its value is not a surprise on the way back. */
+.off { opacity: 0.55; }
+
+input[type=text], input[type=password], input[type=search], input[type=number], select {
+  font: inherit; color: var(--text); background: var(--field);
+  border: 1px solid var(--field-line); border-radius: var(--radius-sm);
+  min-height: var(--tap); padding: 0.45rem 0.75rem; box-sizing: border-box;
+}
+input[type=text], input[type=password], input[type=search], select { width: 100%; }
+input[type=number] { width: 5.5rem; }
+input[type=range] { width: 100%; min-height: var(--tap-small); margin: 0; }
+input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* A radio or checkbox and its label, a row each. */
+.src { display: flex; align-items: center; gap: 0.65rem; min-height: var(--tap-small); margin: 0; cursor: pointer; }
+.src > span { position: relative; }  /* a hint's bubble hangs off the label */
+.src input[type=radio], .src input[type=checkbox] { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; }
+.src select { width: auto; }  /* beside its checkbox, not under it */
+
+button { font: inherit; padding: 0.5rem 1.15rem; min-height: var(--tap-small); border-radius: var(--radius-sm); cursor: pointer;
+         color: var(--text); background: var(--inset); border: 1px solid var(--line-strong); }
+button:hover:not(:disabled) { border-color: var(--muted); }
+button:disabled { opacity: 0.5; cursor: default; }
+/* The primary action of a form or of the page. */
+#save, #test, form.login button {
+  min-height: var(--tap); font-weight: 600; color: var(--on-accent); background: var(--accent); border-color: var(--accent);
+}
+#save:hover:not(:disabled), #test:hover:not(:disabled), form.login button:hover { filter: brightness(1.1); border-color: var(--accent); }
+.card > button { margin-top: 0.5rem; }
+/* One action of its own, such as Check or Reboot: quiet beside the row it is on. */
+form.inline { display: inline; }
+form.inline button { font-size: 0.95rem; padding: 0.35rem 0.9rem; }
+button.copy { font-size: 0.95rem; padding: 0.35rem 0.9rem; }
+
+/* Bottom margin: `middle` aligns to the x-height, a capitalised label to the cap. */
+.hint { display: inline-flex; align-items: center; justify-content: center;
+        width: 1.15rem; height: 1.15rem; margin: 0 0 0.125rem 0.3em; vertical-align: middle;
+        font-size: 0.8rem; font-weight: 700; line-height: 1; color: var(--muted);
+        border: 1px solid var(--faint); border-radius: 50%; cursor: help; user-select: none; }
+.hint::before { content: "i"; }
+/* `focus-visible`: a mouse click focuses the span too, and the bubble would
+   then outlive the tap that closed it. */
+.hint:hover, .hint:focus-visible, .hint.open { color: var(--accent); border-color: var(--accent); }
+/* The triangle inside replaces the circled "i". */
+.hint.caution { color: var(--warn); border: 0; }
+.hint.caution::before { content: none; }
+.hint::after { content: attr(aria-label); position: absolute; left: 0; top: 100%; z-index: 2;
+               width: max-content; max-width: min(19rem, 90vw); margin-top: 0.35rem;
+               padding: 0.55rem 0.75rem; border-radius: var(--radius-sm); background: var(--accent); color: var(--on-accent);
+               font: 400 0.9rem/1.4 system-ui, sans-serif; white-space: pre-line; box-shadow: var(--shadow);
+               visibility: hidden; }
+.hint:hover::after, .hint:focus-visible::after, .hint.open::after { visibility: visible; }
+
+.ok { color: var(--ok); }
+.bad { color: var(--bad); }
+.warn { color: var(--warn); }
+p.note { font-size: 0.95rem; color: var(--muted); margin: 0.75rem 0 0; }
+/* A warning or a refusal stands out of the text around it. */
+p.note.warn, p.note.bad { padding: 0.6rem 0.85rem; background: var(--inset); border-left: 3px solid currentColor;
+                          border-radius: 6px; }
+/* The state words: a dot in the tone's colour, so it reads without the colour alone. Not
+   the BirdWeather stations' lines, whose columns a dot would shift. */
+dl.status :is(.ok, .warn, .bad):not(.stations *)::before, #test-result:not(:empty)::before {
+  content: ""; display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.45rem;
+  border-radius: 50%; background: currentColor; vertical-align: 0.05em;
+}
+/* `user-select: all` takes the whole command in one click - plain http has no clipboard API. */
+pre.cmd, code.cmd { font: 0.9rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text);
+                    background: var(--inset); border: 1px solid var(--line); border-radius: 6px;
+                    padding: 0.15rem 0.5rem; margin: 0; user-select: all; overflow-x: auto; }
+/* Inline code can't scroll, so wrap it. */
+code.cmd { overflow-wrap: anywhere; }
+/* A detector's favicon. The radio's flex gap spaces it there instead. */
+img.logo { width: 1.1em; height: 1.1em; margin-right: 0.35em; vertical-align: -0.2em; }
+.src img.logo { margin: 0; }
+.spinner { display: inline-block; width: 1.1rem; height: 1.1rem; border: 2px solid var(--line);
+           border-top-color: var(--muted); border-radius: 50%; animation: spin 0.8s linear infinite; }
+.spinner.inline { vertical-align: -0.15rem; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+/* -- the status rows --------------------------------------------------------- */
+
+/* A key and its value a row, ruled apart. */
+dl.status { display: grid; grid-template-columns: max-content 1fr; margin: 0 0 var(--gap); }
+dl.status dt, dl.status dd { padding: 0.65rem 0; border-top: 1px solid var(--line); }
+dl.status dt:first-of-type, dl.status dd:first-of-type { border-top: 0; }
+dl.status dt { color: var(--muted); position: relative; padding-right: 1.5rem; }  /* the Without art hint's bubble hangs off it */
+dl.status dd { margin: 0; min-width: 0; }
+dl.status dd.update, dl.status dd.action, dl.status dd.missing { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+dl.status .missing { align-self: center; }  /* the Copy button makes the row taller */
+dl.status dd.update a.host { display: none; }
+#bar { width: 8rem; height: 0.6rem; }
+/* Six columns, a cell of rows.stations each. The gap is a space's, so a line reads like BirdNET-Go's. */
+dl.status span.stations { display: grid; grid-template-columns: repeat(6, auto); justify-content: start;
+                          gap: 0.15rem 0.3em; align-items: baseline; }
+span.stations img.logo { margin: 0 0.05em 0 0; }
+span.stations a { color: inherit; }
+.card > dl.status:last-child { margin-bottom: 0; }
+
+/* -- the Display and Frame tabs ---------------------------------------------- */
+
+.cols { display: flex; gap: 1.5rem; align-items: flex-start; }
+form.settings { flex: 0 0 28rem; min-width: 0; }
+/* Beside the form, so the preview stays in sight while the form scrolls; a long
+   species list scrolls within it. */
+aside.side { flex: 1; min-width: 0; position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+/* Flex, so the script can order the edges as the frame hangs. */
+#margin-edges { display: flex; flex-direction: column; }
+#margin-edges label { margin-bottom: 0.75rem; }
+#margin-edges label > span:first-child { font-weight: 400; }
+#margin-one label { margin-bottom: 0; }
+
+/* The box is the page's own shape - --aspect is the panel turned by the rotation
+   in the form - so a re-render moves the list under it only when the page would. */
+.preview { --aspect: 4 / 3; aspect-ratio: var(--aspect);
+           width: min(100%, calc(60vh * var(--aspect)));
+           display: flex; align-items: center; justify-content: center;
+           margin: 0 0 var(--gap); position: relative; }
+.preview img { display: block; width: 100%; height: 100%; box-sizing: border-box;
+               border: 1px solid var(--line); border-radius: var(--radius); }
+.rendering { display: none; align-items: center; justify-content: center; gap: 0.6rem; color: var(--muted); }
+.preview.loading .rendering { display: flex; }
+/* In its corner, not a heading. On the page's own paper, light in either theme, so its ink is fixed. */
+.preview .tag { position: absolute; top: 0.6rem; left: 0.75rem; pointer-events: none;
+                font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+                color: rgb(40 35 30 / 0.6); }
+.preview.loading img, .preview.loading .tag { display: none; }
+/* The band a mat would cover, shaded over the page while the margin is dragged. */
+.mat { position: absolute; inset: 0; pointer-events: none;
+       border: 0 solid rgba(70, 60, 50, 0.45); border-radius: var(--radius); }
+ul.species { list-style: none; padding: 0; margin: 0;
+             display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, max-content));
+             justify-content: start; gap: 0.25rem 2.5rem; }
+ul.species li { padding: 0.15rem 0; }
+ul.species li.noart, ul.species li.noart small, ul.species li.empty { color: var(--muted); }
+ul.species a { color: inherit; text-decoration-color: var(--line-strong); }
+ul.species a[data-species] { text-decoration: none; }
+ul.species a:hover { color: var(--accent); text-decoration: underline; text-decoration-color: currentColor; }
+/* An empty list because something is wrong, not because no bird has called yet. */
+ul.species li.problem { color: var(--bad); }
+
+/* The preview's stand-in once it has scrolled out of sight, and the whole of it on a tap. */
+.thumb { position: fixed; right: 1rem; bottom: 1rem; z-index: 3; width: min(32vw, 9rem); padding: 0; overflow: hidden;
+         background: var(--card); border: 1px solid var(--line-strong); border-radius: 6px; box-shadow: var(--shadow); }
+.thumb img { display: block; width: 100%; }
+.thumb.stale img { opacity: 0.5; }
+dialog.full { padding: 0; border: 0; background: none; max-width: 100vw; max-height: 100vh; }
+dialog.full::backdrop { background: rgb(0 0 0 / 0.85); }
+dialog.full img { display: block; max-width: 100vw; max-height: 100vh; object-fit: contain; }
+
+/* -- the save bar ------------------------------------------------------------ */
+
+/* Along the bottom edge for as long as anything is unsaved. */
+.savebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; box-sizing: border-box;
+           display: flex; align-items: center; gap: 0.6rem;
+           padding: 0.75rem max(var(--gap), calc((100% - 66rem) / 2 + var(--gap))) calc(0.75rem + env(safe-area-inset-bottom, 0px));
+           background: var(--card); border-top: 2px solid var(--accent); box-shadow: var(--shadow-up); }
+.savebar .said { margin-right: auto; font-weight: 600; }
+.savebar .said::before { content: ""; display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.5rem;
+                         border-radius: 50%; background: var(--warn); vertical-align: 0.05em; }
+.savebar .said.bad { color: var(--bad); }
+.savebar .said.bad::before { background: var(--bad); }
+/* Room under the page, so the bar never covers its last field; the thumbnail sits above it. */
+body:has(.savebar:not([hidden])) { padding-bottom: 6rem; }
+body:has(.savebar:not([hidden])) .thumb { bottom: 6rem; }
+body:has(.savebar:not([hidden])) aside.side { max-height: calc(100vh - 7rem); }
+
+/* -- the Detector tab -------------------------------------------------------- */
+
+form.detector input[type=text], form.detector input[type=password], form.access input[type=password] { max-width: 28rem; }
+form.detector > button { margin-right: 0.75rem; }
+form.detector .polling select { width: auto; min-width: 14rem; }
+#test-result { font-weight: 500; }
+/* A row per BirdWeather station: its input and its ×, quiet beside the form's own buttons. */
+.stations .station { display: flex; align-items: center; gap: 0.5rem; max-width: 28rem; margin-bottom: 0.5rem; }
+.stations .station input { min-width: 0; }
+.stations > button, .station button, dialog.near button.close {
+  margin: 0; padding: 0 0.5rem; color: var(--accent); background: none; border: 0;
+}
+.station button.remove, dialog.near button.close { min-width: var(--tap-small); color: var(--muted); font-size: 1.5rem; line-height: 1; }
+.station button.remove:hover, dialog.near button.close:hover { color: var(--text); }
+.stations button.find { margin-left: 1rem; }
+.stations button.add[hidden] + button.find { margin-left: 0; }
+/* Find stations: a field, the places it suggests, then the stations nearest the one picked. */
+dialog.near { width: min(34rem, calc(100vw - 2rem)); box-sizing: border-box; padding: 1.1rem 1.25rem;
+              color: var(--text); background: var(--card);
+              border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+dialog.near::backdrop { background: rgb(0 0 0 / 0.4); }
+dialog.near header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; padding: 0; }
+dialog.near ul { list-style: none; padding: 0; margin: 0.5rem 0 0; font-size: 0.95rem; }
+dialog.near .places button { display: block; width: 100%; text-align: left; padding: 0.5rem 0.6rem;
+                             color: var(--text); background: none; border: 0; border-radius: 6px; }
+dialog.near .places button:hover, dialog.near .places button:focus-visible { background: var(--inset); }
+dialog.near li.credit { font-size: 0.8rem; color: var(--muted); padding: 0.25rem 0.5rem; }
+dialog.near .note:empty { display: none; }
+/* The place a list is for reads as its caption, under the field rather than beside the rows. */
+dialog.near .note:not(.bad) { font-size: 0.85rem; color: var(--muted); margin-top: 0.9rem; }
+/* Name, #ID, distance, Add: a column each, so the IDs and distances line up. The
+   name leads; the ID and distance are there to check against, so they recede. */
+dialog.near .found { margin-top: 0.35rem; }
+dialog.near .found li { display: grid; grid-template-columns: 1fr auto 3.5rem 4.5rem; gap: 0.75rem;
+                        align-items: center; padding: 0.45rem 0; border-top: 1px solid var(--line); }
+dialog.near .found li > :nth-child(2), dialog.near .found li > :nth-child(3) {
+  font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+dialog.near .found li > :nth-child(3) { text-align: right; }
+dialog.near .found .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+dialog.near .found em { color: var(--ok); font-style: normal; font-size: 0.9rem; text-align: center; }
+dialog.near .found button { font-size: 0.9rem; padding: 0.25rem 0.4rem; color: var(--accent);
+                            background: var(--card); border: 1px solid var(--line-strong); border-radius: 6px; }
+dialog.near li.full { display: block; color: var(--warn); font-size: 0.9rem; }
+dialog.near > a { display: inline-block; margin-top: 1rem; padding: 0.3rem 0; font-size: 0.9rem; color: var(--muted); }
+
+/* -- the Security tab -------------------------------------------------------- */
+
+/* The note under the password carries the gap to the switch below it. */
+form.access label:not(.src) { margin-bottom: 0; }
+/* The strength bar: the track is the block, the span is what is filled. */
+p.strength { max-width: 28rem; margin: 0.6rem 0 0; }
+p.strength span { display: block; height: 4px; border-radius: 2px; background: var(--line-strong); }
+p.strength small { display: block; margin-top: 0.35rem; }
+p.strength.weak span { background: var(--bad); }
+p.strength.fair span { background: var(--warn); }
+p.strength.good span, p.strength.strong span { background: var(--ok); }
+/* The proxy row is its own subject, so the note above it must not run into it. */
+form.access p.note + label.src { margin-top: 1.5rem; }
+
+/* -- the login page ---------------------------------------------------------- */
+
+form.login { max-width: 22rem; margin: 12vh auto 0; padding: 2rem 1.75rem 1.75rem; background: var(--card);
+             border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+form.login h1 { margin: 0 0 1.75rem; font-size: 2.8rem; text-align: center; }
+form.login button { width: 100%; }
+form.login label { margin-bottom: 1rem; }
+form.login .note { margin-top: 1.25rem; text-align: center; }
+form.login p.note.bad { text-align: left; margin-top: 0; }
+
+/* -- narrower screens -------------------------------------------------------- */
+
+/* The preview above the form, the species list under it. */
+@media (max-width: 54rem) {
+  .cols { flex-direction: column; align-items: stretch; gap: 0; }
+  aside.side { display: contents; }
+  .preview { order: -1; }
+  form.settings { flex: none; width: 100%; }
+}
+
+/* A phone. */
+@media (max-width: 40rem) {
+  body { margin-top: 1rem; }
+  h1 { font-size: 2.3rem; }
+  header { position: relative; align-items: center; }
+  #menu { display: block; }
+  header nav { display: none; position: absolute; right: 0; top: 100%; z-index: 3; flex-direction: column;
+               align-items: stretch; gap: 0; min-width: 12rem; padding: 0.35rem 0; background: var(--card);
+               border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow); }
+  #menu[aria-expanded="true"] + nav { display: flex; }
+  header nav a, header nav button.link { padding: 0.75rem 1rem; text-decoration: none; text-align: left; }
+  header nav form.inline button { margin: 0.35rem 1rem; }
+  .card { padding: 1rem; }
+  dl.status dd.update pre.cmd:not(.own) { display: none; }
+  dl.status dd.update a.host { display: inline; }
+  .savebar { gap: 0.4rem; }
+  .savebar .said { font-size: 0.9rem; }
+  .savebar button { padding-inline: 0.8rem; }
+}
+@media (max-width: 30rem) {
+  /* Key above value: two columns leave the value too little room. */
+  dl.status { grid-template-columns: 1fr; }
+  dl.status dt { padding: 0.65rem 0 0; }
+  dl.status dd { padding-top: 0.15rem; border-top: 0; }
+  dl.status dt:first-of-type { padding-top: 0; }
+  dl.status dd:first-of-type { padding-top: 0.15rem; }
+  dl.status span.stations { grid-template-columns: repeat(6, auto); font-size: 0.9rem; }
+}

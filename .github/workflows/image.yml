@@ -1,0 +1,172 @@
+# Builds and pushes the container image to GHCR for a version tag (v*), or by hand
+# from the Actions tab.
+name: image
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  # All releases share the same latest tag. Keep the whole publish sequence serial.
+  group: image-${{ github.ref_type == 'tag' && 'stable' || github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Must be lowercase.
+  IMAGE: ghcr.io/bnjthub/birdygo-atlas-oss
+
+jobs:
+  check:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      revision: ${{ github.sha }}
+
+  version:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Match the release tag to the Pi and package versions
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate --slurp 'repos/{owner}/{repo}/releases' > "$RUNNER_TEMP/releases.json"
+          python3 - <<'PY'
+          import json, os, re, runpy, tomllib
+          from pathlib import Path
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          package = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
+          frame = runpy.run_path("src/fugleramme/__init__.py")["__version__"]
+          stable = re.compile(r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}")
+          if not stable.fullmatch(tag) or tag != f"v{package}" or frame != package:
+              raise SystemExit(f"Inconsistent release: {tag}, package {package}, frame {frame}")
+          def version(name):
+              return tuple(map(int, name[1:].split(".")))
+          for page in json.loads((Path(os.environ["RUNNER_TEMP"]) / "releases.json").read_text()):
+              for release in page:
+                  old = release["tag_name"]
+                  if old == tag:
+                      raise SystemExit(f"A release already exists for {tag}. Check drafts and prereleases.")
+                  if not release["draft"] and not release["prerelease"] and stable.fullmatch(old) and version(old) > version(tag):
+                      raise SystemExit(f"Refusing to replace {old} with {tag}")
+          PY
+
+  # A native runner per architecture - the arm build under qemu takes the better
+  # part of an hour. (ubuntu-24.04-arm is free for public repos only; on a private
+  # repo it may be unavailable - drop the arm64 entry then.)
+  build:
+    needs: [check, version]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            platform: linux/amd64
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            platform: linux/arm64
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Labels go into the image config, so they are set here, not in the manifest
+      # job. `.source` is also what makes GHCR link the package back to the repo.
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+      - id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: ${{ matrix.platform }}
+          labels: ${{ steps.meta.outputs.labels }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          # A failed cache write must not fail the build.
+          cache-to: type=gha,mode=max,scope=${{ matrix.arch }},ignore-error=true
+      - name: Export the digest
+        run: |
+          mkdir -p /tmp/digests
+          digest="${{ steps.build.outputs.digest }}"
+          touch "/tmp/digests/${digest#sha256:}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: digests-${{ matrix.arch }}
+          path: /tmp/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  manifest:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: /tmp/digests
+          pattern: digests-*
+          merge-multiple: true
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          # A branch build never moves the stable channel.
+          flavor: latest=false
+          tags: |
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable=${{ github.ref_type == 'tag' }}
+            type=sha,format=short
+      # GHCR reads a multi-arch description from the index only, max 512 characters.
+      - name: Create the manifest list
+        working-directory: /tmp/digests
+        env:
+          DESCRIPTION: >-
+            BirdyGo Atlas: the bird collage in a browser, web only.
+        run: |
+          docker buildx imagetools create \
+            --annotation "index:org.opencontainers.image.description=$DESCRIPTION" \
+            $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
+            $(printf '${{ env.IMAGE }}@sha256:%s ' *)
+      - name: Inspect
+        # The first tag pushed: `outputs.version` is the branch name on a manual
+        # run, a tag this workflow never pushes.
+        run: docker buildx imagetools inspect "${{ fromJSON(steps.meta.outputs.json).tags[0] }}"
+
+  release:
+    needs: manifest
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the matching Pi release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "BirdyGo Atlas $GITHUB_REF_NAME" \
+            --notes "Docker · $IMAGE:${GITHUB_REF_NAME#v}"

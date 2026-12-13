@@ -1,0 +1,38 @@
+services:
+  birdnet-go:
+    # Upstream tags releases by date; bump deliberately after testing on the Pi.
+    image: ghcr.io/tphakala/birdnet-go:20261122
+    container_name: birdnet-go
+    restart: unless-stopped
+    environment:
+      # BirdNET-Go's local day boundaries / logs; run.sh derives it from the host.
+      # The default is the old hardcoded one, so an update cannot move a frame's day.
+      - TZ=${TZ:-Europe/Oslo}
+      # Run as the host user so the entrypoint's chown of /config and /data
+      # doesn't leave the bind-mounted files owned by a foreign uid. run.sh sets these.
+      - BIRDNET_UID=${BIRDNET_UID:-1000}
+      - BIRDNET_GID=${BIRDNET_GID:-1000}
+      # Pin ALSA's default card to the USB mic; the Pi's HDMI cards 0/1 have no
+      # capture stream, breaking enumeration. run.sh derives it.
+      - ALSA_CARD=${ALSA_CARD:-}
+    devices:
+      - /dev/snd:/dev/snd
+    group_add:
+      - audio                        # or the GID from `getent group audio`
+    volumes:
+      - ./config:/config
+      # Persistent: BirdNET-Go's own database and config. The frame reads the API.
+      - ./data:/data
+      # The host's avahi, so an RTSP source can be named `<host>.local`: the image
+      # has nss-mdns but no daemon to ask. The folder, not the socket, so the mount
+      # outlives an avahi restart.
+      - /run/avahi-daemon:/run/avahi-daemon:ro
+    # Throwaway churn kept off the card: debug logs (~26GB ceiling at BirdNET-Go's
+    # defaults) and HLS segments. Sized so a runaway logger fills RAM, not disk.
+    tmpfs:
+      - /data/logs:size=128M,uid=${BIRDNET_UID:-1000},gid=${BIRDNET_GID:-1000},mode=0755
+      - /config/hls:exec,size=50M,uid=${BIRDNET_UID:-1000},gid=${BIRDNET_GID:-1000},mode=0755
+    ports:
+      # Default inline, not only in frame.env: an appliance installed before the
+      # port was a choice has no such file and must stay on 8090.
+      - "${BIRDNET_PORT:-8090}:8080"

@@ -1,0 +1,63 @@
+site_name: Fugleramme
+site_description: E-ink bird frame for Raspberry Pi
+site_url: https://arnegiacomo.dev/fugleramme/
+repo_url: https://github.com/arnegiacomo/fugleramme
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+  features:
+    - navigation.sections
+    - content.code.copy
+
+# Rewrites GitHub's `> [!NOTE]` alerts into admonitions, so docs and README
+# share one callout syntax.
+hooks:
+  - hooks/callouts.py
+  - hooks/badges.py
+  - hooks/species.py
+
+markdown_extensions:
+  - tables
+  - admonition
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Showcase: showcase.md
+  - FAQ: faq.md
+  - Setup:
+    - Hardware: hardware.md
+    - Mounting: mounting.md
+    - Install: install.md
+    - Wi-Fi: wifi.md
+    - Giving it as a gift: gift.md
+    - Container: container.md
+    - Proxmox: proxmox.md
+    - Configuring BirdNET-Go: birdnetgo-config.md
+  - Using it:
+    - Display: display.md
+    - Frame: frame.md
+    - Languages: languages.md
+    - Screens: screens.md
+    - Operations: operations.md
+    - Troubleshooting: troubleshooting.md
+  - Birds:
+    - Species coverage: species.md
+    - Adding artwork: adding-artwork.md
+  - BirdyGo Atlas:
+    - Galerie: birdygo-gallery.md
+    - Composition: birdygo-render.md
+    - Mises à jour: birdygo-updates.md

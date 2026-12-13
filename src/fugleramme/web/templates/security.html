@@ -1,0 +1,25 @@
+{# The Security tab: the door (#52), the switch and the password behind it, and
+   what the two add up to in the state they are in. Either half alone is an
+   open admin (Settings.admin_locked). #}
+{% from "macros.html" import checkbox, declare, text_field, hint %}
+<section id="tab-security" role="tabpanel" aria-labelledby="security-tab" hidden>
+  <form class="card block access" method="post" action="admin">
+    <h2>Accès administrateur</h2>
+    {{ declare("require_sign_in behind_proxy") }}
+    {% call checkbox("require_sign_in", settings.require_sign_in) %}Exiger une connexion pour la page d'administration{% endcall %}
+    {# Said where the password is typed, the only place it changes what someone types. #}
+    {% call text_field("admin_password", PASSWORD_SET if settings.admin_password else "", type="password") %}Mot de passe administrateur {{ hint("Si le cadre est joignable depuis Internet, utilisez un mot de passe solide, utilisé nulle part ailleurs.") }}{% endcall %}
+    <p class="strength" id="strength" hidden><span></span><small></small></p>
+    {% if not settings.require_sign_in and settings.admin_password %}
+    <p class="note warn">La connexion est désactivée : toute personne sur le réseau peut modifier le cadre.</p>
+    {% elif not settings.require_sign_in %}
+    <p class="note">Toute personne sur le réseau peut modifier le cadre.</p>
+    {% elif not settings.admin_password %}
+    <p class="note warn">Aucun mot de passe enregistré : l'administration reste ouverte.</p>
+    {% else %}
+    <p class="note">Le kiosque reste visible par tous - le mot de passe ne protège que la page d'administration.</p>
+    {% endif %}
+    {# Keep the hint short, the rest is in the docs. #}
+    {% call checkbox("behind_proxy", settings.behind_proxy) %}Le cadre est derrière un proxy inverse {{ hint("Un proxy donne la même adresse à tous les visiteurs du cadre : les mots de passe erronés d'un inconnu pourraient donc aussi vous bloquer. Activé, le cadre distingue les visiteurs par l'adresse que le proxy transmet.") }}{% endcall %}
+  </form>
+</section>
