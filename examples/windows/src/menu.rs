@@ -503,24 +503,7 @@ fn draw(c: &Canvas, ui: Popup, t: u64) {
     } else {
         0.
     };
-    let theta = angle * 0.61;
-    let rotate = |x: f32, y: f32| {
-        (
-            33 + (x * theta.cos() - y * theta.sin()).round() as i32,
-            106 + (x * theta.sin() + y * theta.cos()).round() as i32,
-        )
-    };
-    let arc: Vec<_> = (0..=24)
-        .map(|i| {
-            let a = i as f32 * 5.55 / 24.;
-            rotate(a.sin() * 8., -a.cos() * 8.)
-        })
-        .collect();
-    c.line(&arc, tone(TEAL));
-    c.line(
-        &[rotate(-3., -11.), rotate(1., -8.), rotate(-3., -5.)],
-        tone(TEAL),
-    );
+    c.refresh_icon(33, 106, angle, tone(TEAL));
     row(1, 128, "", label("Preview fade", "Simuler le fondu"), WHITE);
     c.line(
         &[(24, 147), (33, 142), (42, 147), (33, 152), (24, 147)],

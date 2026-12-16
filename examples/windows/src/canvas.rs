@@ -172,6 +172,51 @@ impl Canvas {
             DeleteObject(pen);
         }
     }
+    // Rasterize the small rotating strokes at 8x before reducing to the 2x canvas.
+    pub fn refresh_icon(&self, x: i32, y: i32, hover: f32, color: u32) {
+        const SIDE: i32 = 192;
+        const OUT: i32 = 48;
+        let (sin, cos) = (hover * 0.36).sin_cos();
+        let point = |u: f32, v: f32| POINT {
+            x: SIDE / 2 + ((u * cos - v * sin) * 8.).round() as i32,
+            y: SIDE / 2 + ((u * sin + v * cos) * 8.).round() as i32,
+        };
+        let (left, top) = (x * 2 - OUT / 2, y * 2 - OUT / 2);
+        unsafe {
+            let dc = CreateCompatibleDC(self.dc);
+            let bitmap = CreateCompatibleBitmap(self.dc, SIDE, SIDE);
+            let prev = SelectObject(dc, bitmap);
+            if !prev.is_null() {
+                StretchBlt(dc, 0, 0, SIDE, SIDE, self.dc, left, top, OUT, OUT, SRCCOPY);
+                let pen = CreatePen(PS_SOLID, 13, rgb(color));
+                let old = SelectObject(dc, pen);
+                for sign in [1., -1.] {
+                    let p = |x: f32, y: f32| point(x * sign, y * sign);
+                    let arc = [
+                        p(-7.5, -2.25),
+                        p(-5.84, -7.86),
+                        p(1.38, -9.66),
+                        p(5.52, -5.52),
+                    ];
+                    PolyBezier(dc, arc.as_ptr(), 4);
+                    let tip = p(8.15, -2.89);
+                    let head = [p(3.65, -2.89), tip, p(8.15, -7.39)];
+                    Polyline(dc, [arc[3], tip].as_ptr(), 2);
+                    Polyline(dc, head.as_ptr(), 3);
+                }
+                SelectObject(dc, old);
+                DeleteObject(pen);
+                let saved = SaveDC(self.dc);
+                SetStretchBltMode(self.dc, HALFTONE);
+                SetBrushOrgEx(self.dc, 0, 0, null_mut());
+                StretchBlt(self.dc, left, top, OUT, OUT, dc, 0, 0, SIDE, SIDE, SRCCOPY);
+                RestoreDC(self.dc, saved);
+                SelectObject(dc, prev);
+            }
+            DeleteObject(bitmap);
+            DeleteDC(dc);
+        }
+    }
     pub fn logo(&self, x: i32, y: i32, n: i32) {
         unsafe {
             let icon = LoadImageW(
