@@ -309,6 +309,25 @@ unchanged page responds with `304` and nothing to download. `404` means the
 setting is off or the panel size is not 7.3", 7.5" or 13.3", and `503` that
 the frame has not drawn a page yet.
 
+## On Windows 10 and 11
+
+The [Windows client](../examples/windows) puts the collage on your desktop. Click the bird in the notification area (sometimes hidden under the arrow next to the clock) to refresh now or choose 1, 5, 15, 30 or 60 minutes. The default is 15. The menu follows the Windows display language (French or English).
+
+Build it on Windows with [Rust](https://rustup.rs/) from the repository root:
+
+```powershell
+cd examples/windows
+cargo test --locked
+cargo build --release --locked
+```
+
+1. Copy `target/release/birdygo-atlas.exe` to a folder you can write to.
+2. Next to it, create a plain UTF-8 file named `atlas.txt` containing the address you open in your browser, e.g. `http://atlas.local:8185`. Use a trusted Atlas server that serves `/collage.png` without a login. Leave credentials out of the file.
+3. Double-click the executable. For a preview without changing your desktop, run `.\birdygo-atlas.exe --preview` in that folder and open `preview.png`.
+4. To start at sign-in, place a shortcut to the executable in your Windows Startup folder (`shell:startup` in File Explorer). Replace any older wallpaper shortcut.
+
+The client saves the interval in `minutes.txt` and keeps one wallpaper, `BirdyGo.png`, beside the executable. It pads the illustration to fit the primary screen. Use **Fill** in Windows background settings. If a download fails, the current wallpaper stays in place. To stop, choose **Quit**, remove the shortcut if present and pick a background in Windows Settings.
+
 ## As a desktop wallpaper and/or screensaver (MacOs)
 
 Turn off **Lock to panel** on the admin page and

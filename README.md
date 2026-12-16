@@ -27,6 +27,7 @@ docker compose -f birdygo-atlas/deploiement/compose.yaml up -d --build
 
 ## Personnaliser le cadre
 
+- [Fond d’écran Windows](docs/screens.md#on-windows-10-and-11) pour afficher le collage et régler la fréquence depuis l’icône près de l’horloge.
 - [Composition naturelle et saisons](docs/birdygo-render.md) pour adapter le décor et la disposition des oiseaux.
 - [Galerie locale](docs/birdygo-gallery.md) pour conserver les compositions des jours précédents. Avec Docker, ajouter `FUGLERAMME_GALLERY=1` au fichier `birdygo-atlas/deploiement/.env` puis relancer Compose.
 - [Mises à jour du Raspberry Pi](docs/birdygo-updates.md) pour utiliser les versions privées de BirdyGo Atlas.
