@@ -17,6 +17,7 @@ struct Popup {
     opened: u64,
     closing: Option<u64>,
     close_alpha: f32,
+    opacity: u8,
     hovered: u64,
     switched: u64,
     selected: u64,
@@ -169,7 +170,7 @@ unsafe fn close() {
     UI.set(ui);
     SetTimer(ui.hwnd, TICK, 10, None);
 }
-unsafe fn frame(ui: Popup) {
+unsafe fn frame(mut ui: Popup) {
     let t = now();
     let a = if let Some(c) = ui.closing {
         if t - c >= 350 || !ui.animated {
@@ -183,7 +184,12 @@ unsafe fn frame(ui: Popup) {
     } else {
         1.
     };
-    SetLayeredWindowAttributes(ui.hwnd, 0, (a * 245.).round() as u8, LWA_ALPHA);
+    let opacity = (a * 245.).round() as u8;
+    if opacity != ui.opacity {
+        ui.opacity = opacity;
+        UI.set(ui);
+        SetLayeredWindowAttributes(ui.hwnd, 0, opacity, LWA_ALPHA);
+    }
     if ui.closing.is_some() {
         return;
     }
@@ -538,4 +544,55 @@ fn hit_targets() {
     assert_eq!(item(false, 10, 120), -1);
     assert_eq!(item(false, 150, 291), 7);
     assert_eq!(item(true, 144, 175), 3);
+}
+
+#[test]
+fn selection_frames_keep_all_menu_icons() {
+    unsafe {
+        let screen = GetDC(null_mut());
+        assert!(!screen.is_null());
+        for dpi in [96, 120, 144, 192] {
+            let px = |v: i32| (v * dpi + 48) / 96;
+            for (previous, hover) in [(0, 1), (1, 4), (4, 7), (7, 8), (8, 0)] {
+                let ui = Popup {
+                    animated: true,
+                    previous,
+                    hover,
+                    hovered: 100,
+                    selected: 100,
+                    from: 1.,
+                    ..Default::default()
+                };
+                for t in [100, 240, 380, 580] {
+                    let mut published = false;
+                    Canvas::compose(
+                        screen,
+                        W,
+                        H,
+                        W * dpi / 96,
+                        H * dpi / 96,
+                        |c| draw(c, ui, t),
+                        |frame| {
+                            // Only sample the off-screen menu, before the final BitBlt.
+                            for (x, y) in [(33, 106), (33, 149), (33, 291), (321, 291), (33, 334)] {
+                                let visible = (-3..=3).any(|dy| {
+                                    (px(x - 11)..=px(x + 11)).any(|col| {
+                                        let p = GetPixel(frame, col, px(y) + dy);
+                                        p != CLR_INVALID && (p >> 8) & 255 > 140
+                                    })
+                                });
+                                assert!(
+                                    visible,
+                                    "missing icon at {x},{y} for {dpi} DPI on tick {t}"
+                                );
+                            }
+                            published = true;
+                        },
+                    );
+                    assert!(published);
+                }
+            }
+        }
+        ReleaseDC(null_mut(), screen);
+    }
 }

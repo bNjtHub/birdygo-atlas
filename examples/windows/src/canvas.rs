@@ -118,7 +118,29 @@ impl Canvas {
         let dst = BeginPaint(hwnd, &mut ps);
         let mut r = std::mem::zeroed();
         GetClientRect(hwnd, &mut r);
+        if !dst.is_null() && r.right > 0 && r.bottom > 0 {
+            Self::compose(dst, w, h, r.right, r.bottom, draw, |frame| {
+                BitBlt(dst, 0, 0, r.right, r.bottom, frame, 0, 0, SRCCOPY);
+            });
+        }
+        EndPaint(hwnd, &ps);
+    }
+
+    // Only publish complete frames. In particular, never flush a glyph-free
+    // background to the window while composing the SVG masks.
+    pub(super) unsafe fn compose(
+        dst: HDC,
+        w: i32,
+        h: i32,
+        width: i32,
+        height: i32,
+        draw: impl FnOnce(&Self),
+        present: impl FnOnce(HDC),
+    ) {
         let dc = CreateCompatibleDC(dst);
+        if dc.is_null() {
+            return;
+        }
         let mut info: BITMAPINFO = std::mem::zeroed();
         info.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as u32;
         info.bmiHeader.biWidth = w * 2;
@@ -128,7 +150,7 @@ impl Canvas {
         let mut bits = null_mut();
         let bmp = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &mut bits, null_mut(), 0);
         let prev = SelectObject(dc, bmp);
-        if !prev.is_null() {
+        if !prev.is_null() && !bits.is_null() {
             let c = Self {
                 bits: bits.cast(),
                 stride: (w * 2) as usize,
@@ -140,27 +162,35 @@ impl Canvas {
                 c.rect(0, n, w, 1, blend(0x213649, 0x111e2f, n as f32 / h as f32));
             }
             draw(&c);
-            SetStretchBltMode(dst, HALFTONE);
-            SetBrushOrgEx(dst, 0, 0, null_mut());
-            StretchBlt(
-                dst,
-                0,
-                0,
-                r.right,
-                r.bottom,
-                dc,
-                0,
-                0,
-                w * 2,
-                h * 2,
-                SRCCOPY,
-            );
-            c.draw_icons(dst, r.right as f32 / w as f32);
+            if width == w * 2 && height == h * 2 {
+                // At 200% the existing DIB is already at native resolution.
+                if c.draw_icons(dc, 2.) {
+                    present(dc);
+                }
+            } else {
+                let frame = CreateCompatibleDC(dst);
+                if !frame.is_null() {
+                    let native = CreateCompatibleBitmap(dst, width, height);
+                    let old = SelectObject(frame, native);
+                    if !old.is_null() {
+                        SetStretchBltMode(frame, HALFTONE);
+                        SetBrushOrgEx(frame, 0, 0, null_mut());
+                        if StretchBlt(frame, 0, 0, width, height, dc, 0, 0, w * 2, h * 2, SRCCOPY)
+                            != 0
+                            && c.draw_icons(frame, width as f32 / w as f32)
+                        {
+                            present(frame);
+                        }
+                        SelectObject(frame, old);
+                    }
+                    DeleteObject(native);
+                    DeleteDC(frame);
+                }
+            }
             SelectObject(dc, prev);
         }
         DeleteObject(bmp);
         DeleteDC(dc);
-        EndPaint(hwnd, &ps);
     }
     pub fn rect(&self, x: i32, y: i32, w: i32, h: i32, color: u32) {
         if w < 1 || h < 1 {
@@ -251,9 +281,9 @@ impl Canvas {
         self.icons.borrow_mut().push((glyph, x, y, color));
     }
     // Composite after the background blit so each mask pixel maps to one screen pixel.
-    unsafe fn draw_icons(&self, dst: HDC, scale: f32) {
+    unsafe fn draw_icons(&self, dst: HDC, scale: f32) -> bool {
         if self.icons.borrow().is_empty() {
-            return;
+            return true;
         }
         let target = (20. * scale).round() as usize;
         let &size = SIZES.iter().min_by_key(|s| s.abs_diff(target)).unwrap();
@@ -266,7 +296,7 @@ impl Canvas {
         let n = tile_size(size);
         let src = CreateCompatibleDC(dst);
         if src.is_null() {
-            return;
+            return false;
         }
         let mut info: BITMAPINFO = std::mem::zeroed();
         info.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as u32;
@@ -277,7 +307,8 @@ impl Canvas {
         let mut bits = null_mut();
         let bmp = CreateDIBSection(src, &info, DIB_RGB_COLORS, &mut bits, null_mut(), 0);
         let old = SelectObject(src, bmp);
-        if !old.is_null() && !bits.is_null() {
+        let mut complete = !old.is_null() && !bits.is_null();
+        if complete {
             let sheet = masks();
             for &(glyph, x, y, color) in self.icons.borrow().iter() {
                 debug_assert!(glyph.column() < COLUMNS);
@@ -298,7 +329,7 @@ impl Canvas {
                     *p = (a << 24) | (channel(16) << 16) | (channel(8) << 8) | channel(0);
                 }
                 let origin = |v: i32| (v as f32 * scale).round() as i32 - n as i32 / 2;
-                GdiAlphaBlend(
+                if GdiAlphaBlend(
                     dst,
                     origin(x),
                     origin(y),
@@ -315,12 +346,17 @@ impl Canvas {
                         SourceConstantAlpha: 255,
                         AlphaFormat: AC_SRC_ALPHA as _,
                     },
-                );
+                ) == 0
+                {
+                    complete = false;
+                    break;
+                }
             }
             SelectObject(src, old);
         }
         DeleteObject(bmp);
         DeleteDC(src);
+        complete
     }
 
     pub fn logo(&self, x: i32, y: i32, n: i32) {
