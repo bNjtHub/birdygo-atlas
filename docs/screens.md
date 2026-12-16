@@ -313,7 +313,13 @@ the frame has not drawn a page yet.
 
 The [Windows client](../examples/windows) puts the collage on your desktop. Click the BirdyGo logo in the notification area (sometimes hidden under the arrow next to the clock) to refresh now or choose 1, 5, 15, 30 or 60 minutes. The default is 15. The menu shows the Windows client version and follows the Windows display language (French or English).
 
-Choose **Refresh now** to see a small card above the taskbar during the download. It reports whether the wallpaper changed, was already up to date or failed to refresh. When the current wallpaper is already up to date, a manual refresh fades to paper and back without rewriting the image. The card closes after 3.5 seconds. Scheduled checks of an unchanged image stay silent and skip the fade. Choose **Preview fade** with the desktop visible to fade to paper and back without downloading anything or replacing the wallpaper.
+Choose **Refresh now** to see a small card above the taskbar. The bar at the bottom follows the bytes received. If the server omits the image size, the card shows the downloaded kilobytes instead of a percentage. The logo on the card stays still. The bird next to the clock animates during a manual download.
+
+The card reports whether the wallpaper changed, was already up to date or failed to refresh. It closes 4.8 seconds after the result arrives. Hover to keep it open or click to dismiss. With the menu open, use the arrows and Enter to choose an action or Escape to close.
+
+In **Preferences**, choose a fade of 1.2, 1.8 (default) or 2.4 seconds. You can turn off all animations or just the tray icon animation. **Preview fade** briefly softens the wallpaper with a translucent paper layer, without downloading or saving an image. A manual refresh uses the same effect when the collage is unchanged.
+
+Automatic checks are silent by default and skip the fade for an unchanged image. **Test auto refresh** makes a real request using the current notification settings. The menu shows the time of the last check.
 
 Build it from the repository root with [Rust](https://rustup.rs/) on Windows. Use the Windows SDK for MSVC or install windres and ar for the GNU toolchain to embed the icon and version.
 
@@ -328,7 +334,7 @@ cargo build --release --locked
 3. Double-click the executable. For a preview without changing your desktop, run `.\birdygo-atlas.exe --preview` in that folder and open `preview.png`.
 4. To start at sign-in, place a shortcut to the executable in your Windows Startup folder (`shell:startup` in File Explorer). Replace any older wallpaper shortcut.
 
-The client saves the interval in `minutes.txt` and keeps one wallpaper, `BirdyGo.png`, beside the executable. It centers the illustration in the primary work area, leaving room for the taskbar. When the collage changes, the previous Atlas image fades out over 0.8 seconds if Windows animations are enabled and Explorer supports a layer behind the icons. Otherwise the wallpaper changes directly. Use **Fill** in Windows background settings. If a download fails, the current wallpaper stays in place. To stop, choose **Quit**, remove the shortcut if present and pick a background in Windows Settings.
+The client saves the interval in `minutes.txt`, the animation and notification settings in `preferences.txt` and keeps one wallpaper, `BirdyGo.png`, beside the executable. It centers the illustration in the primary work area, leaving room for the taskbar. When the collage changes, the previous Atlas image fades out over the selected duration if Windows animations are enabled and Explorer supports a layer behind the icons. Otherwise the wallpaper changes directly. Use **Fill** in Windows background settings. If a download fails, the current wallpaper stays in place. To stop, choose **Quit**, remove the shortcut if present and pick a background in Windows Settings.
 
 ## As a desktop wallpaper and/or screensaver (MacOs)
 

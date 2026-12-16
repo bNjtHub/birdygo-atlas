@@ -1,6 +1,10 @@
 #![windows_subsystem = "windows"]
+mod canvas;
 mod fade;
 mod feedback;
+mod menu;
+mod prefs;
+mod tray;
 use feedback::{State, STATUS};
 use image::{ImageFormat, RgbImage};
 use std::{
@@ -22,6 +26,7 @@ const PERIODS: [u32; 5] = [1, 5, 15, 30, 60];
 const TRAY: u32 = WM_APP + 1;
 const DONE: u32 = WM_APP + 2;
 static PERIOD: AtomicU32 = AtomicU32::new(15);
+const PROGRESS: u32 = WM_APP + 4;
 const STAGE: u32 = WM_APP + 3;
 static RESTART: AtomicU32 = AtomicU32::new(0);
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -80,7 +85,13 @@ impl Internet {
         }
     }
 }
-fn download(url: &str) -> Result<Vec<u8>> {
+fn percent(received: usize, total: u32) -> Option<u32> {
+    if total == 0 || received > total as usize {
+        return None;
+    }
+    Some((received as u64 * 100 / total as u64) as u32)
+}
+fn download(url: &str, mut progress: impl FnMut(usize, u32)) -> Result<Vec<u8>> {
     unsafe {
         let session = Internet::check(InternetOpenW(
             wide("BirdyGo Atlas").as_ptr(),
@@ -122,6 +133,22 @@ fn download(url: &str) -> Result<Vec<u8>> {
         {
             return Err("HTTP error".into());
         }
+        let mut total = 0u32;
+        size = 4;
+        if HttpQueryInfoW(
+            req.0,
+            HTTP_QUERY_CONTENT_LENGTH | HTTP_QUERY_FLAG_NUMBER,
+            &mut total as *mut _ as _,
+            &mut size,
+            null_mut(),
+        ) == 0
+        {
+            total = 0
+        }
+        if total > 32 * 1024 * 1024 {
+            return Err("PNG too large".into());
+        }
+        progress(0, total);
         let mut bytes = Vec::new();
         let mut buf = [0u8; 32768];
         loop {
@@ -130,12 +157,16 @@ fn download(url: &str) -> Result<Vec<u8>> {
                 return Err(io::Error::last_os_error().into());
             }
             if n == 0 {
+                if total != 0 && bytes.len() != total as usize {
+                    return Err("Incomplete transfer".into());
+                }
                 return Ok(bytes);
             }
             if bytes.len() + n as usize > 32 * 1024 * 1024 {
                 return Err("PNG too large".into());
             }
             bytes.extend_from_slice(&buf[..n as usize]);
+            progress(bytes.len(), total);
         }
     }
 }
@@ -179,16 +210,33 @@ fn render(bytes: &[u8], w: u32, h: u32, area: RECT) -> Result<Vec<u8>> {
 fn update(hwnd: HWND, manual: bool) -> Result<State> {
     let url = endpoint(&fs::read_to_string("atlas.txt")?)?;
     let started = std::time::Instant::now();
-    let raw = download(&url)?;
-    // Let a fast LAN response leave the download message legible.
-    if manual {
-        thread::sleep(std::time::Duration::from_millis(650).saturating_sub(started.elapsed()));
-    }
+    let raw = match download(&url, |received, total| {
+        if !hwnd.is_null() {
+            unsafe {
+                PostMessageW(hwnd, PROGRESS, received, total as isize);
+            }
+        }
+    }) {
+        Ok(bytes) => bytes,
+        Err(_) if !hwnd.is_null() => return Ok(State::Offline),
+        Err(e) => return Err(e),
+    };
+    // Only hold presentation. Network reads are never throttled.
+    let visible = manual || !prefs::QUIET.load(Ordering::Relaxed);
     if !hwnd.is_null() {
+        if visible {
+            use std::time::Duration;
+            thread::sleep(
+                Duration::from_millis(1450)
+                    .saturating_sub(started.elapsed())
+                    .max(Duration::from_millis(420)),
+            );
+        }
         unsafe {
             PostMessageW(hwnd, STAGE, 0, 0);
         }
     }
+    let prepare_start = std::time::Instant::now();
     let (w, h) = unsafe {
         (
             GetSystemMetrics(SM_CXSCREEN) as u32,
@@ -211,6 +259,11 @@ fn update(hwnd: HWND, manual: bool) -> Result<State> {
     if hwnd.is_null() {
         fs::write("preview.png", png)?;
         return Ok(State::Applied);
+    }
+    if visible && prefs::animated() {
+        thread::sleep(
+            std::time::Duration::from_millis(1000).saturating_sub(prepare_start.elapsed()),
+        );
     }
     let path = std::env::current_dir()?.join("BirdyGo.png");
     let name = wide(path.to_str().ok_or("Path")?);
@@ -261,17 +314,17 @@ fn update(hwnd: HWND, manual: bool) -> Result<State> {
 unsafe fn begin(hwnd: HWND, manual: bool, demo: bool) {
     if STATUS.get().busy() {
         if manual {
-            feedback::show(hwnd);
+            feedback::open(hwnd);
         }
         return;
     }
-    if !manual {
-        ShowWindow(hwnd, SW_HIDE);
-        KillTimer(hwnd, feedback::HIDE);
-    }
-    STATUS.set(if demo { State::Demo } else { State::Download });
-    if manual {
-        feedback::show(hwnd);
+    let visible = manual || !prefs::QUIET.load(Ordering::Relaxed);
+    let initial = if demo { State::Demo } else { State::Download };
+    STATUS.set(initial);
+    feedback::reset(hwnd, initial);
+    if visible {
+        feedback::open(hwnd);
+        tray::play(hwnd, tray::Motion::Loading);
     }
     let id = hwnd as usize;
     thread::spawn(move || {
@@ -284,11 +337,11 @@ unsafe fn begin(hwnd: HWND, manual: bool, demo: bool) {
         } else {
             update(id as HWND, manual).unwrap_or(State::Failed)
         };
-        PostMessageW(id as HWND, DONE, state as usize, 0);
+        PostMessageW(id as HWND, DONE, state as usize, visible as isize);
     });
 }
 
-unsafe fn notify(hwnd: HWND, action: u32) -> bool {
+unsafe fn notify(hwnd: HWND, action: u32, icon: HICON) -> bool {
     let mut data: NOTIFYICONDATAW = std::mem::zeroed();
     data.cbSize = std::mem::size_of_val(&data) as u32;
     data.hWnd = hwnd;
@@ -298,106 +351,38 @@ unsafe fn notify(hwnd: HWND, action: u32) -> bool {
     let tip = wide(TITLE);
     data.szTip[..tip.len()].copy_from_slice(&tip);
     // Resource 1 is the multi-size logo embedded by build.rs.
-    data.hIcon = LoadImageW(
-        GetModuleHandleW(null()),
-        1usize as _,
-        IMAGE_ICON,
-        GetSystemMetrics(SM_CXSMICON),
-        GetSystemMetrics(SM_CYSMICON),
-        LR_SHARED,
-    );
+    data.hIcon = if !icon.is_null() {
+        icon
+    } else {
+        LoadImageW(
+            GetModuleHandleW(null()),
+            1usize as _,
+            IMAGE_ICON,
+            GetSystemMetrics(SM_CXSMICON),
+            GetSystemMetrics(SM_CYSMICON),
+            LR_SHARED,
+        )
+    };
     Shell_NotifyIconW(action, &data) != 0
 }
 
-unsafe fn menu(hwnd: HWND) {
-    let m = CreatePopupMenu();
-    let status = STATUS.get().text();
-    AppendMenuW(m, MF_GRAYED, 0, wide(TITLE).as_ptr());
-    AppendMenuW(m, MF_GRAYED, 0, wide(status).as_ptr());
-    AppendMenuW(m, MF_SEPARATOR, 0, null());
-    AppendMenuW(
-        m,
-        MF_STRING,
-        100,
-        wide(label("Refresh now", "Actualiser maintenant")).as_ptr(),
-    );
-    AppendMenuW(
-        m,
-        MF_STRING,
-        102,
-        wide(label("Preview fade", "Simuler le fondu")).as_ptr(),
-    );
-    AppendMenuW(m, MF_SEPARATOR, 0, null());
-    AppendMenuW(
-        m,
-        MF_GRAYED,
-        0,
-        wide(label("Refresh every", "Actualiser toutes les")).as_ptr(),
-    );
-    for n in PERIODS {
-        let flags = if PERIOD.load(Ordering::Relaxed) == n {
-            MF_CHECKED
-        } else {
-            MF_STRING
-        };
-        AppendMenuW(m, flags, n as _, wide(&format!("{n} min")).as_ptr());
-    }
-    AppendMenuW(m, MF_SEPARATOR, 0, null());
-    AppendMenuW(m, MF_STRING, 101, wide(label("Quit", "Quitter")).as_ptr());
-    let mut pt = POINT { x: 0, y: 0 };
-    GetCursorPos(&mut pt);
-    SetForegroundWindow(hwnd);
-    let cmd = TrackPopupMenu(
-        m,
-        TPM_RETURNCMD | TPM_RIGHTBUTTON,
-        pt.x,
-        pt.y,
-        0,
-        hwnd,
-        null(),
-    ) as u32;
-    DestroyMenu(m);
-    PostMessageW(hwnd, WM_NULL, 0, 0);
-    match cmd {
-        100 => begin(hwnd, true, false),
-        102 => begin(hwnd, true, true),
-        101 => {
-            DestroyWindow(hwnd);
-        }
-        n if PERIODS.contains(&n) => {
-            if fs::write("minutes.txt", n.to_string()).is_ok() {
-                PERIOD.store(n, Ordering::Relaxed);
-                SetTimer(hwnd, 1, n * 60000, None);
-            } else {
-                MessageBoxW(
-                    hwnd,
-                    wide(label(
-                        "Cannot save minutes.txt",
-                        "Écriture de minutes.txt impossible",
-                    ))
-                    .as_ptr(),
-                    wide("BirdyGo Atlas").as_ptr(),
-                    MB_ICONERROR,
-                );
-            }
-        }
-        _ => (),
-    }
-}
 unsafe extern "system" fn window(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESULT {
     match msg {
-        TRAY if matches!(l as u32, WM_RBUTTONUP | WM_LBUTTONUP) => menu(hwnd),
+        TRAY if matches!(l as u32, WM_LBUTTONUP | WM_RBUTTONUP | WM_CONTEXTMENU) => {
+            feedback::dismiss(hwnd, true);
+            if !STATUS.get().busy() {
+                tray::play(hwnd, tray::Motion::Click);
+            }
+            menu::toggle();
+        }
         WM_PAINT => feedback::paint(hwnd),
-        WM_TIMER if w == feedback::HIDE => {
-            KillTimer(hwnd, w);
-            ShowWindow(hwnd, SW_HIDE);
-        }
-        WM_LBUTTONUP => {
-            KillTimer(hwnd, feedback::HIDE);
-            ShowWindow(hwnd, SW_HIDE);
-        }
-        WM_TIMER | WM_DISPLAYCHANGE => begin(hwnd, false, false),
+        WM_TIMER if w == canvas::TICK => feedback::tick(hwnd),
+        WM_TIMER if w == tray::TIMER => tray::step(hwnd),
+        WM_LBUTTONUP => feedback::dismiss(hwnd, false),
+        WM_TIMER if w == 1 => begin(hwnd, false, false),
+        WM_DISPLAYCHANGE => begin(hwnd, false, false),
         WM_SETTINGCHANGE if w == SPI_SETWORKAREA as usize => begin(hwnd, false, false),
+        PROGRESS => feedback::progress(hwnd, w, l as u32),
         STAGE | DONE => {
             let state = if msg == STAGE {
                 State::Preparing
@@ -405,6 +390,7 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> 
                 [
                     State::Applied,
                     State::Same,
+                    State::Offline,
                     State::Finished,
                     State::Unavailable,
                 ]
@@ -412,17 +398,27 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> 
                 .find(|s| *s as usize == w)
                 .unwrap_or(State::Failed)
             };
-            STATUS.set(state);
-            if IsWindowVisible(hwnd) != 0 {
-                feedback::show(hwnd);
+            feedback::change(hwnd, state);
+            if msg == DONE {
+                menu::completed();
+                if l != 0 {
+                    tray::play(
+                        hwnd,
+                        if state.error() {
+                            tray::Motion::Error
+                        } else {
+                            tray::Motion::Success
+                        },
+                    );
+                }
             }
         }
         WM_DESTROY => {
-            notify(hwnd, NIM_DELETE);
+            notify(hwnd, NIM_DELETE, null_mut());
             PostQuitMessage(0);
         }
         n if n == RESTART.load(Ordering::Relaxed) => {
-            notify(hwnd, NIM_ADD);
+            notify(hwnd, NIM_ADD, null_mut());
         }
         _ => return DefWindowProcW(hwnd, msg, w, l),
     }
@@ -450,6 +446,7 @@ unsafe fn run() -> Result<()> {
         )
         .into());
     }
+    prefs::load();
     let n = period(&fs::read_to_string("minutes.txt").unwrap_or_default());
     PERIOD.store(n, Ordering::Relaxed);
     RESTART.store(
@@ -463,7 +460,7 @@ unsafe fn run() -> Result<()> {
     class.lpfnWndProc = Some(window);
     RegisterClassW(&class);
     let hwnd = CreateWindowExW(
-        WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW,
+        WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW,
         name.as_ptr(),
         name.as_ptr(),
         WS_POPUP,
@@ -476,9 +473,13 @@ unsafe fn run() -> Result<()> {
         class.hInstance,
         null(),
     );
-    if hwnd.is_null() || !notify(hwnd, NIM_ADD) || SetTimer(hwnd, 1, n * 60000, None) == 0 {
+    if hwnd.is_null()
+        || !notify(hwnd, NIM_ADD, null_mut())
+        || SetTimer(hwnd, 1, n * 60000, None) == 0
+    {
         return Err(io::Error::last_os_error().into());
     }
+    menu::init(hwnd)?;
     STATUS.set(State::Same);
     begin(
         hwnd,
@@ -511,6 +512,14 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn measured_transfer() {
+        assert_eq!(percent(0, 0), None);
+        assert_eq!(percent(45, 0), None);
+        assert_eq!(percent(1, 3), Some(33));
+        assert_eq!(percent(1527078, 1527078), Some(100));
+        assert_eq!(percent(32 * 1024 * 1024, 32 * 1024 * 1024), Some(100));
+    }
     #[test]
     fn settings() {
         for n in PERIODS {
@@ -592,5 +601,59 @@ mod tests {
             assert_eq!(out.dimensions(), (w * 2, h * 2));
             assert_eq!(out.get_pixel(x, y), img.get_pixel(3, 3));
         }
+    }
+
+    #[test]
+    fn response_lengths() {
+        use std::{
+            io::{Read, Write},
+            net::TcpListener,
+        };
+        for length in [Some(100000), None, Some(200000)] {
+            let server = TcpListener::bind("127.0.0.1:0").unwrap();
+            let url = format!("http://{}/collage.png", server.local_addr().unwrap());
+            let task = thread::spawn(move || {
+                let (mut client, _) = server.accept().unwrap();
+                let mut request = [0; 4096];
+                client.read_exact(&mut request[..4]).unwrap();
+                let _ = client.read(&mut request).unwrap();
+                let header = length
+                    .map(|n| format!("Content-Length: {n}\r\n"))
+                    .unwrap_or_default();
+                write!(
+                    client,
+                    "HTTP/1.1 200 OK\r\n{header}Connection: close\r\n\r\n"
+                )
+                .unwrap();
+                client.write_all(&vec![1; 100000]).unwrap();
+            });
+            let mut events = vec![];
+            let result = download(&url, |n, total| events.push((n, total)));
+            task.join().unwrap();
+            if length == Some(200000) {
+                assert!(result.is_err());
+                continue;
+            }
+            assert_eq!(result.unwrap().len(), 100000);
+            assert!(events.len() > 3);
+            assert_eq!(events[0], (0, length.unwrap_or_default()));
+            assert!(events.windows(2).all(|p| p[0].0 < p[1].0));
+            assert_eq!(events.last(), Some(&(100000, length.unwrap_or_default())));
+        }
+    }
+
+    #[test]
+    #[ignore = "requires ATLAS_TEST_URL pointing to an Atlas server with Content-Length"]
+    fn live_progress() {
+        let url = endpoint(&std::env::var("ATLAS_TEST_URL").unwrap()).unwrap();
+        let mut events = Vec::new();
+        let bytes = download(&url, |n, total| events.push((n, total))).unwrap();
+        let (n, total) = *events.last().unwrap();
+        assert_eq!(bytes.len(), n);
+        assert_eq!(percent(n, total), Some(100));
+        assert!(events
+            .windows(2)
+            .all(|e| e[1].0 > e[0].0 && e[1].1 == total));
+        println!("{} reads, {n} of {total} bytes", events.len() - 1);
     }
 }

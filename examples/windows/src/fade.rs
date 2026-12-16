@@ -17,14 +17,7 @@ impl Fade {
     }
     fn layer(old: Option<&[u8]>, w: u32, h: u32) -> Option<Self> {
         unsafe {
-            let mut enabled = 0i32;
-            SystemParametersInfoW(
-                SPI_GETCLIENTAREAANIMATION,
-                0,
-                &mut enabled as *mut _ as _,
-                0,
-            );
-            if enabled == 0 || w as u64 * h as u64 > 16_000_000 {
+            if !prefs::animated() || w as u64 * h as u64 > 16_000_000 {
                 return None;
             }
             let shell = GetShellWindow();
@@ -122,12 +115,13 @@ impl Fade {
         }
     }
 
-    fn animate(&self, reverse: bool) -> bool {
+    fn animate(&self, paper: bool) -> bool {
+        let duration = prefs::DURATION.load(Ordering::Relaxed) as f32 / 1000.;
         let start = Instant::now();
         loop {
-            let t = (start.elapsed().as_secs_f32() / 0.8).min(1.0);
-            let alpha = opacity(t);
-            if !self.draw(if reverse { 255 - alpha } else { alpha }) {
+            let t = (start.elapsed().as_secs_f32() / duration).min(1.0);
+            let alpha = if paper { paper_alpha(t) } else { opacity(t) };
+            if !self.draw(alpha) {
                 return false;
             }
             if t >= 1.0 {
@@ -139,6 +133,9 @@ impl Fade {
     pub fn finish(self) {
         self.animate(false);
     }
+}
+fn paper_alpha(t: f32) -> u8 {
+    opacity((2. * t - 1.).abs()) / 4
 }
 fn opacity(t: f32) -> u8 {
     (255.0 * (1.0 - t * t * (3.0 - 2.0 * t))).round() as u8
@@ -154,14 +151,14 @@ pub fn demo() -> bool {
     let Some(layer) = Fade::layer(None, w, h) else {
         return false;
     };
-    if !layer.animate(true) {
-        return false;
-    }
-    thread::sleep(Duration::from_millis(350));
-    layer.animate(false)
+    layer.animate(true)
 }
 #[test]
 fn smooth_transition() {
+    assert_eq!(
+        (paper_alpha(0.), paper_alpha(0.5), paper_alpha(1.)),
+        (0, 63, 0)
+    );
     assert_eq!((opacity(0.), opacity(0.5), opacity(1.)), (255, 128, 0));
     for n in 1..=100 {
         assert!(opacity(n as f32 / 100.) <= opacity((n - 1) as f32 / 100.))
