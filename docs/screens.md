@@ -311,9 +311,9 @@ the frame has not drawn a page yet.
 
 ## On Windows 10 and 11
 
-The [Windows client](../examples/windows) puts the collage on your desktop. Click the bird in the notification area (sometimes hidden under the arrow next to the clock) to refresh now or choose 1, 5, 15, 30 or 60 minutes. The default is 15. The menu follows the Windows display language (French or English).
+The [Windows client](../examples/windows) puts the collage on your desktop. Click the BirdyGo logo in the notification area (sometimes hidden under the arrow next to the clock) to refresh now or choose 1, 5, 15, 30 or 60 minutes. The default is 15. The menu shows the Windows client version and follows the Windows display language (French or English).
 
-Build it on Windows with [Rust](https://rustup.rs/) from the repository root:
+Build it from the repository root with [Rust](https://rustup.rs/) on Windows. Use the Windows SDK for MSVC or install windres and ar for the GNU toolchain to embed the icon and version.
 
 ```powershell
 cd examples/windows
@@ -326,7 +326,7 @@ cargo build --release --locked
 3. Double-click the executable. For a preview without changing your desktop, run `.\birdygo-atlas.exe --preview` in that folder and open `preview.png`.
 4. To start at sign-in, place a shortcut to the executable in your Windows Startup folder (`shell:startup` in File Explorer). Replace any older wallpaper shortcut.
 
-The client saves the interval in `minutes.txt` and keeps one wallpaper, `BirdyGo.png`, beside the executable. It pads the illustration to fit the primary screen. Use **Fill** in Windows background settings. If a download fails, the current wallpaper stays in place. To stop, choose **Quit**, remove the shortcut if present and pick a background in Windows Settings.
+The client saves the interval in `minutes.txt` and keeps one wallpaper, `BirdyGo.png`, beside the executable. It centers the illustration in the primary work area, leaving room for the taskbar. When the collage changes, the previous Atlas image fades out over 0.8 seconds if Windows animations are enabled and Explorer supports a layer behind the icons. Otherwise the wallpaper changes directly. Use **Fill** in Windows background settings. If a download fails, the current wallpaper stays in place. To stop, choose **Quit**, remove the shortcut if present and pick a background in Windows Settings.
 
 ## As a desktop wallpaper and/or screensaver (MacOs)
 

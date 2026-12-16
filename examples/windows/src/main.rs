@@ -1,4 +1,5 @@
 #![windows_subsystem = "windows"]
+mod fade;
 use image::{ImageFormat, RgbImage};
 use std::{
     fs, io,
@@ -14,6 +15,7 @@ use windows_sys::Win32::{
     UI::{HiDpi::*, Shell::*, WindowsAndMessaging::*},
 };
 
+const TITLE: &str = concat!("BirdyGo Atlas v", env!("CARGO_PKG_VERSION"));
 const PERIODS: [u32; 5] = [1, 5, 15, 30, 60];
 const TRAY: u32 = WM_APP + 1;
 const DONE: u32 = WM_APP + 2;
@@ -137,11 +139,26 @@ fn download(url: &str) -> Result<Vec<u8>> {
 }
 
 // Pad at the original resolution. Windows performs the only resize.
-fn render(bytes: &[u8], w: u32, h: u32) -> Result<Vec<u8>> {
+fn render(bytes: &[u8], w: u32, h: u32, area: RECT) -> Result<Vec<u8>> {
     let reader = image::io::Reader::with_format(io::Cursor::new(bytes), ImageFormat::Png);
     let (x, y) = reader.into_dimensions()?;
-    let width = x.max((y as u64 * w as u64 / h as u64) as u32);
-    let height = y.max((x as u64 * h as u64 / w as u64) as u32);
+    if area.left < 0
+        || area.top < 0
+        || area.right <= area.left
+        || area.bottom <= area.top
+        || area.right as u32 > w
+        || area.bottom as u32 > h
+    {
+        return Err("Invalid Windows work area".into());
+    }
+    // Keep the entire monitor as the canvas, but fit the birds inside the usable rectangle.
+    let aw = area.right - area.left;
+    let ah = area.bottom - area.top;
+    let scale = (x as f64 / aw as f64).max(y as f64 / ah as f64);
+    let width = (w as f64 * scale).round() as u32;
+    let height = (h as f64 * scale).round() as u32;
+    let left = ((area.left as f64 + aw as f64 / 2.) * scale - x as f64 / 2.).round() as i64;
+    let top = ((area.top as f64 + ah as f64 / 2.) * scale - y as f64 / 2.).round() as i64;
     if width > 16384 || height > 16384 || width as u64 * height as u64 > 24000000 {
         return Err("Invalid dimensions".into());
     }
@@ -151,12 +168,7 @@ fn render(bytes: &[u8], w: u32, h: u32) -> Result<Vec<u8>> {
     }
     let src = img.into_rgb8();
     let mut dst = RgbImage::from_pixel(width, height, *src.get_pixel(0, 0));
-    image::imageops::replace(
-        &mut dst,
-        &src,
-        ((width - x) / 2).into(),
-        ((height - y) / 2).into(),
-    );
+    image::imageops::replace(&mut dst, &src, left, top);
     let mut out = io::Cursor::new(Vec::new());
     dst.write_to(&mut out, ImageFormat::Png)?;
     Ok(out.into_inner())
@@ -174,7 +186,16 @@ fn update(preview: bool) -> Result<()> {
     if w == 0 || h == 0 {
         return Err("No screen".into());
     }
-    let png = render(&raw, w, h)?;
+    let mut area = RECT {
+        left: 0,
+        top: 0,
+        right: w as i32,
+        bottom: h as i32,
+    };
+    unsafe {
+        SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut area as *mut _ as _, 0);
+    }
+    let png = render(&raw, w, h, area)?;
     if preview {
         fs::write("preview.png", png)?;
         return Ok(());
@@ -190,10 +211,16 @@ fn update(preview: bool) -> Result<()> {
             0,
         );
     }
-    let same = fs::read(&path).is_ok_and(|old| old == png);
+    let old = fs::read(&path).ok();
+    let same = old.as_ref() == Some(&png);
     if same && current.starts_with(&name) {
         return Ok(());
     }
+    let transition = if current.starts_with(&name) {
+        old.as_deref().and_then(|b| fade::Fade::start(b, w, h))
+    } else {
+        None
+    };
     if !same {
         fs::write("BirdyGo.tmp", png)?;
         fs::rename("BirdyGo.tmp", &path)?;
@@ -208,6 +235,9 @@ fn update(preview: bool) -> Result<()> {
     } == 0
     {
         return Err(io::Error::last_os_error().into());
+    }
+    if let Some(f) = transition {
+        f.finish()
     }
     Ok(())
 }
@@ -232,48 +262,18 @@ unsafe fn notify(hwnd: HWND, action: u32) -> bool {
     data.uID = 1;
     data.uFlags = NIF_MESSAGE | NIF_TIP | NIF_ICON;
     data.uCallbackMessage = TRAY;
-    let tip = wide("BirdyGo Atlas");
+    let tip = wide(TITLE);
     data.szTip[..tip.len()].copy_from_slice(&tip);
-    // Pixel art bird, scaled to 32 x 32.
-    let rows = [
-        "................",
-        ".........gggg...",
-        "........gggggg..",
-        ".......gggw.gg..",
-        ".......gggggggoo",
-        "......ggggooo...",
-        "g....ggggoooo...",
-        "ggggggggooooo...",
-        ".ggwwggoooooo...",
-        "..ggwgoooooo....",
-        "...gggooooo.....",
-        "..gggggggg......",
-        ".gg..g..g.......",
-        ".....g..g.......",
-        "....gg.ggg......",
-        "................",
-    ];
-    let mut pixels = [0u32; 1024];
-    for (i, p) in pixels.iter_mut().enumerate() {
-        *p = match rows[i / 64].as_bytes()[i % 32 / 2] {
-            b'g' => 0xff17685d,
-            b'w' => 0xffffffff,
-            b'o' => 0xffffb54c,
-            _ => 0,
-        };
-    }
-    data.hIcon = CreateIcon(
-        null_mut(),
-        32,
-        32,
-        1,
-        32,
-        [0u8; 128].as_ptr(),
-        pixels.as_ptr() as _,
+    // Resource 1 is the multi-size logo embedded by build.rs.
+    data.hIcon = LoadImageW(
+        GetModuleHandleW(null()),
+        1usize as _,
+        IMAGE_ICON,
+        GetSystemMetrics(SM_CXSMICON),
+        GetSystemMetrics(SM_CYSMICON),
+        LR_SHARED,
     );
-    let ok = Shell_NotifyIconW(action, &data) != 0;
-    DestroyIcon(data.hIcon);
-    ok
+    Shell_NotifyIconW(action, &data) != 0
 }
 
 unsafe fn menu(hwnd: HWND) {
@@ -283,12 +283,9 @@ unsafe fn menu(hwnd: HWND) {
         2 => label("Up to date", "À jour"),
         _ => label("Update failed", "Échec de l’actualisation"),
     };
-    AppendMenuW(
-        m,
-        MF_GRAYED,
-        0,
-        wide(&format!("BirdyGo Atlas · {status}")).as_ptr(),
-    );
+    AppendMenuW(m, MF_GRAYED, 0, wide(TITLE).as_ptr());
+    AppendMenuW(m, MF_GRAYED, 0, wide(status).as_ptr());
+    AppendMenuW(m, MF_SEPARATOR, 0, null());
     AppendMenuW(
         m,
         MF_STRING,
@@ -354,7 +351,8 @@ unsafe fn menu(hwnd: HWND) {
 unsafe extern "system" fn window(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESULT {
     match msg {
         TRAY if matches!(l as u32, WM_RBUTTONUP | WM_LBUTTONUP) => menu(hwnd),
-        WM_TIMER => refresh(hwnd),
+        WM_TIMER | WM_DISPLAYCHANGE => refresh(hwnd),
+        WM_SETTINGCHANGE if w == SPI_SETWORKAREA as usize => refresh(hwnd),
         DONE => STATUS.store(w as _, Ordering::Relaxed),
         WM_DESTROY => {
             notify(hwnd, NIM_DELETE);
@@ -468,16 +466,59 @@ mod tests {
             assert!(endpoint(bad).is_err())
         }
     }
+    fn full(w: u32, h: u32) -> RECT {
+        RECT {
+            left: 0,
+            top: 0,
+            right: w as i32,
+            bottom: h as i32,
+        }
+    }
+    #[test]
+    fn taskbar() {
+        let mut img = RgbImage::new(4, 4);
+        img.put_pixel(1, 1, image::Rgb([1, 2, 3]));
+        let mut png = io::Cursor::new(Vec::new());
+        img.write_to(&mut png, ImageFormat::Png).unwrap();
+        for (area, x, y) in [
+            (full(6, 4), 2, 1),
+            (
+                RECT {
+                    top: 2,
+                    ..full(6, 6)
+                },
+                2,
+                3,
+            ),
+            (full(4, 6), 1, 2),
+            (
+                RECT {
+                    left: 2,
+                    ..full(6, 6)
+                },
+                3,
+                2,
+            ),
+        ] {
+            let bytes = render(png.get_ref(), 6, 6, area).unwrap();
+            let out = image::load_from_memory(&bytes).unwrap().into_rgb8();
+            assert_eq!(out.dimensions(), (6, 6));
+            assert_eq!(out.get_pixel(x, y), img.get_pixel(1, 1));
+        }
+    }
     #[test]
     fn wallpaper() {
-        assert!(render(b"<html>", 3, 2).is_err());
+        assert!(render(b"<html>", 3, 2, full(3, 2)).is_err());
         let mut img = RgbImage::new(4, 4);
         img.put_pixel(3, 3, image::Rgb([7, 9, 10]));
         let mut png = io::Cursor::new(Vec::new());
         img.write_to(&mut png, ImageFormat::Png).unwrap();
-        assert_eq!(render(png.get_ref(), 1, 1).unwrap(), *png.get_ref());
+        assert_eq!(
+            render(png.get_ref(), 1, 1, full(1, 1)).unwrap(),
+            *png.get_ref()
+        );
         for (w, h, x, y) in [(3, 2, 4, 3), (2, 3, 3, 4)] {
-            let out = image::load_from_memory(&render(png.get_ref(), w, h).unwrap())
+            let out = image::load_from_memory(&render(png.get_ref(), w, h, full(w, h)).unwrap())
                 .unwrap()
                 .into_rgb8();
             assert_eq!(out.dimensions(), (w * 2, h * 2));
