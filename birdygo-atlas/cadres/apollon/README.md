@@ -1,0 +1,100 @@
+# BirdyGo Atlas · Cadre Apollon V1
+
+[Atelier](../../) · [STL et 3MF](impression/) · [Sources](sources/)
+
+Prototype du 16 décembre 2026 pour Nielsen Apollon 30 × 40 cm en portrait, Seeed EE02 Spectra 6 de 13,3 pouces et Xiaomi P16ZM. Cette version remplace tous les essais décrits dans le journal.
+
+[Guide de découpe et gabarit A4](Guide-Apollon-A4.pdf) · [Film vertical · 20 s](vues/BirdyGo-Atlas-9x16.mp4) · [Vue 3D complète](vues/Montage.html)
+
+![Dos du cadre](vues/Dos.png)
+
+## Ouvrir la vue 3D
+
+Télécharger [Montage.html](vues/Montage.html) puis ouvrir ce fichier dans un navigateur avec WebGL. La scène 3D, les illustrations et les commandes fonctionnent hors connexion. Le menu sous les quatre boutons permet de choisir le détail à afficher.
+
+- **Face** présente le rougegorge ou les oiseaux du jour. Passer au dos pour retourner le cadre.
+- **Dos** montre le montage complet, le socle seul, la carte et la nappe, le profil à 19 mm et le passage du câble USB.
+- **Éclaté** sépare les pièces du cadre ou du module. Le curseur règle leur écartement. Les vues de pose et de collage montrent les bandes sous le socle.
+- **Fixations murales** montre les anneaux en D, la platine, le profil contre le mur et les patins arrière.
+
+## Imprimer les pièces
+
+1. Ouvrir [01-Socle.3mf](impression/01-Socle.3mf) puis [02-Capot-et-clips.3mf](impression/02-Capot-et-clips.3mf) dans Bambu Studio pour deux impressions distinctes. Les mêmes quatre pièces sont réunies dans [Atlas-V1-X1C.3mf](impression/Atlas-V1-X1C.3mf) pour un seul plateau plus serré. Choisir une seule méthode.
+2. Les 3MF sont géométriques, en millimètres, sans profil ni G-code. Sélectionner la X1 Carbon et le filament utilisé. Si les objets sont regroupés, les séparer en objets pour conserver les quatre pièces indépendantes. Vérifier les positions, la zone d’exclusion, la purge et les bordures dans l’aperçu du tranchage. Les [STL](impression/) sont une solution de repli. Imprimer deux exemplaires du clip.
+3. Pour un premier essai, commencer par un clip en PETG sur le côté comme exporté. Point de départ proposé pour les pièces, buse de 0,4 mm, couches de 0,2 mm, trois parois. Examiner les petits surplombs des crochets et les trous avant de lancer. Capot face gravée vers le plateau.
+4. Essayer à sec sans écran fragile. Mesurer les trois entraxes de la carte, le câble, les clips et la position des languettes. Aucune découpe du fond ne doit être déduite des anciennes images ou des anciens gabarits.
+
+## Découpe et fixation au dos
+
+Dans [Montage.html](vues/Montage.html), choisir **Afficher les cotes** pour passer à une vue orthogonale. Les quatre plans indiquent les mesures en millimètres. **Passe-partout** montre la fenêtre et les marges, **Nappe** le passage du socle imprimé, **Socle** les distances aux quatre bords du fond et **Collage** les centres et formats des six bandes. **Masquer les cotes** restitue la vue 3D précédente. L’écran ne sert pas de gabarit à taille réelle.
+
+Imprimer la page 3 du [guide A4](Guide-Apollon-A4.pdf) à **100 %**, sans ajustement, et vérifier la barre de 100 mm dans les deux sens en contrôlant également les dimensions du socle. Les pages 1 et 2 sont des schémas réduits. Toutes les mesures ci-dessous sont en mm.
+
+### Passe-partout
+
+Pour un carton de 300 × 400 en portrait, centrer une fenêtre de **201 × 268**. Marges gauche et droite de 49,5 et marges haute et basse de 66. Les limites de la fenêtre sont X 49,5–250,5 et Y 66–334. Cotes au bord le plus étroit du biseau. Vérifier la [zone active de la dalle Seeed](https://www.seeedstudio.com/13-3inch-Six-Color-eInk-ePaper-Display-with-1200x1600-Pixels-p-6569.html) de 202,8 × 270,4. Ce choix masque 0,9 mm de chaque côté et 1,2 mm en haut et en bas.
+
+### Socle et bandes adhésives
+
+Regarder le dos du cadre en portrait. Origine au coin supérieur gauche du panneau de 300 × 400, sans les baguettes. X augmente vers la droite, Y vers le bas. Pour une autre taille de fond, aligner la croix sur le centre réel et reporter tous les décalages depuis ce centre.
+
+Le socle nu s’étend de X 53,8 à 246 et Y 162 à 358. Avec les deux clips, la limite gauche atteint X 52,35. Présenter le socle sur la face arrière du panneau, jamais directement contre la dalle. Les bandes suivantes, d’épaisseur nominale 0,5 mm, correspondent aux vues 3D.
+
+| Zone | X du centre | Y du centre | Largeur × hauteur |
+|---|---:|---:|---:|
+| Batterie, haut | 95 | 199 | 64 × 14 |
+| Batterie, milieu | 95 | 239 | 64 × 14 |
+| Batterie, bas | 95 | 279 | 64 × 14 |
+| Carte, haut | 196 | 287 | 76 × 10 |
+| Carte, bas | 194 | 330 | 76 × 8 |
+| Bras du L | 116 | 332 | 48 × 7 |
+
+Ces centres ne sont pas des points de perçage. Vérifier les attaches, la planéité et la tenue du fond avant collage.
+
+### Ouverture du fond pour la nappe
+
+Dans [Montage.html](vues/Montage.html), choisir **Afficher les cotes → Nappe**. La vue du dos montre le panneau entier de 300 × 400 mm. Les distances entre les bords du panneau et les bords du passage imprimé sont de **82 mm à gauche, 66 mm à droite, 337,5 mm en haut et 45 mm en bas**. Utiliser **Gros plan** pour inspecter le passage, puis **Fond entier** pour revenir aux quatre cotes.
+
+Le socle possède une ouverture de 152 × 17,5 entre X 82 et 234 et Y 337,5 et 355, prolongée par une encoche centrale pour la languette du fond. **Ne pas découper le fond sur ce contour.**
+
+1. Centrer la zone active sur la fenêtre, puis repérer sur un patron en carton la sortie naturelle de la nappe et le passage de son renfort. Ne pas prendre la nappe 3D simplifiée comme référence de coupe.
+2. Sur le patron seul, prévoir comme largeur de départ la largeur maximale à faire passer plus 2 mm. Ajuster la hauteur pour éviter tout pli vif et tout frottement. Garder la fente dans l’ouverture du socle et hors de la zone de mouvement de la languette.
+3. Vérifier que le connecteur est accessible sans traction. Si nécessaire, déplacer le socle et toutes les bandes ensemble. Contrôler à nouveau les clips, les attaches et le câble USB.
+4. Sortir la dalle, la nappe et les composants. Travailler sur le panneau démonté, reporter la fente testée, arrondir ses extrémités, ébavurer et protéger les chants. Réessayer avant fixation.
+
+## Assemblage
+
+- Socle monobloc de 192,2 × 196 × 14,4 mm. Le support vertical à gauche rejoint le boîtier en L par deux ponts. Capot de 169 × 88 × 2,2 mm. Position indicative du centre de la batterie, 55 mm à gauche et 39 mm sous le centre du panneau vu de dos.
+- Nouvelle fixation EE02 à trois plots coniques nervurés. Entraxes nominaux de 74,9 et 36,2 mm. Avant-trous de 1,6 mm, profondeur de 4,45 mm avec entrée évasée. Pas d’inserts thermiques sur cette version. Tester des vis pour plastique de diamètre 2 mm dont la pénétration réelle reste inférieure à la profondeur utile après traversée de la carte. Ne pas forcer.
+- Présenter la dalle centrée puis la nappe et son connecteur sans traction ni pli vif. Vérifier la sortie USB-C et les boutons. Fixer le capot par quatre vis pour plastique de 2,5 × 8 mm à tête basse après essai. Les dessins de la carte et de la nappe sont simplifiés.
+- Xiaomi verticale, prises vers le haut, deux clips amovibles. Le câble USB-C vers USB-C représenté suit environ 26 cm de cordon souple, hors fiches. Essayer un câble voisin de 30 cm. La grosse fiche USB-A modélisée touche une butée. Tester l’alimentation sur plusieurs réveils avant suspension, la batterie externe peut couper la sortie pendant la veille.
+- Profondeur mesurée derrière le panneau de 19 mm. Hauteur nominale de 18,3 mm avec adhésif de 0,5 mm, jusqu’à 18,6 mm avec le jeu des clips. Vérifier à la règle en conditions réelles, avec les têtes de vis et le câble.
+
+## Fixation à confirmer avant suspension
+
+Six bandes de 0,5 mm sont simulées, trois sous la batterie et trois sous le boîtier. Leur tenue dépend du produit et de la cohésion du fond. [Préparation des surfaces selon 3M](https://www.3m.com/3M/en_US/bonding-and-assembly-us/resources/full-story/?storyid=b3996cbd-9954-455f-8e72-88e452ca38c0). Tester hors du mur et sans la dalle. Ne pas suspendre si le fond se délamine ou si le socle bouge.
+
+Les deux anneaux en D illustrés se fixent sur les montants latéraux, avec deux points de suspension de niveau. Les patins bas compensent le décalage. Vérifier matière et largeur des montants, longueur des vis, masse totale, capacité des accroches et ancrages adaptés au mur. Les positions et la visserie sont illustratives. Aucun perçage à travers l’écran. La charge admissible du cadre reste inconnue.
+
+![Vue éclatée](vues/Eclate.png)
+
+## Sources et contrôles
+
+Dans [sources](sources/), installer Node.js et Python, puis lancer dans ce dossier les commandes suivantes. Elles régénèrent les maillages et les fichiers d’impression.
+
+~~~sh
+npm install --no-save manifold-3d@4.0.0
+python -m pip install numpy pillow
+node build.mjs
+python export.py
+~~~
+
+Le générateur construit les pièces à partir de primitives et du logo BirdyGo Atlas. Les anciens projets WALLY et leur maillage ne sont pas inclus. Les cotes d’interface retenues pendant les essais ont été conservées. La vue HTML contient une copie figée des maillages et [Three.js](../../sources/LICENSE-three.txt). La vue et le film ne sont pas régénérés par ces commandes.
+
+Vérifications numériques effectuées sur les maillages, les volumes de passage simplifiés et la disposition à plat. Aucune impression, validation mécanique, mesure d’autonomie ni découpe physique réalisée. Les anciens choix et liens locaux cités dans les échanges sont historiques.
+
+## Aperçu du film
+
+![Face du cadre avec exemple de composition](vues/Face.png)
+
+La vidéo utilise le [logo de l’interface](../../../src/fugleramme/web/static/birdygo-atlas.svg). Les deux faces d’affichage illustrent le projet en portrait avec le [rougegorge](../../../assets/artwork/classic/birds/erithacus-rubecula.webp) et la [composition de plusieurs oiseaux](../../../docs/assets/few.png). Ce sont des simulations, pas des captures de la dalle physique. Illustrations anciennes restaurées et adaptées pour le projet, [crédits des planches Classic](../../../assets/artwork/classic/ATTRIBUTION.md) et [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) pour les illustrations. La musique est une composition originale pour cette présentation.

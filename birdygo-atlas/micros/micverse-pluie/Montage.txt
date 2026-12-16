@@ -1,0 +1,108 @@
+BirdyGo Atlas / Micverse Pluie
+
+Pour la façade quatre couleurs, ouvrir impression/AMS-4/BirdyGo-Atlas-AMS.3mf.
+Le plateau 1 remplace la pièce 02. Le plateau 2 contient les pièces PETG restantes.
+Imprimer 04 et 05 en TPU séparément.
+
+Les chemins des pièces sont relatifs au dossier impression/.
+
+Prototype pour mur vertical sous avancée de toit, à l’abri des projections
+directes. Alimentation USB 5 V uniquement. Aucun indice IP validé.
+La bonnette et le micro restent exposés. L’impression, les fentes du TPU
+et la condensation sont des sources possibles d’humidité.
+
+Avant la grande impression
+
+Pour réparer le modèle de 76 × 120 mm déjà imprimé, garder la façade et
+la visière. Imprimer seulement reparation/Dos-original-renforce.stl et
+deux fois 06-Rail-ESP32-x2.stl. Conserver les fixations de l’ancien modèle.
+Cette réparation ne change pas sa protection contre la pluie.
+
+Maintien de la carte commun aux deux versions
+
+Essai possible avec gabarits/Test-ESP32.stl et les deux rails définitifs.
+Poser la carte sans barrettes, USB vers le bas, entre les butées. Poser
+les rails à plat, bord large côté carte, en tournant le second de 180°
+dans son plan. Les rails recouvrent chacun 2 mm du circuit et reposent sur
+le plastique. Utiliser quatre vis pour plastique Ø 3 × 10 mm à tête non
+fraisée. Serrer à la main au contact, sans cintrer la carte. Vérifier
+hors tension que les fiches entrent à fond et se retirent dans l’axe.
+Le passage entre les deux butées mesure 26,2 mm. Si une fiche touche,
+ne pas forcer. Tenir le corps de la fiche pour la retirer.
+
+Berceau du Micverse Ø 12,1 mm
+
+Imprimer ensemble gabarits/Test-Micverse-12_1.stl et 07-Tirette.stl
+en PETG à 100 %. La tirette 07 est réutilisable.
+Support local sous les deux bras du berceau, sur le test et la visière.
+Garder les logements de la tirette dégagés. Imprimer la tirette à plat,
+stries vers le haut, sans support. Ébavurer et tester à vide.
+
+Vu de face, présenter le micro sans bonnette à droite du berceau, grille
+vers soi et pince vers le bas. Lever la tirette de 16 mm et la tenir.
+Aligner la gorge avec le petit relief du bas, puis glisser le micro
+vers la gauche. Descendre la tirette dans son logement inférieur.
+Vérifier que sa tête repose sur le bras supérieur. Elle est amovible.
+Remettre la bonnette et laisser du mou au câble. Au-dessus d’une table,
+vérifier la tenue vers l’avant et vers la droite. Seul le diamètre du
+micro est mesuré. Si la gorge ne correspond pas, si la pince touche ou
+si la bonnette ne tient plus, ne pas forcer et corriger avant impression.
+
+Pour la façade de 76 mm, utiliser reparation/Visiere-originale-12_1.stl.
+Cette pièce conserve les clips de façade d’origine. Vérifier leur tenue.
+Pour la façade Pluie de 92 mm, utiliser 03-Casquette.stl à visser.
+Le berceau est intégré dans les deux cas. Aucun collier à ajouter.
+
+Version Pluie uniquement
+
+Mesurer les gaines au pied à coulisse sans les écraser. Hypothèses à
+confirmer pour le micro Ø 3,6 mm et pour le câble COM Ø 5 mm. Les trous
+du TPU font respectivement 3,4 et 4,8 mm pour un léger serrage à tester.
+
+Essai du passe-câble
+
+Imprimer gabarits/Test-PETG-passe-cables.stl en PETG et les pièces 04 et
+05 en TPU séparément, à taille réelle. Poser les inserts comme fournis,
+grande face sur le plateau, sans support. Essayer 0,2 mm, 3 parois et
+100 % de remplissage pour obtenir une coupe pleine. Adapter au TPU réel.
+
+1. Avant de mettre les câbles, faire une seule coupe nette du milieu de
+   l’arrondi au trou sur les 12 mm d’épaisseur. Garder le plat intact.
+2. Ouvrir la fente et placer la gaine de côté. Introduire chaque insert
+   dans son U, arrondi au fond, face large côté intérieur de la cuve.
+   Vu de face, 04 à gauche et 05 à droite. Les fiches restent libres.
+3. Vérifier la fermeture des fentes, sans forcer ni marquer les gaines.
+   Le plat dépasse de 0,15 mm en théorie avant compression. Si le TPU
+   se déforme, flotte ou coince, ajuster avant de lancer la grande cuve.
+   Ces inserts ne remplacent pas un dispositif de retenue des câbles.
+
+Pièces et montage
+
+Imprimer en PETG les pièces 01, 02, 03, 07 et 08 et deux rails 06.
+Réutiliser les inserts TPU et la tirette 07 des essais si le test convient.
+Point de départ avec buse 0,4 mm, couches de 0,2 mm, 5 parois et 6 couches
+pleines dessus et dessous. Vérifier la planéité des surfaces d’appui.
+
+1. Découper le cadre continu dans de la mousse EPDM à cellules fermées
+   de 2 mm avec le patron A4 à taille réelle. Épaisseur comprimée 1,5 mm.
+2. Monter les inserts comme sur le gabarit. Garder du mou et former
+   une boucle basse dehors. Contrôler que les deux plats portent sous
+   le joint et que les épaulements sont à l’intérieur.
+3. Centrer le cadre sur le rebord, à 8 mm des bords droits extérieurs.
+   Poser la façade puis la casquette, pente vers l’avant. Utiliser six
+   vis pour plastique Ø 3 × 16 mm et deux Ø 3 × 20 mm à travers la
+   casquette. Serrer progressivement en croix jusqu’aux butées sans forcer.
+4. Tester avec du papier absorbant sec dans la cuve, sans carte, sur
+   câbles factices de même diamètre, hors tension. Simuler une pluie
+   légère puis inspecter les joints et le papier. Toute trace d’eau
+   impose de reprendre le montage. Ce test ne certifie pas l’étanchéité.
+5. Après séchage complet, fixer la carte 57 × 28 × 1,55 mm avec les deux
+   rails. Raccorder le micro sur USB et l’alimentation sur COM hors tension.
+   Enrouler le surplus du câble du micro en ovale sur 08. Six tours sur
+   deux rangées de trois représentent environ 1,28 m. Adapter au mou réel.
+   Utiliser les deux paires de fentes pour des liens souples fins, sans
+   écraser le câble. Poser le plateau sur les quatre plots, tubes vers
+   la façade et ouverture vers les prises. Garder les départs de câble
+   libres et vérifier que le couvercle ferme sans pression sur le câble.
+   Refermer, installer le micro et fixer au mur par les oreilles, entraxe
+   104 mm. Vérifier après les premières pluies et les nuits fraîches.

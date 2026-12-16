@@ -3,10 +3,12 @@
 BirdyGo Atlas est la galerie naturaliste de BirdyGo. Elle illustre les oiseaux identifiés par BirdNET-Go à partir des chants captés dans le jardin. Chaque oiseau détecté est affiché avec une vraie illustration ancienne, sur un écran ou un cadre e-ink.
 
 <p align="center">
-  <a href="birdygo-atlas/outputs/BirdyGo-Atlas-teaser-silencieux.mp4"><img src="birdygo-atlas/outputs/BirdyGo-Atlas-teaser-apercu.gif" width="270" alt="La caméra dévoile la casquette BirdyGo Atlas, son logo en façade puis le micro qui vient se clipser."></a>
+  <a href="birdygo-atlas/medias/BirdyGo-Atlas-teaser-silencieux.mp4"><img src="birdygo-atlas/medias/BirdyGo-Atlas-teaser-apercu.gif" width="270" alt="La caméra dévoile la casquette BirdyGo Atlas, son logo en façade puis le micro qui vient se clipser."></a>
   <br>
-  <a href="birdygo-atlas/outputs/BirdyGo-Atlas-teaser-silencieux.mp4">Voir le teaser en pleine résolution · 9,6 s</a>
+  <a href="birdygo-atlas/medias/BirdyGo-Atlas-teaser-silencieux.mp4">Voir le teaser en pleine résolution · 9,6 s</a>
 </p>
+
+[Installer Atlas](#démarrage-rapide-avec-docker) · [Fabriquer le cadre et la station audio](#atelier-et-matériel) · [Consulter les guides](docs/index.md)
 
 ## Démarrage rapide avec Docker
 
@@ -48,11 +50,15 @@ Pour revenir en arrière, remettre le numéro précédent dans ce fichier et rel
 
 Le numéro doit être identique dans `pyproject.toml` et `src/fugleramme/__init__.py`. Régénérer `uv.lock` avec `uv lock` après un changement de version. Une fois le code vérifié sur `main`, pousser le tag correspondant, par exemple `v1.2.3`. Le workflow `image` lance les tests, publie l’image AMD64 et ARM64 avec les étiquettes de version, de commit et `latest`, puis crée la version GitHub pour le Pi. Un lancement manuel sur une branche publie uniquement l’étiquette de commit `sha-…`.
 
-## Atelier
+## Atelier et matériel
 
-La [station ESP32-S3 et Micverse](birdygo-atlas/README.md) enregistre des prises de 15 secondes sur demande. Consulter le [firmware](birdygo-atlas/firmware/micverse/), les [pièces et vues 3D](birdygo-atlas/outputs/micverse/) et le [journal des mesures à 50 Hz](birdygo-atlas/firmware/micverse/Journal.md).
+| Projet | Accès direct |
+|---|---|
+| [Cadre Apollon, dalle EE02 de 13,3 pouces](birdygo-atlas/cadres/apollon/) | [Guide A4](birdygo-atlas/cadres/apollon/Guide-Apollon-A4.pdf) · [STL et 3MF](birdygo-atlas/cadres/apollon/impression/) · [Montage 3D](birdygo-atlas/cadres/apollon/vues/Montage.html) |
+| [Station Micverse Pluie](birdygo-atlas/micros/micverse-pluie/) | [Projet Bambu Studio en quatre couleurs](birdygo-atlas/micros/micverse-pluie/impression/AMS-4/BirdyGo-Atlas-AMS.3mf) · [Montage et câbles](birdygo-atlas/micros/micverse-pluie/vues/Montage-cables.html) |
+| [Capture audio ESP32-S3](birdygo-atlas/micros/esp32-s3/) | [Code embarqué](birdygo-atlas/micros/esp32-s3/src/) · [Test Wi-Fi de 15 secondes](birdygo-atlas/micros/esp32-s3/capture_wifi.py) · [Mesures à 50 Hz](birdygo-atlas/micros/esp32-s3/Journal.md) |
 
-Le dossier [birdygo-atlas](birdygo-atlas/README.md) contient la casquette imprimable, les logos, les aperçus 3D, les teasers et l’installation du micro.
+Le [catalogue de l’atelier](birdygo-atlas/) regroupe aussi le premier boîtier Micverse, le Compact V2, l’abri AGPTEK et la parabole de 250 mm.
 
 ## Basé sur Fugleramme
 
