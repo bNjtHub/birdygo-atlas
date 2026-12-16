@@ -2,13 +2,18 @@
 
 Prototype du 16 décembre 2026 pour Nielsen Apollon 30 × 40 cm en portrait, Seeed EE02 Spectra 6 de 13,3 pouces et Xiaomi P16ZM. Cette version remplace tous les essais décrits dans le journal.
 
-[Guide de découpe et gabarit A4](Guide-Apollon-A4.pdf) · [Film vertical · 20 s](BirdyGo-Atlas-9x16.mp4) · [Montage interactif](Montage.html) · [Fixations interactives](Fixations.html)
+[Guide de découpe et gabarit A4](Guide-Apollon-A4.pdf) · [Film vertical · 20 s](BirdyGo-Atlas-9x16.mp4) · [Vue 3D complète](Montage.html)
 
 ![Dos du cadre](Dos.png)
 
 ## Reprendre sur le PC fixe
 
-Télécharger ce dossier ou extraire le ZIP fourni dans la conversation. Ouvrir les deux fichiers HTML directement dans un navigateur avec WebGL. Chaque fichier contient ses données 3D et fonctionne hors connexion. Les deux fichiers s’ouvrent de face sur le rougegorge. Sélectionner **Face · Oiseaux du jour** pour voir la deuxième composition du film, puis **Dos complet** pour retourner le cadre. Les illustrations sont intégrées et ne dépendent pas du serveur de détection. Dans Montage, les onglets Socle seul et Assemblage montrent les pièces. Dans Fixations, le curseur fait apparaître les zones de collage et les anneaux.
+Télécharger [Montage.html](Montage.html) puis ouvrir ce fichier dans un navigateur avec WebGL. La scène 3D, les illustrations et les commandes fonctionnent hors connexion. Le menu sous les quatre boutons permet de choisir le détail à afficher.
+
+- **Face** présente le rougegorge ou les oiseaux du jour. Passer au dos pour retourner le cadre.
+- **Dos** montre le montage complet, le socle seul, la carte et la nappe, le profil à 19 mm et le passage du câble USB.
+- **Éclaté** sépare les pièces du cadre ou du module. Le curseur règle leur écartement. Les vues de pose et de collage montrent les bandes sous le socle.
+- **Fixations murales** montre les anneaux en D, la platine, le profil contre le mur et les patins arrière.
 
 1. Ouvrir [01-Socle.3mf](impression/01-Socle.3mf) puis [02-Capot-et-clips.3mf](impression/02-Capot-et-clips.3mf) dans Bambu Studio pour deux impressions distinctes. Les mêmes quatre pièces sont réunies dans [Atlas-V1-X1C.3mf](impression/Atlas-V1-X1C.3mf) pour un seul plateau plus serré. Choisir une seule méthode.
 2. Les 3MF sont géométriques, en millimètres, sans profil ni G-code. Sélectionner la X1 Carbon et le filament utilisé. Si les objets sont regroupés, les séparer en objets pour conserver les quatre pièces indépendantes. Vérifier les positions, la zone d’exclusion, la purge et les bordures dans l’aperçu du tranchage. Les [STL](impression/) sont une solution de repli. Imprimer deux exemplaires du clip.
@@ -76,7 +81,7 @@ node build.mjs
 python export.py
 ~~~
 
-Le générateur construit les pièces à partir de primitives et du logo BirdyGo Atlas. Les anciens projets WALLY et leur maillage ne sont pas inclus. Les cotes d’interface retenues pendant les essais ont été conservées. Les vues HTML contiennent une copie figée des maillages et [Three.js](../../sources/LICENSE-three.txt). Les vues et le film ne sont pas régénérés par ces commandes.
+Le générateur construit les pièces à partir de primitives et du logo BirdyGo Atlas. Les anciens projets WALLY et leur maillage ne sont pas inclus. Les cotes d’interface retenues pendant les essais ont été conservées. La vue HTML contient une copie figée des maillages et [Three.js](../../sources/LICENSE-three.txt). La vue et le film ne sont pas régénérés par ces commandes.
 
 Vérifications numériques effectuées sur les maillages, les volumes de passage simplifiés et la disposition à plat. Aucune impression, validation mécanique, mesure d’autonomie ni découpe physique réalisée. Les anciens choix et liens locaux cités dans les échanges sont historiques.
 
