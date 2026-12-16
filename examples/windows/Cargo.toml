@@ -1,10 +1,11 @@
 [package]
 name = "birdygo-atlas"
-version = "0.4.5"
+version = "0.4.6"
 edition = "2021"
 publish = false
 
 [dependencies]
+windows = { version = "0.58", features = ["Win32_Graphics_DirectWrite", "Win32_Graphics_Direct2D", "Win32_Graphics_Direct2D_Common", "Win32_Graphics_Dxgi_Common", "Win32_Graphics_Gdi", "Win32_Foundation", "Foundation_Numerics"] }
 image = { version = "0.24.9", default-features = false, features = ["png"] }
 windows-sys = { version = "0.59", features = [
   "Win32_Graphics_Dwm", "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Networking_WinInet",

@@ -105,7 +105,11 @@ fn coverage(dx: f32, dy: f32, r: f32) -> f32 {
     (r + 0.5 - (dx * dx + dy * dy).sqrt()).clamp(0., 1.)
 }
 
+#[path = "typography.rs"]
+mod typography;
+
 pub struct Canvas {
+    labels: std::cell::RefCell<Vec<typography::Label>>,
     bits: *mut u32,
     stride: usize,
     height: usize,
@@ -156,6 +160,7 @@ impl Canvas {
                 stride: (w * 2) as usize,
                 height: (h * 2) as usize,
                 dc,
+                labels: Default::default(),
                 icons: Default::default(),
             };
             for n in 0..h {
@@ -164,7 +169,7 @@ impl Canvas {
             draw(&c);
             if width == w * 2 && height == h * 2 {
                 // At 200% the existing DIB is already at native resolution.
-                if c.draw_icons(dc, 2.) {
+                if c.finish_frame(dc, width, height, 2.) {
                     present(dc);
                 }
             } else {
@@ -177,7 +182,7 @@ impl Canvas {
                         SetBrushOrgEx(frame, 0, 0, null_mut());
                         if StretchBlt(frame, 0, 0, width, height, dc, 0, 0, w * 2, h * 2, SRCCOPY)
                             != 0
-                            && c.draw_icons(frame, width as f32 / w as f32)
+                            && c.finish_frame(frame, width, height, width as f32 / w as f32)
                         {
                             present(frame);
                         }
@@ -251,31 +256,20 @@ impl Canvas {
         }
     }
     pub fn text(&self, x: i32, y: i32, size: i32, bold: bool, color: u32, text: &str) {
-        unsafe {
-            let font = CreateFontW(
-                -size * 2,
-                0,
-                0,
-                0,
-                if bold { 600 } else { 400 },
-                0,
-                0,
-                0,
-                1,
-                0,
-                0,
-                4,
-                0,
-                wide("Segoe UI").as_ptr(),
-            );
-            let prev = SelectObject(self.dc, font);
-            SetBkMode(self.dc, TRANSPARENT as _);
-            SetTextColor(self.dc, rgb(color));
-            let s = wide(text);
-            TextOutW(self.dc, x * 2, y * 2, s.as_ptr(), s.len() as i32 - 1);
-            SelectObject(self.dc, prev);
-            DeleteObject(font);
-        }
+        self.labels.borrow_mut().push(typography::Label {
+            x,
+            y,
+            size,
+            bold,
+            color,
+            text: text.encode_utf16().collect(),
+        });
+    }
+
+    unsafe fn finish_frame(&self, dc: HDC, width: i32, height: i32, scale: f32) -> bool {
+        // Rasterize glyphs only after the background reaches the physical pixel grid.
+        typography::draw(dc, width, height, scale, &self.labels.borrow())
+            && self.draw_icons(dc, scale)
     }
     pub fn icon(&self, glyph: Glyph, x: i32, y: i32, color: u32) {
         self.icons.borrow_mut().push((glyph, x, y, color));

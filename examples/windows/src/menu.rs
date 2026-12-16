@@ -586,6 +586,14 @@ fn selection_frames_keep_all_menu_icons() {
                                     "missing icon at {x},{y} for {dpi} DPI on tick {t}"
                                 );
                             }
+                            // Sample the action text separately from its icon.
+                            let ink = (px(95)..px(118)).any(|y| {
+                                (px(57)..px(90)).any(|x| {
+                                    let p = GetPixel(frame, x, y);
+                                    p != CLR_INVALID && (p >> 8) & 255 > 160
+                                })
+                            });
+                            assert!(ink, "missing action text at {dpi} DPI on tick {t}");
                             published = true;
                         },
                     );
