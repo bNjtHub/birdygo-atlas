@@ -280,8 +280,8 @@ fn update(hwnd: HWND, manual: bool) -> Result<State> {
     let same = old.as_ref() == Some(&png);
     if same && current.starts_with(&name) {
         // Crossfading identical pixels is invisible. Reveal the same collage through paper.
-        if manual {
-            fade::demo();
+        if manual && prefs::animated() && !fade::demo(hwnd, Some(&png)) {
+            return Ok(State::Unavailable);
         }
         return Ok(State::Same);
     }
@@ -337,7 +337,8 @@ unsafe fn begin(hwnd: HWND, manual: bool, demo: bool) {
         let state = if demo {
             // Wait for the popup to disappear before starting the preview.
             thread::sleep(std::time::Duration::from_millis(550));
-            if fade::demo() {
+            let png = fs::read("BirdyGo.png").ok();
+            if fade::demo(id as HWND, png.as_deref()) {
                 State::Finished
             } else {
                 State::Unavailable

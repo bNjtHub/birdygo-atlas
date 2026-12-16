@@ -1,4 +1,5 @@
-//! A temporary child behind Explorer's icons. Never use an overlay above apps.
+//! Full-screen transitions stay behind Explorer's icons. Manual previews
+//! also get a small click-through thumbnail beside the notification.
 use super::*;
 use std::time::{Duration, Instant};
 use windows_sys::Win32::Graphics::Gdi::*;
@@ -133,15 +134,33 @@ impl Fade {
         unsafe { SetLayeredWindowAttributes(self.layer, 0, alpha, LWA_ALPHA) != 0 }
     }
 
-    fn animate(&self, paper: bool) -> bool {
-        let duration = prefs::DURATION.load(Ordering::Relaxed) as f32 / 1000.;
-        let start = Instant::now();
-        #[cfg(test)]
-        let mut steps = 0;
-        loop {
-            let t = (start.elapsed().as_secs_f32() / duration).min(1.0);
-            let alpha = if paper { paper_alpha(t) } else { opacity(t) };
-            if !self.draw(alpha) {
+    pub fn finish(self) {
+        animate(Some(self), None, false);
+    }
+}
+
+fn animate(desktop: Option<Fade>, mut preview: Option<preview::Thumbnail>, paper: bool) -> bool {
+    let duration = prefs::DURATION.load(Ordering::Relaxed) as f32 / 1000.;
+    let shoulder = if preview.is_some() { 0.48 } else { 0. };
+    let start = Instant::now();
+    #[cfg(test)]
+    let mut steps = 0;
+    loop {
+        let elapsed = start.elapsed().as_secs_f32();
+        let t = ((elapsed - shoulder) / duration).clamp(0., 1.);
+        let remaining = duration + 2. * shoulder - elapsed;
+        let alpha = if paper { paper_alpha(t) } else { opacity(t) };
+        if let Some(thumb) = preview.as_mut() {
+            let visibility = canvas::ease(elapsed.min(remaining) / 0.48);
+            if !thumb.show(alpha, visibility) {
+                preview = None;
+            }
+        }
+        if desktop.is_none() && preview.is_none() {
+            return false;
+        }
+        if let Some(layer) = &desktop {
+            if !layer.draw(alpha) && preview.is_none() {
                 return false;
             }
             #[cfg(test)]
@@ -149,60 +168,61 @@ impl Fade {
                 let mut actual = 0;
                 assert_ne!(
                     unsafe {
-                        GetLayeredWindowAttributes(self.layer, null_mut(), &mut actual, null_mut())
+                        GetLayeredWindowAttributes(layer.layer, null_mut(), &mut actual, null_mut())
                     },
                     0
                 );
                 assert_eq!(actual, alpha);
                 steps += 1;
             }
-            if t >= 1.0 {
-                #[cfg(test)]
-                eprintln!("Desktop opacity updates: {steps} in {:?}", start.elapsed());
-                return true;
+        }
+        if remaining <= 0. {
+            #[cfg(test)]
+            eprintln!("Desktop opacity updates: {steps} in {:?}", start.elapsed());
+            return true;
+        }
+        unsafe {
+            let mut msg = std::mem::zeroed();
+            while PeekMessageW(&mut msg, null_mut(), 0, 0, PM_REMOVE) != 0 {
+                DispatchMessageW(&msg);
             }
-            unsafe {
-                let mut msg = std::mem::zeroed();
-                while PeekMessageW(&mut msg, self.layer, 0, 0, PM_REMOVE) != 0 {
-                    DispatchMessageW(&msg);
-                }
-                let before = Instant::now();
-                if windows_sys::Win32::Graphics::Dwm::DwmFlush() < 0
-                    || before.elapsed() < Duration::from_millis(1)
-                {
-                    thread::sleep(Duration::from_millis(8));
-                }
+            let before = Instant::now();
+            if windows_sys::Win32::Graphics::Dwm::DwmFlush() < 0
+                || before.elapsed() < Duration::from_millis(1)
+            {
+                thread::sleep(Duration::from_millis(8));
             }
         }
     }
-    pub fn finish(self) {
-        self.animate(false);
-    }
 }
+// Hold the blank page briefly so an identical image visibly disappears.
 fn paper_alpha(t: f32) -> u8 {
-    (opacity((2. * t - 1.).abs()) as f32 * 0.68).round() as u8
+    opacity(((2. * t - 1.).abs() / 0.85).min(1.))
 }
+#[path = "preview.rs"]
+mod preview;
 fn opacity(t: f32) -> u8 {
     (255.0 * (1.0 - t * t * (3.0 - 2.0 * t))).round() as u8
 }
 
-pub fn demo() -> bool {
+pub fn demo(owner: HWND, png: Option<&[u8]>) -> bool {
+    if !prefs::animated() {
+        return false;
+    }
     let (w, h) = unsafe {
         (
             GetSystemMetrics(SM_CXSCREEN) as u32,
             GetSystemMetrics(SM_CYSCREEN) as u32,
         )
     };
-    let Some(layer) = Fade::layer(None, w, h) else {
-        return false;
-    };
-    layer.animate(true)
+    let thumbnail = png.and_then(|data| preview::Thumbnail::new(owner, data));
+    animate(Fade::layer(None, w, h), thumbnail, true)
 }
 #[test]
 fn smooth_transition() {
     assert_eq!(
         (paper_alpha(0.), paper_alpha(0.5), paper_alpha(1.)),
-        (0, 173, 0)
+        (0, 255, 0)
     );
     assert_eq!((opacity(0.), opacity(0.5), opacity(1.)), (255, 128, 0));
     for n in 1..=100 {
@@ -245,5 +265,5 @@ fn simulate() {
     unsafe {
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     }
-    assert!(demo());
+    assert!(demo(null_mut(), None));
 }
