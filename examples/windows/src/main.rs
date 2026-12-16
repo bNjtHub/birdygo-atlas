@@ -226,6 +226,10 @@ fn update(hwnd: HWND, manual: bool) -> Result<State> {
     let old = fs::read(&path).ok();
     let same = old.as_ref() == Some(&png);
     if same && current.starts_with(&name) {
+        // Crossfading identical pixels is invisible. Reveal the same collage through paper.
+        if manual {
+            fade::demo();
+        }
         return Ok(State::Same);
     }
     let transition = if current.starts_with(&name) {

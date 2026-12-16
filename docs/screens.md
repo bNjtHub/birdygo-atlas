@@ -313,7 +313,7 @@ the frame has not drawn a page yet.
 
 The [Windows client](../examples/windows) puts the collage on your desktop. Click the BirdyGo logo in the notification area (sometimes hidden under the arrow next to the clock) to refresh now or choose 1, 5, 15, 30 or 60 minutes. The default is 15. The menu shows the Windows client version and follows the Windows display language (French or English).
 
-Choose **Refresh now** to see a small card above the taskbar during the download. It reports whether the wallpaper changed, was already up to date or failed to refresh. The card closes after 3.5 seconds. Scheduled updates stay quiet. Choose **Preview fade** with the desktop visible to fade to paper and back without downloading anything or replacing the wallpaper.
+Choose **Refresh now** to see a small card above the taskbar during the download. It reports whether the wallpaper changed, was already up to date or failed to refresh. When the current wallpaper is already up to date, a manual refresh fades to paper and back without rewriting the image. The card closes after 3.5 seconds. Scheduled checks of an unchanged image stay silent and skip the fade. Choose **Preview fade** with the desktop visible to fade to paper and back without downloading anything or replacing the wallpaper.
 
 Build it from the repository root with [Rust](https://rustup.rs/) on Windows. Use the Windows SDK for MSVC or install windres and ar for the GNU toolchain to embed the icon and version.
 

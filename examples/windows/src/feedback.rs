@@ -36,6 +36,9 @@ thread_local! {
     pub static STATUS:Cell<State>=const {Cell::new(Download)};
 }
 pub const HIDE: usize = 2;
+unsafe fn card_region(width: i32, height: i32, diameter: i32) -> HRGN {
+    CreateRoundRectRgn(0, 0, width + 1, height + 1, diameter, diameter)
+}
 pub unsafe fn show(hwnd: HWND) {
     let state = STATUS.get();
     KillTimer(hwnd, HIDE);
@@ -48,6 +51,12 @@ pub unsafe fn show(hwnd: HWND) {
     SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut area as *mut _ as _, 0);
     let dpi = GetDpiForWindow(hwnd) as i32;
     let px = |n: i32| (n * dpi + 48) / 96;
+    // Clip the whole window, including the accent stripe, before showing it.
+    let region = card_region(px(330), px(80), px(24));
+    if !region.is_null() && SetWindowRgn(hwnd, region, 0) == 0 {
+        // Windows only takes ownership on success.
+        DeleteObject(region);
+    }
     SetWindowPos(
         hwnd,
         HWND_TOPMOST,
@@ -135,6 +144,24 @@ pub unsafe fn paint(hwnd: HWND) {
     EndPaint(hwnd, &ps);
 }
 
+#[test]
+fn all_four_corners_are_clipped_at_each_scale() {
+    unsafe {
+        for scale in [1, 2, 3] {
+            let (w, h) = (330 * scale, 80 * scale);
+            let r = card_region(w, h, 24 * scale);
+            assert!(!r.is_null());
+            for x in [0, w - 1] {
+                for y in [0, h - 1] {
+                    assert_eq!(PtInRegion(r, x, y), 0);
+                }
+                assert_ne!(PtInRegion(r, x, h / 2), 0);
+            }
+            assert_ne!(PtInRegion(r, w / 2, h / 2), 0);
+            DeleteObject(r);
+        }
+    }
+}
 #[test]
 fn only_progress_states_keep_the_card_open() {
     for s in [Download, Preparing, Demo] {
