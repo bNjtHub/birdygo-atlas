@@ -22,6 +22,8 @@ Télécharger [Montage.html](Montage.html) puis ouvrir ce fichier dans un naviga
 
 ## Découpe et fixation au dos
 
+Dans [Montage.html](Montage.html), choisir **Afficher les cotes** pour passer à une vue orthogonale. Les quatre plans indiquent les mesures en millimètres. **Passe-partout** montre la fenêtre et les marges, **Nappe** le passage du socle imprimé, **Socle** les distances aux quatre bords du fond et **Collage** les centres et formats des six bandes. **Masquer les cotes** restitue la vue 3D précédente. L’écran ne sert pas de gabarit à taille réelle.
+
 Imprimer la page 3 du [guide A4](Guide-Apollon-A4.pdf) à **100 %**, sans ajustement, et vérifier la barre de 100 mm dans les deux sens en contrôlant également les dimensions du socle. Les pages 1 et 2 sont des schémas réduits. Toutes les mesures ci-dessous sont en mm.
 
 ### Passe-partout
