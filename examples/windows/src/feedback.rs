@@ -33,6 +33,9 @@ impl State {
             Failed => label("Refresh failed", "Échec de l’actualisation"),
             Demo => label("Fade preview…", "Aperçu du fondu…"),
             Finished => label("Preview complete", "Aperçu terminé"),
+            Unavailable if !prefs::animated() => {
+                label("Animations disabled", "Animations désactivées")
+            }
             Unavailable => label("Fade unavailable", "Fondu indisponible"),
         }
     }
@@ -98,7 +101,7 @@ pub unsafe fn open(hwnd: HWND) {
         px(16),
         if a.animated { 0. } else { 1. },
     );
-    SetTimer(hwnd, TICK, 16, None);
+    SetTimer(hwnd, TICK, 10, None);
 }
 pub unsafe fn dismiss(hwnd: HWND, immediate: bool) {
     let mut a = CARD.get();
@@ -157,17 +160,7 @@ pub unsafe fn tick(hwnd: HWND) {
     } else {
         1.
     };
-    if t - a.opened < 700 || a.closed.is_some() {
-        let y = a.y + ((1. - v) * 5. * a.dpi as f32 / 96.).round() as i32;
-        SetWindowPos(
-            hwnd,
-            null_mut(),
-            a.x,
-            y,
-            0,
-            0,
-            SWP_NOACTIVATE | SWP_NOSIZE | SWP_NOZORDER,
-        );
+    if t - dt - a.opened <= 580 || a.closed.is_some() {
         SetLayeredWindowAttributes(hwnd, 0, (v * 251.) as u8, LWA_ALPHA);
     }
     if let Some(target) = percent(a.bytes, a.total) {
@@ -180,7 +173,9 @@ pub unsafe fn tick(hwnd: HWND) {
         }
     }
     CARD.set(a);
-    if t - a.changed < 1100 || t - a.opened < 800 || state == Download {
+    if (a.previous != Some(state) && (t - dt).saturating_sub(a.changed) < 1100)
+        || state == Download && a.bytes > 0
+    {
         InvalidateRect(hwnd, null(), 0);
     }
 }

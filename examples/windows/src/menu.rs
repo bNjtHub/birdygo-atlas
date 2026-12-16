@@ -16,6 +16,7 @@ struct Popup {
     keyboard: bool,
     opened: u64,
     closing: Option<u64>,
+    close_alpha: f32,
     hovered: u64,
     switched: u64,
     selected: u64,
@@ -23,8 +24,6 @@ struct Popup {
     option: i32,
     flip: u64,
     animated: bool,
-    x: i32,
-    y: i32,
     w: i32,
     h: i32,
 }
@@ -135,26 +134,40 @@ pub unsafe fn toggle() {
         previous: -1,
         option: -1,
         from: choice(false),
-        x,
-        y,
         w,
         h,
         ..Default::default()
     };
     UI.set(ui);
-    frame(ui);
+    // Keep the redirected surface at its final size throughout the fade.
+    position(
+        ui.hwnd,
+        x,
+        y,
+        w,
+        h,
+        w * 20 / W,
+        if ui.animated { 0. } else { 0.98 },
+    );
+    UpdateWindow(ui.hwnd);
+    UI.set(Popup {
+        opened: now(),
+        ..ui
+    });
     SetForegroundWindow(ui.hwnd);
     windows_sys::Win32::UI::Input::KeyboardAndMouse::SetFocus(ui.hwnd);
-    SetTimer(ui.hwnd, TICK, 16, None);
+    SetTimer(ui.hwnd, TICK, 10, None);
 }
 unsafe fn close() {
     let mut ui = UI.get();
     if ui.closing.is_some() {
         return;
     }
-    ui.closing = Some(now());
+    let t = now();
+    ui.close_alpha = ease((t - ui.opened) as f32 / 520.);
+    ui.closing = Some(t);
     UI.set(ui);
-    SetTimer(ui.hwnd, TICK, 16, None);
+    SetTimer(ui.hwnd, TICK, 10, None);
 }
 unsafe fn frame(ui: Popup) {
     let t = now();
@@ -164,33 +177,28 @@ unsafe fn frame(ui: Popup) {
             ShowWindow(ui.hwnd, SW_HIDE);
             return;
         }
-        1. - ease((t - c) as f32 / 350.)
+        ui.close_alpha * (1. - ease((t - c) as f32 / 350.))
     } else if ui.animated {
-        ease((t - ui.opened) as f32 / 480.)
+        ease((t - ui.opened) as f32 / 520.)
     } else {
         1.
     };
-    if ui.closing.is_some() || t - ui.opened < 530 || IsWindowVisible(ui.hwnd) == 0 {
-        let dx = ((1. - a) * ui.w as f32 * 0.013).round() as i32;
-        position(
-            ui.hwnd,
-            ui.x + dx / 2,
-            ui.y + dx * 2,
-            ui.w - dx,
-            ui.h - dx,
-            ui.w * 20 / W,
-            a * 0.98,
-        );
-    } else {
+    SetLayeredWindowAttributes(ui.hwnd, 0, (a * 245.).round() as u8, LWA_ALPHA);
+    if ui.closing.is_some() {
+        return;
+    }
+    let last = ui.hovered.max(ui.switched).max(ui.selected).max(ui.flip);
+    if last != 0 {
         InvalidateRect(ui.hwnd, null(), 0);
     }
-    let last = ui
-        .hovered
-        .max(ui.opened)
-        .max(ui.switched)
-        .max(ui.selected)
-        .max(ui.flip);
-    if ui.closing.is_none() && t - last > 550 {
+    if !ui.animated || t - last.max(ui.opened) > 550 {
+        UI.set(Popup {
+            hovered: 0,
+            switched: 0,
+            selected: 0,
+            flip: 0,
+            ..ui
+        });
         KillTimer(ui.hwnd, TICK);
     }
 }
@@ -203,7 +211,7 @@ unsafe fn hover(mut ui: Popup, index: i32, key: bool) {
     ui.hovered = now();
     ui.keyboard = key;
     UI.set(ui);
-    SetTimer(ui.hwnd, TICK, 16, None);
+    SetTimer(ui.hwnd, TICK, 10, None);
 }
 fn flags() -> [&'static std::sync::atomic::AtomicBool; 3] {
     [&prefs::MOTION, &prefs::BARS, &prefs::QUIET]
@@ -273,7 +281,7 @@ unsafe fn activate(mut ui: Popup, i: i32) {
     };
     ui.animated = prefs::animated();
     UI.set(ui);
-    SetTimer(ui.hwnd, TICK, 16, None);
+    SetTimer(ui.hwnd, TICK, 10, None);
     if !ok {
         MessageBoxW(
             ui.hwnd,
@@ -424,14 +432,7 @@ fn draw(c: &Canvas, ui: Popup, t: u64) {
             };
             let n = if on { q } else { 1. - q };
             c.round(296, y + 11, 34, 20, 10, tone(blend(0x56626e, TEAL, n)));
-            c.round(
-                299 + (14. * n).round() as i32,
-                y + 14,
-                14,
-                14,
-                7,
-                tone(blend(WHITE, BG, n)),
-            );
+            c.smooth_rect(299. + 14. * n, y + 14, 14, 14, 7, tone(blend(WHITE, BG, n)));
         }
         rule(211);
         c.text(

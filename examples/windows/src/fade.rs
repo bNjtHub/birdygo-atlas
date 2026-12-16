@@ -3,12 +3,38 @@ use super::*;
 use std::time::{Duration, Instant};
 use windows_sys::Win32::Graphics::Gdi::*;
 
+// Paint once into a redirected surface. The compositor only needs a new
+// opacity on each frame, even on a multi-megapixel desktop.
+unsafe extern "system" fn paint(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESULT {
+    if msg != WM_PAINT {
+        return DefWindowProcW(h, msg, w, l);
+    }
+    let mut ps = std::mem::zeroed();
+    let dst = BeginPaint(h, &mut ps);
+    let src = GetWindowLongPtrW(h, GWLP_USERDATA) as HDC;
+    let r = ps.rcPaint;
+    if !src.is_null() {
+        BitBlt(
+            dst,
+            r.left,
+            r.top,
+            r.right - r.left,
+            r.bottom - r.top,
+            src,
+            r.left,
+            r.top,
+            SRCCOPY,
+        );
+    }
+    EndPaint(h, &ps);
+    0
+}
+
 pub struct Fade {
     layer: HWND,
     dc: HDC,
     bitmap: HBITMAP,
     original: HGDIOBJ,
-    size: SIZE,
 }
 
 impl Fade {
@@ -45,9 +71,15 @@ impl Fade {
             if ScreenToClient(shell, &mut pos) == 0 {
                 return None;
             }
+            let name = wide("BirdyGoWallpaperTransition");
+            let mut class: WNDCLASSW = std::mem::zeroed();
+            class.lpfnWndProc = Some(paint);
+            class.hInstance = GetModuleHandleW(null());
+            class.lpszClassName = name.as_ptr();
+            RegisterClassW(&class);
             let layer = CreateWindowExW(
                 WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE,
-                wide("STATIC").as_ptr(),
+                name.as_ptr(),
                 null(),
                 WS_CHILD,
                 pos.x,
@@ -70,13 +102,10 @@ impl Fade {
                 dc,
                 bitmap,
                 original,
-                size: SIZE {
-                    cx: w as i32,
-                    cy: h as i32,
-                },
             };
+            SetWindowLongPtrW(layer, GWLP_USERDATA, dc as isize);
             if original.is_null()
-                || !fade.draw(if old.is_some() { 255 } else { 0 })
+                || !fade.draw(0)
                 || SetWindowPos(
                     layer,
                     icons,
@@ -89,45 +118,61 @@ impl Fade {
             {
                 return None;
             }
+            InvalidateRect(layer, null(), 0);
+            if UpdateWindow(layer) == 0
+                || IsWindowVisible(layer) == 0
+                || (old.is_some() && !fade.draw(255))
+            {
+                return None;
+            }
             Some(fade)
         }
     }
 
     fn draw(&self, alpha: u8) -> bool {
-        let blend = BLENDFUNCTION {
-            BlendOp: AC_SRC_OVER as u8,
-            BlendFlags: 0,
-            SourceConstantAlpha: alpha,
-            AlphaFormat: 0,
-        };
-        unsafe {
-            UpdateLayeredWindow(
-                self.layer,
-                null_mut(),
-                null(),
-                &self.size,
-                self.dc,
-                &POINT { x: 0, y: 0 },
-                0,
-                &blend,
-                ULW_ALPHA,
-            ) != 0
-        }
+        unsafe { SetLayeredWindowAttributes(self.layer, 0, alpha, LWA_ALPHA) != 0 }
     }
 
     fn animate(&self, paper: bool) -> bool {
         let duration = prefs::DURATION.load(Ordering::Relaxed) as f32 / 1000.;
         let start = Instant::now();
+        #[cfg(test)]
+        let mut steps = 0;
         loop {
             let t = (start.elapsed().as_secs_f32() / duration).min(1.0);
             let alpha = if paper { paper_alpha(t) } else { opacity(t) };
             if !self.draw(alpha) {
                 return false;
             }
+            #[cfg(test)]
+            {
+                let mut actual = 0;
+                assert_ne!(
+                    unsafe {
+                        GetLayeredWindowAttributes(self.layer, null_mut(), &mut actual, null_mut())
+                    },
+                    0
+                );
+                assert_eq!(actual, alpha);
+                steps += 1;
+            }
             if t >= 1.0 {
+                #[cfg(test)]
+                eprintln!("Desktop opacity updates: {steps} in {:?}", start.elapsed());
                 return true;
             }
-            thread::sleep(Duration::from_millis(16));
+            unsafe {
+                let mut msg = std::mem::zeroed();
+                while PeekMessageW(&mut msg, self.layer, 0, 0, PM_REMOVE) != 0 {
+                    DispatchMessageW(&msg);
+                }
+                let before = Instant::now();
+                if windows_sys::Win32::Graphics::Dwm::DwmFlush() < 0
+                    || before.elapsed() < Duration::from_millis(1)
+                {
+                    thread::sleep(Duration::from_millis(8));
+                }
+            }
         }
     }
     pub fn finish(self) {
@@ -135,7 +180,7 @@ impl Fade {
     }
 }
 fn paper_alpha(t: f32) -> u8 {
-    opacity((2. * t - 1.).abs()) / 4
+    (opacity((2. * t - 1.).abs()) as f32 * 0.68).round() as u8
 }
 fn opacity(t: f32) -> u8 {
     (255.0 * (1.0 - t * t * (3.0 - 2.0 * t))).round() as u8
@@ -157,7 +202,7 @@ pub fn demo() -> bool {
 fn smooth_transition() {
     assert_eq!(
         (paper_alpha(0.), paper_alpha(0.5), paper_alpha(1.)),
-        (0, 63, 0)
+        (0, 173, 0)
     );
     assert_eq!((opacity(0.), opacity(0.5), opacity(1.)), (255, 128, 0));
     for n in 1..=100 {

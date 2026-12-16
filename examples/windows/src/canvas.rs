@@ -100,7 +100,15 @@ fn masks() -> &'static image::GrayImage {
     })
 }
 
+// Pixel coverage of a rounded corner, measured at the pixel centre.
+fn coverage(dx: f32, dy: f32, r: f32) -> f32 {
+    (r + 0.5 - (dx * dx + dy * dy).sqrt()).clamp(0., 1.)
+}
+
 pub struct Canvas {
+    bits: *mut u32,
+    stride: usize,
+    height: usize,
     icons: std::cell::RefCell<Vec<(Glyph, i32, i32, u32)>>,
     dc: HDC,
 }
@@ -111,10 +119,20 @@ impl Canvas {
         let mut r = std::mem::zeroed();
         GetClientRect(hwnd, &mut r);
         let dc = CreateCompatibleDC(dst);
-        let bmp = CreateCompatibleBitmap(dst, w * 2, h * 2);
+        let mut info: BITMAPINFO = std::mem::zeroed();
+        info.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as u32;
+        info.bmiHeader.biWidth = w * 2;
+        info.bmiHeader.biHeight = -h * 2;
+        info.bmiHeader.biPlanes = 1;
+        info.bmiHeader.biBitCount = 32;
+        let mut bits = null_mut();
+        let bmp = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &mut bits, null_mut(), 0);
         let prev = SelectObject(dc, bmp);
         if !prev.is_null() {
             let c = Self {
+                bits: bits.cast(),
+                stride: (w * 2) as usize,
+                height: (h * 2) as usize,
                 dc,
                 icons: Default::default(),
             };
@@ -164,21 +182,42 @@ impl Canvas {
         }
     }
     pub fn round(&self, x: i32, y: i32, w: i32, h: i32, r: i32, color: u32) {
-        unsafe {
-            let before = SelectObject(self.dc, GetStockObject(DC_BRUSH));
-            let pen = SelectObject(self.dc, GetStockObject(NULL_PEN));
-            SetDCBrushColor(self.dc, rgb(color));
-            RoundRect(
-                self.dc,
-                x * 2,
-                y * 2,
-                (x + w) * 2,
-                (y + h) * 2,
-                4 * r,
-                4 * r,
-            );
-            SelectObject(self.dc, pen);
-            SelectObject(self.dc, before);
+        self.smooth_rect(x as f32, y, w, h, r, color);
+    }
+
+    pub fn smooth_rect(&self, x: f32, y: i32, w: i32, h: i32, r: i32, color: u32) {
+        let left = x * 2.;
+        let right = left + (w * 2) as f32;
+        let radius = (r * 2).min(w).min(h) as f32;
+        // Flush queued GDI writes before accessing the same top-down DIB.
+        let pixels = unsafe {
+            GdiFlush();
+            std::slice::from_raw_parts_mut(self.bits, self.stride * self.height)
+        };
+        let x0 = (left.floor() as usize).min(self.stride);
+        let x1 = (right.ceil() as usize).min(self.stride);
+        let mid0 = ((left + radius).ceil() as usize).min(x1);
+        let mid1 = ((right - radius).floor() as usize).clamp(mid0, x1);
+        for j in 0..2 * h {
+            let row = (y * 2 + j) as usize;
+            if row >= self.height {
+                continue;
+            }
+            let line = &mut pixels[row * self.stride..(row + 1) * self.stride];
+            let dy = (radius - j.min(2 * h - 1 - j) as f32 - 0.5).max(0.);
+            line[mid0..mid1].fill(color);
+            for i in (x0..mid0).chain(mid1..x1) {
+                let px = i as f32 + 0.5;
+                let dx = (radius - (px - left).min(right - px)).max(0.);
+                let a = coverage(dx, dy, radius);
+                if a > 0. {
+                    line[i] = if a >= 1. {
+                        color
+                    } else {
+                        blend(line[i], color, a)
+                    };
+                }
+            }
         }
     }
     pub fn text(&self, x: i32, y: i32, size: i32, bold: bool, color: u32, text: &str) {
@@ -329,4 +368,14 @@ fn svg_masks_have_solid_strokes_and_transparent_edges() {
         }
         top += n;
     }
+}
+#[test]
+fn round_edges_use_partial_coverage() {
+    assert_eq!(coverage(0., 0., 14.), 1.);
+    assert_eq!(coverage(14., 14., 14.), 0.);
+    assert_eq!(coverage(14., 0., 14.), 0.5);
+    assert!((1..14).any(|x| {
+        let a = coverage(x as f32, 10., 14.);
+        a > 0. && a < 1.
+    }));
 }

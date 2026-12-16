@@ -311,8 +311,14 @@ fn update(hwnd: HWND, manual: bool) -> Result<State> {
     Ok(State::Applied)
 }
 
+thread_local! {
+    static PREVIEW_PENDING:std::cell::Cell<bool>=const{std::cell::Cell::new(false)};
+}
 unsafe fn begin(hwnd: HWND, manual: bool, demo: bool) {
     if STATUS.get().busy() {
+        if demo && STATUS.get() != State::Demo {
+            PREVIEW_PENDING.set(true);
+        }
         if manual {
             feedback::open(hwnd);
         }
@@ -329,6 +335,8 @@ unsafe fn begin(hwnd: HWND, manual: bool, demo: bool) {
     let id = hwnd as usize;
     thread::spawn(move || {
         let state = if demo {
+            // Wait for the popup to disappear before starting the preview.
+            thread::sleep(std::time::Duration::from_millis(550));
             if fade::demo() {
                 State::Finished
             } else {
@@ -400,7 +408,13 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> 
             };
             feedback::change(hwnd, state);
             if msg == DONE {
-                menu::completed();
+                if !matches!(state, State::Finished | State::Unavailable) {
+                    menu::completed();
+                }
+                if PREVIEW_PENDING.replace(false) {
+                    begin(hwnd, true, true);
+                    return 0;
+                }
                 if l != 0 {
                     tray::play(
                         hwnd,
