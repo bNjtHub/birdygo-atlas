@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>BirdyGo • Atlas S3</title><style>
+body{margin:0;background:#eaf1f2;color:#132c47;font:16px 'Segoe UI',sans-serif;text-align:center}canvas{touch-action:none;width:100%;height:68vh;display:block}b{letter-spacing:2px;color:#00746b}header{padding-top:2vh}button{font:inherit;border:0;border-radius:20px;padding:8px 14px;margin:2px;background:white;color:#132c47}button.active{background:#153953;color:white}p{font-size:14px;margin:6px}</style>
+<header><b>BIRDYGO　/　ATLAS S3</b>　 Compact · 76 × 120 mm</header><canvas></canvas><nav><button>Montage</button><button>Clips ESP32</button><button>Logements vides</button><button>Clips micro</button><button>Capot fermé</button><button>Vue éclatée</button><button>Passe-câble</button></nav><p id="legend" style="font-weight:600"></p><p>Glisser pour tourner · Molette pour zoomer · Cartes indicatives, fils I²S omis · Logo peint · Cotes provisoires</p><script>__THREE__
+</script>
+<script>
+const T=THREE,c=document.querySelector('canvas'),r=new T.WebGLRenderer({canvas:c,alpha:true,antialias:true}),s=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,1200),root=new T.Group(),g=[0,1,2,3,4,5,6].map(()=>new T.Group());
+s.add(root);root.add(...g);s.add(new T.HemisphereLight(0xfffaff,0xb6c4df,2.1));
+for(const [x,y,z,p] of [[-2,3,4,2.1],[3,1,-2,1.5],[2,-3,1,1]]){let l=new T.DirectionalLight(0xffffff,p);l.position.set(x,y,z);s.add(l)}
+for(const [id,color,data] of __PARTS__){
+let geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(new Float32Array(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer),3));geo.computeVertexNormals();
+let o=new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:.72}));o.position.z=0;g[id].add(o);
+if(id<2&&data.length>50000){let e=new T.LineSegments(new T.EdgesGeometry(geo,26),new T.LineBasicMaterial({color:0x08192a,transparent:true,opacity:.28}));o.add(e)}
+}
+
+let mode,zoom,p;
+const label=['4 clips sur la carte · 4 sur le micro · USB-C vers le bas','ESP32-S3 · 4 languettes latérales et 2 rails sous le circuit','Les clips turquoise restent sur le dos mural','INMP441 · 4 griffes · ergots à gauche et à droite · orifice au centre','Entrée frontale sous visière · joint derrière le capot','Du mur vers l’extérieur · support, cartes, joint et capot','Passe-câble fendu · USB-C côté droit vu de face'];
+function draw(){let a=c.clientWidth/c.clientHeight,h=Math.max([77,41,77,21,76,94,29][mode],[58,32,60,23,61,126,37][mode]/a)/zoom;Object.assign(cam,{top:h,bottom:-h,left:-a*h,right:a*h});cam.position.z=500;cam.updateProjectionMatrix();r.setSize(c.clientWidth,c.clientHeight,false);r.render(s,cam)}
+function view(i){mode=i;zoom=1;
+let [x,y,z]=[[0,0,20],[8,12,12],[0,0,20],[-11,-37,34],[0,0,21],[0,0,87],[15,-57,16]][i];
+g.forEach((v,j)=>{v.visible=true;v.position.set(-x,-y,-z+(i==5?[0,125,38,38,0,0,68][j]:0))});
+g[1].visible=i>=4;g[6].visible=i>=4;
+g[2].visible=i!==2&&i!==3;g[3].visible=i!==2;
+root.rotation.set([.22,.2,.34,.51,.14,.25,-1.23][i],[-.37,.55,-.42,-.45,-.28,1.04,-.23][i],0,'YXZ');
+document.getElementById('legend').textContent=label[i];
+document.querySelectorAll('button').forEach((b,j)=>b.className=i===j?'active':'');draw()}
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>view(i));c.onpointerdown=e=>{p=e;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(p){root.rotation.y+=(e.clientX-p.clientX)*.012;root.rotation.x+=(e.clientY-p.clientY)*.012;p=e;draw()}};c.onpointerup=c.onpointercancel=()=>p=null;c.onwheel=e=>{e.preventDefault();zoom=Math.max(.5,Math.min(4,zoom*Math.exp(-e.deltaY*.001)));draw()};onresize=draw;r.setPixelRatio(1.5);view(4)
+</script>

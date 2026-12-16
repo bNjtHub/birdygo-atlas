@@ -1,0 +1,55 @@
+<!doctype html><html lang="fr"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas • Câblage I²S</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f4;color:#142e44;font:16px 'Segoe UI',sans-serif;text-align:center}header,footer{background:white;padding:13px}b{color:#08766e;letter-spacing:2px}h1{font-size:23px;margin:6px}canvas{width:100%;height:57vh;display:block;touch-action:none}button{border:1px solid #cbd9dc;background:white;border-radius:10px;padding:9px 13px;font:600 14px 'Segoe UI';color:inherit;margin:3px;cursor:pointer}button.active{background:#173651;color:white}i{display:inline-block;width:12px;height:12px;border-radius:6px;margin-right:6px;vertical-align:middle;border:1px solid #aaa}p{margin:6px;font-size:14px}#legend{color:#08685e;font-weight:600}small{color:#435b6c}@media(max-width:700px){canvas{height:41vh}button{padding:6px;font-size:12px}h1{font-size:18px}}
+</style>
+<header><b>BIRDYGO　/　ATLAS</b><h1>ESP32-S3 N16R8　+　INMP441</h1><small>Vue côté composants de l’ESP32 · Trou acoustique du micro face à toi</small></header><canvas></canvas>
+<footer><nav></nav><p id="legend"></p><div id="views"></div><p>Glisse pour tourner · Molette pour zoomer · Débranche le câble USB avant de souder.</p></footer>
+<script>__THREE__</script>
+<script>
+const T=THREE,canvas=document.querySelector('canvas'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true}),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,500),root=new T.Group()
+scene.add(root);scene.add(new T.HemisphereLight(0xffffff,0xadc2d5,2));const sun=new T.DirectionalLight(0xfffaf0,2);sun.position.set(-2,3,7);scene.add(sun)
+const V=(...a)=>new T.Vector3(...a),gold=0xe6b75f,pcb=0x101b2c,steel=0xa9bbc6
+function mesh(g,c,x,y,z,group=root){const m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:.65}));m.position.set(x,y,z);group.add(m);return m}
+function box(x,y,z,w,h,d,c){return mesh(new T.BoxGeometry(w,h,d),c,x,y,z)}
+function disk(x,y,z,r,h,c){let m=mesh(new T.CylinderGeometry(r,r,h,48),c,x,y,z);m.rotation.x=Math.PI/2;return m}
+function text(s,x,y,z,size,color='#f7fafb',angle=0){let a=document.createElement('canvas'),d=a.getContext('2d');a.width=96*s.length;a.height=144;d.font='bold 110px Arial';d.textAlign='center';d.textBaseline='middle';d.fillStyle=color;d.fillText(s,a.width/2,75);let t=new T.CanvasTexture(a);t.colorSpace=T.SRGBColorSpace;let m=new T.Mesh(new T.PlaneGeometry(size*a.width/a.height,size),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.position.set(x,y,z);m.rotation.z=angle;root.add(m);return m}
+function pad(x,y){for(let z of [.86,-.86]){disk(x,y,z,.91,.12,gold);disk(x,y,z+Math.sign(z)*.08,.56,.05,0x060e1a)}}
+box(-22,0,0,57,28,1.6,pcb)
+const upperPins='GND 5Vin 14 13 12 11 10 9 46 3 8 18 17 16 15 7 6 5 4 RST 3V3 3V3'.split(' '),bottom='GND GND 19 20 21 47 48 45 0 35 36 37 38 39 40 41 42 2 1 RX TX GND'.split(' ')
+const px=i=>-48.67+2.54*i
+for(let i=0;i<22;i++)for(let j of [-1,1]){pad(px(i),j*12.7);let s=(j>0?upperPins:bottom)[i];text(s,px(i),j*10.67,1.01,s.length>2?1.46:1.96)}
+for(let j of [-1,1]){box(-47,6*j,2.4,10,8,3.2,steel);box(-52.1,6*j,2.4,.3,7,2.2,0x142434);text(j>0?'USB':'COM',-47,6*j,4.1,2.3,'#213d55')}
+box(0,0,1.35,25,18,1,0x0b1624);box(-3,0,3,18.3,16.3,2.5,steel);text('ESP32-S3',-3,1,4.32,3,'#384a58');text('N16R8',-3,-2,4.32,2.5,'#384a58')
+for(let i=0;i<8;i++)box(7+i*.65,0,1.92,.26,12,.1,0x273b4e)
+for(let x of [-23,-17]){box(x,-5,1.5,4,4,1.4,steel);disk(x,-5,2.6,1.25,1,0x080c14);text(x==-23?'BOOT':'RST',x,-8.6,1,1.8)}
+box(-33,5,1.6,4.5,4.5,1.6,0xc0e2dc);box(-35,-5,1.6,4,4,1.6,0x020914)
+for(let i=0;i<5;i++)box(-27+i*2.35,5,1.2,1.25,3,.8,0x48576a)
+const X=37
+disk(X,0,0,12.5,1.6,pcb);disk(X,0,.84,12,.1,gold);disk(X,0,.91,11.67,.08,pcb);disk(X,0,1,1.05,.14,0x354555);disk(X,0,1.1,.65,.1,0x030605)
+box(X,0,-1.7,6,5,1.8,steel)
+for(let i=0;i<3;i++)for(let j of [-1,1]){pad(X+(i-1)*4.65,j*7);text((j==1?['SCK','WS','L/R']:['SD','VDD','GND'])[i],X+(i-1)*4.65,j*4,1.2,2.4)}
+text('INMP441',X,0,-2.65,1.55,'#163046').rotation.y=Math.PI
+const wires=[],buttons=[]
+function wire(name,color,pts,description){
+ const group=new T.Group();root.add(group);const path=new T.CatmullRomCurve3(pts.map(v=>V(...v)))
+ mesh(new T.TubeGeometry(path,100,.46,12,false),color,0,0,0,group)
+ for(let [x,y] of [pts[0],pts.at(-1)]){
+  mesh(new T.SphereGeometry(.71,22,12),color,x,y,1.1,group)
+  mesh(new T.SphereGeometry(.82,22,12),0xb7cbd3,x,y,-1.06,group)
+ }
+ wires.push({group,name,color,description})
+}
+wire('4 → SCK',0xe8a009,[[px(18),12.7,1],[px(18),12.7,-2],[-2,17,-4],[8,19,-4],[23,17,-4],[32.35,10,-3],[32.35,7,-2],[32.35,7,1]],'Horloge I²S · GPIO 4 sur SCK')
+wire('5 → WS',0x10ac6b,[[px(17),12.7,1],[px(17),12.7,-2],[-4,19,-4],[9,22,-4],[29,19,-4],[37,10,-3],[37,7,-2],[37,7,1]],'Sélection du canal · GPIO 5 sur WS')
+wire('6 ← SD',0x2677ea,[[px(16),12.7,1],[px(16),12.7,-3],[-7,21,-4],[5,26,-4],[17,22,-7],[19,4,-7],[26,-10,-4],[32.35,-7,-2],[32.35,-7,1]],'Données audio · SD du micro vers GPIO 6')
+wire('3V3 → VDD',0xe33932,[[px(21),12.7,1],[px(21),12.7,-2],[10,13,-4],[16,8,-4],[21,-8,-3],[30,-15,-3],[37,-11,-3],[37,-7,-2],[37,-7,1]],'Alimentation · Utilise la broche 3V3 en haut à droite. Jamais 5Vin.')
+wire('GND ↔ GND',0x23252e,[[px(21),-12.7,1],[px(21),-12.7,-2],[10,-16,-4],[26,-19,-4],[40,-14,-4],[41.65,-7,-2],[41.65,-7,1]],'Masse commune · GND en bas à droite de la carte')
+wire('GND ↔ L/R',0x8550d7,[[41.65,-7,1],[41.65,-7,-2],[45,-4,-3],[45,4,-3],[41.65,7,-2],[41.65,7,1]],'Petit pont au dos du micro · L/R à GND sélectionne le canal gauche.')
+let zoom=1,mode=0,pivot,selected=-1
+function draw(){const ratio=canvas.clientWidth/canvas.clientHeight,h=Math.max(31,58/ratio)/zoom;Object.assign(camera,{top:h,bottom:-h,left:-h*ratio,right:h*ratio});camera.position.z=200;camera.updateProjectionMatrix();renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);renderer.render(scene,camera)}
+function select(i){selected=i;wires.forEach(({group},j)=>group.visible=i<0||j===i);buttons.forEach((b,j)=>b.className=j===i+1?'active':'');document.querySelector('#legend').textContent=i<0?'5 fils entre les cartes · 1 pont violet au dos du micro · Canal gauche':wires[i].description;draw()}
+for(let i=-1;i<wires.length;i++){let b=document.createElement('button');b.innerHTML=i<0?'Tous les fils':'<i style="background:#'+wires[i].color.toString(16).padStart(6,'0')+'"></i>'+wires[i].name;b.onclick=()=>select(i);buttons.push(b);document.querySelector('nav').append(b)}
+function view(n){mode=n;zoom=n>=3?2.45:1;root.rotation.set([-.32,0,0,0,0][n],[.14,0,Math.PI,0,Math.PI][n],0);root.position.set(n==3?-36:n==4?36:0,0,0);document.querySelectorAll('#views button').forEach((b,i)=>b.className=i===n?'active':'');draw()}
+;['Vue 3D','Face photo','Côté soudures','Micro face','Micro dos'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>view(i);document.querySelector('#views').append(b)})
+canvas.onpointerdown=e=>{pivot=e;canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(pivot){root.rotation.y+=(e.clientX-pivot.clientX)*.009;root.rotation.x+=(e.clientY-pivot.clientY)*.009;pivot=e;draw()}};canvas.onpointerup=canvas.onpointercancel=()=>pivot=null;canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(5,Math.max(.6,zoom*Math.exp(-e.deltaY*.001)));draw()};onresize=draw;renderer.setPixelRatio(2);view(0);select(-1)
+</script></html>

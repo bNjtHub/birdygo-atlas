@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="336" viewBox="0 0 850 336" role="img" aria-labelledby="title desc">
+<title id="title">Micverse sur ESP32-S3, amplitude à 50 Hz en dBFS</title>
+<desc id="desc">En extérieur sur batterie, le pic à 50 Hz est plus fort que sur les trois prises intérieures.</desc>
+<rect width="850" height="336" rx="14" fill="#eff5f5"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#153650">
+<text x="28" y="40" font-weight="700" font-size="24">Micverse · Niveau à 50 Hz</text>
+<text x="28" y="65" font-size="15">Prises Wi-Fi de 15 secondes · 16 décembre 2026 · Plus à droite = plus fort</text>
+<path d="M260 90v194" stroke="#c1d4d7"/><text x="260" y="309" text-anchor="middle" font-size="14">-85</text>
+<path d="M360 90v194" stroke="#c1d4d7"/><text x="360" y="309" text-anchor="middle" font-size="14">-80</text>
+<path d="M460 90v194" stroke="#c1d4d7"/><text x="460" y="309" text-anchor="middle" font-size="14">-75</text>
+<path d="M560 90v194" stroke="#c1d4d7"/><text x="560" y="309" text-anchor="middle" font-size="14">-70</text>
+<path d="M660 90v194" stroke="#c1d4d7"/><text x="660" y="309" text-anchor="middle" font-size="14">-65</text>
+<path d="M760 90v194" stroke="#c1d4d7"/><text x="760" y="309" text-anchor="middle" font-size="14">-60</text>
+<text x="28" y="118" font-size="17">Intérieur · PC</text><path d="M260 112H535.2" stroke="#38556b" stroke-width="4"/><circle cx="535.2" cy="112" r="8" fill="#38556b"/><text x="551.2" y="118" font-weight="700" font-size="17" fill="#38556b">-71,24</text>
+<text x="28" y="168" font-size="17">Intérieur · Oukitel 1</text><path d="M260 162H381.80000000000007" stroke="#00796d" stroke-width="4"/><circle cx="381.80000000000007" cy="162" r="8" fill="#00796d"/><text x="397.80000000000007" y="168" font-weight="700" font-size="17" fill="#00796d">-78,91</text>
+<text x="28" y="218" font-size="17">Intérieur · Oukitel 2</text><path d="M260 212H354.1999999999999" stroke="#00796d" stroke-width="4"/><circle cx="354.1999999999999" cy="212" r="8" fill="#00796d"/><text x="370.1999999999999" y="218" font-weight="700" font-size="17" fill="#00796d">-80,29</text>
+<text x="28" y="268" font-size="17">Extérieur · Oukitel</text><path d="M260 262H661.5999999999999" stroke="#a7491c" stroke-width="4"/><circle cx="661.5999999999999" cy="262" r="8" fill="#a7491c"/><text x="677.5999999999999" y="268" font-weight="700" font-size="17" fill="#a7491c">-64,92</text>
+<text x="791" y="309" font-size="14">dBFS</text></g></svg>

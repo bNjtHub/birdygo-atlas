@@ -1,5 +1,33 @@
 # L’atelier BirdyGo Atlas
 
+## Boîtier ESP32-S3 et Micverse USB-C
+
+[Journal de montage et mesures du 50 Hz](firmware/micverse/Journal.md) · [Code ESP32-S3](firmware/micverse/src/) · [Sources du boîtier](sources/micverse/)
+
+Brancher l’alimentation 5 V sur COM et le Micverse sur USB. Le firmware de diagnostic enregistre 15 secondes sur demande, puis transfère le son en Wi-Fi ou par COM. Pour les vues interactives, télécharger le fichier HTML et l’ouvrir dans un navigateur avec WebGL.
+
+[Vue 3D](outputs/micverse/Atlas-Micverse.html) · [Clips de la visière](outputs/micverse/Clips-visiere.png) · [STL et gabarits](outputs/micverse/) · [Montage](outputs/micverse/Montage.txt) · [Diagnostic audio par Wi-Fi ou COM](firmware/micverse/README.md)
+
+![Micverse sous visière et guides intégrés au dos](outputs/micverse/Apercu.png)
+
+Le prototype mural de 76 × 120 × 86,4 mm se place sous abri sec. La visière se clipse sur le capot et se libère depuis l’intérieur. Vérifier la pince sur la languette de 2 mm, la place de la bonnette et les dimensions des deux cordons avant impression. Pour reconstruire les pièces et la vue 3D, lancer `python sources/micverse/build.py`, puis `python sources/micverse/images.py` pour l’aperçu avec Edge et Playwright.
+
+## Boîtier ESP32-S3 Compact V2 avec INMP441
+
+[Montage I²S interactif](outputs/compact-v2/Cablage-3D.html) · [Aperçu du câblage](outputs/compact-v2/Cablage-3D.png) · [Sources](sources/compact-v2/)
+
+Cette variante utilise les GPIO 4, 5 et 6 pour SCK, WS et SD. Elle nécessite un firmware I²S distinct du diagnostic USB Micverse.
+
+![Façade, clips et passe-câble](outputs/compact-v2/Apercu.png)
+
+[Pièces à imprimer](outputs/compact-v2/) · [Options](outputs/compact-v2/options/) · [Vue 3D à ouvrir localement](outputs/compact-v2/Atlas-S3-Compact.html) · [Câblage](outputs/compact-v2/Cablage.png) · [Montage](outputs/compact-v2/Montage.txt)
+
+Le prototype mural de 76 × 120 mm accueille un ESP32-S3 et un INMP441 sous abri sec. Avant de lancer les grandes pièces, vérifier le clipsage avec [Test-ESP32](outputs/compact-v2/gabarits/Test-ESP32.stl) et [Test-Micro](outputs/compact-v2/gabarits/Test-Micro.stl). La carte mesure 57 × 28 × 1,55 mm. Le micro mesure 0,9 mm d’épaisseur, 13,5 mm de diamètre et 14 mm au niveau des deux ergots de découpe.
+
+Depuis ce dossier, lancer `python sources/compact-v2/build.py` pour reconstruire les STL et la vue 3D, puis `python sources/compact-v2/images.py` pour les images. Les dépendances figurent dans [requirements.txt](sources/requirements.txt). Les images utilisent Chromium avec Playwright et les polices Segoe UI de Windows.
+
+## Abri pour micro-cravate
+
 ![Casquette avec le micro clipsé et le logo sur la façade](outputs/BirdyGo-Atlas-montage-3D.png)
 
 ## Imprimer la casquette

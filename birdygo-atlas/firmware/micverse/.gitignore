@@ -1,0 +1,9 @@
+.pio/
+managed_components/
+sdkconfig.s3
+sdkconfig.s3.old
+*.wav
+src/wifi_local.h
+atlas.key
+*.bin
+__pycache__/

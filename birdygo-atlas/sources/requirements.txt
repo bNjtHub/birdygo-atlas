@@ -1,5 +1,7 @@
 numpy
 manifold3d==4.0.0
+trimesh==5.2.5
+scipy
 fonttools[woff]
 resvg-py
 Pillow

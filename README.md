@@ -50,6 +50,8 @@ Le numéro doit être identique dans `pyproject.toml` et `src/fugleramme/__init_
 
 ## Atelier
 
+La [station ESP32-S3 et Micverse](birdygo-atlas/README.md) enregistre des prises de 15 secondes sur demande. Consulter le [firmware](birdygo-atlas/firmware/micverse/), les [pièces et vues 3D](birdygo-atlas/outputs/micverse/) et le [journal des mesures à 50 Hz](birdygo-atlas/firmware/micverse/Journal.md).
+
 Le dossier [birdygo-atlas](birdygo-atlas/README.md) contient la casquette imprimable, les logos, les aperçus 3D, les teasers et l’installation du micro.
 
 ## Basé sur Fugleramme
