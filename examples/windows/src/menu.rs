@@ -360,16 +360,9 @@ fn draw(c: &Canvas, ui: Popup, t: u64) {
         }
     };
     let rule = |y| c.rect(15, y, 324, 1, 0x354455);
-    let row = |i, y, icon: &str, title: &str, color| {
+    let row = |i, y, icon: Glyph, title: &str, color| {
         highlight(i, 12, y, 330, 42);
-        c.text(
-            25,
-            y + 9,
-            18,
-            false,
-            tone(if i == 0 { color } else { SOFT }),
-            icon,
-        );
+        c.icon(icon, 33, y + 21, tone(if i == 0 { color } else { SOFT }));
         c.text(57, y + 11, 14, i == 0, tone(color), title);
     };
     let track = |y: i32, values: &[&str], first: i32| {
@@ -403,7 +396,7 @@ fn draw(c: &Canvas, ui: Popup, t: u64) {
     };
     if ui.prefs {
         highlight(0, 14, 15, 36, 36);
-        c.line(&[(35, 27), (29, 33), (35, 39)], tone(WHITE));
+        c.icon(Glyph::Left, 32, 33, tone(WHITE));
         c.text(
             58,
             21,
@@ -462,7 +455,7 @@ fn draw(c: &Canvas, ui: Popup, t: u64) {
         row(
             7,
             305,
-            "◷",
+            Glyph::Clock,
             label("Test auto refresh", "Tester le mode automatique"),
             WHITE,
         );
@@ -489,13 +482,6 @@ fn draw(c: &Canvas, ui: Popup, t: u64) {
     c.round(75, 48, 6, 6, 3, if s.error() { AMBER } else { TEAL });
     c.text(88, 42, 13, false, SOFT, &state);
     rule(76);
-    row(
-        0,
-        85,
-        "",
-        label("Refresh now", "Actualiser maintenant"),
-        TEAL,
-    );
     let angle = if ui.hover == 0 {
         hover
     } else if ui.previous == 0 {
@@ -503,13 +489,21 @@ fn draw(c: &Canvas, ui: Popup, t: u64) {
     } else {
         0.
     };
-    c.refresh_icon(33, 106, angle, tone(TEAL));
-    row(1, 128, "", label("Preview fade", "Simuler le fondu"), WHITE);
-    c.line(
-        &[(24, 147), (33, 142), (42, 147), (33, 152), (24, 147)],
-        tone(SOFT),
+
+    row(
+        0,
+        85,
+        Glyph::Refresh(angle),
+        label("Refresh now", "Actualiser maintenant"),
+        TEAL,
     );
-    c.line(&[(24, 152), (33, 157), (42, 152)], tone(SOFT));
+    row(
+        1,
+        128,
+        Glyph::Layers,
+        label("Preview fade", "Simuler le fondu"),
+        WHITE,
+    );
     rule(178);
     c.text(
         23,
@@ -521,24 +515,15 @@ fn draw(c: &Canvas, ui: Popup, t: u64) {
     );
     c.text(306, 192, 13, false, tone(SOFT), "min");
     track(221, &["1", "5", "15", "30", "60"], 2);
-    row(7, 270, "", label("Preferences", "Préférences"), WHITE);
-    for (y, x) in [(288, 29), (295, 36)] {
-        c.rect(25, y, 17, 1, tone(SOFT));
-        c.round(x - 2, y - 2, 5, 5, 3, tone(SOFT));
-    }
-    c.line(&[(319, 286), (324, 291), (319, 296)], tone(SOFT));
-    row(8, 313, "", label("Quit", "Quitter"), WHITE);
-    c.line(&[(33, 325), (33, 334)], tone(SOFT));
-    let power: Vec<_> = (0..=24)
-        .map(|i| {
-            let a = 0.65 + i as f32 * 4.98 / 24.;
-            (
-                33 + (8. * a.sin()).round() as i32,
-                334 - (8. * a.cos()).round() as i32,
-            )
-        })
-        .collect();
-    c.line(&power, tone(SOFT));
+    row(
+        7,
+        270,
+        Glyph::Sliders,
+        label("Preferences", "Préférences"),
+        WHITE,
+    );
+    c.icon(Glyph::Right, 321, 291, tone(SOFT));
+    row(8, 313, Glyph::Power, label("Quit", "Quitter"), WHITE);
 }
 
 #[test]

@@ -56,7 +56,52 @@ pub unsafe fn position(hwnd: HWND, x: i32, y: i32, w: i32, h: i32, r: i32, alpha
     );
     InvalidateRect(hwnd, null(), 0);
 }
+#[path = "glyphs.rs"]
+mod glyphs;
+use glyphs::*;
+
+#[derive(Clone, Copy)]
+pub enum Glyph {
+    Layers,
+    Sliders,
+    Power,
+    Right,
+    Left,
+    Clock,
+    Check(f32),
+    Offline,
+    Alert,
+    Refresh(f32),
+}
+impl Glyph {
+    fn column(self) -> usize {
+        match self {
+            Self::Layers => 0,
+            Self::Sliders => 1,
+            Self::Power => 2,
+            Self::Right => 3,
+            Self::Left => 4,
+            Self::Clock => 5,
+            Self::Check(_) => 6,
+            Self::Offline => 7,
+            Self::Alert => 8,
+            Self::Refresh(t) => {
+                NAMES.len() - 1 + (t.clamp(0., 1.) * FRAMES as f32).round() as usize
+            }
+        }
+    }
+}
+fn masks() -> &'static image::GrayImage {
+    static MASKS: std::sync::OnceLock<image::GrayImage> = std::sync::OnceLock::new();
+    MASKS.get_or_init(|| {
+        image::load_from_memory(include_bytes!(concat!(env!("OUT_DIR"), "/icons.png")))
+            .unwrap()
+            .into_luma8()
+    })
+}
+
 pub struct Canvas {
+    icons: std::cell::RefCell<Vec<(Glyph, i32, i32, u32)>>,
     dc: HDC,
 }
 impl Canvas {
@@ -69,7 +114,10 @@ impl Canvas {
         let bmp = CreateCompatibleBitmap(dst, w * 2, h * 2);
         let prev = SelectObject(dc, bmp);
         if !prev.is_null() {
-            let c = Self { dc };
+            let c = Self {
+                dc,
+                icons: Default::default(),
+            };
             for n in 0..h {
                 c.rect(0, n, w, 1, blend(0x213649, 0x111e2f, n as f32 / h as f32));
             }
@@ -89,6 +137,7 @@ impl Canvas {
                 h * 2,
                 SRCCOPY,
             );
+            c.draw_icons(dst, r.right as f32 / w as f32);
             SelectObject(dc, prev);
         }
         DeleteObject(bmp);
@@ -159,64 +208,82 @@ impl Canvas {
             DeleteObject(font);
         }
     }
-    pub fn line(&self, pts: &[(i32, i32)], color: u32) {
-        unsafe {
-            let pen = CreatePen(PS_SOLID, 3, rgb(color));
-            let old = SelectObject(self.dc, pen);
-            let p: Vec<_> = pts
-                .iter()
-                .map(|&(x, y)| POINT { x: 2 * x, y: 2 * y })
-                .collect();
-            Polyline(self.dc, p.as_ptr(), p.len() as _);
-            SelectObject(self.dc, old);
-            DeleteObject(pen);
-        }
+    pub fn icon(&self, glyph: Glyph, x: i32, y: i32, color: u32) {
+        self.icons.borrow_mut().push((glyph, x, y, color));
     }
-    // Rasterize the small rotating strokes at 8x before reducing to the 2x canvas.
-    pub fn refresh_icon(&self, x: i32, y: i32, hover: f32, color: u32) {
-        const SIDE: i32 = 192;
-        const OUT: i32 = 48;
-        let (sin, cos) = (hover * 0.36).sin_cos();
-        let point = |u: f32, v: f32| POINT {
-            x: SIDE / 2 + ((u * cos - v * sin) * 8.).round() as i32,
-            y: SIDE / 2 + ((u * sin + v * cos) * 8.).round() as i32,
-        };
-        let (left, top) = (x * 2 - OUT / 2, y * 2 - OUT / 2);
-        unsafe {
-            let dc = CreateCompatibleDC(self.dc);
-            let bitmap = CreateCompatibleBitmap(self.dc, SIDE, SIDE);
-            let prev = SelectObject(dc, bitmap);
-            if !prev.is_null() {
-                StretchBlt(dc, 0, 0, SIDE, SIDE, self.dc, left, top, OUT, OUT, SRCCOPY);
-                let pen = CreatePen(PS_SOLID, 13, rgb(color));
-                let old = SelectObject(dc, pen);
-                for sign in [1., -1.] {
-                    let p = |x: f32, y: f32| point(x * sign, y * sign);
-                    let arc = [
-                        p(-7.5, -2.25),
-                        p(-5.84, -7.86),
-                        p(1.38, -9.66),
-                        p(5.52, -5.52),
-                    ];
-                    PolyBezier(dc, arc.as_ptr(), 4);
-                    let tip = p(8.15, -2.89);
-                    let head = [p(3.65, -2.89), tip, p(8.15, -7.39)];
-                    Polyline(dc, [arc[3], tip].as_ptr(), 2);
-                    Polyline(dc, head.as_ptr(), 3);
+    // Composite after the background blit so each mask pixel maps to one screen pixel.
+    unsafe fn draw_icons(&self, dst: HDC, scale: f32) {
+        if self.icons.borrow().is_empty() {
+            return;
+        }
+        let target = (20. * scale).round() as usize;
+        let &size = SIZES.iter().min_by_key(|s| s.abs_diff(target)).unwrap();
+        let top: usize = SIZES
+            .iter()
+            .take_while(|&&s| s < size)
+            .copied()
+            .map(tile_size)
+            .sum();
+        let n = tile_size(size);
+        let src = CreateCompatibleDC(dst);
+        if src.is_null() {
+            return;
+        }
+        let mut info: BITMAPINFO = std::mem::zeroed();
+        info.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as u32;
+        info.bmiHeader.biWidth = n as i32;
+        info.bmiHeader.biHeight = -(n as i32);
+        info.bmiHeader.biPlanes = 1;
+        info.bmiHeader.biBitCount = 32;
+        let mut bits = null_mut();
+        let bmp = CreateDIBSection(src, &info, DIB_RGB_COLORS, &mut bits, null_mut(), 0);
+        let old = SelectObject(src, bmp);
+        if !old.is_null() && !bits.is_null() {
+            let sheet = masks();
+            for &(glyph, x, y, color) in self.icons.borrow().iter() {
+                debug_assert!(glyph.column() < COLUMNS);
+                let left = glyph.column() * n;
+                let visible = match glyph {
+                    Glyph::Check(t) => (t * n as f32).round() as i32,
+                    _ => n as i32,
+                };
+                if visible <= 0 {
+                    continue;
                 }
-                SelectObject(dc, old);
-                DeleteObject(pen);
-                let saved = SaveDC(self.dc);
-                SetStretchBltMode(self.dc, HALFTONE);
-                SetBrushOrgEx(self.dc, 0, 0, null_mut());
-                StretchBlt(self.dc, left, top, OUT, OUT, dc, 0, 0, SIDE, SIDE, SRCCOPY);
-                RestoreDC(self.dc, saved);
-                SelectObject(dc, prev);
+                GdiFlush();
+                let pixels = std::slice::from_raw_parts_mut(bits.cast::<u32>(), n * n);
+                for (i, p) in pixels.iter_mut().enumerate() {
+                    let a = sheet.as_raw()[(top + i / n) * sheet.width() as usize + left + i % n]
+                        as u32;
+                    let channel = |shift: u32| (((color >> shift) & 255) * a + 127) / 255;
+                    *p = (a << 24) | (channel(16) << 16) | (channel(8) << 8) | channel(0);
+                }
+                let origin = |v: i32| (v as f32 * scale).round() as i32 - n as i32 / 2;
+                GdiAlphaBlend(
+                    dst,
+                    origin(x),
+                    origin(y),
+                    visible,
+                    n as _,
+                    src,
+                    0,
+                    0,
+                    visible,
+                    n as _,
+                    BLENDFUNCTION {
+                        BlendOp: AC_SRC_OVER as _,
+                        BlendFlags: 0,
+                        SourceConstantAlpha: 255,
+                        AlphaFormat: AC_SRC_ALPHA as _,
+                    },
+                );
             }
-            DeleteObject(bitmap);
-            DeleteDC(dc);
+            SelectObject(src, old);
         }
+        DeleteObject(bmp);
+        DeleteDC(src);
     }
+
     pub fn logo(&self, x: i32, y: i32, n: i32) {
         unsafe {
             let icon = LoadImageW(
@@ -239,5 +306,27 @@ impl Canvas {
                 DI_NORMAL,
             );
         }
+    }
+}
+#[test]
+fn svg_masks_have_solid_strokes_and_transparent_edges() {
+    let sheet = masks();
+    let mut top = 0;
+    for &size in SIZES {
+        let n = tile_size(size);
+        for col in 0..COLUMNS {
+            let mut max = 0;
+            for y in 0..n {
+                for x in 0..n {
+                    let a = sheet.as_raw()[(top + y) * sheet.width() as usize + col * n + x];
+                    if x == 0 || y == 0 || x + 1 == n || y + 1 == n {
+                        assert_eq!(a, 0, "column {col}, size {n}");
+                    }
+                    max = max.max(a);
+                }
+            }
+            assert!(max > 220, "column {col}, size {n}");
+        }
+        top += n;
     }
 }

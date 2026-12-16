@@ -246,45 +246,11 @@ fn draw(c: &Canvas, a: Card, s: State, t: u64) {
     }
     let end = blend(BG, ink, ease((elapsed - 200.) / 600.));
     if s == Offline {
-        c.line(
-            &[(316, 36), (313, 40), (314, 44), (317, 46), (328, 46)],
-            end,
-        );
-        c.line(
-            &[
-                (318, 33),
-                (322, 32),
-                (325, 34),
-                (326, 38),
-                (330, 39),
-                (331, 42),
-                (330, 44),
-            ],
-            end,
-        );
-        c.line(&[(313, 31), (331, 49)], end);
+        c.icon(Glyph::Offline, 322, 40, end)
     } else if s.error() {
-        c.line(&[(322, 32), (322, 42)], end);
-        c.round(321, 45, 3, 3, 2, end)
+        c.icon(Glyph::Alert, 322, 40, end)
     } else if !s.busy() {
-        let k = ease((elapsed - 130.) / 650.) * 3.;
-        let first = k.min(1.);
-        c.line(
-            &[
-                (314, 40),
-                (314 + (5. * first) as i32, 40 + (5. * first) as i32),
-            ],
-            end,
-        );
-        if k > 1. {
-            c.line(
-                &[
-                    (319, 45),
-                    (319 + (5. * (k - 1.)) as i32, 45 - (5.5 * (k - 1.)) as i32),
-                ],
-                end,
-            );
-        }
+        c.icon(Glyph::Check(ease((elapsed - 130.) / 650.)), 322, 40, end)
     }
 }
 pub unsafe fn paint(hwnd: HWND) {
