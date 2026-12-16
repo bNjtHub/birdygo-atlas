@@ -1,5 +1,9 @@
 # L’atelier BirdyGo Atlas
 
+## Cadre e-paper Apollon 13,3 pouces
+
+[Impression X1C, montage, vidéo et journal de conception](outputs/apollon/) · [3MF monobloc et accessoires](outputs/apollon/impression/Atlas-V1-X1C.3mf)
+
 ## Boîtier ESP32-S3 et Micverse USB-C
 
 [Journal de montage et mesures du 50 Hz](firmware/micverse/Journal.md) · [Code ESP32-S3](firmware/micverse/src/) · [Sources du boîtier](sources/micverse/)
