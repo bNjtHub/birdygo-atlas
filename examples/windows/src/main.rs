@@ -1,5 +1,7 @@
 #![windows_subsystem = "windows"]
 mod fade;
+mod feedback;
+use feedback::{State, STATUS};
 use image::{ImageFormat, RgbImage};
 use std::{
     fs, io,
@@ -20,7 +22,7 @@ const PERIODS: [u32; 5] = [1, 5, 15, 30, 60];
 const TRAY: u32 = WM_APP + 1;
 const DONE: u32 = WM_APP + 2;
 static PERIOD: AtomicU32 = AtomicU32::new(15);
-static STATUS: AtomicU32 = AtomicU32::new(0);
+const STAGE: u32 = WM_APP + 3;
 static RESTART: AtomicU32 = AtomicU32::new(0);
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -174,9 +176,19 @@ fn render(bytes: &[u8], w: u32, h: u32, area: RECT) -> Result<Vec<u8>> {
     Ok(out.into_inner())
 }
 
-fn update(preview: bool) -> Result<()> {
+fn update(hwnd: HWND, manual: bool) -> Result<State> {
     let url = endpoint(&fs::read_to_string("atlas.txt")?)?;
+    let started = std::time::Instant::now();
     let raw = download(&url)?;
+    // Let a fast LAN response leave the download message legible.
+    if manual {
+        thread::sleep(std::time::Duration::from_millis(650).saturating_sub(started.elapsed()));
+    }
+    if !hwnd.is_null() {
+        unsafe {
+            PostMessageW(hwnd, STAGE, 0, 0);
+        }
+    }
     let (w, h) = unsafe {
         (
             GetSystemMetrics(SM_CXSCREEN) as u32,
@@ -196,9 +208,9 @@ fn update(preview: bool) -> Result<()> {
         SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut area as *mut _ as _, 0);
     }
     let png = render(&raw, w, h, area)?;
-    if preview {
+    if hwnd.is_null() {
         fs::write("preview.png", png)?;
-        return Ok(());
+        return Ok(State::Applied);
     }
     let path = std::env::current_dir()?.join("BirdyGo.png");
     let name = wide(path.to_str().ok_or("Path")?);
@@ -214,7 +226,7 @@ fn update(preview: bool) -> Result<()> {
     let old = fs::read(&path).ok();
     let same = old.as_ref() == Some(&png);
     if same && current.starts_with(&name) {
-        return Ok(());
+        return Ok(State::Same);
     }
     let transition = if current.starts_with(&name) {
         old.as_deref().and_then(|b| fade::Fade::start(b, w, h))
@@ -239,19 +251,36 @@ fn update(preview: bool) -> Result<()> {
     if let Some(f) = transition {
         f.finish()
     }
-    Ok(())
+    Ok(State::Applied)
 }
 
-fn refresh(hwnd: HWND) {
-    if STATUS.swap(1, Ordering::Relaxed) == 1 {
+unsafe fn begin(hwnd: HWND, manual: bool, demo: bool) {
+    if STATUS.get().busy() {
+        if manual {
+            feedback::show(hwnd);
+        }
         return;
+    }
+    if !manual {
+        ShowWindow(hwnd, SW_HIDE);
+        KillTimer(hwnd, feedback::HIDE);
+    }
+    STATUS.set(if demo { State::Demo } else { State::Download });
+    if manual {
+        feedback::show(hwnd);
     }
     let id = hwnd as usize;
     thread::spawn(move || {
-        let state = if update(false).is_ok() { 2 } else { 3 };
-        unsafe {
-            PostMessageW(id as HWND, DONE, state, 0);
-        }
+        let state = if demo {
+            if fade::demo() {
+                State::Finished
+            } else {
+                State::Unavailable
+            }
+        } else {
+            update(id as HWND, manual).unwrap_or(State::Failed)
+        };
+        PostMessageW(id as HWND, DONE, state as usize, 0);
     });
 }
 
@@ -278,11 +307,7 @@ unsafe fn notify(hwnd: HWND, action: u32) -> bool {
 
 unsafe fn menu(hwnd: HWND) {
     let m = CreatePopupMenu();
-    let status = match STATUS.load(Ordering::Relaxed) {
-        1 => label("Updating…", "Actualisation…"),
-        2 => label("Up to date", "À jour"),
-        _ => label("Update failed", "Échec de l’actualisation"),
-    };
+    let status = STATUS.get().text();
     AppendMenuW(m, MF_GRAYED, 0, wide(TITLE).as_ptr());
     AppendMenuW(m, MF_GRAYED, 0, wide(status).as_ptr());
     AppendMenuW(m, MF_SEPARATOR, 0, null());
@@ -291,6 +316,12 @@ unsafe fn menu(hwnd: HWND) {
         MF_STRING,
         100,
         wide(label("Refresh now", "Actualiser maintenant")).as_ptr(),
+    );
+    AppendMenuW(
+        m,
+        MF_STRING,
+        102,
+        wide(label("Preview fade", "Simuler le fondu")).as_ptr(),
     );
     AppendMenuW(m, MF_SEPARATOR, 0, null());
     AppendMenuW(
@@ -324,7 +355,8 @@ unsafe fn menu(hwnd: HWND) {
     DestroyMenu(m);
     PostMessageW(hwnd, WM_NULL, 0, 0);
     match cmd {
-        100 => refresh(hwnd),
+        100 => begin(hwnd, true, false),
+        102 => begin(hwnd, true, true),
         101 => {
             DestroyWindow(hwnd);
         }
@@ -351,9 +383,36 @@ unsafe fn menu(hwnd: HWND) {
 unsafe extern "system" fn window(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESULT {
     match msg {
         TRAY if matches!(l as u32, WM_RBUTTONUP | WM_LBUTTONUP) => menu(hwnd),
-        WM_TIMER | WM_DISPLAYCHANGE => refresh(hwnd),
-        WM_SETTINGCHANGE if w == SPI_SETWORKAREA as usize => refresh(hwnd),
-        DONE => STATUS.store(w as _, Ordering::Relaxed),
+        WM_PAINT => feedback::paint(hwnd),
+        WM_TIMER if w == feedback::HIDE => {
+            KillTimer(hwnd, w);
+            ShowWindow(hwnd, SW_HIDE);
+        }
+        WM_LBUTTONUP => {
+            KillTimer(hwnd, feedback::HIDE);
+            ShowWindow(hwnd, SW_HIDE);
+        }
+        WM_TIMER | WM_DISPLAYCHANGE => begin(hwnd, false, false),
+        WM_SETTINGCHANGE if w == SPI_SETWORKAREA as usize => begin(hwnd, false, false),
+        STAGE | DONE => {
+            let state = if msg == STAGE {
+                State::Preparing
+            } else {
+                [
+                    State::Applied,
+                    State::Same,
+                    State::Finished,
+                    State::Unavailable,
+                ]
+                .into_iter()
+                .find(|s| *s as usize == w)
+                .unwrap_or(State::Failed)
+            };
+            STATUS.set(state);
+            if IsWindowVisible(hwnd) != 0 {
+                feedback::show(hwnd);
+            }
+        }
         WM_DESTROY => {
             notify(hwnd, NIM_DELETE);
             PostQuitMessage(0);
@@ -370,7 +429,7 @@ unsafe fn run() -> Result<()> {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     std::env::set_current_dir(std::env::current_exe()?.parent().unwrap())?;
     if std::env::args().nth(1).as_deref() == Some("--preview") {
-        return update(true);
+        return update(null_mut(), false).map(|_| ());
     }
     let mutex = CreateMutexW(null(), 0, wide("Local\\BirdyGoAtlasWallpaper").as_ptr());
     if mutex.is_null() || GetLastError() == ERROR_ALREADY_EXISTS {
@@ -400,10 +459,10 @@ unsafe fn run() -> Result<()> {
     class.lpfnWndProc = Some(window);
     RegisterClassW(&class);
     let hwnd = CreateWindowExW(
-        0,
+        WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW,
         name.as_ptr(),
         name.as_ptr(),
-        0,
+        WS_POPUP,
         0,
         0,
         0,
@@ -416,7 +475,12 @@ unsafe fn run() -> Result<()> {
     if hwnd.is_null() || !notify(hwnd, NIM_ADD) || SetTimer(hwnd, 1, n * 60000, None) == 0 {
         return Err(io::Error::last_os_error().into());
     }
-    refresh(hwnd);
+    STATUS.set(State::Same);
+    begin(
+        hwnd,
+        std::env::args().nth(1).as_deref() == Some("--refresh"),
+        false,
+    );
     let mut msg: MSG = std::mem::zeroed();
     while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
         DispatchMessageW(&msg);

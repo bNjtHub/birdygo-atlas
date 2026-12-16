@@ -13,6 +13,9 @@ pub struct Fade {
 
 impl Fade {
     pub fn start(old: &[u8], w: u32, h: u32) -> Option<Self> {
+        Self::layer(Some(old), w, h)
+    }
+    fn layer(old: Option<&[u8]>, w: u32, h: u32) -> Option<Self> {
         unsafe {
             let mut enabled = 0i32;
             SystemParametersInfoW(
@@ -33,13 +36,18 @@ impl Fade {
                 return None;
             }
 
-            let img = image::load_from_memory_with_format(old, ImageFormat::Png).ok()?;
-            let mut rgba = img
-                .resize_exact(w, h, image::imageops::FilterType::Triangle)
-                .into_rgba8();
-            for p in rgba.pixels_mut() {
-                p.0.swap(0, 2);
-            }
+            let pixels = if let Some(old) = old {
+                let img = image::load_from_memory_with_format(old, ImageFormat::Png).ok()?;
+                let mut rgba = img
+                    .resize_exact(w, h, image::imageops::FilterType::Triangle)
+                    .into_rgba8();
+                for p in rgba.pixels_mut() {
+                    p.0.swap(0, 2);
+                }
+                rgba.into_raw()
+            } else {
+                [0xe3, 0xed, 0xf3, 0xff].repeat(w as usize * h as usize)
+            };
             let mut pos = POINT { x: 0, y: 0 };
             if ScreenToClient(shell, &mut pos) == 0 {
                 return None;
@@ -62,7 +70,7 @@ impl Fade {
                 return None;
             }
             let dc = CreateCompatibleDC(null_mut());
-            let bitmap = CreateBitmap(w as i32, h as i32, 1, 32, rgba.as_ptr() as _);
+            let bitmap = CreateBitmap(w as i32, h as i32, 1, 32, pixels.as_ptr() as _);
             let original = SelectObject(dc, bitmap);
             let fade = Self {
                 layer,
@@ -75,7 +83,7 @@ impl Fade {
                 },
             };
             if original.is_null()
-                || !fade.draw(255)
+                || !fade.draw(if old.is_some() { 255 } else { 0 })
                 || SetWindowPos(
                     layer,
                     icons,
@@ -114,16 +122,49 @@ impl Fade {
         }
     }
 
-    pub fn finish(self) {
+    fn animate(&self, reverse: bool) -> bool {
         let start = Instant::now();
         loop {
             let t = (start.elapsed().as_secs_f32() / 0.8).min(1.0);
-            let alpha = 255.0 * (1.0 - t * t * (3.0 - 2.0 * t));
-            if t >= 1.0 || !self.draw(alpha.round() as u8) {
-                break;
+            let alpha = opacity(t);
+            if !self.draw(if reverse { 255 - alpha } else { alpha }) {
+                return false;
+            }
+            if t >= 1.0 {
+                return true;
             }
             thread::sleep(Duration::from_millis(16));
         }
+    }
+    pub fn finish(self) {
+        self.animate(false);
+    }
+}
+fn opacity(t: f32) -> u8 {
+    (255.0 * (1.0 - t * t * (3.0 - 2.0 * t))).round() as u8
+}
+
+pub fn demo() -> bool {
+    let (w, h) = unsafe {
+        (
+            GetSystemMetrics(SM_CXSCREEN) as u32,
+            GetSystemMetrics(SM_CYSCREEN) as u32,
+        )
+    };
+    let Some(layer) = Fade::layer(None, w, h) else {
+        return false;
+    };
+    if !layer.animate(true) {
+        return false;
+    }
+    thread::sleep(Duration::from_millis(350));
+    layer.animate(false)
+}
+#[test]
+fn smooth_transition() {
+    assert_eq!((opacity(0.), opacity(0.5), opacity(1.)), (255, 128, 0));
+    for n in 1..=100 {
+        assert!(opacity(n as f32 / 100.) <= opacity((n - 1) as f32 / 100.))
     }
 }
 
@@ -154,4 +195,13 @@ fn desktop_transition() {
     let fade = Fade::start(&bytes, w, h).expect("desktop layer");
     assert!(fade.draw(192));
     fade.finish();
+}
+
+#[test]
+#[ignore = "runs the fade preview on an interactive Windows desktop"]
+fn simulate() {
+    unsafe {
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    }
+    assert!(demo());
 }
