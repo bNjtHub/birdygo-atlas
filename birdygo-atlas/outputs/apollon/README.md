@@ -49,6 +49,8 @@ Ces centres ne sont pas des points de perçage. Vérifier les attaches, la plan�
 
 ### Ouverture du fond pour la nappe
 
+Dans [Montage.html](Montage.html), choisir **Afficher les cotes → Nappe**. La vue du dos montre le panneau entier de 300 × 400 mm. Les distances entre les bords du panneau et les bords du passage imprimé sont de **82 mm à gauche, 66 mm à droite, 337,5 mm en haut et 45 mm en bas**. Utiliser **Gros plan** pour inspecter le passage, puis **Fond entier** pour revenir aux quatre cotes.
+
 Le socle possède une ouverture de 152 × 17,5 entre X 82 et 234 et Y 337,5 et 355, prolongée par une encoche centrale pour la languette du fond. **Ne pas découper le fond sur ce contour.**
 
 1. Centrer la zone active sur la fenêtre, puis repérer sur un patron en carton la sortie naturelle de la nappe et le passage de son renfort. Ne pas prendre la nappe 3D simplifiée comme référence de coupe.
