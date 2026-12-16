@@ -23,41 +23,25 @@ Un merle chante, puis une mésange lui répond. [BirdNET-Go](https://github.com/
 
 **[Télécharger BirdyGo Atlas 0.4.6 pour Windows x64 (.exe)](https://github.com/bNjtHub/birdygo-atlas/releases/download/windows-0.4.6/birdygo-atlas.exe)** · [Notes de version et empreinte SHA-256](https://github.com/bNjtHub/birdygo-atlas/releases/tag/windows-0.4.6)
 
-**Les oiseaux de votre Atlas sur le bureau du PC.** L’application [BirdyGo Atlas pour Windows 10 et 11](examples/windows/) récupère la composition de votre serveur à l’adresse `/collage.png`. Un fondu accompagne les changements. Si le serveur est indisponible, la dernière image reste affichée.
+**Les oiseaux de votre Atlas sur le bureau du PC.** L’application [BirdyGo Atlas pour Windows 10 et 11](applications/windows/) récupère la composition de votre serveur à l’adresse `/collage.png`. Un fondu accompagne les changements. Si le serveur est indisponible, la dernière image reste affichée.
 
 1. Placez `atlas.txt` à côté de `birdygo-atlas.exe`. Inscrivez-y l’adresse que vous utilisez pour ouvrir Atlas dans votre navigateur, par exemple `http://atlas.local:8185`.
 2. Lancez l’application. Cliquez sur l’oiseau près de l’horloge pour actualiser l’image ou choisir la fréquence de mise à jour.
 
-[Installation et démarrage automatique](examples/windows/README.md) · [Code du client](examples/windows/src/main.rs) · [Réglages et animations](docs/screens.md#on-windows-10-and-11)
+[Installation et démarrage automatique](applications/windows/README.md) · [Code du client](applications/windows/src/main.rs) · [Réglages et animations](docs/screens.md#on-windows-10-and-11)
 
 ## Choisir son écran
 
 <p align="center">
-  <a href="docs/screens.md#as-a-desktop-wallpaper-andor-screensaver-macos"><img src="docs/assets/macos-desktop.jpg" width="39.8%" alt="Une composition Atlas en fond d’écran sur Mac"></a>
-  <a href="docs/screens.md#on-a-samsung-frame-tv"><img src="docs/assets/samsung-frame-room.jpg" width="58%" alt="Une planche d’oiseaux sur un téléviseur mural Samsung The Frame"></a>
+  <a href="docs/screens.md#on-a-samsung-frame-tv"><img src="docs/assets/samsung-frame-room.jpg" width="72%" alt="Une planche d’oiseaux sur un téléviseur mural Samsung The Frame"></a>
 </p>
 
 | Support | Affichage | Guide |
 | --- | --- | --- |
-| **macOS** | Fond d’écran et écran de veille Photos avec les cinq dernières compositions | [Configurer le Mac](docs/screens.md#as-a-desktop-wallpaper-andor-screensaver-macos) · [Voir la vidéo](docs/assets/macos-screen-saver.mp4) |
+| **Windows 10 et 11** | Fond d’écran actualisé depuis Atlas | [Installer le client Windows](applications/windows/) |
 | **Tablette, téléphone ou ordinateur** | Galerie dans le navigateur, sur le réseau local | [Ouvrir la page](docs/screens.md#from-another-device) |
 | **Téléviseur** | Affichage mural sur Samsung The Frame ou en HDMI avec un Pi | [The Frame](docs/screens.md#on-a-samsung-frame-tv) · [HDMI](docs/screens.md#on-hdmi-raspberry-pi-os-desktop) |
 | **Papier électronique** | Cadre piloté par Raspberry Pi ou écran externe compatible | [Installer sur Pi](docs/install.md) · [Écrans externes](docs/screens.md#on-an-external-e-ink-panel) |
-
-<details>
-<summary><strong>Configurer l’écran de veille sur Mac</strong></summary>
-
-Dans les réglages d’Atlas, dissociez le format web de celui du cadre et choisissez la résolution de votre écran. Depuis la racine du dépôt, lancez le [script macOS](examples/wallpaper-macos.sh) avec l’adresse de votre serveur Atlas.
-
-```sh
-sh examples/wallpaper-macos.sh http://atlas.local:8185
-```
-
-Le script actualise le fond d’écran toutes les 15 minutes. Dans **Réglages Système → Économiseur d’écran**, choisissez **Photos**, puis sélectionnez le dossier `~/Pictures/Fugleramme` dans les options. Les cinq dernières images défilent pendant la veille.
-
-[Voir les réglages en image](docs/assets/macos-screen-saver.jpg)
-
-</details>
 
 ## Installer Atlas
 

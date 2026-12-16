@@ -311,7 +311,7 @@ the frame has not drawn a page yet.
 
 ## On Windows 10 and 11
 
-The [Windows client](../examples/windows) puts the collage on your desktop. Click the BirdyGo logo in the notification area (sometimes hidden under the arrow next to the clock) to refresh now or choose 1, 5, 15, 30 or 60 minutes. The default is 15. The menu shows the Windows client version and follows the Windows display language (French or English).
+The [Windows client](../applications/windows) puts the collage on your desktop. Click the BirdyGo logo in the notification area (sometimes hidden under the arrow next to the clock) to refresh now or choose 1, 5, 15, 30 or 60 minutes. The default is 15. The menu shows the Windows client version and follows the Windows display language (French or English).
 
 Choose **Refresh now** to see a small card above the taskbar. The bar at the bottom follows the bytes received. If the server omits the image size, the card shows the downloaded kilobytes instead of a percentage. The logo on the card stays still. The bird next to the clock animates during a manual download.
 
@@ -321,48 +321,17 @@ In **Preferences**, choose a fade of 1.2, 1.8 (default) or 2.4 seconds. You can 
 
 Automatic checks are silent by default and skip the fade for an unchanged image. **Test auto refresh** makes a real request using the current notification settings. The menu shows the time of the last check.
 
-Build it from the repository root with [Rust](https://rustup.rs/) on Windows. Use the Windows SDK for MSVC or install windres and ar for the GNU toolchain to embed the icon and version.
+[Download the Windows x64 executable](https://github.com/bNjtHub/birdygo-atlas/releases/download/windows-0.4.6/birdygo-atlas.exe) or build it from the repository root with [Rust](https://rustup.rs/) on Windows. Use the Windows SDK for MSVC or install windres and ar for the GNU toolchain to embed the icon and version.
 
 ```powershell
-cd examples/windows
+cd applications/windows
 cargo test --locked
 cargo build --release --locked
 ```
 
-1. Copy `target/release/birdygo-atlas.exe` to a folder you can write to.
+1. Put `birdygo-atlas.exe` in a folder you can write to. If you built it yourself, copy it from `target/release/`.
 2. Next to it, create a plain UTF-8 file named `atlas.txt` containing the address you open in your browser, e.g. `http://atlas.local:8185`. Use a trusted Atlas server that serves `/collage.png` without a login. Leave credentials out of the file.
 3. Double-click the executable. For a preview without changing your desktop, run `.\birdygo-atlas.exe --preview` in that folder and open `preview.png`.
 4. To start at sign-in, place a shortcut to the executable in your Windows Startup folder (`shell:startup` in File Explorer). Replace any older wallpaper shortcut.
 
 The client saves the interval in `minutes.txt`, the animation and notification settings in `preferences.txt` and keeps one wallpaper, `BirdyGo.png`, beside the executable. It centers the illustration in the primary work area, leaving room for the taskbar. When the collage changes, the previous Atlas image fades out over the selected duration if Windows animations are enabled and Explorer supports a layer behind the icons. Otherwise the wallpaper changes directly. Use **Fill** in Windows background settings. If a download fails, the current wallpaper stays in place. To stop, choose **Quit**, remove the shortcut if present and pick a background in Windows Settings.
-
-## As a desktop wallpaper and/or screensaver (MacOs)
-
-Turn off **Lock to panel** on the admin page and
-set **Resolution** and **Aspect** to match your screen, then:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/arnegiacomo/fugleramme/main/examples/wallpaper-macos.sh | sh -s -- http://<your-fugleramme-address>:8080
-```
-
-Add `--every x` after the address to fetch every x minutes (default 15).
-The five last rendered pages stay in `~/Pictures/Fugleramme`.
-
-![A MacBook with the collage as its desktop picture](assets/macos-desktop.jpg)
-
-For the screen saver, open System Settings, Screen Saver, set **Use Screen Saver** to Custom and pick **Photos** under Other. Under **Options**, choose the Fugleramme-folder as the source. The screen saver reads the folder when it starts and will shuffle between the 5 last renders.
-
-![The screen saver settings: Photos under Other, then Options, Source and Choose Folder](assets/macos-screen-saver.jpg)
-
-
-It should look something like:
-<video src="../assets/macos-screen-saver.mp4" autoplay loop muted playsinline width="360" aria-label="The screen saver crossfading from one collage to the next on a MacBook"></video>
-
-Not set fugleramme up yourself yet? Point it at a demo, `https://fugleramme.arnegiacomo.dev` or any [showcase](showcase.md) address.
-
-Run this to disable:
-```Bash
-sh examples/wallpaper-macos.sh --remove
-```
-
-![The collage on the lock screen of a MacBook](assets/macos-lock-screen.jpg)

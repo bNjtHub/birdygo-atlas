@@ -35,7 +35,7 @@ Pour démarrer à l’ouverture de session, ouvrez `shell:startup` dans l’Expl
 Le dépôt contient les sources du client. Sous Windows, installez [Rust](https://rustup.rs/) et le SDK Windows pour MSVC, ou les outils `windres` et `ar` pour GNU. Depuis la racine du dépôt, exécutez les commandes suivantes.
 
 ```powershell
-cd examples/windows
+cd applications/windows
 cargo test --locked
 cargo build --release --locked
 ```
