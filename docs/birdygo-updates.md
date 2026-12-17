@@ -2,11 +2,11 @@
 
 > Le dépôt public démarre sans version publiée. Les instructions de mise à jour ci-dessous nécessitent une première version stable. Le service actuel demande un jeton même pour un dépôt public. Pour essayer Atlas dès maintenant, utilisez le [guide Docker](container.md).
 
-L’onglet **Système** de l’administration affiche la dernière version stable publiée dans le dépôt public [BirdyGo Atlas](https://github.com/bNjtHub/birdygo-atlas-oss/releases). Sur un Pi installé avec le service systemd, choisissez **Vérifier**, puis **Installer**. L’installation automatique est désactivée par défaut.
+L’onglet **Système** de l’administration affiche la dernière version stable publiée dans le dépôt public [BirdyGo Atlas](https://github.com/bNjtHub/birdygo-atlas/releases). Sur un Pi installé avec le service systemd, choisissez **Vérifier**, puis **Installer**. L’installation automatique est désactivée par défaut.
 
 ## Configurer le jeton du service
 
-Créez un [jeton GitHub à permissions fines](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token). Sélectionnez uniquement le dépôt `bNjtHub/birdygo-atlas-oss` et accordez **Contents → Read-only**. Utilisez un jeton distinct par appareil pour pouvoir le remplacer ou le révoquer séparément.
+Créez un [jeton GitHub à permissions fines](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token). Sélectionnez uniquement le dépôt `bNjtHub/birdygo-atlas` et accordez **Contents → Read-only**. Utilisez un jeton distinct par appareil pour pouvoir le remplacer ou le révoquer séparément.
 
 Connectez-vous au Pi avec le compte qui exécute `fugleramme-frame`, généralement celui qui a installé le cadre. Saisissez le jeton à l’invite suivante. Le terminal masque sa saisie.
 
@@ -33,7 +33,7 @@ Pour reprendre une installation existante sans refaire la configuration, récup�
 
 ```bash
 cd ~/fugleramme
-git -c credential.helper= fetch --depth 1 https://github.com/bNjtHub/birdygo-atlas-oss.git tag vX.Y.Z
+git -c credential.helper= fetch --depth 1 https://github.com/bNjtHub/birdygo-atlas.git tag vX.Y.Z
 git checkout --detach refs/tags/vX.Y.Z
 uv sync --locked --extra panel
 sudo systemctl restart fugleramme-frame
