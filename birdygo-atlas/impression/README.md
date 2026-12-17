@@ -1,6 +1,20 @@
 # BirdyGo Atlas · Projets X1 Carbon
 
-Choisir **le projet complet ou les deux projets séparés**. Les trois fichiers s’ouvrent comme projets dans Bambu Studio. Les estimations de tranchage correspondent à une buse de 0,4 mm et une plaque PEI texturée.
+Ouvrir le fichier 3MF **comme projet** dans Bambu Studio pour charger les réglages de tranchage. Les estimations correspondent à une buse de 0,4 mm et une plaque PEI texturée.
+
+## Cadre avec pied renforcé
+
+Choisir une seule variante selon les pièces à imprimer. Les trois projets utilisent le même pied ovale.
+
+| Projet 3MF | Plateau 1 | Plateaux suivants |
+|---|---|---|
+| [Socle + pied](Socle-Pied-X1C.3mf) | Socle USB-C et pied en PETG bleu marine · 276 g, environ 8 h 30 | 2 · Plaque logo AMS |
+| [Pied + logo](Pied-Logo-X1C.3mf) | Pied et plaque logo AMS · 245 g, environ 8 h 26 | Aucun |
+| [Cadre renforcé](Cadre-Renforce-X1C.3mf) | Socle USB-C | 2 · Pied, 3 · Plaque logo AMS, 4 · Quatre cales TPU 95A sur bobine externe |
+
+Avant de trancher le pied, vérifier dans **Strength** les 5 parois, les 6 couches supérieures et inférieures et le remplissage Gyroid à 20 %. Conserver les couches de 0,20 mm, le générateur Arachne et la première couche à 15 mm/s. Imprimer le pied sur le flanc sans supports et la plaque avec le logo contre le plateau. Pour le logo, associer les PETG dans l’ordre **bleu marine, blanc, turquoise, jaune**.
+
+## Projets standard
 
 | Projet 3MF | Pièces | Plateaux | Durée | Filament |
 |---|---:|---:|---:|---:|
@@ -8,7 +22,7 @@ Choisir **le projet complet ou les deux projets séparés**. Les trois fichiers 
 | [Cadre USB-C](BirdyGo-Atlas-Cadre-X1C.3mf) | 7 | 4 | 13 h 19 | 304 g |
 | [Station audio](BirdyGo-Atlas-Station-audio-X1C.3mf) | 9 | 4 | 11 h 58 | 272 g |
 
-## Ordre des plateaux
+### Ordre des plateaux
 
 | Plateau | Projet complet | Cadre seul | Station seule |
 |---|---|---|---|

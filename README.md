@@ -97,6 +97,8 @@ Pour revenir en arrière, remettre le numéro précédent dans ce fichier et rel
 
 Ces projets Bambu Studio utilisent quatre PETG dans l’AMS et un plateau séparé en TPU 95A. Le cadre comprend le [pied central ovale](https://birdygo.app/atlas/#pied) avec [logo BirdyGo Atlas encastré](https://birdygo.app/atlas/#logo). Le capot arrière est à réutiliser. [Plateaux, quantités et réglages](birdygo-atlas/impression/)
 
+**Cadre avec pied renforcé** · Pour imprimer les deux pièces bleu marine ensemble, ouvrez [Socle + pied](birdygo-atlas/impression/Socle-Pied-X1C.3mf) comme projet dans Bambu Studio. Le logo quatre couleurs est sur le plateau 2. Vous pouvez aussi choisir le [cadre en quatre plateaux avec les cales TPU](birdygo-atlas/impression/Cadre-Renforce-X1C.3mf) ou le [pied et le logo sur un seul plateau](birdygo-atlas/impression/Pied-Logo-X1C.3mf).
+
 ### Configurer les modèles en 3D
 
 Dans **Réglages**, choisissez séparément la couleur du **cadre**, du **pied** et du **boîtier de la station audio**. Chaque palette propose sept teintes et un bouton **+** pour une couleur personnalisée. Le navigateur mémorise vos choix.
