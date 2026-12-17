@@ -29,21 +29,60 @@ listen.addEventListener('click', async () => {
   }
 });
 
+// Every plate is stacked and loaded ahead, so a change is a true crossfade with nothing left to download.
+function fadeTo(slides, from, to) {
+  const next = slides[to];
+  const swap = () => {
+    slides[from].classList.remove('on');
+    slides[from].setAttribute('aria-hidden', 'true');
+    next.classList.add('on');
+    next.removeAttribute('aria-hidden');
+  };
+  next.decode().then(swap, swap);
+}
+const plates = birds.map(([name, , image], n) => {
+  if (!n) return plate;
+  const img = new Image(1200, 972);
+  img.alt = name + ', illustration naturaliste';
+  img.setAttribute('aria-hidden', 'true');
+  img.sizes = plate.sizes;
+  img.dataset.srcset = image + '-720.webp 720w, ' + image + '.webp 1200w';
+  return img;
+});
+// Fetch the other plates once the page has loaded, or at the first change if that comes sooner.
+const loadPlates = () => plates.forEach(img => { if (img.dataset.srcset) img.srcset = img.dataset.srcset; delete img.dataset.srcset; });
+addEventListener('load', loadPlates);
+const stack = document.createElement('div');
+stack.className = 'plates';
+plate.before(stack);
+stack.append(...plates);
+plate.classList.add('on');
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) stack.classList.add('instant');
+
 function showBird(step) {
   audio.pause();
+  loadPlates();
+  const previous = current;
   current = (current + step + birds.length) % birds.length;
-  const [name, latin, image, sound] = birds[current];
-  plate.srcset = image + '-720.webp 720w, ' + image + '.webp 1200w';
-  plate.src = image + '.webp';
-  plate.alt = name + ', illustration naturaliste';
+  const [name, latin, , sound] = birds[current];
+  fadeTo(plates, previous, current);
   audio.src = '/assets/calls/' + sound + '.m4a';
   document.querySelector('.species strong').textContent = name;
   document.querySelector('.species i').textContent = latin;
   error.textContent = '';
   playback();
 }
-document.querySelector('#prev').onclick = () => showBird(-1);
-document.querySelector('#next').onclick = () => showBird(1);
+// Slideshow: a new bird every 7 s, held while a song plays, the tab is hidden or motion is reduced.
+let slideshow;
+function restartSlideshow() {
+  clearInterval(slideshow);
+  slideshow = setInterval(() => {
+    if (audio.paused && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) showBird(1);
+  }, 7000);
+}
+restartSlideshow();
+document.querySelector('#prev').onclick = () => { showBird(-1); restartSlideshow(); };
+document.querySelector('#next').onclick = () => { showBird(1); restartSlideshow(); };
 document.querySelector('#credits').onclick = () => document.querySelector('dialog').showModal();
 
 const menu = document.querySelector('.menu');
@@ -94,4 +133,40 @@ for (const button of document.querySelectorAll('.preview')) {
     visible = entry.isIntersecting;
     refresh();
   }).observe(button);
+}
+
+// Desktop preview: the twelve demo plates fade into one another while the screen is on view.
+const screen = document.querySelector('#screen');
+if (screen) {
+  const slides = [screen.querySelector('img')];
+  slides[0].classList.add('on');
+  let shown = 0;
+  let timer;
+  function addSlides() {
+    for (let n = 2; n <= Number(screen.dataset.count); n++) {
+      const img = new Image(960, 540);
+      img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+      img.src = 'bureau-' + n + '.webp';
+      screen.append(img);
+      slides.push(img);
+    }
+  }
+  function advance() {
+    const from = shown;
+    shown = (shown + 1) % slides.length;
+    fadeTo(slides, from, shown);
+  }
+  function refreshScreen(visible) {
+    clearInterval(timer);
+    if (!visible || document.hidden || motion.matches) return;
+    if (slides.length === 1) addSlides();
+    timer = setInterval(advance, 6000);
+  }
+  let onView = false;
+  new IntersectionObserver(([entry]) => {
+    onView = entry.isIntersecting;
+    refreshScreen(onView);
+  }).observe(screen);
+  document.addEventListener('visibilitychange', () => refreshScreen(onView));
 }

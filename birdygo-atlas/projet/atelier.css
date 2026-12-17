@@ -136,10 +136,19 @@ aside small, #materials h3 { font-family: Nunito, sans-serif; font-weight: 830 }
 #measure input { background: #fffcf3 }
 #result.warn, #warning { color: #993e1c }
 #patterns a, #pack, #plate, #single, #sheetZoom, .paging button, .paging a { border-radius: 30px; min-height: 46px }
-.paging { display: flex; margin-top: 24px; padding: 18px 0 6px; gap: 12px; border-top: 1px solid var(--rule) }
+/* Pinned to the bottom of the panel, even under a short step, so the button never moves. */
+aside { display: flex; flex-direction: column; padding-bottom: 0 }
+aside > * { flex-shrink: 0 }
+.paging {
+  position: sticky; bottom: 0; z-index: 2; display: flex; gap: 12px;
+  margin-top: auto; padding: 14px 0 18px; border-top: 1px solid var(--rule);
+  background: var(--paper) url("paper.png");
+}
+.paging [hidden] { display: none }
 .paging .back { width: 46px; font-size: 19px }
 .paging .next, .paging a {
   margin-left: auto; padding: 12px 24px; color: white; background: var(--teal);
+  min-width: 190px; display: inline-flex; justify-content: center; align-items: center; box-sizing: border-box;
   text-decoration: none; font-size: 15px; font-weight: 780;
 }
 .paging .next:hover, .paging a:hover, #plate:hover, #pack:hover { background: #064d49 }

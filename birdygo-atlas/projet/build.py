@@ -186,7 +186,8 @@ def build(site, windows, *, public_repo=False):
         shutil.copyfile(source, output / name)
         save_webp(source, output / f"{bird}-720.webp", width=720, quality=80)
     shutil.copyfile(repo / "docs/assets/frame-collage.jpg", output / "cadre.jpg")
-    save_webp(repo / "docs/assets/few.png", output / "bureau.webp", quality=85)
+    for n in range(1, 13):
+        save_webp(repo / f"applications/windows/demo/{n}.png", output / f"bureau-{n}.webp", width=960, quality=76)
     shutil.copyfile(atelier / "medias/og-atlas.png", output / "og-atlas.png")
     frame = atelier / "cadres/cadre"
     station = atelier / "micros/station-audio"

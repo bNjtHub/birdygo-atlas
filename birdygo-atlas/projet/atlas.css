@@ -91,14 +91,20 @@ h1 em { font-weight: 380; color: var(--teal); display: inline-block; padding-rig
 .primary:hover, #listen:hover { background: #064d49; color: white }
 .docs:hover, .links a:hover, footer a:hover, footer button:hover { text-decoration: underline; text-underline-offset: .24em }
 figure { position: relative; min-width: 0 }
-#plate {
+/* The plates blend into the paper as one group, so two plates crossfade without darkening each other. */
+.plates { position: relative; isolation: isolate; mix-blend-mode: multiply }
+.plates img {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 1200/972;
   object-fit: contain;
-  mix-blend-mode: multiply;
 }
+.plates img + img { position: absolute; inset: 0 }
+/* Shared crossfade: the previous image goes from 1 to 0 while the next goes from 0 to 1, over the same time. */
+.plates img, .screen img { opacity: 0; transition: opacity 1.6s ease-in-out }
+.plates img.on, .screen img.on { opacity: 1 }
+.plates.instant img { transition: none }
 figcaption { width: min(88%,440px); margin: 20px auto 0; gap: 16px }
 figure button, .menu, dialog button { width: 44px; height: 44px; align-items: center; justify-content: center; flex-shrink: 0 }
 figure button, dialog button { display: flex; border-radius: 50% }
@@ -146,7 +152,8 @@ h2 { font: 450 clamp(42px,4.35vw,62px)/1.1 var(--serif); letter-spacing: -.05em;
   border-radius: 1.8cqw; background: var(--paper) url("paper.png");
   box-shadow: 0 1.3cqw 3cqw #13233a26, 0 0 0 1px #676f74;
 }
-.desktop > img { display: block; width: 100%; height: 53cqw; object-fit: contain }
+.screen { position: relative; height: 54.5cqw; overflow: hidden }
+.screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
 .taskbar {
   position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 1cqw;
   padding-inline: 1.5cqw; height: 4.3cqw; background: #24303e; color: white; font: 1.6cqw sans-serif;
