@@ -78,9 +78,9 @@ nav button{font-size:13px;padding:11px 1px}
 #layers{padding:12px;background:#1a2635;border-left:3px solid #ffcc58;border-radius:0 6px 6px 0}
 #single,#plate{width:100%;margin-top:8px;padding:12px}
 #plate{background:#ffcc58;color:#102743}
-#files button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 12px}
-#files button:after{content:"↓";color:#70d9cf;font-weight:bold}
-#files small{display:block;margin:20px 0 6px}
+:is(#files,#combos) button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 12px}
+:is(#files,#combos) button:after{content:"↓";color:#70d9cf;font-weight:bold}
+:is(#files,#combos) small{display:block;margin:20px 0 6px}
 #warning{color:#ffd05c;font-size:14px;margin-bottom:12px}
 @media(max-width:750px){
  body{--bar:53px}.brand{padding:0 12px;gap:9px;margin:0 -14px}.brand img{width:min(119px,32vw)}.brand h1{display:block;font-size:20px;padding-left:12px}.brand span{font-size:11px}
@@ -177,12 +177,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ffd0
 <div><dt>Parois et remplissage</dt><dd>25 mm/s</dd></div>
 <div><dt>Débit volumique max.</dt><dd>3,2 mm³/s</dd></div>
 <div><dt>Buse · PEI texturé</dt><dd>240 °C · 35 °C</dd></div>
-<div><dt>Parois · remplissage</dt><dd>3 · 100 % rectiligne</dd></div>
+<div><dt>Parois · remplissage</dt><dd>3 · 100 % rectiligne aligné</dd></div>
 <div><dt>Supports · bordure</dt><dd>Désactivés</dd></div>
 </dl>
 <p id="layers"></p>
 <p>Températures du profil générique. Respecte la plage de ta bobine et les consignes de ta plaque, notamment pour le démoulage du TPU.</p>
-<ol><li>Importe le 3MF comme géométrie. Sélectionne ta plaque et reporte ces réglages manuellement.</li>
+<ol><li>Ouvre le 3MF comme projet dans Bambu Studio. Vérifie la plaque PEI texturée et le TPU 95A sur bobine externe.</li>
 <li>Garde les lèvres à plat contre le plateau. Contrôle les hauteurs dans l’aperçu après tranchage.</li>
 <li>Teste une cale avec une dalle factice avant de monter l’écran.</li></ol>
 <button id="plate">Télécharger les 4 cales · 3MF</button>
@@ -190,7 +190,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ffd0
 </div>
 <div id="downloads" hidden>
 <hr><div class="field"><small>FICHIERS D’IMPRESSION</small><button class="help" aria-label="Aide · Fichiers d’impression" aria-expanded="false" aria-controls="tip-pack">i</button></div><div class="tip" id="tip-pack" hidden>Le ZIP regroupe les STL et les plateaux 3MF selon tes réglages. Choisis l’imprimante et le filament dans Bambu Studio. Les couleurs de la vue sont indicatives. Pour une seule pièce, ouvre la liste sous le bouton jaune.</div><div id="totals"></div>
+<p>Ouvre chaque 3MF comme projet dans Bambu Studio. X1C · buse 0,4 mm · PEI texturé. Pied en PETG · 5 parois · Gyroid 20 % · sans supports.</p>
 <button id="pack">Télécharger le kit · ZIP</button><div id="status" role="status"></div>
+<div id="combos"></div>
 <div id="files"></div>
 <details><summary>Mesures et précautions</summary><p>Mesurer la baguette de face à dos. Le réglage change la gorge du pied et la face avant simulée, en conservant les 19 mm arrière. Si le cadre diffère, vérifier le passage réel du module. Les couleurs servent de repères. Plateaux géométriques de 256 mm sans profil.</p>
 <p>Prototype à tester à vide. Le pied central repose sur la traverse basse et laisse moins de marge latérale. Vérifier la stabilité, surtout avec la batterie à gauche. Le câble USB-C externe est à prévoir. Vérifier l’épaisseur disponible pour les cales sans comprimer le verre.</p>
@@ -540,7 +542,7 @@ function configure(){
  }));
  if(i===9&&(twin||battery))i=5;
  select(i);
- if(fit.error)$('files').replaceChildren();else listFiles()
+ if(fit.error){$('files').replaceChildren();$('combos').replaceChildren()}else listFiles()
 }
 scene.add(new T.HemisphereLight(0xfffcf6,0xc3d3e2,1.85));
 for(let [x,y,z,k] of [[-300,620,-450,2.1],[350,450,500,1.35]]){
@@ -646,6 +648,7 @@ function stl(g){
  return bytes
 }
 const {strToU8,zipSync}=fflate;
+const profiles=__PROFILES__,combos=__COMBOS__;
 function model(g,id,name){
  const points=new Map(),vertices=[],triangles=[],p=g.attributes.position;
  function index(k){
@@ -659,13 +662,19 @@ function model(g,id,name){
  for(let k=0;k<p.count;k+=3)triangles.push('<triangle v1="'+index(k)+'" v2="'+index(k+1)+'" v3="'+index(k+2)+'"/>');
  return '<object id="'+id+'" name="'+name+'" type="model"><mesh><vertices>'+vertices.join('')+'</vertices><triangles>'+triangles.join('')+'</triangles></mesh></object>'
 }
-function plate(items,objects){
+function plate(items,objects,key){
+ const tpu=key==='03-Cales',profile=profiles[tpu?1:0];
+ const extruder=tpu?5:1;
+ const parts=items.map(([name],i)=>`<object id="${i+1}"><metadata key="name" value="${name}"/><metadata key="extruder" value="${extruder}"/></object>`).join('');
+ const instances=items.map((_,i)=>`<model_instance><metadata key="object_id" value="${i+1}"/><metadata key="instance_id" value="0"/><metadata key="identify_id" value="${101+i}"/></model_instance>`).join('');
  const models=items.map(([name],i)=>model(objects[name],i+1,name)).join('');
  const build=items.map(([,x,y],i)=>'<item objectid="'+(i+1)+'" transform="1 0 0 0 1 0 0 0 1 '+x+' '+y+' 0"/>').join('');
  return zipSync({
   '[Content_Types].xml':strToU8('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'),
   '_rels/.rels':strToU8('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" /></Relationships>'),
-  '3D/3dmodel.model':strToU8('<model unit="millimeter" xml:lang="fr-FR" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>'+models+'</resources><build>'+build+'</build></model>')
+  'Metadata/project_settings.config':strToU8(JSON.stringify(profile)),
+  'Metadata/model_settings.config':strToU8(`<config>${parts}<plate><metadata key="plater_id" value="1"/><metadata key="plater_name" value="${key}"/>${instances}</plate></config>`),
+  '3D/3dmodel.model':strToU8(`<model unit="millimeter" xml:lang="fr-FR" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"><metadata name="Application">BambuStudio-02.09.02.65</metadata><metadata name="BambuStudio:3mfVersion">1</metadata><resources>${models}</resources><build>${build}</build></model>`)
  })
 }
 function download(name,data){
@@ -682,7 +691,7 @@ function exportFiles(file){
  }
  for(const [key,items] of Object.entries(plates)){
   const name=key+'.3mf';
-  if(!file||file===name)files['3MF/'+name]=plate(items,objects)
+  if(!file||file===name)files['3MF/'+name]=plate(items,objects,key)
  }
  if(file)download(label+'-'+file,Object.values(files)[0]);
  else {
@@ -693,7 +702,7 @@ function exportFiles(file){
    fit.summary,fit.formula,fit.result,
    'Choisir les plateaux 3MF ou les STL. Plateau 03 seul en TPU 95A, lèvres contre le plateau.',
    'Tester une cale sur une dalle factice avant montage. Vérifier les hauteurs imprimées. Ne pas forcer sur le verre.',
-   '3MF géométriques 256 × 256 mm. Sélectionner la machine et le matériau dans Bambu Studio.',
+   'Ouvrir les 3MF comme projets Bambu Studio. X1C, buse 0,4 mm, PEI texturé. Vérifier les bobines. TPU 95A hors AMS.',
    'Contrôler le tranchage, le passage de la nappe et tester le cadre vide avant la dalle.',
    ...(!twin&&!battery?['Pied ovale : conserver le flanc posé sur le plateau. Imprimer le logo AMS à plat et le glisser latéralement en façade.']:[]),
    'Pieds sur le flanc. Cales vues du dos du passe-partout, sans adhésif, côtés longs en haut du cadre 300 × 400, nappe en bas.',
@@ -706,6 +715,14 @@ function exportFiles(file){
 }
 function listFiles(){
  const {objects,plates}=kit();$('files').replaceChildren();
+ const group=$('combos');group.replaceChildren();
+ if(!twin&&!battery&&depth===30&&+$('angle').value===9){
+  const title=document.createElement('small');title.textContent='PROJETS GROUPÉS · HORS ZIP';group.append(title);
+  for(const [name,data] of Object.entries(combos)){
+   const button=document.createElement('button');button.textContent=name;
+   button.onclick=()=>download(name,Uint8Array.from(atob(data),c=>c.charCodeAt(0)));group.append(button)
+  }
+ }
  if(!twin&&!battery)plates['Logo-BirdyGo-AMS']=[];
  for(const [items,ext,title] of [[plates,'3mf','PLATEAUX 3MF'],[objects,'stl','PIÈCES STL']]){
   const heading=document.createElement('small');heading.textContent=title;$('files').append(heading);

@@ -6,6 +6,8 @@ import json
 import re
 import subprocess
 import sys
+import zipfile
+from io import BytesIO
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
@@ -37,12 +39,70 @@ def encode(path):
     return base64.b64encode(path.read_bytes()).decode()
 
 
+projects = here.parents[2] / "impression"
+settings = "Metadata/project_settings.config"
+with zipfile.ZipFile(projects / "Cadre-Renforce-X1C.3mf") as archive:
+    profile = json.loads(archive.read(settings))
+profile.update(wipe_tower_x=["15"], wipe_tower_y=["205"])
+
+
+def tpu_profile():
+    speeds = {
+        key: ["25", "25"]
+        for key in (
+            "inner_wall_speed",
+            "outer_wall_speed",
+            "internal_solid_infill_speed",
+            "sparse_infill_speed",
+            "top_surface_speed",
+        )
+    }
+    changes = dict(
+        speeds,
+        layer_height="0.15",
+        wall_loops="3",
+        sparse_infill_pattern="alignedrectilinear",
+        sparse_infill_density="100%",
+        brim_type="no_brim",
+    )
+    # Studio restores system defaults for settings absent from this list.
+    flags = profile["different_settings_to_system"].copy()
+    flags[0] = ";".join(sorted(set(flags[0].split(";")) | changes.keys()))
+    return {
+        **profile,
+        **changes,
+        "different_settings_to_system": flags,
+        "print_settings_id": "BirdyGo Atlas TPU 95A X1C",
+    }
+
+
+def badge_project():
+    data = BytesIO()
+    with (
+        zipfile.ZipFile(badge / "Logo-BirdyGo-AMS.3mf") as src,
+        zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as dest,
+    ):
+        config = json.loads(src.read(settings))
+        for key in profile["different_settings_to_system"][0].split(";"):
+            config[key] = profile[key]
+        for key in ("inherits_group", "different_settings_to_system"):
+            config[key][0] = profile[key][0]
+        config["print_settings_id"] = profile["print_settings_id"]
+        for name in src.namelist():
+            dest.writestr(name, json.dumps(config) if name == settings else src.read(name))
+    return base64.b64encode(data.getvalue()).decode()
+
+
 values = {
     "OVAL": encode(badge / "Pied-central-B.stl"),
     "MANIFOLD_JS": encode(manifold / "manifold.js"),
     "MANIFOLD_WASM": encode(manifold / "manifold.wasm"),
     "MANIFOLD_LICENSE": read(manifold / "LICENSE"),
-    "BADGE_PROJECT": base64.b64encode((badge / "Logo-BirdyGo-AMS.3mf").read_bytes()).decode(),
+    "BADGE_PROJECT": badge_project(),
+    "PROFILES": json.dumps([profile, tpu_profile()], separators=(",", ":")),
+    "COMBOS": json.dumps(
+        {name: encode(projects / name) for name in ("Socle-Pied-X1C.3mf", "Pied-Logo-X1C.3mf")}
+    ),
     "BADGE": json.dumps(
         [
             [color, base64.b64encode(part.read_bytes()).decode()]

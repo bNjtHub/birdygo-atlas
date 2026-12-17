@@ -105,6 +105,10 @@ Dans **Réglages**, choisissez séparément la couleur du **cadre**, du **pied**
 
 Les couleurs modifient uniquement l’aperçu 3D. Pour imprimer le pied ou le boîtier dans la teinte choisie, sélectionnez la bobine correspondante dans Bambu Studio.
 
+Dans **Fichiers** de l’[éditeur du cadre](https://birdygo.app/atlas/), téléchargez un 3MF ou le kit ZIP. **Ouvrez le 3MF comme projet dans Bambu Studio** pour conserver les réglages X1 Carbon avec buse de 0,4 mm et plaque PEI texturée. Le pied utilise 5 parois et un remplissage Gyroid à 20 %. Les cales ont leur propre profil TPU 95A sur bobine externe.
+
+Pour retrouver **Socle + pied** et **Pied + logo** dans **Projets groupés**, choisissez USB-C seul, un pied central, une baguette de 30 mm et une inclinaison de 9°. Ces deux téléchargements sont séparés du ZIP. Pour d’autres cotes, utilisez les plateaux du kit.
+
 <table>
   <tr>
     <td width="50%" align="center"><a href="https://birdygo.app/atlas/"><img src="birdygo-atlas/cadres/cadre/vues/Editeur-cadre.png" width="100%" alt="Éditeur 3D du cadre noir mat avec pied central et palette de couleurs"></a></td>
