@@ -48,7 +48,7 @@ jobs:
           retention-days: 7
 
   release:
-    if: github.repository == 'bNjtHub/birdygo-atlas-oss' && startsWith(github.ref, 'refs/tags/windows-')
+    if: github.repository == 'bNjtHub/birdygo-atlas' && startsWith(github.ref, 'refs/tags/windows-')
     needs: portable
     runs-on: ubuntu-latest
     permissions:
