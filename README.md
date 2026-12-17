@@ -99,7 +99,9 @@ Ces projets Bambu Studio utilisent quatre PETG dans l’AMS et un plateau sépar
 
 ### Configurer les modèles en 3D
 
-Les deux éditeurs utilisent un thème sombre. Dans **Réglages → Couleur du cadre**, choisissez parmi sept teintes ou utilisez **+** pour créer la vôtre. Le noir mat est sélectionné à la première ouverture. La couleur reste mémorisée dans le navigateur et ne modifie que l’aperçu 3D.
+Dans **Réglages**, choisissez séparément la couleur du **cadre**, du **pied** et du **boîtier de la station audio**. Chaque palette propose sept teintes et un bouton **+** pour une couleur personnalisée. Le navigateur mémorise vos choix.
+
+Les couleurs modifient uniquement l’aperçu 3D. Pour imprimer le pied ou le boîtier dans la teinte choisie, sélectionnez la bobine correspondante dans Bambu Studio.
 
 <table>
   <tr>

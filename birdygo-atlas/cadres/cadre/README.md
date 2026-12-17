@@ -20,7 +20,9 @@ Le pied central USB-C fait 56 mm de large. La version fournie correspond à une 
 
 [![Cadre noir mat sur pied B et réglages de couleur](vues/Editeur-cadre.png)](https://birdygo.app/atlas/)
 
-Dans **Réglages → Couleur du cadre**, choisir le noir mat par défaut, le blanc, le gris, le chêne clair, le bois naturel, le noyer ou le bleu marine. Utiliser **+** pour une teinte personnalisée. Le navigateur mémorise la couleur de la baguette. Ce choix ne modifie ni les STL ni les 3MF.
+Dans **Réglages**, ajuster indépendamment **Couleur du cadre** et **Couleur du pied**. Par défaut, la baguette est noir mat et le pied bleu marine. La teinte du pied s’applique aussi au fond du logo et aux deux pieds latéraux si cette option est sélectionnée.
+
+Chaque palette propose sept teintes et une couleur personnalisée avec **+**. Le navigateur mémorise les choix. Les STL et les 3MF restent identiques. Dans Bambu Studio, associer le pied et le fond du logo à la même bobine.
 
 Pour travailler hors ligne, télécharger [l’éditeur autonome](vues/Editeur-cadre.html) et ouvrir le fichier HTML dans un navigateur WebGL. Choisir un pied central ou deux pieds latéraux, puis la batterie Xiaomi ou une alimentation USB-C externe. La vue **Module** montre le montage arrière. La vue **Socle** isole la pièce à imprimer.
 

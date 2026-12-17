@@ -32,10 +32,15 @@ input[type=checkbox]{width:18px;height:18px}
 </section>
 __HEADER__
 <div id="settings">
+<div class="field"><small id="caseColorTitle">COULEUR DU BOÎTIER</small><button class="help" aria-label="Aide · Couleur du boîtier" aria-expanded="false" aria-controls="tip-caseColor">i</button><span class="finishName" id="caseColorName" aria-live="polite"></span></div>
+<div class="tip" id="tip-caseColor" hidden>La teinte s’applique à la cuve, à la façade et à la casquette. Le décor AMS reste blanc, turquoise et jaune. Pour imprimer cette couleur, remplace le PETG marine dans Bambu Studio. Les fichiers restent identiques.</div>
+<div class="swatches" id="caseColor" role="group" aria-labelledby="caseColorTitle">
+<label title="Couleur personnalisée">+<input type="color" aria-label="Couleur personnalisée du boîtier"></label>
+</div>
 <div class="field"><small>FINITION PETG</small><button class="help" aria-label="Aide · Façade" aria-controls="finishTip" aria-expanded="false">i</button></div>
-<div class="tip" id="finishTip" hidden>Avec l’AMS, la façade marine reçoit un liseré turquoise et la casquette un bord jaune. L’œil est bleu marine. En monochrome, le logo est gravé.</div>
+<div class="tip" id="finishTip" hidden>Avec l’AMS, la façade reçoit un liseré turquoise et la casquette un bord jaune. L’œil reprend la couleur du boîtier. En monochrome, le logo est gravé.</div>
 <div class="choice" id="finish"><button>AMS · 4 couleurs</button><button>Monochrome</button></div>
-<div id="palette"><i style="background:#13233a"></i>Marine<i style="background:white"></i>Blanc<i style="background:#19a7b3"></i>Turquoise<i style="background:#f4c542"></i>Jaune</div>
+<div id="palette"><i id="baseChip"></i>Base<i style="background:white"></i>Blanc<i style="background:#19a7b3"></i>Turquoise<i style="background:#f4c542"></i>Jaune</div>
 <hr><small>VUES 3D</small><nav aria-label="Vues 3D"></nav>
 <label for="foam">Afficher la bonnette<input id="foam" type="checkbox" checked></label>
 <div id="spreadBlock" hidden><label for="spread">Écartement <strong id="percent"></strong></label><input id="spread" type="range" min="0" max="100" value="85"></div>
@@ -123,11 +128,12 @@ function add(id,g,color){
  const obj=new T.Mesh(g,new T.MeshStandardMaterial({color,roughness:.7}));
  obj.castShadow=obj.receiveShadow=true;groups[id].add(obj);return obj
 }
-const navy=0x13233a;
+const navy=0x13233a,caseParts=[];
 for(const [id,color,data] of __SCENE__){
  const screw=color===0xabbccc;
  const shade=screw&&(id===1||id===5)?0x22252b:[0,5,10,11].includes(id)?navy:id===9?0x363f49:color;
  const obj=add(id,geometry(new Float32Array(decode(data).buffer)),shade);
+ if(shade===navy)caseParts.push(obj);
  if(screw&&(id===1||id===5)){
   obj.geometry.computeBoundingBox();
   const box=obj.geometry.boundingBox,center=box.getCenter(new T.Vector3());
@@ -159,6 +165,7 @@ const monoVisor=visorMesh(by('03'),navy);
 const mono=add(1,fromSTL(by('02')).translate(0,0,38),0xe6edf2);
 const inserts=[add(13,new T.BufferGeometry(),0x168e92),add(7,new T.BufferGeometry(),0x364e70)];
 let ams=true,mode=0,zoom=1;
+caseParts.push(faces[0],visor[0],monoVisor,mono);
 function dim(s){return Number(s).toFixed(1).replace('.',',')}
 const settings=[
  {id:'mic',part:'04',role:'Micro',x:-3,nominal:3.6},
@@ -332,6 +339,11 @@ for(const k of settings)$(k.id).oninput=()=>{
 };
 $('plate').onclick=()=>save(null,'test');
 $('single').onclick=()=>save(Object.keys(items('tpu').plates)[0],'tpu');
-$('pack').onclick=()=>save();updateHoles();list();view(0)
+$('pack').onclick=()=>save();updateHoles();list();view(0);
+colorPicker('caseColor','atlas.station.couleur','#13233a',color=>{
+ for(const obj of caseParts)obj.material.color.set(color);
+ $('baseChip').style.background=color;
+ if(mode===8)view(0);else draw()
+})
 })()
 </script></html>

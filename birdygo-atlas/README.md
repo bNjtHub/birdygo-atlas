@@ -10,6 +10,8 @@
 
 [![Cadre noir mat et palette de couleurs dans l’éditeur 3D](cadres/cadre/vues/Editeur-cadre.png)](https://birdygo.app/atlas/)
 
+Dans **Réglages**, choisir séparément la couleur de la baguette et celle du pied. La plaque du logo reprend la teinte du pied.
+
 [Éditeur 3D](https://birdygo.app/atlas/) · [Gabarits](https://birdygo.app/atlas/#gabarits) · [Patron du passe-partout](cadres/cadre/Passe-partout-A4.pdf)
 
 [Notice du cadre Nielsen 30 × 40 cm](cadres/cadre/) · [Guide A4 et gabarit à taille réelle](cadres/cadre/Guide-cadre-A4.pdf) · [Vue 3D hors ligne](cadres/cadre/vues/Montage.html)
@@ -32,6 +34,8 @@ La [finition AMS](micros/station-audio/impression/AMS-4/) associe une façade bl
 4. **[Relier la station à BirdNET-Go](../README.md#station-audio-en-direct)** en RTSP sur TCP. Le filtre 50 Hz est actif par défaut et les prises de diagnostic restent disponibles pendant le direct.
 
 [![Éditeur de la station audio avec la façade marine et la casquette à bord jaune](micros/station-audio/vues/Editeur-station-audio.png)](https://birdygo.app/atlas/station-audio/)
+
+**Couleur du boîtier** permet de prévisualiser la cuve, la façade et la casquette dans la même teinte, en finition AMS ou monochrome. Pour l’impression, choisir la bobine dans Bambu Studio.
 
 ## Autres montages audio
 

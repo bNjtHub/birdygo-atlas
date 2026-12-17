@@ -109,13 +109,13 @@ nav button{font-size:13px;padding:11px 1px}
 aside{border-left:1px solid #ffffff12}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ffd05c;outline-offset:3px}
 .zoom button:hover{background:#344359}
-#finishName{margin-left:auto;font-size:13px;color:#c7d4e4}
-#swatches{display:flex;align-items:center;justify-content:space-between;margin:9px 0 16px}
-#swatches button,#swatches label{width:min(10%,36px);aspect-ratio:1;padding:0;border-radius:50%;border:1px solid #ffffff40;margin:0;position:relative}
-#swatches button[aria-pressed=true],#swatches label:focus-within,#swatches label.selected{outline:2px solid #70d9cf;outline-offset:2px}
-#swatches button:hover{border-color:white}
-#swatches label{background:conic-gradient(#ef7070,#ffcf61,#7ce8ab,#65dbe3,#9992fc,#ef7070);justify-content:center;color:#101721;font-size:21px;font-weight:bold}
-#swatches input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+.finishName{margin-left:auto;font-size:13px;color:#c7d4e4}
+.swatches{display:flex;align-items:center;justify-content:space-between;margin:9px 0 16px}
+.swatches button,.swatches label{width:min(10%,36px);aspect-ratio:1;padding:0;border-radius:50%;border:1px solid #ffffff40;margin:0;position:relative}
+.swatches button[aria-pressed=true],.swatches label:focus-within,.swatches label.selected{outline:2px solid #70d9cf;outline-offset:2px}
+.swatches button:hover{border-color:white}
+.swatches label{background:conic-gradient(#ef7070,#ffcf61,#7ce8ab,#65dbe3,#9992fc,#ef7070);justify-content:center;color:#101721;font-size:21px;font-weight:bold}
+.swatches input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
 </style>
 <main><section><canvas></canvas>
 <footer>Glisser pour tourner · Molette pour zoomer</footer><div class="zoom"><button aria-label="Réduire">−</button> <button aria-label="Recentrer">↺</button> <button aria-label="Agrandir">+</button></div></section>
@@ -136,10 +136,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ffd0
 </div>
 <div id="warning" role="alert"></div>
 <div id="settings">
-<div class="field"><small id="finishTitle">COULEUR DU CADRE</small><button class="help" aria-label="Aide · Couleur du cadre" aria-expanded="false" aria-controls="tip-finish">i</button><span id="finishName" aria-live="polite"></span></div>
-<div class="tip" id="tip-finish" hidden>Choisis la teinte de la baguette ou utilise + pour une couleur personnalisée. Ce réglage ne change que l’aperçu 3D. Les fichiers d’impression restent identiques.</div>
-<div id="swatches" role="group" aria-labelledby="finishTitle">
-<label title="Couleur personnalisée">+<input type="color" id="customFinish" aria-label="Couleur personnalisée"></label>
+<div class="field"><small id="frameColorTitle">COULEUR DU CADRE</small><button class="help" aria-label="Aide · Couleur du cadre" aria-expanded="false" aria-controls="tip-frameColor">i</button><span class="finishName" id="frameColorName" aria-live="polite"></span></div>
+<div class="tip" id="tip-frameColor" hidden>Choisis la teinte de la baguette ou utilise + pour une couleur personnalisée. Seul l’aperçu change.</div>
+<div class="swatches" id="frameColor" role="group" aria-labelledby="frameColorTitle">
+<label title="Couleur personnalisée">+<input type="color" aria-label="Couleur personnalisée du cadre"></label>
+</div>
+<div class="field"><small id="footColorTitle">COULEUR DU PIED</small><button class="help" aria-label="Aide · Couleur du pied" aria-expanded="false" aria-controls="tip-footColor">i</button><span class="finishName" id="footColorName" aria-live="polite"></span></div>
+<div class="tip" id="tip-footColor" hidden>La teinte s’applique aux pieds et au fond du logo. Les fichiers restent identiques. Dans Bambu Studio, associe le filament du pied et le bleu marine du logo à la bobine choisie.</div>
+<div class="swatches" id="footColor" role="group" aria-labelledby="footColorTitle">
+<label title="Couleur personnalisée">+<input type="color" aria-label="Couleur personnalisée du pied"></label>
 </div>
 <div class="field"><small>PIEDS</small><button class="help" aria-label="Aide · Pieds" aria-expanded="false" aria-controls="tip-feet">i</button></div><div class="tip" id="tip-feet" hidden>Deux pieds écartés donnent plus de marge sur les côtés. En USB-C seul, le pied B mesure 56 mm et reçoit le logo coulissant. Centre l’arche sous la traverse basse. Son sommet touche le panneau de fond en retrait de 19 mm. Avec batterie, emboîte la rallonge par le côté. Vérifie le contact dans la vue Appui et teste à vide sur une table plane.</div><div class="choice" id="feet"><button>1 pied central</button><button>2 pieds latéraux</button></div>
 <div class="field"><small>ALIMENTATION</small><button class="help" aria-label="Aide · Alimentation" aria-expanded="false" aria-controls="tip-power">i</button></div><div class="tip" id="tip-power" hidden>USB-C seul utilise le socle court et un câble externe. Avec batterie ajoute le logement Xiaomi et deux clips. La batterie décale le poids vers la gauche.</div><div class="choice" id="power"><button>USB-C seul</button><button>Avec batterie</button></div>
@@ -263,6 +268,32 @@ for(const button of tabs)button.onclick=()=>{
  if(id==='tips')select(4)
 };
 switchPanel(location.hash==='#gabarits'?'patterns':'settings');
+const finishes={'#202125':'Noir mat','#f6f5ef':'Blanc','#909598':'Gris','#dbb888':'Chêne clair','#926a47':'Bois naturel','#533528':'Noyer'};
+function colorPicker(id,key,initial,apply){
+ const group=$(id),custom=group.querySelector('input');
+ const palette={...finishes,[id==='frameColor'?'#27425d':initial]:'Bleu marine'};
+ function choose(color){
+  for(const btn of group.querySelectorAll('button'))btn.setAttribute('aria-pressed',btn.dataset.color===color);
+  custom.value=color;
+  custom.parentNode.classList.toggle('selected',!palette[color]);
+  $(id+'Name').textContent=palette[color]||color.toUpperCase();
+  apply(color)
+ }
+ function save(color){
+  choose(color);
+  try{localStorage.setItem(key,color)}catch{}
+ }
+ for(const [color,name] of Object.entries(palette)){
+  const btn=document.createElement('button');
+  btn.style.background=color;btn.dataset.color=color;btn.title=name;btn.setAttribute('aria-label',name);
+  btn.onclick=()=>save(color);
+  group.insertBefore(btn,custom.parentNode)
+ }
+ custom.oninput=()=>save(custom.value);
+ let saved;
+ try{saved=localStorage.getItem(key)}catch{} // Offline files may have storage disabled.
+ choose(/^#[0-9a-f]{6}$/.test(saved)?saved:initial)
+}
 function printState(error,gap,lip){
  $('warning').textContent=error;
  for(const id of ['pack','plate','single'])$(id).disabled=!!error;
@@ -294,20 +325,14 @@ const mesh=(p,g,c)=>{let m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,side
 function box(p,w,h,d,x,y,z,c){let m=mesh(p,new T.BoxGeometry(w,h,d),c);m.position.set(x,y,z);return m}
 const data=Uint8Array.from(atob('__BIN__'),c=>c.charCodeAt(0));
 const buf=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
-const finishes={'#202125':'Noir mat','#f6f5ef':'Blanc','#909598':'Gris','#dbb888':'Chêne clair','#926a47':'Bois naturel','#533528':'Noyer','#27425d':'Bleu marine'};
-const finishKey='atlas.cadre.couleur';
-let finish='#202125';
-try{
- const saved=localStorage.getItem(finishKey);
- if(/^#[0-9a-f]{6}$/.test(saved))finish=saved
-}catch{} // Offline files may have storage disabled.
+let footColor;
 let off=0;
 for(const [name,col,n,t] of __META__){
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.BufferAttribute(Float32Array.from(new Int16Array(buf,off,3*n),v=>v*.01),3));off+=n*6;
  g.setIndex(new T.BufferAttribute(new Uint16Array(buf,off,t*3),1));off+=t*6;
  if(['Mur','Platine','VisCadre','VisMur','Patins','Conflit','Ecran','Passe','USB','Socle'].includes(name))continue;
- const m=mesh(name==='Cadre'?wood:back,g.toNonIndexed(),name==='Cadre'?finish:'#'+col);m.geometry.computeVertexNormals();m.name=name;
+ const m=mesh(name==='Cadre'?wood:back,g.toNonIndexed(),'#'+col);m.geometry.computeVertexNormals();m.name=name;
 }
 for(let s of [-1,1]){
  box(mat,300,66,1,0,167*s,-.5,0xfffcf4);box(mat,49.5,268,1,125.25*s,0,-.5,0xfffcf4)
@@ -400,7 +425,7 @@ function configure(){
  const seat=[[L,...pt(r,0)],[L,...pt(-r,0)],[L,...pt(-r,twin?10:12)],
   [Q,-25,32,-31,23],[L,-41,8],[Q,-46,0,-37,0]];
  function addPart(shape,w,pos){
-  const m=ext(stand,shape,w,0x173756);
+  const m=ext(stand,shape,w,footColor);m.userData.base=true;
   m.rotation.y=-Math.PI/2;m.position.x=pos+w/2;
   return m.geometry
  }
@@ -434,7 +459,8 @@ function configure(){
    // Logo is printed face down. Mirror both screen axes for the front view.
    const [z,y]=face(0);
    g.applyMatrix4(new T.Matrix4().set(-1,0,0,0,0,-co,-si,y,0,-si,co,z,0,0,0,1));
-   mesh(stand,g,color==='#13233a'?0x173756:color)
+   const base=color==='#13233a';
+   mesh(stand,g,base?footColor:color).userData.base=base
   }
  }else{
   // Coordinates from the backing board and bottom edge. Leave room for the cable loop.
@@ -651,27 +677,15 @@ can.onpointermove=e=>{let p=pointers.get(e.pointerId);if(!p)return;
  pointers.set(e.pointerId,e)};
 can.onpointerup=can.onpointercancel=e=>pointers.delete(e.pointerId);
 can.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};onresize=draw;
-const swatches=$('swatches'),custom=$('customFinish');
-function showFinish(color){
+colorPicker('frameColor','atlas.cadre.couleur','#202125',color=>{
  for(const m of wood.children)m.material.color.set(color);
- for(const btn of swatches.querySelectorAll('button'))btn.setAttribute('aria-pressed',btn.dataset.color===color);
- custom.value=color;
- custom.parentNode.classList.toggle('selected',!finishes[color]);
- $('finishName').textContent=finishes[color]||color.toUpperCase()
-}
-function chooseFinish(color){
- showFinish(color);
- try{localStorage.setItem(finishKey,color)}catch{}
- if(wood.visible)draw();else select(0)
-}
-for(const [color,name] of Object.entries(finishes)){
- const btn=document.createElement('button');
- btn.style.background=color;btn.dataset.color=color;btn.title=name;btn.setAttribute('aria-label',name);
- btn.onclick=()=>chooseFinish(color);
- swatches.insertBefore(btn,custom.parentNode)
-}
-custom.oninput=()=>chooseFinish(custom.value);
-showFinish(finish);
+ if(center){if(wood.visible)draw();else select(0)}
+});
+colorPicker('footColor','atlas.pied.couleur','#173756',color=>{
+ footColor=color;
+ for(const m of stand.children)if(m.userData.base)m.material.color.set(color);
+ if(center){if(stand.visible)draw();else select(5)}
+});
 if(location.hash==='#logo')i=9;
 if(location.hash==='#impression'){switchPanel('tips');i=4}
 if(location.hash==='#mesures'){$('measure').open=true;i=3}
