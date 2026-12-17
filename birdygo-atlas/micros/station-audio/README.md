@@ -67,7 +67,7 @@ python sources/build.py
 python sources/ams.py
 python sources/images.py
 python sources/cables.py
-python sources/marine.py --ams
+python sources/marine.py
 ```
 
 Pour reconstruire uniquement l’éditeur à partir des modèles présents dans le dépôt, installer [fflate](https://github.com/101arrowz/fflate) à côté du générateur Apollon, dont l’éditeur réutilise les fonctions d’export. Depuis ce dossier, lancer les commandes suivantes.

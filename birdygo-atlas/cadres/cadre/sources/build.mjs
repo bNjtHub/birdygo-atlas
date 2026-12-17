@@ -35,7 +35,7 @@ for (let [x,y] of [[-.5,38.8],[-67,-17.5],[90.8,38.8],[90.8,-17.5]]){
  B=B.add(screw(x,y,3.8,2.5,14.4)).subtract(screw(x,y,1.05,5.4,16))
  C=C.subtract(screw(x,y,1.48,12,19)).subtract(screw(x,y,3,15.6,18))
 }
-let svg=fs.readFileSync('bird.svg','utf8')
+let svg=fs.readFileSync(new URL('../../../logos/BirdyGo-Atlas-signature.svg', import.meta.url),'utf8')
 const paths=svg.split(' d="')[1].split('"')[0].split('M').slice(1).map(a=>a.split('Z')[0].trim().split('L').map(p=>p.trim().split(' ').map(Number)).map(([x,y])=>[(x-25.5047)*1.65,(3.4088-y)*1.65+3]))
 let cs=new m.CrossSection([])
 for(let pts of paths){
