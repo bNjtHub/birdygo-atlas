@@ -1,10 +1,23 @@
-# Micverse Pluie · ESP32-S3
+# BirdyGo Atlas · Station audio
 
-[Atelier](../../) · [Projet Bambu Studio](impression/AMS-4/BirdyGo-Atlas-AMS.3mf) · [Vue 3D en quatre couleurs](vues/Atlas-AMS-4.html) · [Notice de montage](Montage.txt)
+[Éditeur 3D](https://birdygo.app/atlas/micverse/) · [Gabarits](https://birdygo.app/atlas/micverse/#gabarits) · [Joint EPDM A4](Joint-EPDM-A4.pdf) · [Atelier](../../) · [Projet Bambu Studio](impression/AMS-4/BirdyGo-Atlas-AMS.3mf) · [Vue 3D en quatre couleurs](vues/Atlas-AMS-4.html) · [Notice de montage](Montage.txt)
 
 Prototype sous avancée de toit, alimenté en USB 5 V. Le micro et la bonnette restent exposés. Aucun indice IP validé.
 
 ![Logo de la façade AMS](vues/Atlas-AMS-4-Logo.png)
+
+## Éditeur 3D et téléchargements
+
+[Télécharger l’éditeur hors ligne](vues/Editeur-Micverse.html) depuis GitHub avec la flèche de téléchargement, puis ouvrir le fichier HTML dans un navigateur WebGL. L’éditeur fonctionne hors connexion, y compris pour les exports.
+
+[![Éditeur 3D de la station audio](vues/Editeur-Micverse.png)](https://birdygo.app/atlas/micverse/)
+
+1. Choisir la façade AMS à quatre couleurs ou la façade monochrome gravée. Examiner la vue éclatée, les rails, la tirette, le joint et le rangement du câble. La bonnette et l’écartement modifient uniquement la vue.
+2. Mesurer les gaines. Régler le micro entre 2,6 et 4,6 mm et l’alimentation entre 3,5 et 6,5 mm. L’éditeur réduit le diamètre de chaque trou de 0,2 mm pour un léger serrage à tester. Seuls les deux alésages des inserts TPU sont paramétriques. Le câble dessiné garde son diamètre nominal.
+3. Commencer par **Essais d’ajustement**. Imprimer le TPU 95A séparément. Les deux rails et la tirette de test sont réutilisables.
+4. Télécharger le kit, le PETG seul ou les inserts TPU seuls. Le menu sous le bouton donne accès aux fichiers individuels. Le ZIP contient aussi la notice et le patron du joint. Les diamètres du fichier Lire-moi correspondent aux valeurs choisies dans l’éditeur.
+
+Le projet AMS fourni reste inchangé. Les autres 3MF sont des plateaux géométriques de 256 × 256 mm. Sélectionner la machine et la matière, puis vérifier les supports sous le berceau dans Bambu Studio. Imprimer les 3MF ou les STL, sans doubler les pièces.
 
 ## Vérifier les ajustements
 
@@ -40,7 +53,7 @@ Suivre la [notice](Montage.txt), le [patron du joint EPDM](Gabarit-joints.svg) e
 
 ## Régénérer les fichiers
 
-Depuis ce dossier, avec les [dépendances Python](../../sources/requirements.txt) et Edge, exécuter dans l’ordre les commandes suivantes. Le générateur AMS utilise les modèles de machine de Bambu Studio installé sous Windows et le profil PETG du [projet X1C de la parabole](../parabole/impression/BirdyGo-Atlas-Parabole-250-orientable-X1C.3mf).
+Depuis ce dossier, avec les [dépendances Python](../../sources/requirements.txt) et Edge, installer Poppler (`pdftoppm` dans le PATH) puis exécuter dans l’ordre les commandes suivantes. Le générateur AMS utilise les modèles de machine de Bambu Studio installé sous Windows et le profil PETG du [projet X1C de la parabole](../parabole/impression/BirdyGo-Atlas-Parabole-250-orientable-X1C.3mf).
 
 ```sh
 python sources/build.py
@@ -48,4 +61,11 @@ python sources/ams.py
 python sources/images.py
 python sources/cables.py
 python sources/marine.py --ams
+```
+
+Pour reconstruire uniquement l’éditeur à partir des modèles présents dans le dépôt, installer [fflate](https://github.com/101arrowz/fflate) à côté du générateur Apollon, dont l’éditeur réutilise les fonctions d’export. Depuis ce dossier, lancer les commandes suivantes.
+
+```sh
+npm install --prefix ../../cadres/apollon/sources --no-save manifold-3d@4.0.0 fflate@0.8.2
+python sources/editor.py
 ```

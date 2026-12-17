@@ -8,7 +8,8 @@
   <a href="#installer-atlas">Installer Atlas</a> ·
   <a href="#application-windows">Application Windows</a> ·
   <a href="#choisir-son-écran">Écrans</a> ·
-  <a href="#fabriquer-le-cadre-et-le-micro">Atelier 3D</a> ·
+  <a href="#fabriquer-le-cadre-et-la-station-audio">Atelier 3D</a> ·
+  <a href="https://birdygo.app/atlas/">Éditeurs en ligne</a> ·
   <a href="docs/index.md">Documentation</a>
 </p>
 
@@ -89,24 +90,40 @@ Pour revenir en arrière, remettre le numéro précédent dans ce fichier et rel
 - **Disposition naturelle.** Dans **Admin → Affichage → Disposition**, choisissez **Naturelle** pour placer de préférence les oiseaux en vol en haut de la planche et les oiseaux au sol en bas. [Découvrir les décors saisonniers](docs/birdygo-render.md)
 - **Une planche par jour.** La galerie locale conserve la première composition illustrée de chaque journée. Elle devient consultable le lendemain. [Activer la galerie](docs/birdygo-gallery.md)
 
-## Fabriquer le cadre et le micro
+## Fabriquer le cadre et la station audio
 
 <table>
   <tr>
-    <td width="50%" align="center"><a href="birdygo-atlas/cadres/apollon/"><img src="birdygo-atlas/cadres/apollon/vues/Face.png" width="37%" alt="Simulation du cadre Apollon en portrait avec un rougegorge"></a></td>
-    <td width="50%" align="center"><a href="birdygo-atlas/micros/micverse-pluie/"><img src="birdygo-atlas/micros/micverse-pluie/vues/Atlas-AMS-4.png" width="61%" alt="Boîtier blanc et marine avec son micro sous la casquette"></a></td>
+    <td width="50%" align="center"><a href="https://birdygo.app/atlas/"><img src="birdygo-atlas/cadres/apollon/vues/Face.png" width="37%" alt="Simulation du cadre en portrait avec un rougegorge"></a></td>
+    <td width="50%" align="center"><a href="https://birdygo.app/atlas/micverse/"><img src="birdygo-atlas/micros/micverse-pluie/vues/Atlas-AMS-4.png" width="61%" alt="Boîtier blanc et marine avec son micro sous la casquette"></a></td>
   </tr>
   <tr>
-    <td valign="top"><strong>Cadre Apollon</strong><br>Un cadre Nielsen de 30 × 40 cm pour une dalle Seeed EE02 de 13,3 pouces.<br><br><a href="birdygo-atlas/cadres/apollon/Guide-Apollon-A4.pdf">Gabarit A4</a> · <a href="birdygo-atlas/cadres/apollon/impression/">STL et 3MF</a> · <a href="birdygo-atlas/cadres/apollon/vues/Montage.html">Montage 3D</a></td>
-    <td valign="top"><strong>Micverse Pluie</strong><br>Un boîtier à imprimer pour le micro USB et l’ESP32-S3. À installer sous abri, sans indice IP validé.<br><br><a href="birdygo-atlas/micros/micverse-pluie/impression/AMS-4/BirdyGo-Atlas-AMS.3mf">Projet AMS</a> · <a href="birdygo-atlas/micros/micverse-pluie/Montage.txt">Notice</a> · <a href="birdygo-atlas/micros/micverse-pluie/vues/Montage-cables.html">Câblage 3D</a></td>
+    <td valign="top">
+      <strong>Cadre</strong><br>
+      Pour une dalle Seeed EE02 de 13,3 pouces dans un cadre Nielsen de 30 × 40 cm. Choisissez les pieds, l’alimentation et l’épaisseur des cales TPU.<br><br>
+      <strong><a href="https://birdygo.app/atlas/">Ouvrir l’éditeur 3D</a> · <a href="https://birdygo.app/atlas/#gabarits">Gabarits</a></strong><br>
+      <a href="https://birdygo.app/atlas/Passe-partout-A4.pdf">Passe-partout (4 A4)</a> · <a href="https://birdygo.app/atlas/Guide-Apollon-A4.pdf">Guide de découpe</a><br>
+      <a href="birdygo-atlas/cadres/apollon/">Notice</a> · <a href="birdygo-atlas/cadres/apollon/impression/">STL et 3MF</a> · <a href="birdygo-atlas/cadres/apollon/vues/Montage.html">Montage 3D</a>
+    </td>
+    <td valign="top">
+      <strong>Station audio</strong><br>
+      Pour un micro USB et un ESP32-S3 sous abri. Choisissez la finition et ajustez les passe-câbles. Aucun indice IP validé.<br><br>
+      <strong><a href="https://birdygo.app/atlas/micverse/">Ouvrir l’éditeur 3D</a> · <a href="https://birdygo.app/atlas/micverse/#gabarits">Gabarits</a></strong><br>
+      <a href="https://birdygo.app/atlas/micverse/Joint-EPDM-A4.pdf">Joint de façade EPDM (1 A4)</a><br>
+      <a href="birdygo-atlas/micros/micverse-pluie/Montage.txt">Notice</a> · <a href="birdygo-atlas/micros/micverse-pluie/impression/AMS-4/BirdyGo-Atlas-AMS.3mf">Projet AMS</a> · <a href="birdygo-atlas/micros/micverse-pluie/vues/Montage-cables.html">Câblage 3D</a>
+    </td>
   </tr>
 </table>
 
 Le [firmware ESP32-S3](birdygo-atlas/micros/esp32-s3/) sert au diagnostic. Il enregistre **15 secondes sur demande** puis transfère la prise par Wi-Fi ou par port série. [Code embarqué](birdygo-atlas/micros/esp32-s3/src/) · [Capture Wi-Fi](birdygo-atlas/micros/esp32-s3/capture_wifi.py) · [Mesures à 50 Hz](birdygo-atlas/micros/esp32-s3/Journal.md)
 
-**[Éditeur 3D Apollon](birdygo-atlas/cadres/apollon/vues/Editeur-Apollon.html)** · Téléchargez le fichier HTML et ouvrez-le dans votre navigateur. Choisissez un ou deux pieds, avec ou sans batterie, puis exportez les STL et les plateaux 3MF. Pour la carte seule, le [socle USB-C](birdygo-atlas/cadres/apollon/impression/Socle-USB-C.stl) utilise le même [capot](birdygo-atlas/cadres/apollon/impression/Capot.stl).
+**Impression à taille réelle** · Imprimez le patron du passe-partout, le joint et la page 3 du guide à 100 %, sans ajustement. Vérifiez la barre de contrôle à la règle. Les pages 1 et 2 du guide sont des plans réduits.
 
-[Explorer tout l’atelier](birdygo-atlas/) · [Film du cadre Apollon](birdygo-atlas/cadres/apollon/vues/BirdyGo-Atlas-9x16.mp4) · [Film de l’abri AGPTEK](birdygo-atlas/medias/BirdyGo-Atlas-teaser-silencieux.mp4)
+**Hors connexion** · Téléchargez le fichier HTML du [cadre](birdygo-atlas/cadres/apollon/vues/Editeur-Apollon.html) ou de la [station audio](birdygo-atlas/micros/micverse-pluie/vues/Editeur-Micverse.html) et ouvrez-le dans votre navigateur. Les PDF et les exports STL et 3MF sont intégrés.
+
+Pour la carte seule, le [socle USB-C](birdygo-atlas/cadres/apollon/impression/Socle-USB-C.stl) utilise le même [capot](birdygo-atlas/cadres/apollon/impression/Capot.stl).
+
+[Explorer tout l’atelier](birdygo-atlas/) · [Film du cadre](birdygo-atlas/cadres/apollon/vues/BirdyGo-Atlas-9x16.mp4) · [Film de l’abri AGPTEK](birdygo-atlas/medias/BirdyGo-Atlas-teaser-silencieux.mp4)
 
 ## Origine et maintenance
 

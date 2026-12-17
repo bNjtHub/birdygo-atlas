@@ -1,0 +1,115 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apollon · Cales TPU 95A</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.48 'Segoe UI',sans-serif;color:#142942;background:#f6f5ee}
+main{display:grid;grid-template-columns:1fr 336px;height:100dvh}
+section{position:relative;min-width:0;background:radial-gradient(ellipse at 42% 34%,#fffdf7,#dee5e4)}
+canvas{display:block;width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}
+aside{background:#102743;color:white;padding:25px;overflow:auto}
+small{font-size:11px;letter-spacing:1.6px;font-weight:700;color:#70d9cf}
+h1{font:37px Georgia;margin:8px 0 18px}h2{font:25px Georgia;margin:24px 0 10px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{border:none;background:#233c56;color:inherit;border-radius:8px;cursor:pointer;font:600 14px "Segoe UI";padding:11px 2px}
+button:hover{background:#30516a}button[aria-pressed=true]{background:#70d9cf;color:#102743}
+p{font-size:14px;color:#dfe9eb}strong{color:#ffd05c}label{display:flex;justify-content:space-between;font-size:14px}
+input{width:100%;accent-color:#70d9cf;margin:14px 0}dl{font-size:14px;margin:17px 0}dt,dd{padding:7px 0;border-top:1px solid #ffffff24}dt{float:left;width:66%}dd{text-align:right;margin:0;color:#ffda80}
+header,footer{position:absolute;left:4%;pointer-events:none;background:#fffdf7ed;border-radius:9px;padding:8px 12px}
+header{top:3%;font-weight:600}footer{bottom:3%;font-size:12px}
+.tools{position:absolute;bottom:3%;right:4%}.tools button{background:white;width:38px;font-size:17px;padding:7px}
+@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:49dvh 51dvh}aside{padding:14px 18px}h1,aside>small,footer{display:none}header{font-size:12px}h2{margin:12px 0 6px}}
+</style>
+<main><section><canvas></canvas><header>BirdyGo &nbsp; / &nbsp; Atlas · Apollon</header>
+<footer>Glisser pour tourner · Molette pour zoomer</footer><div class="tools"><button aria-label="Réduire">−</button> <button aria-label="Recentrer">↺</button> <button aria-label="Agrandir">+</button></div></section>
+<aside><small>ÉTUDE 3D &nbsp; / &nbsp; TPU 95A</small><h1>Cales Apollon</h1><nav></nav>
+<h2></h2><p id="note"></p>
+<label for="open">Écarter les cales <strong id="val"></strong></label><input id="open" type="range" min="0" max="18" value="0" step=".1">
+<small>DIMENSIONS NOMINALES</small>
+<dl><dt>Corps de la cale</dt><dd>1,55 mm</dd><dt>Dalle e-ink</dt><dd>0,85 mm</dd><dt>Jeu sous la lèvre</dt><dd>0,20 mm</dd><dt>Épaisseur de la lèvre</dt><dd>0,50 mm</dd><dt>Passe-partout</dt><dd>0,92 mm</dd></dl>
+<p><strong>Prototype sans adhésif</strong><br>Présenter les cales autour de la dalle avant de poser le fond. Ne pas forcer sur le verre. Les teintes distinguent les zones d’une même pièce.</p>
+<p>Hypothèses à vérifier avant impression · intérieur de 300 × 400 mm, fond à 1,55 mm du passe-partout et chants libres sous les huit lèvres.</p></aside></main>
+<script>/* __LICENSE__ */
+__THREE__
+</script>
+<script>
+const T=THREE,shapes=__CORNERS__,canvas=document.querySelector('canvas'),slider=document.querySelector('input');
+const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,2200);
+scene.add(new T.HemisphereLight(0xfffaf0,0xb7d2ef,1.65));
+for(const [x,y,z,k] of [[-3,6,5,2],[4,-1,3,1.15]]){
+ const l=new T.DirectionalLight(0xffffff,k);l.position.set(x,y,z);scene.add(l)
+}
+function group(){const g=new T.Group();scene.add(g);return g}
+const assembly=group(),border=group(),slice=group(),panel=group(),samples=[];
+const teal=0x078f92,gold=0xf5ae28,ink=0x233d55,card=0xfffaeb,wood=0xb88b60;
+function box(parent,x,y,z,w,h,d,c){
+ const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:c}));
+ m.position.set(x+w/2,y+h/2,z+d/2);parent.add(m);return m
+}
+for(const s of [-1,1]){
+ box(assembly,-150,s>0?134:-200,-.92,300,66,.92,card);
+ box(assembly,s>0?100.5:-150,-134,-.92,49.5,268,.92,card);
+ box(border,-165,s>0?200:-215,-3,330,15,7,wood);
+ box(border,s>0?150:-165,-200,-3,15,400,7,wood)
+}
+box(panel,-104.4,-146.5,0,208.8,284.7,.85,ink);
+box(panel,-60,-165,.45,116,18.5,.15,0xce812d);
+for(const sx of [-1,1])for(const sy of [-1,1]){
+ const [v,f,lv,lf]=shapes[Number(sy>0)];
+ function part(vertices,indices,color){
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setIndex(indices);
+  const g=geo.toNonIndexed();g.computeVertexNormals();
+  return new T.Mesh(g,new T.MeshStandardMaterial({color,roughness:.72}))
+ }
+ const m=part(v,f,teal);
+ // Highlight the exact lip tools, including the roots merged into the body.
+ const marks=part(lv,lf,gold);
+ marks.material.polygonOffset=true;marks.material.polygonOffsetFactor=-1;marks.material.polygonOffsetUnits=-3;
+ m.add(marks);
+ m.scale.set(-sx,-sy,1);samples.push({m,sx,sy});scene.add(m)
+}
+// Cross-section through the straight portion of the lower right side lip.
+box(slice,-5,-.92,-1.5,10,.92,3,card);
+box(slice,-5,0,-1.5,5,.85,3,ink);
+box(slice,-5,1.55,-1.5,10,.55,3,wood);
+const base=box(slice,.35,0,-1.5,4.65,1.55,3,teal);
+const lip=box(slice,-1.5,1.05,-1.5,1.85,.5,3,gold);
+const modes=[
+ ['Ensemble','Quatre coins libres','Vue arrière, fond retiré. Les coins extérieurs se calent contre le cadre. Les deux pièces du bas laissent passer la nappe.',[0,0,0],.32,-.32,535,470],
+ ['Coin','Deux lèvres intégrées','Coin inférieur droit, vu du dos. Les lèvres jaunes passent derrière le bord de la dalle bleue. La découpe arrondie dégage son angle.',[100,-142,.7],-.54,-.84,52,68],
+ ['Cale seule','Une seule pièce','Les deux lèvres font partie du corps ajouré. Les cales du haut sont plus longues pour respecter le décalage de la dalle.',[113,-159,.7],-.46,-.86,105,129],
+ ['Coupe','Jeu derrière la dalle','Coupe de la lèvre latérale droite. De bas en haut, passe-partout blanc, dalle bleue, jeu, lèvre jaune puis fond brun représenté en partie. Recouvrement nominal de 1,50 mm.',[0,.62,0],0,0,5.6,11.5]
+];
+let mode=1,yaw,pitch,zoom,center;
+function draw(){
+ const open=+slider.value,w=canvas.clientWidth,h=canvas.clientHeight,a=w/h;
+ const height=Math.max(modes[mode][5],modes[mode][6]/a)/zoom;
+ document.querySelector('#val').textContent=open.toLocaleString('fr')+' mm';
+ for(const {m,sx,sy} of samples){
+  m.visible=mode===0||((mode===1||mode===2)&&sx===1&&sy===-1);
+  m.position.set(sx*(150+open),sy*(200+open),0)
+ }
+ border.visible=mode===0&&open===0;assembly.visible=panel.visible=mode<2;slice.visible=mode===3;
+ base.position.x=2.675+open;lip.position.x=-.575+open;
+ Object.assign(camera,{top:height/2,bottom:-height/2,left:-height*a/2,right:height*a/2});
+ camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(750).add(center);
+ camera.lookAt(center);camera.updateProjectionMatrix();renderer.setSize(w,h,false);renderer.render(scene,camera)
+}
+function select(i){
+ mode=i;const [name,title,note,c,y,p]=modes[i];
+ center=new T.Vector3(...c);yaw=y;pitch=p;zoom=1;
+ slider.value=0;slider.max=i===3?2.5:i===1?9:18;slider.disabled=i===2;
+ document.querySelector('h2').textContent=title;document.querySelector('#note').textContent=note;
+ document.querySelectorAll('nav button').forEach((el,k)=>el.setAttribute('aria-pressed',k===i));draw()
+}
+modes.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);document.querySelector('nav').append(b)});
+function scale(f){zoom=Math.max(.6,Math.min(6,zoom*f));draw()}
+document.querySelectorAll('.tools button').forEach((b,k)=>b.onclick=()=>k===1?select(mode):scale(k?1.25:.8));
+let last;
+canvas.onpointerdown=e=>{last=e;canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!last)return;yaw+=(last.clientX-e.clientX)*.009;pitch=Math.max(-1.54,Math.min(1.54,pitch+(e.clientY-last.clientY)*.009));last=e;draw()};
+canvas.onlostpointercapture=()=>last=null;
+canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};
+slider.oninput=draw;onresize=draw;select(1);
+</script></html>

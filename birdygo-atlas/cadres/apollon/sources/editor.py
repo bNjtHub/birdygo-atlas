@@ -1,8 +1,11 @@
 """Package the local configurator after running build.mjs."""
 
+import base64
 import html
 import json
 import re
+import sys
+import subprocess
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
@@ -23,8 +26,15 @@ def read(path):
     return path.read_text(encoding="utf8")
 
 
+logo = read(here.parents[3] / "src/fugleramme/web/static/birdygo-atlas.svg")
+logo = logo.replace("@media (prefers-color-scheme: dark)", "@media all")
 model = read(here / "editor.html")
 values = {
+    "SHEETS": subprocess.check_output(
+        [sys.executable, shared / "sheets.py", here.parent / "Guide-Apollon-A4.pdf", here.parent / "Passe-partout-A4.pdf"], text=True
+    ).strip(),
+    "LOGO": base64.b64encode(logo.encode()).decode(),
+    "CORNERS": subprocess.check_output(["node", "tpu.mjs", "--json"], cwd=here, text=True),
     "LICENSE": read(shared / "LICENSE-three.txt") + "\n" + read(fflate / "LICENSE"),
     "THREE": read(shared / "three.min.js"),
     "ZIP": read(fflate / "umd/index.js"),
