@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="850" height="336" viewBox="0 0 850 336" role="img" aria-labelledby="title desc">
-<title id="title">Micverse sur ESP32-S3, amplitude à 50 Hz en dBFS</title>
+<title id="title">Micverve sur ESP32-S3, amplitude à 50 Hz en dBFS</title>
 <desc id="desc">En extérieur sur batterie, le pic à 50 Hz est plus fort que sur les trois prises intérieures.</desc>
 <rect width="850" height="336" rx="14" fill="#eff5f5"/>
 <g font-family="Segoe UI,Arial,sans-serif" fill="#153650">
-<text x="28" y="40" font-weight="700" font-size="24">Micverse · Niveau à 50 Hz</text>
+<text x="28" y="40" font-weight="700" font-size="24">Micverve · Niveau à 50 Hz</text>
 <text x="28" y="65" font-size="15">Prises Wi-Fi de 15 secondes · 16 décembre 2026 · Plus à droite = plus fort</text>
 <path d="M260 90v194" stroke="#c1d4d7"/><text x="260" y="309" text-anchor="middle" font-size="14">-85</text>
 <path d="M360 90v194" stroke="#c1d4d7"/><text x="360" y="309" text-anchor="middle" font-size="14">-80</text>

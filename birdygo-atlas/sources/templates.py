@@ -62,6 +62,7 @@ for y, key, value in [
     (102, "Contour extérieur", "76 × 122 mm   /   rayon 11 mm"),
     (122, "Ouverture", "68 × 114 mm   /   rayon 7 mm"),
     (142, "Largeur du joint", "4 mm sur tout le tour"),
+    (162, "Centrage sur la cuve", "8 mm sur les côtés, 4 mm en haut et en bas"),
 ]:
     text(110, y, key, 11, teal, True)
     text(110, y + 6, value)

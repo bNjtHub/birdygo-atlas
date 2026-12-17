@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh as tm
+from cord import route, tube
 from manifold3d import CrossSection as C, Manifold as M, Mesh
 
 HERE = Path(__file__).resolve().parent
@@ -78,6 +79,12 @@ for side in [-1, 1]:
         add(pin(x, y, 46 if y == -22 else 42, 3, 1.6), 0xABBCCC, 5 if y == -22 else 1)
 
 
+# Witness marks outside the continuous seal. Keep its full 4 mm width.
+for side in [-1, 1]:
+    back -= box(side * 39.5, 0, 36, 2.4, 1.2, 1)
+    back -= box(-21, side * 62.6, 36, 1.2, 2.6, 1)
+
+
 def bore(x, y, z, r, length):
     return pin(0, 0, 0, r, length).rotate([90, 0, 0]).translate([x, y, z])
 
@@ -111,7 +118,10 @@ save(back ^ box(6, -59, -1, 42, 18, 40), "gabarits/Test-PETG-passe-cables")
 # Removable cable deck, supported at four corners above the PCB.
 deck = rect(63, 86, 5, 20.5, 2).translate([0, 5, 0])
 deck -= rect(33, 62, 12, 20, 4).translate([0, 5, 0])
-deck -= box(0, -36, 20, 32, 14, 4)
+# Bell mouth with radiused sides to route both leads away from the USB shells.
+deck -= M.batch_hull(
+    [rect(w, 10, 4, 19, 5).translate([0, y, 0]) for w, y in [(43, -37), (33, -22)]]
+)
 for x in [-26, 26]:
     for y in [-32, 39]:
         back += pin(x, y, 3, 3.5, 17.5)
@@ -119,28 +129,29 @@ for x in [-26, 26]:
         deck += pin(x, y, 22, 3.8, 15.5)
         deck -= pin(x, y, 19, 2.25, 20)
 for side in [-1, 1]:
-    for x in [18.5, 29.5]:
+    for x in [17.9, 29.5]:
         deck -= box(side * x, 3, 19, 2, 6, 5)
+# The third soft tie secures the outer turns before the cable exits the enclosure.
+for x in [-17.9, -29.5]:
+    deck -= box(x, 13, 19, 2, 5, 5)
 add(deck, 0x597D96, 12)
-# Six illustrative turns in two lanes. Leave the bottom open for the leads.
-length = 0
-for radius in [21, 25]:
-    for h in [25, 29, 33]:
-        length += 2 * np.pi * radius + 68
-        wire = rect(2 * radius + 3.6, 2 * radius + 37.6, radius + 1.8, h - 1.8, 3.6) - rect(
-            2 * radius - 3.6, 2 * radius + 30.4, radius - 1.8, h - 2, 4
-        )
-        wire = wire.translate([0, 5, 0]) - box(0, -35, 22, 17, 20, 14)
-        assert (wire ^ (back + deck + lid)).volume() < 0.001
-        add(wire, 0x192939, 12)
-print("Nominal six-turn length (mm)", round(length))
+# Draw the checked, continuous route instead of six disconnected rings.
+wire, _ = route()
+cord_mesh = tube(wire)
+parts.append([12, 0x192939, base64.b64encode(cord_mesh.astype("<f4").tobytes()).decode()])
 
 # Common fasteners outside the gasket. Form the pitch before drilling.
 roof = box(0, -8.6, 42, 92, 3.2, 58) + box(0, -17.5, 42, 92, 21, 4)
 for side in [-1, 1]:
     roof += M.batch_hull([box(side * 29, -26, 44, 3, 38, 2), box(side * 29, -15, 98, 3, 16, 2)])
 pitch = np.array([[1.0, 0, 0, 0], [0, 1, -0.1, 4.2], [0, 0, 1, 0]])
-roof = roof.transform(pitch)
+# Rounded front corners, unchanged mounting holes and 10% pitch.
+nose = M.batch_hull(
+    [pin(0, 0, 0, 6, 3.2).rotate([90, 0, 0]).translate([x, -7, 114]) for x in [-40, 40]]
+    + [box(0, -8.6, 98, 92, 3.2, 1)]
+)
+# Drip break on the underside, leaving 2.4 mm of roof above it.
+roof = (roof + nose - box(0, -9.9, 116.5, 100, 1, 1.4)).transform(pitch)
 for side in [-1, 1]:
     roof -= pin(side * 41.5, -22, 41, 1.85, 7)
 
@@ -156,14 +167,21 @@ frame = block(-9, -34, 69, 5.4, 46, 6, 2)
 frame += M.batch_hull([box(-9, -12, 68, 17, 2, 8), box(-9, -23, 69, 5.4, 2, 6)])
 for i in [-1, 1]:
     frame += block(1, cy + i * 8.6, 69, 25, 4.6, 6, 1.3)
-    frame += block(9, cy + i * 8.6, 68, 9, 4.6, 7, 1)
+    frame += block(9.8, cy + i * 8.6, 67.1, 10.6, 4.6, 8.1, 1)
 frame += block(-7, cy, 66.5, 5, 10, 1.3) + box(-9, cy, 67, 3, 10, 3)
 # small locating rib in the assumed groove
 frame += box(0, cy - 7.5, 74, 6, 2, 3.5) + box(0, cy - 6.4, 76.5, 6, 1.4, 1)
-frame -= box(9, cy + 2, 69.45, 4.8, 22, 4.1)
-gate = block(9, cy + 1, 69.8, 4.1, 19.8, 3.4, 0.6) + block(10, cy + 12.6, 69.8, 10, 3.4, 5.3, 1.2)
+# A removable 2 x 8 mm plastic screw passes through the long slot. Fit from
+# the wall side. Clearance in the rear wall, pilot in the front wall only.
+frame -= box(9.8, -47, 69.45, 6.4, 24, 4.1)
+frame -= pin(9.8, -39.65, 66, 1.2, 5) + pin(9.8, -39.65, 71, 0.8, 6)
+# Only the threaded end cuts into the pilot. Check clearance up to the pilot face.
+stop = pin(9.8, -39.65, 67.1, 1, 6.45) + pin(9.8, -39.65, 65.5, 1.95, 1.6)
+add(stop + pin(9.8, -39.65, 73.5, 1, 1.6), 0xABBCCC, 5)
+gate = block(9.8, -48, 69.8, 5.7, 20.9, 3.4, 0.6) + block(10, cy + 12.25, 69.8, 10, 2.7, 5.3, 1.2)
 for x in [7, 9, 11, 13]:
-    gate += block(x, cy + 12.6, 74.9, 0.85, 2.4, 0.7, 0.4)
+    gate += block(x, cy + 12.25, 74.9, 0.85, 1.9, 0.7, 0.4)
+gate -= block(9.8, -47.9, 69, 2.9, 19.5, 5, 0.9)
 hood = roof + frame
 for obj in [frame, hood, gate]:
     assert mesh(obj).is_volume and len(mesh(obj).split()) == 1
@@ -185,15 +203,16 @@ foam = (
     - box(0, cy, 74, 15, 18, 4)
 )
 add(foam, 0x435262, 9)
+# Compact outside loop for the assembly view. See cables.py for the full lead.
 points = [
-    M.sphere(1.6, 16).translate([0, cy - 9 + 9 * np.cos(t), 54 - 9 * np.sin(t)])
+    M.sphere(1.8, 16).translate([0, cy - 9 + 9 * np.cos(t), 54 - 9 * np.sin(t)])
     for t in np.linspace(0, np.pi / 2, 13)
 ]
 points += [
-    M.sphere(1.6, 16).translate([-3 * t / np.pi, -80 - 15.2 * np.sin(t), 29.8 + 15.2 * np.cos(t)])
+    M.sphere(1.8, 16).translate([-3 * t / np.pi, -80 - 15.2 * np.sin(t), 29.8 + 15.2 * np.cos(t)])
     for t in np.linspace(0, np.pi, 25)
 ]
-loop = bore(-3, -73, 14.6, 1.6, 7)
+loop = bore(-3, -65, 14.6, 1.8, 15)
 for a, b in pairwise(points):
     loop += M.batch_hull([a, b])
 add(loop, 0x182634, 3)
@@ -232,7 +251,12 @@ for side in [-1, 1]:
     mount += box(edge + side * 0.95, -18.25, 3, 3.7, 4, seat - 3)
     mount += box(edge + side * 1.55, -15, 3, 2.5, 3, seat - 3)
     x = edge + side * 3.9
-    rail = rect(9, 43, 2, seat, 3.2).translate([edge + side * 2.5, 8, 0])
+    rail = rect(9.4, 43, 2, seat, 3.2).translate([edge + side * 2.3, 8, 0])
+    # Relieve the pad row but leave a narrow seating land at the PCB edge.
+    rail -= box(edge - side * 1.65, 8, seat - 0.5, 2.5, 46, 0.9)
+    for i in range(22):
+        pad = pin(edge - side * 1.4, -13.7 + 2.54 * i, ESP_FACE, 0.59, 0.4)
+        assert rail.min_gap(pad, 1) >= 0.29
     for y in [-7, 23]:
         mount -= pin(x, y, 5, 1.25, 12)
         rail -= pin(x, y, seat - 1, 1.8, 6)
@@ -258,7 +282,6 @@ for x in [3, 13]:
     add(box(x, 1, ESP_FACE, 4.4, 4.4, 1), 0x8895A4, 2)
     add(pin(x, 1, ESP_FACE + 1, 1.42, 0.8), 0x242936, 2)
 add(box(1, -24, Z - 0.5, 11, 15, 7), 0x202C38, 2)
-add(bore(-3, -44, 14.6, 1.8, 29) + bore(1, -31, 14.6, 1.8, 9), 0x202C38, 2)
 
 
 plugs = box(8, -30, 9, 25.6, 28, 11)
@@ -294,7 +317,7 @@ for delta in (-0.4, 0.4):
 for rail in rails:
     assert (rail ^ board.translate([0, 0, 0.4])).volume() > 1
     assert (rail ^ box(8, 12, ESP_FACE, 23, 56, 6)).volume() < 0.001
-save(rails[0], "06-Rail-ESP32-x2")
+save(rails[0].rotate([180, 0, 0]), "06-Rail-ESP32-x2")
 save(back, "01-Cuve")
 save((mount + box(8, 12, 0, 46, 70, 3.2)), "gabarits/Test-ESP32")
 
@@ -330,11 +353,16 @@ first -= box(0, -27, 53, 18, 26.42, 10)
 first += frame
 
 micro = body + jaw
-for dy in np.linspace(0, 20.5, 42):
+assert (stop ^ (hood + micro + foam)).volume() < 0.001
+assert (gate.translate([0, 17.2, 0]) ^ stop).volume() > 0.001
+for dy in np.linspace(0, 17, 69):
+    assert (gate.translate([0, dy, 0]) ^ stop).volume() < 0.001
+# With the screw out the gate must still be removable.
+for dy in np.linspace(0, 21, 43):
     assert ((gate.translate([0, dy, 0])) ^ (hood + first + micro)).volume() < 0.001, dy
-for dx in np.linspace(0, 15, 31):
+for dx in np.linspace(0, 30, 61):
     assert (
-        micro.translate([dx, 0, 0]) ^ (hood + first + gate.translate([0, 16, 0]))
+        micro.translate([dx, 0, 0]) ^ (hood + first + stop + gate.translate([0, 16, 0]))
     ).volume() < 0.001, dx
 for dx in range(19):
     assert (loop.translate([dx, 0, 0]) ^ hood).volume() < 0.001

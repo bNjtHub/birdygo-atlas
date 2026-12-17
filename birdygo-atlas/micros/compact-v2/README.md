@@ -4,7 +4,7 @@
 
 [Montage I²S interactif](vues/Cablage-3D.html) · [Aperçu du câblage](vues/Cablage-3D.png) · [Sources](sources/)
 
-Cette variante utilise les GPIO 4, 5 et 6 pour SCK, WS et SD. Elle nécessite un firmware I²S distinct du diagnostic USB Micverse.
+Cette variante utilise les GPIO 4, 5 et 6 pour SCK, WS et SD. Elle nécessite un firmware I²S distinct du diagnostic USB Micverve.
 
 ![Façade, clips et passe-câble](vues/Apercu.png)
 

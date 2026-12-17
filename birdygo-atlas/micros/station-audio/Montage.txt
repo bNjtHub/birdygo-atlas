@@ -4,7 +4,12 @@ Pour la finition quatre couleurs, ouvrir impression/AMS-4/BirdyGo-Atlas-AMS.3mf.
 Le plateau 1 remplace la pièce 02. Le plateau 2 contient les pièces PETG restantes.
 Pour les STL AMS, importer séparément les groupes 02 (4 fichiers) et 03 (2 fichiers).
 Chaque groupe forme un objet à plusieurs parties. 1 marine, 2 blanc, 3 turquoise, 4 jaune.
-Imprimer 04 et 05 en TPU séparément.
+Imprimer 04, 05 et le joint 09 en TPU 95A sur bobine externe, hors AMS.
+Avec le joint EPDM, omettre la pièce 09.
+Pour tout ouvrir dans Bambu Studio avec les gaines de 3,6 et 5 mm,
+choisir à la place BirdyGo-Atlas-Station-audio-X1C.3mf. Les plateaux
+sont alors dans cet ordre · cuve et accessoires, façade, casquette, TPU.
+Vérifier les couleurs, les purges et les supports avant de lancer chaque plateau.
 
 Les chemins des pièces sont relatifs au dossier impression/.
 
@@ -24,15 +29,16 @@ Maintien de la carte commun aux deux versions
 
 Essai possible avec gabarits/Test-ESP32.stl et les deux rails définitifs.
 Poser la carte sans barrettes, USB vers le bas, entre les butées. Poser
-les rails à plat, bord large côté carte, en tournant le second de 180°
-dans son plan. Les rails recouvrent chacun 2 mm du circuit et reposent sur
-le plastique. Utiliser quatre vis pour plastique Ø 3 × 10 mm à tête non
+les rails imprimés dos plat sur le plateau. Au montage, orienter le
+dégagement de 0,4 mm vers les pastilles, bord large côté carte. Tourner
+le second de 180° dans son plan. Chaque rail couvre 2,4 mm du circuit.
+Les pieds reposent sur le plastique. Contrôler le jeu sur les soudures. Utiliser quatre vis pour plastique Ø 3 × 10 mm à tête non
 fraisée. Serrer à la main au contact, sans cintrer la carte. Vérifier
 hors tension que les fiches entrent à fond et se retirent dans l’axe.
 Le passage entre les deux butées mesure 26,2 mm. Si une fiche touche,
 ne pas forcer. Tenir le corps de la fiche pour la retirer.
 
-Berceau du Micverse Ø 12,1 mm
+Berceau du Micverve Ø 12,1 mm
 
 Imprimer ensemble gabarits/Test-station-audio-12_1.stl et 07-Tirette.stl
 en PETG à 100 %. La tirette 07 est réutilisable.
@@ -40,11 +46,20 @@ Support local sous les deux bras du berceau, sur le test et la visière.
 Garder les logements de la tirette dégagés. Imprimer la tirette à plat,
 stries vers le haut, sans support. Ébavurer et tester à vide.
 
+Associer la nouvelle casquette 03 et la tirette 07 à fente longue.
+Avant de fixer la casquette à la façade, baisser la tirette à fond.
+Depuis l’arrière du bras supérieur (côté mur), passer une vis pour
+plastique de 2 × 8 mm, tête non fraisée de Ø 3,9 × 1,6 mm maximum,
+dans le trou de 2,4 mm et la fente. Visser à la main dans l’avant-trou
+de 1,6 mm sans bloquer la tirette. Contrôler à vide la course utile de
+16 mm et la butée vers 17 mm. Retirer la vis pour sortir la tirette.
+Si le plastique blanchit ou si la vis dépasse, arrêter et revoir l’essai.
+
 Vu de face, présenter le micro sans bonnette à droite du berceau, grille
 vers soi et pince vers le bas. Lever la tirette de 16 mm et la tenir.
 Aligner la gorge avec le petit relief du bas, puis glisser le micro
 vers la gauche. Descendre la tirette dans son logement inférieur.
-Vérifier que sa tête repose sur le bras supérieur. Elle est amovible.
+Vérifier que sa tête repose sur le bras supérieur. Vérifier la butée.
 Remettre la bonnette et laisser du mou au câble. Au-dessus d’une table,
 vérifier la tenue vers l’avant et vers la droite. Seul le diamètre du
 micro est mesuré. Si la gorge ne correspond pas, si la pince touche ou
@@ -53,6 +68,9 @@ si la bonnette ne tient plus, ne pas forcer et corriger avant impression.
 Pour la façade de 76 mm, utiliser reparation/Visiere-originale-12_1.stl.
 Cette pièce conserve les clips de façade d’origine. Vérifier leur tenue.
 Pour la façade Pluie de 92 mm, utiliser 03-Casquette.stl à visser.
+La casquette avance de 78 mm. Dégager les supports et la rainure
+sous le bord jaune. Mesurer la bonnette réelle avant installation.
+La forme dessinée (Ø 42 mm, profondeur 35,7 mm) reste indicative.
 Le berceau est intégré dans les deux cas. Aucun collier à ajouter.
 
 Version Pluie uniquement
@@ -85,26 +103,47 @@ Réutiliser les inserts TPU et la tirette 07 des essais si le test convient.
 Point de départ avec buse 0,4 mm, couches de 0,2 mm, 5 parois et 6 couches
 pleines dessus et dessous. Vérifier la planéité des surfaces d’appui.
 
-1. Découper le cadre continu dans de la mousse EPDM à cellules fermées
-   de 2 mm avec le patron A4 à taille réelle. Épaisseur comprimée 1,5 mm.
+1. Choisir un seul joint, sans les superposer.
+   TPU 95A · Ouvrir Joint-TPU-X1C.3mf et sélectionner la bobine externe.
+   Premier plateau, essai de 32 mm. La lèvre doit fléchir et revenir
+   sans fissure. Imprimer ensuite le joint 09 sur le deuxième plateau
+   OU le prendre sur le dernier plateau du projet station. Imprimer à
+   plat sans supports, première couche de 0,20 mm puis 0,15 mm, Arachne.
+   Vérifier les onze couches et la continuité de la lèvre. Poser la base
+   plate sur la cuve et la lèvre vers la façade. Hauteur libre 1,70 mm
+   pour un espace de 1,50 mm. Variante expérimentale à tester hors tension.
+   EPDM · Découper le cadre dans de la mousse à cellules fermées de 2 mm
+   avec le patron A4 à taille réelle. Épaisseur comprimée 1,5 mm.
 2. Monter les inserts comme sur le gabarit. Garder du mou et former
    une boucle basse dehors. Contrôler que les deux plats portent sous
    le joint et que les épaulements sont à l’intérieur.
-3. Centrer le cadre sur le rebord, à 8 mm des bords droits extérieurs.
+3. Centrer le joint de 76 × 122 mm entre les quatre repères de la cuve.
+   Laisser 8 mm à gauche et à droite, 4 mm en haut et en bas.
    Poser la façade puis la casquette, pente vers l’avant. Utiliser six
    vis pour plastique Ø 3 × 16 mm et deux Ø 3 × 20 mm à travers la
    casquette. Serrer progressivement en croix jusqu’aux butées sans forcer.
+   Arrêter si la façade se déforme, si le joint sort ou si la fermeture résiste.
 4. Tester avec du papier absorbant sec dans la cuve, sans carte, sur
    câbles factices de même diamètre, hors tension. Simuler une pluie
-   légère puis inspecter les joints et le papier. Toute trace d’eau
+   légère avec une fausse bonnette, puis inspecter le papier, les inserts,
+   les bords et le joint. Toute trace d’eau
    impose de reprendre le montage. Ce test ne certifie pas l’étanchéité.
 5. Après séchage complet, fixer la carte 57 × 28 × 1,55 mm avec les deux
    rails. Raccorder le micro sur USB et l’alimentation sur COM hors tension.
-   Enrouler le surplus du câble du micro en ovale sur 08. Six tours sur
-   deux rangées de trois représentent environ 1,28 m. Adapter au mou réel.
-   Utiliser les deux paires de fentes pour des liens souples fins, sans
-   écraser le câble. Poser le plateau sur les quatre plots, tubes vers
+   Passer trois liens souples dans les trois paires de fentes de 08
+   (largeur 2,4 mm et épaisseur 0,85 mm maximum). Former six tours ovales
+   sans pli. Pour un cordon de 1,50 m de Ø 3,6 mm, le tracé indicatif
+   garde 1,24 m dedans et 26 cm dehors. Réduire les tours si la gaine
+   est plus grosse ou plus rigide. Respecter son rayon de courbure.
+   Fermer les liens sans écraser la gaine. Poser le plateau sur les quatre plots, tubes vers
    la façade et ouverture vers les prises. Garder les départs de câble
    libres et vérifier que le couvercle ferme sans pression sur le câble.
    Refermer, installer le micro et fixer au mur par les oreilles, entraxe
    104 mm. Vérifier après les premières pluies et les nuits fraîches.
+
+Comparer le son à sec
+
+Faire trois prises de 15 secondes avec chaque casquette, à source,
+gain, distance et orientation identiques. Utiliser la même bonnette.
+Comparer le chant et le souffle du vent. Tester les vibrations à part.
+Le changement de casquette ne permet pas de conclure sur le bruit à 50 Hz.

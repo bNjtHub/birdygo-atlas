@@ -1,3 +1,5 @@
+import os
+
 """Render the site logo finish from the assembled model without changing the STL files."""
 
 import json
@@ -48,7 +50,7 @@ o.castShadow=o.receiveShadow=true;g[id].add(o);
 if(screw){
  geo.computeBoundingBox();let a=geo.boundingBox,b=a.getCenter(new T.Vector3());
  for(let i=0;i<2;i++){let slot=new T.Mesh(new T.BoxGeometry(3,.66,.05),new T.MeshBasicMaterial({color:0x303743}));
- slot.position.set(b.x,b.y,a.max.z);slot.rotation.z=.45+i*Math.PI/2;o.add(slot)}
+ slot.position.set(b.x,b.y,a.min.z>60?a.min.z:a.max.z);slot.rotation.z=.45+i*Math.PI/2;o.add(slot)}
 }
 }
 for (const [part,slot,encoded] of __AMS_PARTS__){
@@ -85,11 +87,16 @@ target = out / f"{name}.html"
 target.write_text(doc, encoding="utf8")
 with sync_playwright() as pw:
     browser = pw.chromium.launch(
-        channel="msedge", args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+        **(
+            {"executable_path": os.environ["ATLAS_CHROMIUM"]}
+            if "ATLAS_CHROMIUM" in os.environ
+            else {"channel": "msedge"}
+        ),
+        args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
     )
     page = browser.new_page(viewport={"width": 800, "height": 1200})
     page.on("pageerror", lambda e: print(e))
-    page.goto(target.as_uri())
+    page.set_content(target.read_text(encoding="utf8"))
     page.evaluate("""() => {c.style.width='800px';c.style.height='864px';draw()}""")
     page.locator("canvas").screenshot(path=out / f"{name}.png")
     page.locator("button").nth(2).click()

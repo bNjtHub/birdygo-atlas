@@ -30,6 +30,8 @@ def payload():
                 archive.write(path, path.name)
         for path in (
             directory / "AMS-4/BirdyGo-Atlas-AMS.3mf",
+            root.parents[1] / "impression/BirdyGo-Atlas-Station-audio-X1C.3mf",
+            directory / "Joint-TPU-X1C.3mf",
             root / "Gabarit-joints.svg",
             root / "Montage.txt",
         ):
@@ -37,9 +39,8 @@ def payload():
     return base64.b64encode(buf.getvalue()).decode()
 
 
-# Reuse the STL, 3MF and download functions of the offline frame editor.
+# Share layout and navigation with the frame editor.
 frame = read(frame_sources / "editor.html")
-exports = frame[frame.index("function stl(g)") : frame.index("function exportFiles(file)")]
 
 
 # Keep navigation, typography and responsive layout identical in the two standalone files.
@@ -53,6 +54,13 @@ header = header.replace(' aria-current="page"', "").replace(
 )
 header = header.replace("<h1>Cadre</h1>", "<h1>Station audio</h1>").replace(
     "30 × 40 cm", "92 × 130 mm"
+)
+header = header.replace(
+    "<h2>Gabarits de découpe</h2>",
+    "<h2>Joint de façade</h2><p>En TPU 95A, commence par le petit anneau du plateau 1. "
+    "La lèvre doit fléchir sans se fendre. Le plateau 2 contient le joint entier.</p>"
+    '<button id="patternTpu">Essai et joint TPU · 3MF</button>'
+    "<h3>Option en mousse EPDM</h3>",
 )
 logo = read(root.parents[2] / "src/fugleramme/web/static/birdygo-atlas.svg")
 logo = logo.replace("@media (prefers-color-scheme: dark)", "@media all")
@@ -75,8 +83,8 @@ values = {
     "ZIP": read(fflate / "umd/index.js"),
     "PACK": payload(),
     "SCENE": json.dumps(parts, separators=(",", ":")),
-    "EXPORTS": exports.strip(),
 }
 template = read(here / "editor.html")
 result = re.sub(r"__([A-Z]+)__", lambda m: values[m[1]], template)
+assert not re.search(r"__(?:PROFILES|COMBOS|EXPORTS|PACK|SCENE)__", result)
 (views / "Editeur-station-audio.html").write_bytes(result.encode())
