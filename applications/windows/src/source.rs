@@ -1,11 +1,23 @@
 // Configuration lives next to the executable. Existing one-line server URLs still work.
 use super::*;
 use std::sync::atomic::AtomicBool;
-use windows_sys::Win32::UI::{
-    Controls::{CheckRadioButton, IsDlgButtonChecked},
-    Input::KeyboardAndMouse::EnableWindow,
-};
+#[path = "welcome.rs"]
+mod welcome;
+use windows_sys::Win32::{Graphics::Gdi::InvalidateRect, UI::Controls::EM_SETLIMITTEXT};
 
+unsafe fn selected(h: HWND) -> i32 {
+    GetWindowLongPtrW(h, GWLP_USERDATA) as i32
+}
+unsafe fn select(h: HWND, id: i32) {
+    SetWindowLongPtrW(h, GWLP_USERDATA, id as isize);
+    ShowWindow(
+        GetDlgItem(h, ADDRESS),
+        if id == SERVER { SW_SHOW } else { SW_HIDE },
+    );
+    for win in [h, GetDlgItem(h, DEMO), GetDlgItem(h, SERVER)] {
+        InvalidateRect(win, null(), 0);
+    }
+}
 pub static OFFLINE: AtomicBool = AtomicBool::new(false);
 static CHOOSING: AtomicBool = AtomicBool::new(false);
 static VISIT: AtomicU32 = AtomicU32::new(0);
@@ -49,7 +61,7 @@ const DEMO: i32 = 102;
 const SERVER: i32 = 103;
 const ADDRESS: i32 = 104;
 
-unsafe extern "system" fn dialog(h: HWND, msg: u32, w: WPARAM, _: LPARAM) -> isize {
+unsafe extern "system" fn dialog(h: HWND, msg: u32, w: WPARAM, _param: LPARAM) -> isize {
     match msg {
         WM_INITDIALOG => {
             let config = fs::read_to_string("atlas.txt").unwrap_or_default();
@@ -61,25 +73,44 @@ unsafe extern "system" fn dialog(h: HWND, msg: u32, w: WPARAM, _: LPARAM) -> isi
                 clean
             };
             for (id, text) in [
-                (101, label("Choose the birds for your wallpaper", "Choisissez les oiseaux de votre fond d’écran")),
-                (DEMO, label("Offline demo  ·  Six simulated bird visits", "Démo hors ligne  ·  Six scènes d’oiseaux simulées")),
-                (SERVER, label("My Atlas  ·  Use my server", "Mon Atlas  ·  Utiliser mon serveur")),
+                (
+                    DEMO,
+                    label(
+                        "Offline demo  ·  Six simulated bird visits",
+                        "Démo hors ligne  ·  Six scènes d’oiseaux simulées",
+                    ),
+                ),
+                (
+                    SERVER,
+                    label(
+                        "My Atlas  ·  Use my server",
+                        "Mon Atlas  ·  Utiliser mon serveur",
+                    ),
+                ),
                 (ADDRESS, addr),
-                (105, label("Enter your trusted server’s HTTP or HTTPS address, without credentials. Atlas reads /collage.png.", "Adresse HTTP ou HTTPS de votre serveur de confiance, sans identifiants. Atlas y lit /collage.png.")),
                 (IDOK, label("Apply wallpaper", "Appliquer au bureau")),
                 (IDCANCEL, label("Cancel", "Annuler")),
             ] {
-                SetDlgItemTextW(h,id,wide(text).as_ptr());
+                SetDlgItemTextW(h, id, wide(text).as_ptr());
             }
-            CheckRadioButton(h, DEMO, SERVER, if demo { DEMO } else { SERVER });
-            EnableWindow(GetDlgItem(h, ADDRESS), (!demo) as i32);
+            SendDlgItemMessageW(h, ADDRESS, EM_SETLIMITTEXT, 2048, 0);
+            select(h, if demo { DEMO } else { SERVER });
             1
         }
+        WM_PAINT => {
+            welcome::paint(h);
+            1
+        }
+        WM_DRAWITEM => {
+            welcome::draw(h, &*(_param as *const _));
+            1
+        }
+        WM_ERASEBKGND => 1,
         WM_COMMAND => {
             let id = (w & 0xffff) as i32;
             match id {
                 DEMO | SERVER => {
-                    EnableWindow(GetDlgItem(h, ADDRESS), (id == SERVER) as i32);
+                    select(h, id);
                 }
                 IDCANCEL => {
                     EndDialog(h, 0);
@@ -90,7 +121,7 @@ unsafe extern "system" fn dialog(h: HWND, msg: u32, w: WPARAM, _: LPARAM) -> isi
                         GetDlgItemTextW(h, ADDRESS, buf.as_mut_ptr(), buf.len() as i32) as usize;
                     let raw = String::from_utf16_lossy(&buf[..n]);
                     let addr = raw.trim();
-                    let demo = IsDlgButtonChecked(h, DEMO) != 0;
+                    let demo = selected(h) == DEMO;
                     let valid = n < buf.len() - 1 && endpoint(addr).is_ok();
                     let settings = if demo {
                         if valid {
