@@ -8,6 +8,10 @@
 #include "mbedtls/md.h"
 #include "mbedtls/constant_time.h"
 #include "wifi_local.h"
+#ifdef ATLAS_RTSP_CLIENT
+static bool send_all(int fd, const void *data, size_t size);
+#include "rtsp.h"
+#endif
 
 static esp_netif_t *station;
 
@@ -50,6 +54,11 @@ static int start_network(void) {
     ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, network_event, NULL));
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_start());
+#ifdef ATLAS_RTSP_CLIENT
+    ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
+    if (xTaskCreate(rtsp_task, "rtsp", 8192, NULL, 5, NULL) != pdPASS)
+        puts("RTSP task unavailable");
+#endif
     wifi_config_t saved = {0};
     if (esp_wifi_get_config(WIFI_IF_STA, &saved) == ESP_OK && saved.sta.ssid[0])
         esp_wifi_connect();
@@ -110,8 +119,11 @@ static void network_poll(int listener) {
         if (cmd == '?') {
             bool ok = pcm && status() && (rx1 || rx2);
             send_all(fd, ok ? "READY\n" : "NO_MIC\n", ok ? 6 : 7);
-        } else if (cmd == 'r') {
-            record();
+        } else if (cmd == '+' || cmd == '-') {
+            atomic_store(&live_filter, cmd == '+');
+            send_all(fd, "OK\n", 3);
+        } else if (cmd == 'r' || cmd == 'f') {
+            record(cmd == 'f');
             if (count == SAMPLES && !errors) {
                 char header[64];
                 int n = snprintf(header, sizeof(header), "PCM %u %08x\n", (unsigned)count * 2,

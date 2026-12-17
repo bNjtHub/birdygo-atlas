@@ -1,10 +1,13 @@
 #include "driver/uart.h"
+#include "notch.h"
 #include "soc/usb_dwc_struct.h"
 #include "esp_crc.h"
 #include "esp_heap_caps.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/semphr.h"
+#include <stdatomic.h>
 #include "usb/uac2_host.h"
 #include "usb/uac_host.h"
 #include "usb/usb_host.h"
@@ -91,8 +94,15 @@ static bool status(void) {
     return ok;
 }
 
-static void record(void) {
-    count = errors = 0;
+static SemaphoreHandle_t microphone;
+enum tap_mode { IDLE, RAW, FILTERED, COMPLETE };
+static atomic_int tap;
+static atomic_bool live_filter = true;
+typedef bool (*audio_sink)(int16_t sample);
+
+static void capture_audio(bool filtered, audio_sink live) {
+    notch_state notch = {0};
+    errors = 0;
     if (!pcm || !status() || (!rx1 && !rx2)) {
         puts("NO_MIC");
         return;
@@ -139,9 +149,10 @@ static void record(void) {
             printf("START %s\n", esp_err_to_name(err));
     }
     if (stride) {
-        puts("RECORDING 15s");
+        puts(live ? "RTSP streaming" : "RECORDING 15s");
         int64_t deadline = esp_timer_get_time() + 18000000;
-        while (count < SAMPLES && esp_timer_get_time() < deadline && !errors) {
+        bool connected = true;
+        while (connected && !errors && (live || (count < SAMPLES && esp_timer_get_time() < deadline))) {
             uint32_t got = 0;
             err = v2 ? uac2_host_device_read(b, block, sizeof(block), &got, 500)
                      : uac_host_device_read(a, block, sizeof(block), &got, 500);
@@ -150,8 +161,24 @@ static void record(void) {
                 break;
             }
             // USB PCM is little-endian. Keep the high 16 bits of channel one.
-            for (int i = slot - 2; i + 1 < got && count < SAMPLES; i += stride)
-                pcm[count++] = (int16_t)(block[i] | (block[i + 1] << 8));
+            for (int i = slot - 2; i + 1 < got && (live || count < SAMPLES); i += stride) {
+                int16_t sample = (int16_t)(block[i] | (block[i + 1] << 8));
+                if (!live) {
+                    pcm[count++] = filtered ? notch50(&notch, sample) : sample;
+                    continue;
+                }
+                int16_t clean = notch50(&notch, sample);
+                int mode = atomic_load(&tap);
+                if (mode == RAW || mode == FILTERED) {
+                    pcm[count++] = mode == RAW ? sample : clean;
+                    if (count == SAMPLES)
+                        atomic_store(&tap, COMPLETE);
+                }
+                if (!live(atomic_load(&live_filter) ? clean : sample)) {
+                    connected = false;
+                    break;
+                }
+            }
         }
         if (v2)
             uac2_host_device_stop(b);
@@ -162,6 +189,24 @@ static void record(void) {
         uac2_host_device_close(b);
     else
         uac_host_device_close(a);
+}
+
+static void record(bool filtered) {
+    count = 0;
+    if (xSemaphoreTake(microphone, 0)) {
+        capture_audio(filtered, NULL);
+        xSemaphoreGive(microphone);
+    } else {
+        // Tap the active USB session without opening the device a second time.
+        atomic_store(&tap, filtered ? FILTERED : RAW);
+        while (atomic_load(&tap) != COMPLETE) {
+            if (xSemaphoreTake(microphone, pdMS_TO_TICKS(40))) {
+                xSemaphoreGive(microphone);
+                break;
+            }
+        }
+        atomic_store(&tap, IDLE);
+    }
     printf("DONE samples=%u errors=%u\n", (unsigned)count, errors);
 }
 
@@ -198,6 +243,8 @@ void app_main(void) {
                                     .callback = probe2};
     ESP_ERROR_CHECK(uac_host_install(&d1));
     ESP_ERROR_CHECK(uac2_host_install(&d2));
+    microphone = xSemaphoreCreateMutex();
+    ESP_ERROR_CHECK(microphone ? ESP_OK : ESP_ERR_NO_MEM);
     int listener = start_network();
     puts("ATLAS READY");
     for (;;) {
@@ -217,8 +264,8 @@ void app_main(void) {
 #endif
         if (c == '?')
             status();
-        if (c == 'r')
-            record();
+        if (c == 'r' || c == 'f')
+            record(c == 'f');
         if (c == 'd' && count == SAMPLES) {
             printf("PCM %u %08x\n", (unsigned)count * 2,
                    (unsigned)esp_crc32_le(0, (uint8_t *)pcm, count * 2));

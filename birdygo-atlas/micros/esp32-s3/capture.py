@@ -25,6 +25,7 @@ def run():
     parser = argparse.ArgumentParser()
     parser.add_argument("port")
     parser.add_argument("--record", type=Path)
+    parser.add_argument("--raw", action="store_true", help="Bypass the 50 Hz notch for this take")
     args = parser.parse_args()
     link = serial.Serial(baudrate=921600, timeout=0.25)
     link.port = args.port
@@ -36,7 +37,7 @@ def run():
             return
         if args.record.exists():
             raise FileExistsError(args.record)
-        result = query(link, b"r", 40)
+        result = query(link, b"r" if args.raw else b"f", 40)
         if result != "DONE samples=720000 errors=0":
             raise RuntimeError("Incomplete recording")
         meta = query(link, b"d", 4).split()

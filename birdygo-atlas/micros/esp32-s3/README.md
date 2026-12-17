@@ -1,4 +1,4 @@
-# ESP32-S3 · Micverse USB diagnostic
+# ESP32-S3 · Station audio
 
 [Atelier](../../) · [Firmware](src/main.c) · [PlatformIO](platformio.ini) · [Boîtier et montage](../station-audio/)
 
@@ -9,7 +9,7 @@
 | [capture.py](capture.py) | Diagnostic et capture par port série |
 | [levels.py](levels.py) | Analyse du fichier WAV |
 
-The ESP32-S3 N16R8 uses its native USB port as a full-speed host and its COM port as a 921600 baud serial bridge. The default build is serial only. The firmware only records on request and only accepts the Micverse interface with VID 3302 and PID 336A.
+The ESP32-S3 N16R8 uses its native USB port as a full-speed host and its COM port as a 921600 baud serial bridge. The default build is serial only. The firmware accepts the Micverse interface with VID 3302 and PID 336A. Audio starts on a recording request or when the configured RTSP receiver requests playback.
 
 [Montage et mesures du 50 Hz](Journal.md) · [Station audio](../station-audio/) · [Original enclosure](../station-audio-v1/)
 
@@ -48,6 +48,49 @@ Before building in a private directory, create a random device key and local hea
 Build with the header in place. Upload with `pio run -e s3 -t upload --upload-port COM9` after backing up the board. Then run `python provision.py COM9` with tkinter and pyserial. Enter the 2.4 GHz WPA2 network details locally. The ESP32 stores them in flash (unencrypted NVS). The IP is also printed by the serial status command. Power the board through COM only. With the OTG jumper closed, reserve USB for the microphone.
 
 Run `python capture_wifi.py HOST --key KEYFILE` to check readiness. Add `--record take.wav` for a 15-second clip. Replace HOST with the current DHCP address and KEYFILE with the path to the device key. Use a new filename on each take.
+
+## BirdNET-Go live audio
+
+Follow the Wi-Fi build instructions above. To enable RTSP, add the receiver's
+IPv4 address to the private `src/wifi_local.h` before compiling. For example,
+if BirdNET-Go runs in Docker, use the NAS address as seen by the ESP32.
+
+    #define ATLAS_RTSP_CLIENT "192.168.1.10"
+
+Reserve the station's Wi-Fi MAC address in the router's DHCP settings so
+the URL stays valid after a reboot. In BirdNET-Go audio settings add an
+RTSP source with `rtsp://STATION_IP:8554/stream`, select TCP and enable it.
+For example, after the station receives its reserved address `192.168.1.197`,
+use `rtsp://192.168.1.197:8554/stream`. If only the station address changes,
+edit the source URL in BirdNET-Go. No firmware update is needed.
+Check for mono PCM L16 at 48 kHz and about 96 kB/s. The receiver opens
+the microphone on PLAY. Only one receiver can listen at a time. Stop the
+source before probing it again. The address restriction is not authentication.
+Use a trusted LAN only. Never expose port 8554 to the internet.
+
+The 50 Hz filter starts enabled on each boot. Change it without interrupting
+the stream using the authenticated diagnostic client.
+
+    python capture_wifi.py HOST --key KEYFILE --live-filter off
+    python capture_wifi.py HOST --key KEYFILE --live-filter on
+
+During playback a diagnostic recording reads from the same USB session.
+Its `--raw` option only affects the saved clip. It does not change the live filter.
+
+## 50 Hz filter
+
+Both capture tools request a 50 Hz notch by default (Q = 20 at 48 kHz).
+The board filters each sample before storing it and resets the filter at the
+start of each take. Add `--raw` to bypass it for one recording.
+
+    python capture_wifi.py HOST --key KEYFILE --record filtered.wav
+    python capture_wifi.py HOST --key KEYFILE --record raw.wav --raw
+    python levels.py raw.wav filtered.wav
+
+Keep the microphone and power supply in place for both takes. Compare the
+nearby peaks because mains frequency can drift. The same options work with
+`python capture.py COM9`. Older firmware only supports raw capture (command
+`r`). Flash the new build over COM before requesting filtered audio (`f`).
 
 ## Spectrum
 

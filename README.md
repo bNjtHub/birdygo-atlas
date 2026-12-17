@@ -8,6 +8,7 @@
   <a href="#installer-atlas">Installer Atlas</a> ·
   <a href="#application-windows">Application Windows</a> ·
   <a href="#choisir-son-écran">Écrans</a> ·
+  <a href="#station-audio-en-direct">Audio en direct</a> ·
   <a href="#fabriquer-le-cadre-et-la-station-audio">Atelier 3D</a> ·
   <a href="https://birdygo.app/atlas/">Éditeurs en ligne</a> ·
   <a href="docs/index.md">Documentation</a>
@@ -128,9 +129,25 @@ Pour revenir en arrière, remettre le numéro précédent dans ce fichier et rel
   </tr>
 </table>
 
-### Capture et impression
+### Station audio en direct
 
-Le [firmware ESP32-S3](birdygo-atlas/micros/esp32-s3/) sert au diagnostic. Il enregistre **15 secondes sur demande** puis transfère la prise par Wi-Fi ou par port série. [Code embarqué](birdygo-atlas/micros/esp32-s3/src/) · [Capture Wi-Fi](birdygo-atlas/micros/esp32-s3/capture_wifi.py) · [Mesures à 50 Hz](birdygo-atlas/micros/esp32-s3/Journal.md)
+L’ESP32-S3 transmet le son du micro USB à BirdNET-Go en **RTSP sur TCP**, en mono 48 kHz, PCM 16 bits sans compression. BirdNET-Go identifie les oiseaux et Atlas affiche les espèces détectées.
+
+1. Réservez une adresse IP pour la station dans les réglages DHCP de votre box. L’exemple ci-dessous utilise `192.168.1.197`.
+2. [Préparez le firmware Wi-Fi](birdygo-atlas/micros/esp32-s3/#birdnet-go-live-audio) en renseignant l’adresse **du NAS** dans `ATLAS_RTSP_CLIENT`. Seul ce récepteur peut ouvrir le flux.
+3. Dans les paramètres audio de BirdNET-Go, ajoutez une source RTSP, choisissez **TCP** et utilisez l’adresse **de la station** une fois le bail DHCP actif.
+
+   ```text
+   rtsp://192.168.1.197:8554/stream
+   ```
+
+4. Vérifiez que BirdNET-Go reçoit environ **96 ko/s**. Gardez le flux sur le réseau local de confiance. Il circule en clair.
+
+Le **filtre 50 Hz** atténue le ronflement du secteur dès le démarrage. Vous pouvez [le désactiver à distance](birdygo-atlas/micros/esp32-s3/#birdnet-go-live-audio) ou enregistrer **15 secondes** en Wi-Fi ou par port série sans interrompre le direct. L’option `--raw` désactive le filtre uniquement pour la prise de diagnostic.
+
+[Code embarqué](birdygo-atlas/micros/esp32-s3/src/) · [Capture Wi-Fi](birdygo-atlas/micros/esp32-s3/capture_wifi.py) · [Mesures à 50 Hz](birdygo-atlas/micros/esp32-s3/Journal.md)
+
+### Capture et impression
 
 **Impression à taille réelle** · Imprimez le patron du passe-partout, le joint et la page 3 du guide à 100 %, sans ajustement. Vérifiez la barre de contrôle à la règle. Les pages 1 et 2 du guide sont des plans réduits.
 
