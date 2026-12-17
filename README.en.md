@@ -28,8 +28,8 @@ Use Linux or WSL for the local demo. The admin interface depends on Unix file pe
 With [uv](https://docs.astral.sh/uv/) installed, run the simulated detector in one terminal.
 
 ```sh
-git clone https://github.com/bNjtHub/birdygo-atlas-oss.git
-cd birdygo-atlas-oss
+git clone https://github.com/bNjtHub/birdygo-atlas.git
+cd birdygo-atlas
 uv sync --locked
 uv run fugleramme-fake-detector
 ```
@@ -48,7 +48,7 @@ Open [Atlas](http://localhost:8185/) and set up an audio source in [BirdNET-Go](
 
 ## Contribute
 
-[Report an issue](https://github.com/bNjtHub/birdygo-atlas-oss/issues/new/choose) with your hardware, operating system and steps to reproduce it. Please remove credentials and precise locations from logs. See [Contributing](CONTRIBUTING.md) for the development setup and tests.
+[Report an issue](https://github.com/bNjtHub/birdygo-atlas/issues/new/choose) with your hardware, operating system and steps to reproduce it. Please remove credentials and precise locations from logs. See [Contributing](CONTRIBUTING.md) for the development setup and tests.
 
 ## License
 

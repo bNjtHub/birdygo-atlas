@@ -9,7 +9,7 @@
 | [capture.py](capture.py) | Diagnostic et capture par port série |
 | [levels.py](levels.py) | Analyse du fichier WAV |
 
-The ESP32-S3 N16R8 uses its native USB port as a full-speed host and its COM port as a 921600 baud serial bridge. The default build is serial only. The firmware accepts the Micverse interface with VID 3302 and PID 336A. Audio starts on a recording request or when the configured RTSP receiver requests playback.
+The ESP32-S3 N16R8 uses its native USB port as a full-speed host and its COM port as a 921600 baud serial bridge. The default build is serial only. The firmware accepts the Micverve interface with VID 3302 and PID 336A. Audio starts on a recording request or when the configured RTSP receiver requests playback.
 
 [Montage et mesures du 50 Hz](Journal.md) · [Station audio](../station-audio/) · [Original enclosure](../station-audio-v1/)
 

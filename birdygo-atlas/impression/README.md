@@ -18,9 +18,11 @@ Avant de trancher le pied, vérifier dans **Strength** les 5 parois, les 6 couch
 
 | Projet 3MF | Pièces | Plateaux | Durée | Filament |
 |---|---:|---:|---:|---:|
-| [Cadre et station](BirdyGo-Atlas-Complet-X1C.3mf) | 16 | 6 | 24 h 36 | 570 g |
+| [Cadre et station · A et B](BirdyGo-Atlas-Complet-X1C.3mf) | 18 | 6 | 25 h 13 | 578 g |
+| [Station audio · A et B](BirdyGo-Atlas-Station-audio-AB-X1C.3mf) | 11 | 4 | 12 h 36 | 280 g |
 | [Cadre USB-C](BirdyGo-Atlas-Cadre-X1C.3mf) | 7 | 4 | 13 h 19 | 304 g |
-| [Station audio](BirdyGo-Atlas-Station-audio-X1C.3mf) | 9 | 4 | 11 h 58 | 272 g |
+| [Station audio · A](BirdyGo-Atlas-Station-audio-X1C.3mf) | 10 | 4 | 12 h 25 | 279 g |
+| [Station audio · B](BirdyGo-Atlas-Station-audio-B-X1C.3mf) | 10 | 4 | 12 h 25 | 279 g |
 
 ### Ordre des plateaux
 
@@ -29,14 +31,24 @@ Avant de trancher le pied, vérifier dans **Strength** les 5 parois, les 6 couch
 | 1 | Cuve, plateau câble, deux rails, tirette | Socle USB-C | Cuve, plateau câble, deux rails, tirette |
 | 2 | Façade de la station et logo du pied | Pied ovale | Façade de la station |
 | 3 | Casquette avec supports | Logo du pied | Casquette avec supports |
-| 4 | Socle USB-C | Quatre cales TPU | Deux passe-câbles TPU |
+| 4 | Socle USB-C | Quatre cales TPU | Joints A et B et deux passe-câbles TPU (version AB) |
 | 5 | Pied ovale | | |
-| 6 | Quatre cales et deux passe-câbles TPU | | |
+| 6 | Quatre cales, joints A et B et deux passe-câbles TPU | | |
 
 Associer les PETG dans l’ordre **bleu marine, blanc, turquoise, jaune**. Vérifier les profils et les purges selon les bobines. Pour le dernier plateau de chaque projet, sélectionner **TPU 95A sur bobine externe**, hors AMS. Trancher et vérifier chaque plateau avant envoi.
+
+### Cuve rainurée en PETG
+
+Pour remplacer uniquement la cuve, ouvre le [projet Cuve-X1C](../micros/station-audio/impression/Cuve-X1C.3mf). Il contient uniquement la cuve, sur un plateau. [Voir la rainure](https://birdygo.app/atlas/station-audio/#rainure).
+
+### Joints de la station en TPU 95A
+
+Les deux joints de 76 × 122 mm se trouvent sur le **plateau 4 de la station AB** et le **plateau 6 du projet cadre et station**. Les versions A et B de la station restent disponibles pour imprimer un seul profil.
+
+Pour imprimer uniquement les deux joints, ouvre le [plateau X1C des joints](../micros/station-audio/impression/Joint-TPU-X1C.3mf). Prévois environ 30 min et 2,55 g de TPU 95A sur bobine externe. Repère A à gauche et B à droite avant de les décoller. [Voir les profils dans la rainure](https://birdygo.app/atlas/station-audio/#joints). Monte un seul joint à la fois. Pour la mousse EPDM, retire les deux joints TPU avant de trancher.
 
 ## Avant impression
 
 - **Cadre** · Réutiliser le capot arrière gravé. Si nécessaire, [imprimer le capot à part](../cadres/cadre/impression/Capot.stl). Le [pied ovale de 56 mm](https://birdygo.app/atlas/cadre/#pied) est prévu pour une baguette de 30 mm, un fond en retrait de 19 mm et une inclinaison de 9°. Conserver son orientation sur le flanc, sans supports. Tester la stabilité à vide et le coulissement du [logo encastré](../cadres/cadre/README.md#pied-ovale-et-logo-birdygo).
 - **Cales** · Les quatre cales de 1,55 mm ont des lèvres de 0,50 mm pour une dalle supposée de 0,85 mm. Vérifier le jeu réel. Adapter les cotes dans [l’éditeur du cadre](https://birdygo.app/atlas/cadre/#mesures) si nécessaire.
-- **Station** · Vérifier le micro de 12,1 mm et les gaines de 3,6 et 5 mm. Les [gabarits d’essai](../micros/station-audio/impression/gabarits/) et le [joint EPDM](../micros/station-audio/Joint-EPDM-A4.pdf) sont séparés. Suivre la [notice de montage](../micros/station-audio/Montage.txt).
+- **Station** · Prévoir une vis pour plastique de 2 × 8 mm pour la butée de la tirette et trois liens souples pour le cordon. Vérifier le Micverve de 12,1 mm et les gaines de 3,6 et 5 mm. Les [gabarits d’essai](../micros/station-audio/impression/gabarits/) et le [joint EPDM](../micros/station-audio/Joint-EPDM-A4.pdf) sont séparés. Suivre la [notice de montage](../micros/station-audio/Montage.txt).

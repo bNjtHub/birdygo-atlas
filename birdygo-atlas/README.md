@@ -34,9 +34,11 @@ Pour le montage classique hors éditeur, imprimer aussi les [quatre cales e-ink]
 
 ## Construire la station audio
 
+La casquette de 78 mm protège le haut du Micverve. Utiliser la nouvelle tirette avec sa vis de butée de 2 × 8 mm. Le [projet X1C de la station](impression/BirdyGo-Atlas-Station-audio-X1C.3mf) réunit les trois plateaux PETG et le joint de façade avec les deux inserts sur un quatrième plateau en TPU hors AMS.
+
 La [finition AMS](micros/station-audio/impression/AMS-4/) associe une façade bleu marine, un liseré turquoise et une casquette à bord jaune. [Voir le logo en détail](micros/station-audio/vues/Atlas-AMS-4-Logo.png).
 
-[Éditeur 3D](https://birdygo.app/atlas/station-audio/) · [Gabarits](https://birdygo.app/atlas/station-audio/#gabarits) · [Joint EPDM](micros/station-audio/Joint-EPDM-A4.pdf)
+[Éditeur 3D](https://birdygo.app/atlas/station-audio/) · [Gabarits](https://birdygo.app/atlas/station-audio/#gabarits) · [Cuve rainurée seule](micros/station-audio/impression/Cuve-X1C.3mf) · [Profils en 3D](https://birdygo.app/atlas/station-audio/#joints) · [Station X1C avec A et B](impression/BirdyGo-Atlas-Station-audio-AB-X1C.3mf) · [Deux joints TPU 95A](micros/station-audio/impression/Joint-TPU-X1C.3mf) · [Joint EPDM](micros/station-audio/Joint-EPDM-A4.pdf)
 
 1. **Fabriquer la station** avec le [boîtier imprimé](micros/station-audio/). Utiliser [l’éditeur hors ligne](micros/station-audio/vues/Editeur-station-audio.html), ouvrir le [projet Bambu Studio AMS](micros/station-audio/impression/AMS-4/BirdyGo-Atlas-AMS.3mf) ou consulter les [STL et gabarits](micros/station-audio/impression/).
 2. **Monter le micro et les câbles** en suivant la [notice](micros/station-audio/Montage.txt) et la [vue 3D du câble de 1,50 m](micros/station-audio/vues/Montage-cables.html).
@@ -51,7 +53,7 @@ La [finition AMS](micros/station-audio/impression/AMS-4/) associe une façade bl
 
 | Matériel | Dossier |
 |---|---|
-| Micverse USB-C, première façade de 76 mm | [Boîtier à clips](micros/station-audio-v1/) · [Pièces de réparation](micros/station-audio/impression/reparation/) |
+| Micverve USB-C, première façade de 76 mm | [Boîtier à clips](micros/station-audio-v1/) · [Pièces de réparation](micros/station-audio/impression/reparation/) |
 | Micro numérique INMP441 sur bus I²S | [Compact V2 et câblage](micros/compact-v2/) |
 | Micro-cravate AGPTEK avec Raspberry Pi | [Abri mural et montage réseau](micros/agptek/) |
 | Réflecteur sur poteau | [Parabole de 250 mm et fixations](micros/parabole/) |
@@ -63,6 +65,6 @@ Chaque modèle regroupe les pièces dans `impression/`, les aperçus et les page
 - [Logos et motifs vectoriels](logos/) · [Vidéos et comparaisons audio](medias/)
 - [Bibliothèques et polices communes](sources/) · [Dépendances Python](sources/requirements.txt)
 
-Pour les captures avec Chromium, installer le navigateur avec `python -m playwright install chromium`. Les aperçus Micverse utilisent Microsoft Edge sous Windows. Les dimensions des modèles sont en millimètres.
+Pour les captures avec Chromium, installer le navigateur avec `python -m playwright install chromium`. Les aperçus Micverve utilisent Microsoft Edge sous Windows. Les dimensions des modèles sont en millimètres.
 
 L’oiseau et la palette proviennent de [BirdyGo](https://birdygo.app/). Le visualiseur embarque [Three.js r160](sources/LICENSE-three.txt). Le lettrage utilise [Nunito](sources/LICENSE-Nunito.txt).

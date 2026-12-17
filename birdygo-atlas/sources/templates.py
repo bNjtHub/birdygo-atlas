@@ -62,6 +62,7 @@ for y, key, value in [
     (102, "Contour extérieur", "76 × 122 mm   /   rayon 11 mm"),
     (122, "Ouverture", "68 × 114 mm   /   rayon 7 mm"),
     (142, "Largeur du joint", "4 mm sur tout le tour"),
+    (162, "Centrage sur la cuve", "8 mm sur les côtés, 4 mm en haut et en bas"),
 ]:
     text(110, y, key, 11, teal, True)
     text(110, y + 6, value)
@@ -71,7 +72,7 @@ text(18, 217, "Mesurer la barre ci-dessous et vérifier les deux dimensions du c
 text(
     18,
     225,
-    "Présenter le patron sur la cuve vide. Vérifier le passage des câbles et la fermeture du capot.",
+    "Poser le joint dans la rainure de la cuve vide. Vérifier les deux inserts et la fermeture du capot.",
 )
 text(18, 233, "Découper le joint en une seule pièce, sans interruption dans les angles.")
 scale(250, 50)

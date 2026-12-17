@@ -6,7 +6,7 @@ La question de départ était de savoir si une station extérieure sur Wi-Fi pou
 
 Les essais sur Raspberry Pi 3 B+ ont porté sur les alimentations secteur et batterie, les câbles, les micros, l’isolateur USB réglé sur 12 Mbit/s, le Wi-Fi et une lampe LED à détecteur placée à 20 ou 30 cm. La lampe pouvait être éteinte tout en restant alimentée. Faute de mesures comparables conservées ici, on ne peut attribuer le bruit à un facteur unique. Le prototype actuel reste en très basse tension, sans arrivée secteur dans le boîtier.
 
-Le premier montage [Compact V2](../compact-v2/) prévoit un INMP441 numérique sur I²S. Les plans et le schéma de câblage restent disponibles. Les mesures ci-dessous concernent exclusivement le **Micverse USB-C intégré**.
+Le premier montage [Compact V2](../compact-v2/) prévoit un INMP441 numérique sur I²S. Les plans et le schéma de câblage restent disponibles. Les mesures ci-dessous concernent exclusivement le **Micverve USB-C intégré**.
 
 ## Montage testé
 
@@ -14,7 +14,7 @@ Le premier montage [Compact V2](../compact-v2/) prévoit un INMP441 numérique s
 |---|---|
 | Carte | Hailege ESP32-S3 N16R8, flash 16 Mo, PSRAM 8 Mo, 57 × 28 × 1,55 mm |
 | COM | Alimentation USB 5 V et programmation par liaison série |
-| USB natif | Micverse seul, interface 3302:336a, CX31993+MAX97220 PRO, UAC2 |
+| USB natif | Micverve seul, interface 3302:336a, CX31993+MAX97220 PRO, UAC2 |
 | Réseau | Wi-Fi 2,4 GHz vers le réseau local, ordinateur de contrôle en Ethernet |
 | Audio | 720 000 échantillons, mono 48 kHz, PCM signé 16 bits, contrôle CRC32 |
 

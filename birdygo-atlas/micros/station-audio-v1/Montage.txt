@@ -1,11 +1,11 @@
-BIRDYGO ATLAS S3  /  MICVERSE USB-C
+BIRDYGO ATLAS S3  /  MICVERVE USB-C
 
 Les chemins des pièces sont relatifs au dossier impression/.
 Prototype pour mur sous abri sec. 76 × 120 × 86,4 mm hors câbles.
 Ni étanche ni prévu pour le secteur. Alimentation USB 5 V uniquement.
 
 Avant impression
-Tester la pince du Micverse sur le gabarit de 16 × 25 × 2 mm et la carte nue
+Tester la pince du Micverve sur le gabarit de 16 × 25 × 2 mm et la carte nue
 de 57 × 28 × 1,55 mm dans le support test. Ne rien forcer.
 Le modèle 3D montre une bonnette indicative de 22 mm. Sous la visière,
 43,2 mm entre les joues et 28,4 mm entre la face avant de la languette

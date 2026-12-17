@@ -1,3 +1,4 @@
+import os
 from io import BytesIO
 from pathlib import Path
 
@@ -10,10 +11,15 @@ OUT = Path(__file__).resolve().parents[1] / "vues"
 shots = {}
 with sync_playwright() as pw:
     browser = pw.chromium.launch(
-        channel="msedge", args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+        **(
+            {"executable_path": os.environ["ATLAS_CHROMIUM"]}
+            if "ATLAS_CHROMIUM" in os.environ
+            else {"channel": "msedge"}
+        ),
+        args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
     )
     page = browser.new_page(viewport={"width": 700, "height": 1020})
-    page.goto((OUT / "Atlas-station-audio-v1.html").as_uri())
+    page.set_content((OUT / "Atlas-station-audio-v1.html").read_text(encoding="utf8"))
     for k in [4, 0, 6, 7, 8]:
         page.locator("button").nth(k).click()
         shots[k] = Image.open(BytesIO(page.locator("canvas").screenshot()))
@@ -21,13 +27,13 @@ with sync_playwright() as pw:
 a = Image.new("RGB", (1740, 698), "#eaf1f2")
 d = ImageDraw.Draw(a)
 for i, (k, t) in enumerate(
-    [(4, "01    Micverse sous visière"), (0, "02    Support à clips"), (6, "03    Guides intégrés")]
+    [(4, "01    Micverve sous visière"), (0, "02    Support à clips"), (6, "03    Guides intégrés")]
 ):
     a.paste(shots[k].resize((580, 575)), (i * 580, 91))
     d.text(
         (i * 580 + 290, 58),
         t,
-        font=ImageFont.truetype("segoeuib.ttf", 31),
+        font=ImageFont.truetype(os.environ.get("ATLAS_FONT", "segoeuib.ttf"), 31),
         fill="#153650",
         anchor="mm",
     )
@@ -41,7 +47,7 @@ for i, (k, title) in enumerate([(8, "01    Visière et clips"), (7, "02    Inté
     d.text(
         (700 * i + 350, 45),
         title,
-        font=ImageFont.truetype("segoeuib.ttf", 31),
+        font=ImageFont.truetype(os.environ.get("ATLAS_FONT", "segoeuib.ttf"), 31),
         fill="#153650",
         anchor="mm",
     )

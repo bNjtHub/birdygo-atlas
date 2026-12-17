@@ -2,12 +2,12 @@
 <html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Station audio · Atelier BirdyGo Atlas</title>
 <link rel="canonical" href="https://birdygo.app/atlas/station-audio/">
-<meta name="description" content="Configurez le boîtier du micro et de l’ESP32-S3, puis téléchargez les pièces STL, les plateaux 3MF et le patron du joint.">
+<meta name="description" content="Configurez le boîtier du Micverve et de l’ESP32-S3, puis téléchargez les pièces STL, les plateaux 3MF et le patron du joint.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="BirdyGo Atlas">
 <meta property="og:title" content="Station audio · Atelier BirdyGo Atlas">
-<meta property="og:description" content="Configurez le boîtier du micro et de l’ESP32-S3, puis téléchargez les pièces STL, les plateaux 3MF et le patron du joint.">
+<meta property="og:description" content="Configurez le boîtier du Micverve et de l’ESP32-S3, puis téléchargez les pièces STL, les plateaux 3MF et le patron du joint.">
 <meta property="og:url" content="https://birdygo.app/atlas/station-audio/">
 <meta property="og:image" content="https://birdygo.app/atlas/og-atlas.png">
 <meta property="og:image:width" content="1200">
@@ -22,18 +22,35 @@ input[type=checkbox]{width:18px;height:18px}
 .hint{font-size:13px;color:#dfe9eb;line-height:1.45}
 #scope{padding:10px}
 #finish button{font-size:13px;padding:12px 6px;gap:5px}
+#seatControls{position:absolute;left:4%;bottom:3%;display:flex;gap:3px;padding:4px;border-radius:26px;background:var(--paper,#192737);box-shadow:0 2px 14px #08162626}
+#seatControls button{font-size:13px;border:0;border-radius:24px;padding:0 14px;min-height:44px}
+#seatPanel{margin:12px 0}
+#profiles{margin:10px 0}
+#profiles button{padding:10px 5px;min-height:44px;font-size:13px}
+#bothFile{width:100%;margin:12px 0 0;padding:12px 8px;min-height:44px}
+#seatPanel svg{display:block;width:100%;margin-top:8px;max-width:380px}
+#seatPanel label{display:flex;align-items:center;justify-content:space-between}
+@media(max-width:750px),(max-height:520px){#seatControls{left:10px;bottom:8px}#seatControls button{font-size:12px;padding:0 9px}}
+@media(max-width:370px){#seatControls button{font-size:11px;padding:0 7px}}
+#patternCase,#patternTpu,#sealProject{width:100%;padding:12px;min-height:46px;margin:6px 0;border-radius:20px}
+#x1c{border-top:1px solid #8199ae55;margin:18px 0;padding-top:14px}
+#x1c p{margin:6px 0 10px;font-size:13px;line-height:1.55}
+#x1c button{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;min-height:46px;padding:10px 14px;border:1px solid #829bb844;border-radius:16px;margin:6px 0}
+#x1c button span{font-size:12px;white-space:nowrap}
 #files button{overflow-wrap:anywhere;text-align:left;gap:8px}
 #palette{display:flex;align-items:center;gap:4px;font-size:12px;color:#dce7f0;margin:10px 0}
 #palette i{display:inline-block;width:13px;height:13px;border:1px solid #ffffff70;border-radius:50%;margin-left:5px}
 </style>
 <main><section><canvas aria-label="Vue 3D du boîtier de la station audio"></canvas>
 <footer>Glisser pour tourner · Molette pour zoomer</footer>
+<div id="seatControls" role="group" aria-label="Pose du joint dans la rainure" hidden>
+<button>Rainure</button><button>Joint levé</button><button>En place</button></div>
 <div class="zoom"><button aria-label="Réduire">−</button> <button aria-label="Recentrer">↺</button> <button aria-label="Agrandir">+</button></div>
 </section>
 __HEADER__
 <div id="settings">
 <div class="field"><small id="caseColorTitle">COULEUR DU BOÎTIER</small><button class="help" aria-label="Aide · Couleur du boîtier" aria-expanded="false" aria-controls="tip-caseColor">i</button><span class="finishName" id="caseColorName" aria-live="polite"></span></div>
-<div class="tip" id="tip-caseColor" hidden>La teinte s’applique à la cuve, à la façade et à la casquette. Le décor AMS reste blanc, turquoise et jaune. Pour imprimer cette couleur, remplace le PETG marine dans Bambu Studio. Les fichiers restent identiques.</div>
+<div class="tip" id="tip-caseColor" hidden>La teinte s’applique à la cuve, à la façade et à la casquette. Le décor AMS reste blanc, turquoise et jaune. Pour imprimer cette couleur, remplacez le PETG marine dans Bambu Studio. Les fichiers restent identiques.</div>
 <div class="swatches" id="caseColor" role="group" aria-labelledby="caseColorTitle">
 <label title="Couleur personnalisée">+<input type="color" aria-label="Couleur personnalisée du boîtier"></label>
 </div>
@@ -45,8 +62,29 @@ __HEADER__
 <label for="foam">Afficher la bonnette<input id="foam" type="checkbox" checked></label>
 <div id="spreadBlock" hidden><label for="spread">Écartement <strong id="percent"></strong></label><input id="spread" type="range" min="0" max="100" value="85"></div>
 <article></article>
+<div class="choice" id="profiles" role="group" aria-label="Profil du joint TPU 95A">
+<button>Joint A · 51°</button><button>Joint B · 39°</button></div>
+<button id="bothFile" hidden>Les deux joints · 3MF X1C ↓</button>
+<div id="seatPanel" hidden>
+<label for="detail">Gros plan sur la rainure<input id="detail" type="checkbox" checked></label>
+<svg id="sealSection" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 148" role="img" aria-label="Coupe de la rainure de 4,4 mm de large et 0,8 mm de profondeur, base du joint de 4 mm à plat, lèvre orientée vers la façade">
+<rect width="340" height="148" rx="14" fill="#e6ede8"/>
+<g fill="#13233a" font-family="Nunito,system-ui,sans-serif" font-size="12" font-weight="700" text-anchor="middle">
+<text x="170" y="15" letter-spacing="1.5" font-size="10">CÔTÉ FAÇADE</text>
+<path d="M24 89h10V57h48v32h176V57h48v32h10v20H24Z"/>
+<path id="lipSection" d="M90 89h160V69h-46l-40-48h-22l38 48H90Z" fill="#f4c542" stroke="#996315" stroke-width=".8" />
+<path d="M82 114v12m176-12v12m-176-6h176M315 57h10m-10 32h10m-5-32v32" fill="none" stroke="#0b6e77" stroke-width="1.3"/>
+<text x="170" y="139">Rainure · 4,4 mm</text>
+<text x="310" y="46" text-anchor="end">0,8 mm</text>
+<text x="109" y="46" text-anchor="end">Lèvre TPU</text>
+<path d="M114 42h34" fill="none" stroke="#476362"/>
+</g></svg>
+</div>
+<hr><div class="field"><small>JOINT DE FAÇADE</small></div>
+<div class="choice" id="sealChoice"><button>TPU 95A · imprimé</button><button>EPDM · découpé</button></div>
+<p class="hint" id="sealNote"></p>
 <hr><div class="field"><small>PASSE-CÂBLES · TPU 95A</small><button class="help" aria-label="Aide · Passe-câbles" aria-expanded="false" aria-controls="holesTip">i</button></div>
-<div id="holesTip" class="tip" hidden>Mesure la gaine de chaque câble, hors connecteur. Les inserts sont générés avec un trou de 0,2 mm de moins que la gaine. Vérifie le serrage sur le gabarit avant montage.</div>
+<div id="holesTip" class="tip" hidden>Mesurez la gaine de chaque câble, hors connecteur. Les inserts sont générés avec un trou de 0,2 mm de moins que la gaine. Vérifiez le serrage sur le gabarit avant montage. Si le câble est plus épais ou rigide, réduisez le nombre de tours.</div>
 <label for="mic">Gaine du micro <strong id="micVal"></strong></label>
 <input id="mic" type="range" min="2.6" max="4.6" step=".1" value="3.6">
 <label for="power">Gaine d’alimentation <strong id="powerVal"></strong></label>
@@ -66,19 +104,30 @@ __HEADER__
 <div><dt>Supports</dt><dd>Sous le berceau</dd></div>
 <div><dt>Rails 06</dt><dd>2 exemplaires</dd></div>
 </dl>
-<p id="layers">Inserts 04 et 05 · TPU 95A sur bobine externe, hors AMS, plateau séparé, remplissage 100 %. Respecte les températures de la bobine et de la plaque.</p>
-<ol><li>Imprime les gabarits pour tester la carte, le micro et les deux inserts à taille réelle.</li>
-<li>Vérifie la planéité des surfaces, puis le passage de la tirette. Réutilise les deux rails et la tirette des essais.</li>
-<li>Découpe le joint EPDM de 2 mm avec le patron A4 à 100 %. Teste la fermeture à vide avant de monter la carte.</li></ol>
+<p id="layers">Inserts 04 et 05 et joints A et B · TPU 95A sur bobine externe, hors AMS, plateau séparé, remplissage 100 %. Respectez les températures de la bobine et de la plaque.</p>
+<ol><li>Imprimez les gabarits pour tester la carte, le micro et les deux inserts à taille réelle.</li>
+<li>Testez la tirette avec la vis de butée de 2 × 8 mm avant de visser la casquette. Réutilisez les deux rails et la tirette des essais.</li>
+<li>Imprimez les deux joints entiers sur le même plateau ou découpez le joint EPDM à 100 %. Engagez un seul joint dans la rainure.</li></ol>
 <button id="plate">Télécharger les essais · ZIP</button>
+<button id="sealProject">Les deux joints · 3MF X1C</button>
 <button id="single">Télécharger les deux inserts · 3MF</button>
 </div>
-<div id="downloads" hidden><label for="scope">À imprimer<select id="scope"><option value="all">Kit complet</option><option value="petg">Boîtier PETG</option><option value="tpu">Inserts TPU</option><option value="test">Essais d’ajustement</option></select></label>
+<div id="downloads" hidden><label for="scope">À imprimer<select id="scope"><option value="all">Kit complet</option><option value="petg">Boîtier PETG</option><option value="tpu">Pièces TPU</option><option value="test">Essais d’ajustement</option></select></label>
 <div id="totals"></div><button id="pack">Télécharger le kit · ZIP</button><div id="status" role="status"></div>
+<div id="x1c">
+<small>BAMBU STUDIO · X1 CARBON</small>
+<p>Ouvrez le 3MF comme projet. Chargez les PETG marine, blanc, turquoise et jaune dans cet ordre. Imprimez le TPU sur bobine externe.</p>
+<button id="stationProject">Station · joints A et B<span>4 plateaux ↓</span></button>
+<button id="completeProject">Cadre + station · A et B<span>6 plateaux ↓</span></button>
+<button id="jointProject">Les deux joints seuls<span>1 plateau ↓</span></button>
+<button id="caseProject">Cuve seule<span>1 plateau ↓</span></button>
+<button id="amsProject">Boîtier PETG seul<span>2 plateaux ↓</span></button>
+<p id="nominalGauge">Gaines de 3,6 et 5 mm · les deux joints sont sur le dernier plateau.</p>
+</div>
 <div id="files"></div>
 <details><summary>Montage et précautions</summary>
-<p>Mesurer les deux gaines au pied à coulisse. Seuls les alésages des inserts changent. La réserve de câble et le micro Ø 12,1 mm sont illustratifs. Tester les inserts, le berceau et les rails avant d’imprimer la cuve.</p>
-<p>Le projet AMS conserve ses deux plateaux X1C. Les autres 3MF sont géométriques, sans profil. Prévoir des supports sous le berceau et imprimer le TPU séparément. Brancher le micro sur USB et le 5 V sur COM.</p>
+<p>Mesurer les deux gaines au pied à coulisse. Seuls les alésages des inserts changent. Le corps du Micverve mesure 12,1 mm. Vérifiez la gorge, la pince et la bonnette sur votre exemplaire. Tester les inserts, le berceau et les rails avant d’imprimer la cuve.</p>
+<p>Le projet AMS du ZIP contient deux plateaux X1C. Le projet Joint-TPU-X1C réunit les deux joints de 76 × 122 mm sur un plateau. Ils sont déjà inclus sur le dernier plateau de la station et du projet cadre + station. Montez un seul joint à la fois. Les autres 3MF du ZIP sont sans profil. Prévoir des supports sous le berceau et imprimer le TPU séparément. Brancher le micro sur USB et le 5 V sur COM.</p>
 <p>Prototype sous abri sec, sans indice IP validé. Lire la notice incluse avant de monter la carte.</p>Three.js et fflate · MIT</details></div></aside></main>
 <script>/* __LICENSE__ */
 __THREE__
@@ -89,13 +138,54 @@ __ZIP__
 const T=THREE,$=id=>document.getElementById(id);
 const booklets=__SHEETS__;
 __TABS__
-__EXPORTS__
+// Geometry-only exports. Bambu X1C project files are embedded separately.
+function stl(g){
+ const p=g.attributes.position,bytes=new Uint8Array(84+p.count/3*50),v=new DataView(bytes.buffer);
+ v.setUint32(80,p.count/3,true);let offset=84;
+ const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3();
+ for(let k=0;k<p.count;k+=3){
+  a.fromBufferAttribute(p,k);b.fromBufferAttribute(p,k+1);c.fromBufferAttribute(p,k+2);
+  T.Triangle.getNormal(a,b,c,n);
+  for(const vector of [n,a,b,c])for(const x of vector){v.setFloat32(offset,x,true);offset+=4}
+  offset+=2
+ }
+ return bytes
+}
+const {strToU8,zipSync}=fflate;
+function model(g,id,name){
+ const points=new Map(),vertices=[],triangles=[],p=g.attributes.position;
+ function index(k){
+  const x=p.getX(k),y=p.getY(k),z=p.getZ(k),key=[x,y,z].join();
+  if(!points.has(key)){
+   points.set(key,points.size);
+   vertices.push('<vertex x="'+x+'" y="'+y+'" z="'+z+'"/>')
+  }
+  return points.get(key)
+ }
+ for(let k=0;k<p.count;k+=3)triangles.push('<triangle v1="'+index(k)+'" v2="'+index(k+1)+'" v3="'+index(k+2)+'"/>');
+ return '<object id="'+id+'" name="'+name+'" type="model"><mesh><vertices>'+vertices.join('')+'</vertices><triangles>'+triangles.join('')+'</triangles></mesh></object>'
+}
+function plate(items,objects){
+ const models=items.map(([name],i)=>model(objects[name],i+1,name)).join('');
+ const build=items.map(([,x,y],i)=>'<item objectid="'+(i+1)+'" transform="1 0 0 0 1 0 0 0 1 '+x+' '+y+' 0"/>').join('');
+ return zipSync({
+  '[Content_Types].xml':strToU8('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'),
+  '_rels/.rels':strToU8('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" /></Relationships>'),
+  '3D/3dmodel.model':strToU8('<model unit="millimeter" xml:lang="fr-FR" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>'+models+'</resources><build>'+build+'</build></model>')
+ })
+}
+function download(name,data){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));
+ a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
 const decode=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
 const files=fflate.unzipSync(decode('__PACK__'));
 const names=Object.keys(files).sort(),by=num=>names.find(n=>n.startsWith(num+'-') && !/^0[23]-\d/.test(n));
 const inlays=names.filter(n=>/^02-\d/.test(n));
-const amsFile=names.find(n=>n.endsWith('.3mf'));
+const amsFile='BirdyGo-Atlas-AMS.3mf', stationFile='BirdyGo-Atlas-Station-audio-AB-X1C.3mf';
 const visorParts=names.filter(n=>/^03-\d/.test(n));
+const caseFile='Cuve-X1C.3mf',sealFile='Joint-TPU-X1C.3mf';
+const seals=['09-Joint-TPU.stl','09-Joint-TPU-B.stl'];
 const gauges=names.filter(n=>n.startsWith('Test-'));
 const canvas=document.querySelector('canvas'),renderer=createRenderer(canvas,'__POSTER__');
 renderer?.setPixelRatio(Math.min(2,devicePixelRatio));
@@ -139,7 +229,7 @@ for(const [id,color,data] of __SCENE__){
   const box=obj.geometry.boundingBox,center=box.getCenter(new T.Vector3());
   for(const angle of [.45,.45+Math.PI/2]){
    const slot=new T.Mesh(new T.BoxGeometry(3,.66,.05),new T.MeshBasicMaterial({color:0x303743}));
-   slot.position.set(center.x,center.y,box.max.z);slot.rotation.z=angle;obj.add(slot)
+   slot.position.set(center.x,center.y,box.min.z>60?box.min.z:box.max.z);slot.rotation.z=angle;obj.add(slot)
   }
  }
 }
@@ -164,7 +254,28 @@ const visor=visorParts.map((name,i)=>visorMesh(name,i?0xf4c542:navy));
 const monoVisor=visorMesh(by('03'),navy);
 const mono=add(1,fromSTL(by('02')).translate(0,0,38),0xe6edf2);
 const inserts=[add(13,new T.BufferGeometry(),0x168e92),add(7,new T.BufferGeometry(),0x364e70)];
-let ams=true,mode=0,zoom=1;
+// Tint the floor of the channel in the close-up only. This is not a printable part.
+function grooveFloor(){
+ const ring=[];
+ for(const [i,[x,y]] of [[27,50],[-27,50],[-27,-50],[27,-50]].entries()){
+  for(let n=0;n<=16;n++){
+   const a=(i+n/16)*Math.PI/2;
+   ring.push([6.8,11.2].map(r=>[x+r*Math.cos(a),y+r*Math.sin(a),36.51]))
+  }
+ }
+ const pos=[];
+ ring.forEach(([a,b],i)=>{
+  const [c,d]=ring[(i+1)%ring.length];
+  pos.push(...a,...b,...c,...b,...d,...c)
+ });
+ return add(0,geometry(new Float32Array(pos)),0x19a7b3)
+}
+const grooveTint=grooveFloor();
+const foamGasket=groups[6].children[0];
+const printedGaskets=seals.map(n=>add(6,fromSTL(n).translate(0,0,36.5),0xf4c542));
+let profile=0;
+const profileName=()=>profile?'B':'A';
+let seatStep=0,tpuSeal=true,ams=true,mode=0,zoom=1;
 caseParts.push(faces[0],visor[0],monoVisor,mono);
 function dim(s){return Number(s).toFixed(1).replace('.',',')}
 const settings=[
@@ -192,20 +303,35 @@ function updateHoles(){
 }
 
 const poses=[
- ['Ensemble','0123456789abcd',[0,-12,42],[.22,-.58],101,90,'Façade vissée, casquette et micro. La bonnette se masque pour examiner le berceau.'],
+ ['Ensemble','0123456789abcd',[0,-12,42],[.22,-.58],101,90,'Micverve sous la casquette de 78 mm. Masquez la bonnette pour voir le berceau. Boucle extérieure raccourcie.'],
  ['Façade','1',[0,0,42],[0,0],77,56,'Le décor AMS est incrusté sur 0,6 mm. Importer les quatre STL ensemble ou ouvrir le projet Bambu Studio.'],
  ['Éclaté','0123456789abcd',[0,-9,45],[.24,1.05],122,176,'Faites varier l’écartement pour repérer les rails, le plateau, le joint et les fixations.'],
- ['ESP32','024',[8,12,12],[-.32,.55],45,42,'Deux rails identiques, montés tête-bêche. USB pour le micro, COM pour l’alimentation.'],
- ['Berceau','35ab',[0,-44,74],[-.16,-.7],41,43,'Micro Ø 12,1 mm. Insérer de droite à gauche, grille vers soi, pince vers le bas.'],
- ['Tirette','5ab',[0,-40,72],[-.12,-.36],35,42,'Tirette levée de 16 mm. Après insertion du micro, la redescendre dans le logement inférieur.'],
+ ['ESP32','024',[8,12,12],[-.32,.55],45,42,'Rails tête-bêche, dégagement vers les pastilles. USB pour le micro, COM pour l’alimentation.'],
+ ['Berceau','35ab',[0,-44,74],[-.16,-.7],41,43,'Micverve Ø 12,1 mm. Insérer de droite à gauche, grille vers soi, pince vers le bas.'],
+ ['Tirette','5ab',[0,-40,72],[-.12,-.36],35,42,'Vis de butée 2 × 8 mm côté mur. Levez de 16 mm, insérez le micro sans bonnette puis rabaissez la tirette.'],
  ['Inserts','07d',[6,-55,19],[.94,-.25],35,40,'Le micro passe à gauche et le 5 V à droite. Les deux épaulements se placent dans la cuve.'],
- ['Câble','02478cd',[0,0,20],[.29,-.34],77,63,'Six tours sur deux rangées représentent environ 1,28 m de réserve sur le cordon de 1,5 m.'],
- ['Joint','06',[0,0,20],[.2,.35],78,68,'Joint EPDM en jaune. Le patron est inclus dans le ZIP. Vérifier la fermeture hors tension.']
+ ['Câble','02478cd',[0,0,20],[.29,-.34],77,63,'Cordon de 1,50 m · 1,24 m dedans, 26 cm dehors. Maintenez les six tours avec trois liens souples.'],
+ ['Joint','067d',[0,0,20],[.2,.35],82,72,'']
 ];
+const seatOverview=poses[8];
+const seatDetail=['Joint','067d',[29,51,36.5],[.62,-.54],18,21,''];
+const seatButtons=[...$('seatControls').children];
+seatButtons.forEach((b,i)=>b.onclick=()=>{
+ seatStep=i;
+ position()
+});
+[...$('profiles').children].forEach((b,i)=>b.onclick=()=>{
+ profile=i;tpuSeal=true;
+ seatStep=2;list();view(8)
+});
+$('detail').onchange=()=>view(8);
 function draw(){
  if(!renderer)return;
  const a=canvas.clientWidth/canvas.clientHeight,p=poses[mode],h=Math.max(p[4],p[5]/a)/zoom;
- Object.assign(camera,{top:h,bottom:-h,left:-a*h,right:a*h});
+ // Leave the bottom cable entries visible above the placement controls.
+ const margin=mode===8&&!$('detail').checked?Math.min(.34,66/canvas.clientHeight):0;
+ const half=h/(1-margin);
+ Object.assign(camera,{top:h,bottom:h-2*half,left:-a*half,right:a*half});
  camera.position.z=700;camera.updateProjectionMatrix();renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
  renderer.render(scene,camera)
 }
@@ -218,6 +344,24 @@ function position(){
   g.position.set(-x,-y+(mode===5&&j===11?16:0),-z+f*(shift-72))
  });
  [...faces,...visor].forEach(m=>m.visible=ams);mono.visible=monoVisor.visible=!ams;
+ const fit=mode===8;
+ $('bothFile').hidden=!fit||!tpuSeal;
+ $('lipSection').setAttribute('d',profile?'M90 89h160V69H217.2l-60-48h-22l58 48H90Z':'M90 89h160V69h-46l-40-48h-22l38 48H90Z');
+ $('seatControls').hidden=!fit||!renderer;
+ document.querySelector('footer').hidden=fit||!renderer;
+ $('seatPanel').hidden=!fit;
+ $('sealSection').toggleAttribute('hidden',!tpuSeal);
+ grooveTint.visible=fit&&seatStep===0;
+ seatButtons.forEach((b,i)=>mark(b,i===seatStep));
+ printedGaskets.forEach((obj,i)=>{
+  obj.visible=i===profile&&tpuSeal&&(!fit||seatStep!==0);
+  obj.position.z=fit&&seatStep===1?6:0
+ });
+ foamGasket.visible=!tpuSeal&&(!fit||seatStep!==0);
+ foamGasket.position.z=fit&&seatStep===1?6:0;
+ poses[8][6]=['En turquoise, le fond de la rainure de 4,4 × 0,8 mm. Les bords guident la base de 4 mm du joint.',
+ tpuSeal?'Posez la base plate dans la rainure. La lèvre reste tournée vers la façade.':'Centrez le joint de mousse dans la rainure.',
+ 'Vérifiez tout le tour, surtout les deux passages de câbles en bas. Le joint doit rester à plat.'][seatStep];
  $('palette').hidden=!ams;
  $('spreadBlock').hidden=mode!==2;
  $('foam').parentElement.hidden=mode!==0&&mode!==2;
@@ -226,11 +370,12 @@ function position(){
 }
 function mark(b,active){b.classList.toggle('active',active);b.setAttribute('aria-pressed',active)}
 function view(i){
+ if(i===8)poses[8]=$('detail').checked?seatDetail:seatOverview;
  mode=i;zoom=1;root.rotation.set(...poses[i][3],0,'YXZ');
  document.querySelectorAll('nav button').forEach((b,k)=>mark(b,i===k));position()
 }
 poses.forEach(([label],i)=>{
- const b=document.createElement('button');b.textContent=label;b.onclick=()=>view(i);document.querySelector('nav').append(b)
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(i===8)seatStep=0;view(i)};document.querySelector('nav').append(b)
 });
 function scale(f){zoom=Math.min(5,Math.max(.5,zoom*f));draw()}
 document.querySelectorAll('.zoom button').forEach((b,k)=>b.onclick=()=>k===1?view(mode):scale(k?1.25:.8));
@@ -250,7 +395,7 @@ canvas.onpointermove=e=>{
 canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
 canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};new ResizeObserver(draw).observe(document.querySelector('section'));
 function items(scope=$('scope').value){
- const all=scope==='all',petg=all||scope==='petg',test=all||scope==='test';
+ const all=scope==='all',petg=all||scope==='petg',test=scope==='test';
  const plates={},stls=new Set();
  if(petg){
   for(const n of ['01','06','07','08'])stls.add(by(n));
@@ -267,6 +412,9 @@ function items(scope=$('scope').value){
   plates['Gabarits-PETG.3mf']=[['Test-ESP32.stl',65,125],['Test-station-audio-12_1.stl',130,115],['Test-PETG-passe-cables.stl',130,155],[by('06'),182,117],[by('06'),205,117],[by('07'),182,165]]
  }
  if(scope!=='petg'){
+  if(tpuSeal&&!test){
+   seals.forEach(n=>stls.add(n));plates[sealFile]=null
+  }
   settings.forEach(k=>stls.add(insertName(k)));
   const suffix=settings.map(k=>dim($(k.id).value).replace(',','_')).join('-');
   plates['Inserts-TPU-'+suffix+'.3mf']=settings.map((k,i)=>[insertName(k),109+38*i,128])
@@ -293,10 +441,11 @@ function instructions(kit,scope){
  if(kit.test)msg.push('Gabarits PETG facultatifs. Supports sous les bras du berceau. Réutiliser les deux rails et la tirette déjà imprimés avec les tests.');
  if(kit.petg||kit.test)msg.push('En STL, imprimer deux rails 06 et un exemplaire de chaque autre pièce choisie.');
  if(scope!=='petg'){
+  if(!kit.test)msg.push(tpuSeal?'Joint-TPU-X1C · 76 × 122 mm, A à gauche et B à droite sur le même plateau. Montez un seul joint à la fois, base plate dans la rainure et lèvre vers la façade.':'Découpez un seul joint EPDM avec le patron A4 à 100 %.');
   msg.push('TPU 95A sur plateau séparé. Les diamètres ci-dessous remplacent les valeurs nominales de Montage.txt.');
   for(const k of settings)msg.push(k.role+' · gaine '+dim($(k.id).value)+' mm · trou '+dim(+$(k.id).value-.2)+' mm.');
  }else msg.push('Prévoir les deux inserts TPU séparément.');
- msg.push('Les 3MF hors projet AMS sont géométriques, en mm sur plateau 256 × 256, sans profil. Vérifier le tranchage avant impression. Prototype sous abri sans indice IP validé.');
+ msg.push('Hors projets BirdyGo-Atlas-AMS et Joint-TPU-X1C, les 3MF du ZIP sont géométriques, en mm sur plateau 256 × 256, sans profil. Vérifier le tranchage avant impression. Prototype sous abri sans indice IP validé.');
  return msg.join('\r\n')
 }
 function save(name,scope=$('scope').value){
@@ -315,15 +464,24 @@ function save(name,scope=$('scope').value){
 }
 function list(){
  checklist({
-  'Électronique':['1 ESP32-S3 N16R8 sans barrettes, 57 × 28 mm','1 micro USB Micverse Ø 12,1 mm avec bonnette et cordon de 1,50 m','1 alimentation USB 5 V et câble pour le port COM'],
-  'Joint et fixations':['1 feuille de mousse EPDM à cellules fermées, épaisseur 2 mm','4 vis pour plastique Ø 3 × 10 mm à tête non fraisée','6 vis pour plastique Ø 3 × 16 mm','2 vis pour plastique Ø 3 × 20 mm','2 liens souples pour le cordon et fixations murales adaptées au support'],
+  'Électronique':['1 ESP32-S3 N16R8 sans barrettes, 57 × 28 mm','1 micro USB Micverve Ø 12,1 mm avec bonnette et cordon de 1,50 m','1 alimentation USB 5 V et câble pour le port COM'],
+  'Joint et fixations':[tpuSeal?'2 joints de façade en TPU 95A · A et B, un seul à monter':'1 feuille de mousse EPDM à cellules fermées, épaisseur 2 mm','4 vis pour plastique Ø 3 × 10 mm à tête non fraisée','6 vis pour plastique Ø 3 × 16 mm','2 vis pour plastique Ø 3 × 20 mm','1 vis de butée pour plastique 2 × 8 mm, tête non fraisée de Ø 3,9 × 1,6 mm maximum','3 liens souples de 2,4 × 0,85 mm maximum','Fixations murales adaptées au support, entraxe 104 mm'],
   'À imprimer':['1 cuve, 1 façade et 1 casquette','2 rails, 1 tirette et 1 plateau de rangement','2 passe-câbles en TPU 95A'],
   'Outillage et filaments':[ams?'Imprimante 3D avec AMS et PETG marine, blanc, turquoise et jaune':'Imprimante 3D et PETG monochrome','TPU 95A','Pied à coulisse, cutter, règle et tournevis']
  });
 
  const kit=items(),plates=Object.keys(kit.plates);
  $('status').textContent='';
- $('finishNote').textContent=ams?'Plateau 1 · Façade marine et liseré turquoise. Plateau 2 · Casquette à bord jaune et accessoires. Charge le PETG marine, blanc, turquoise et jaune dans cet ordre.':'Façade monochrome gravée. Choisis ton profil PETG pour les deux plateaux géométriques.';
+ $('x1c').hidden=!ams||!kit.petg;
+ $('sealNote').textContent=tpuSeal?'Profil '+profileName()+' · '+(profile?'Lèvre plus inclinée, à tester pour réduire l’effort.':'Lèvre du modèle d’origine.')+' Les deux profils sont imprimés ensemble. Montez un seul joint à la fois.':'Découpez une seule pièce dans de la mousse EPDM de 2 mm avec le patron A4 à 100 %.';
+ [...$('sealChoice').children].forEach((b,k)=>mark(b,tpuSeal===(k===0)));
+ $('profiles').hidden=!tpuSeal;
+ [...$('profiles').children].forEach((b,i)=>mark(b,i===profile));
+ $('jointProject').hidden=$('sealProject').hidden=!tpuSeal;
+ const nominal=settings.every(k=>+$(k.id).value===k.nominal);
+ $('completeProject').hidden=$('stationProject').hidden=!nominal||!tpuSeal;
+ $('nominalGauge').textContent=!tpuSeal?'Pour le joint en mousse, utilisez le patron A4 et les inserts du kit.':nominal?'Gaines de 3,6 et 5 mm. Les deux joints sont inclus sur le dernier plateau TPU de chaque projet complet. A à gauche, B à droite. Montez un seul joint à la fois.':'Diamètres personnalisés · utilisez le ZIP pour obtenir les inserts adaptés à vos gaines.';
+ $('finishNote').textContent=ams?'Plateau 1 · Façade marine et liseré turquoise. Plateau 2 · Casquette à bord jaune et accessoires. Chargez le PETG marine, blanc, turquoise et jaune dans cet ordre.':'Façade monochrome gravée. Choisissez votre profil PETG pour les deux plateaux géométriques.';
  $('totals').textContent=plates.length+' projet'+(plates.length>1?'s':'')+' 3MF · '+kit.stls.length+' STL · notice et patron du joint';
  $('files').replaceChildren();
  for(const n of [...plates,...kit.stls,'Montage.txt','Gabarit-joints.svg']){
@@ -345,13 +503,37 @@ for(const k of settings)$(k.id).oninput=()=>{
  if($('scope').value==='petg')$('scope').value='all';
  updateHoles();list();if(mode!==6)view(6);else position()
 };
+[...$('sealChoice').children].forEach((b,k)=>b.onclick=()=>{
+ tpuSeal=k===0;seatStep=2;list();view(8);
+});
+$('caseProject').onclick=$('patternCase').onclick=()=>save(caseFile);
+$('bothFile').onclick=$('jointProject').onclick=$('patternTpu').onclick=$('sealProject').onclick=()=>save(sealFile);
+$('amsProject').onclick=()=>save(amsFile);
+$('stationProject').onclick=()=>save(stationFile);
+$('completeProject').onclick=()=>save('BirdyGo-Atlas-Complet-X1C.3mf');
 $('plate').onclick=()=>save(null,'test');
-$('single').onclick=()=>save(Object.keys(items('tpu').plates)[0],'tpu');
+$('single').onclick=()=>save(Object.keys(items('tpu').plates).find(n=>n.startsWith('Inserts-TPU-')),'tpu');
 $('pack').onclick=()=>save();updateHoles();list();view(0);
 colorPicker('caseColor','atlas.station.couleur','#13233a',color=>{
  for(const obj of caseParts)obj.material.color.set(color);
  $('baseChip').style.background=color;
- if(mode===8)view(0);else draw()
+ draw()
 })
+function openGroove(){
+ const hash=location.hash==='#essai'?'#joints':location.hash;
+ if(!['#rainure','#joints'].includes(hash))return;
+ document.querySelector('.tabs [aria-controls="settings"]').click();
+ seatStep=hash==='#joints'?2:0;$('detail').checked=true;
+ if(seatStep===2){tpuSeal=true;list()}
+ view(8);
+ if(location.protocol!=='file:')history.replaceState(null,'',hash);
+ requestAnimationFrame(()=>{
+  const pane=document.querySelector('aside'),toolbar=pane.querySelector('.toolbar');
+  const target=pane.querySelector(pane.clientHeight<600?'article':'nav');
+  pane.scrollTop+=target.getBoundingClientRect().top-toolbar.getBoundingClientRect().bottom-8
+ })
+}
+window.addEventListener('hashchange',openGroove);
+openGroove();
 })()
 </script></html>

@@ -14,13 +14,13 @@ if(id<2&&data.length>50000){let e=new T.LineSegments(new T.EdgesGeometry(geo,26)
 
 
 let mode,zoom,p;
-const label=['Joint en jaune · USB vers le bas','Deux rails identiques · quatre vis de 3 × 10 mm','Deux butées côté USB et deux côté antenne','Ø 12,1 mm · insérer de droite à gauche, grille vers soi, pince vers le bas','Casquette vissée · micro à l’air libre','Cuve, carte, joint, façade et casquette','Inserts TPU · épaulements côté intérieur','Joint continu en mousse EPDM · vis hors du joint','Entrée à droite · soulever légèrement la languette du haut'];
+const label=['Joint en jaune · USB vers le bas','Deux rails identiques · quatre vis de 3 × 10 mm','Deux butées côté USB et deux côté antenne','Ø 12,1 mm · insérer de droite à gauche, grille vers soi, pince vers le bas','Micverve · casquette de 78 mm · boucle extérieure raccourcie','Cuve, carte, joint, façade et casquette','Inserts TPU · épaulements côté intérieur','Rainure 4,4 × 0,8 mm · joint soulevé, base plate côté cuve','Lever de 16 mm · vis de butée 2 × 8 mm côté mur','Six tours souples · trois liens · câble de 1,50 m'];
 function draw(){let a=c.clientWidth/c.clientHeight,h=Math.max([84,41,42,39,94,121,37,77,30,67][mode],[69,36,36,41,80,164,45,69,35,57][mode]/a)/zoom;Object.assign(cam,{top:h,bottom:-h,left:-a*h,right:a*h});cam.position.z=500;cam.updateProjectionMatrix();r.setSize(c.clientWidth,c.clientHeight,false);r.render(s,cam)}
 function view(i){mode=i;zoom=1;
 let [x,y,z]=[[0,-6,20],[8,12,12],[8,12,12],[0,-43,70],[0,-14,38],[0,-5,119],[7,-48,19],[0,0,20],[0,-39,70],[0,2,20]][i];
 
-const groups=['024678d','024','0','35ab','0123456789abcd','0123456789abcd','078d','06','5ab','024678cd'];
-g.forEach((v,j)=>{v.visible=groups[i].includes(j.toString(16));v.position.set(-x,-y+(i===8&&j===11?16:0),-z+(i===5?[0,94,34,136,51,110,84,0,0,136,110,110,51,0][j]:0))});
+const groups=['024678d','024','0','35ab','0123456789abcd','0123456789abcd','078d','067d','5ab','024678cd'];
+g.forEach((v,j)=>{v.visible=groups[i].includes(j.toString(16));v.position.set(-x,-y+(i===8&&j===11?16:0),-z+(i===7&&j===6?8:0)+(i===5?[0,94,34,136,51,110,84,0,0,136,110,110,51,0][j]:0))});
 root.rotation.set([.22,-.32,-.38,-.19,.16,.25,.69,.22,-.08,.21][i],[-.37,.55,-.42,-.74,-.52,1.04,-.35,.35,-.22,-.32][i],0,'YXZ');
 document.getElementById('legend').textContent=label[i];
 document.querySelectorAll('button').forEach((b,j)=>b.className=i===j?'active':'');draw()}

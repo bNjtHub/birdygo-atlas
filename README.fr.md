@@ -21,8 +21,8 @@ Télécharge [BirdyGo Atlas pour Windows 10 ou 11 x64](https://birdygo.app/atlas
 La démo du serveur fonctionne avec Linux ou WSL et [uv](https://docs.astral.sh/uv/). Les oiseaux proviennent de détections simulées. Depuis un premier terminal, lance le simulateur.
 
 ```sh
-git clone https://github.com/bNjtHub/birdygo-atlas-oss.git
-cd birdygo-atlas-oss
+git clone https://github.com/bNjtHub/birdygo-atlas.git
+cd birdygo-atlas
 uv sync --locked
 uv run fugleramme-fake-detector
 ```
@@ -68,11 +68,11 @@ Dans l’administration d’Atlas, active l’écran externe dans les réglages 
 
 [Matériel à cocher](https://birdygo.app/atlas/station-audio/#materiel) · [Atelier](https://birdygo.app/atlas/station-audio/) · [Notice complète](birdygo-atlas/micros/station-audio/Montage.txt) · [Firmware et commandes](birdygo-atlas/micros/esp32-s3/)
 
-1. **Teste d’abord sur la table.** Prévois une carte ESP32-S3 N16R8 de 57 × 28 mm sans barrettes, un micro USB Micverse de 12,1 mm et une alimentation USB 5 V sur COM. Le port USB hôte doit alimenter le micro. Vérifie la révision exacte de la carte. Ne relie pas les alimentations entre elles.
+1. **Teste d’abord sur la table.** Prévois une carte ESP32-S3 N16R8 de 57 × 28 mm sans barrettes, un micro USB Micverve de 12,1 mm et une alimentation USB 5 V sur COM. Le port USB hôte doit alimenter le micro. Vérifie la révision exacte de la carte. Ne relie pas les alimentations entre elles.
 2. **Prépare le son.** Sauvegarde la carte avant de la programmer. Suis les [instructions PlatformIO](birdygo-atlas/micros/esp32-s3/#build) puis vérifie la capture de 15 secondes sur le port série. Le firmware par défaut fonctionne en série.
 3. **Active le Wi-Fi et le direct.** Suis la [configuration Wi-Fi](birdygo-atlas/micros/esp32-s3/#wi-fi-test) et ajoute l’adresse du récepteur BirdNET-Go dans `ATLAS_RTSP_CLIENT` avant la compilation. Garde le mot de passe, la clé, les sauvegardes et `wifi_local.h` privés. Réserve une adresse pour la station dans ta box.
 4. **Teste la réception.** Dans BirdNET-Go, ajoute une source RTSP en TCP avec `rtsp://ADRESSE_STATION:8554/stream`. Remplace `ADRESSE_STATION` par l’adresse de la carte. Vérifie le débit d’environ 96 ko/s et une première détection. Le son circule en clair. [Guide du flux](birdygo-atlas/micros/esp32-s3/#birdnet-go-live-audio).
-5. **Imprime le boîtier.** Mesure les deux gaines, choisis la finition et essaie les rails, le berceau et les inserts avant la cuve complète. Imprime le TPU à part. Découpe le [joint EPDM de 2 mm](birdygo-atlas/micros/station-audio/Joint-EPDM-A4.pdf) à 100 %.
+5. **Imprime le boîtier.** Mesure les deux gaines, choisis la finition et essaie les rails, le berceau et les inserts avant la cuve complète. Imprime le TPU sur bobine externe. Imprime les [deux joints en TPU 95A](birdygo-atlas/micros/station-audio/impression/Joint-TPU-X1C.3mf) ensemble puis [monte un seul profil dans la cuve](https://birdygo.app/atlas/station-audio/#joints), ou découpe le [joint EPDM de 2 mm](birdygo-atlas/micros/station-audio/Joint-EPDM-A4.pdf) à 100 %.
 6. **Assemble sous abri.** [Vérifie la fermeture sans électronique](https://birdygo.app/atlas/station-audio/#montage). Monte la carte après séchage complet. Le prototype n’a aucun indice IP validé. Préserve l’accès au boîtier pour les contrôles d’humidité.
 
 ## En cas de problème

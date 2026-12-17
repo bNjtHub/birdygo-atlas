@@ -1,6 +1,7 @@
 """Build the face and visor inlays and a Bambu project after build.py."""
 
 import json
+import os
 import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -87,7 +88,7 @@ def export_parts(number, original, pieces):
 
 
 facade = export_parts(2, full, list(enumerate(parts, 1)))
-# The sloped roof is on the bed. Split the last 3.6 mm along the slope
+# The sloped roof is on the bed. Split the last 4.8 mm along the slope
 # through the roof only, keeping the ribs and the microphone holder navy.
 t = load(3)
 hood = M(Mesh(t.vertices.astype("f"), t.faces.astype("uint32")))
@@ -95,7 +96,7 @@ top = float(t.vertices[t.vertices[:, 1] > 100, 2][t.vertices[t.vertices[:, 1] > 
 front = float(t.vertices[t.vertices[:, 2] < 0.001, 1].max())
 mask = (
     M.cube((100, 10, top + 1))
-    .translate((-50, front - 3.6, -1))
+    .translate((-50, front - 4.8, -1))
     .transform([[1, 0, 0, 0], [0, 1, 0.1, 0], [0, 0, 1, 0]])
 )
 visor = export_parts(3, hood, [(1, hood - mask), (4, hood ^ mask)])
@@ -144,7 +145,9 @@ profile.update(
     wipe_tower_y=["205", "11"],
 )
 # Use the installed X1C machine templates for startup and tool changes.
-machine = Path("C:/Program Files/Bambu Studio/resources/profiles/BBL/machine")
+studio = Path(os.environ.get("BAMBUSTUDIO", "C:/Program Files/Bambu Studio/bambu-studio.exe"))
+install = studio.parent.parent if studio.parent.name == "bin" else studio.parent
+machine = install / "resources/profiles/BBL/machine"
 for key in (
     "machine_start_gcode",
     "machine_end_gcode",
@@ -260,12 +263,11 @@ with TemporaryDirectory() as temp:
     with ZipFile(source, "w", ZIP_DEFLATED) as z:
         for key, data in files.items():
             z.writestr(key, data)
-    studio = machine.parents[3] / "bambu-studio.exe"
     subprocess.run(
         [studio, "--outputdir", folder, "--export-3mf", name, source],
         cwd=folder,
         check=True,
-        creationflags=subprocess.CREATE_NO_WINDOW,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     project = folder / name
     with ZipFile(project) as z:
