@@ -101,6 +101,11 @@ fn item(p: bool, x: i32, y: i32) -> i32 {
         _ => -1,
     }
 }
+pub unsafe fn open() {
+    if IsWindowVisible(UI.get().hwnd) == 0 {
+        toggle();
+    }
+}
 pub unsafe fn toggle() {
     let old = UI.get();
     if IsWindowVisible(old.hwnd) != 0 {

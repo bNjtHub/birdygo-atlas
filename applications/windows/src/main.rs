@@ -18,7 +18,10 @@ use windows_sys::Win32::{
     Foundation::*,
     Globalization::GetUserDefaultUILanguage,
     Networking::WinInet::*,
-    System::{LibraryLoader::GetModuleHandleW, Threading::CreateMutexW},
+    System::{
+        LibraryLoader::GetModuleHandleW,
+        Threading::{CreateMutexW, OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE},
+    },
     UI::{HiDpi::*, Shell::*, WindowsAndMessaging::*},
 };
 
@@ -30,6 +33,7 @@ static PERIOD: AtomicU32 = AtomicU32::new(15);
 const PROGRESS: u32 = WM_APP + 4;
 const STAGE: u32 = WM_APP + 3;
 static RESTART: AtomicU32 = AtomicU32::new(0);
+static SHOW: AtomicU32 = AtomicU32::new(0);
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 fn wide(s: &str) -> Vec<u16> {
@@ -41,6 +45,15 @@ fn label(en: &'static str, fr: &'static str) -> &'static str {
     } else {
         en
     }
+}
+fn version() -> u32 {
+    [
+        env!("CARGO_PKG_VERSION_MAJOR"),
+        env!("CARGO_PKG_VERSION_MINOR"),
+        env!("CARGO_PKG_VERSION_PATCH"),
+    ]
+    .iter()
+    .fold(0, |v, part| v << 8 | part.parse::<u32>().unwrap_or(0))
 }
 fn period(value: &str) -> u32 {
     value
@@ -451,9 +464,49 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> 
         n if n == RESTART.load(Ordering::Relaxed) => {
             notify(hwnd, NIM_ADD, null_mut());
         }
+        n if n == SHOW.load(Ordering::Relaxed) => {
+            feedback::dismiss(hwnd, true);
+            menu::open();
+            return version() as LRESULT;
+        }
         _ => return DefWindowProcW(hwnd, msg, w, l),
     }
     0
+}
+
+// A second launch shows the running copy's menu, or replaces the copy when it is older.
+// 0.5.0 leaves SHOW unanswered, so 0 marks a copy older than every release that answers.
+unsafe fn handover() -> bool {
+    let hwnd = FindWindowW(wide("BirdyGo Atlas").as_ptr(), null());
+    if hwnd.is_null() {
+        return false;
+    }
+    let mut pid = 0;
+    GetWindowThreadProcessId(hwnd, &mut pid);
+    AllowSetForegroundWindow(pid);
+    if SendMessageW(hwnd, SHOW.load(Ordering::Relaxed), 0, 0) as u32 >= version() {
+        return false;
+    }
+    let ask = label(
+        "An older BirdyGo Atlas is already running. Replace it with this version?",
+        "Une version plus ancienne de BirdyGo Atlas est déjà ouverte. La remplacer par celle-ci ?",
+    );
+    if MessageBoxW(
+        null_mut(),
+        wide(ask).as_ptr(),
+        wide(TITLE).as_ptr(),
+        MB_YESNO | MB_ICONQUESTION,
+    ) != IDYES
+    {
+        return false;
+    }
+    let process = OpenProcess(PROCESS_SYNCHRONIZE, 0, pid);
+    SendMessageW(hwnd, WM_CLOSE, 0, 0);
+    if !process.is_null() {
+        WaitForSingleObject(process, 5000);
+        CloseHandle(process);
+    }
+    true
 }
 
 unsafe fn run() -> Result<()> {
@@ -462,8 +515,13 @@ unsafe fn run() -> Result<()> {
     if std::env::args().nth(1).as_deref() == Some("--preview") {
         return update(null_mut(), false).map(|_| ());
     }
+    SHOW.store(
+        RegisterWindowMessageW(wide("BirdyGoAtlasShow").as_ptr()),
+        Ordering::Relaxed,
+    );
     let mutex = CreateMutexW(null(), 0, wide("Local\\BirdyGoAtlasWallpaper").as_ptr());
-    if mutex.is_null() || GetLastError() == ERROR_ALREADY_EXISTS {
+    let running = GetLastError() == ERROR_ALREADY_EXISTS;
+    if mutex.is_null() || running && !handover() {
         return Ok(());
     }
     match source::configured() {
