@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le guide de fabrication · BirdyGo Atlas</title>
+  <meta name="description" content="Essayez le fond d’écran Windows, installez votre serveur Atlas et reliez votre cadre et votre station audio. Retrouvez tous les fichiers du projet.">
+  <link rel="canonical" href="https://birdygo.app/atlas/guide/">
+  <meta name="theme-color" content="#f2ede2">
+  <link rel="icon" href="/assets/favicon-32.png">
+  <link rel="stylesheet" href="../atlas.css">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="../"><img src="../atlas.svg" alt="BirdyGo Atlas" width="147" height="54"></a>
+    <a href="../">← Le projet</a>
+  </header>
+  <main class="wrap">
+    <div class="summary">
+      <p class="label">Documentation</p>
+      <h1>Le guide<span class="dot">.</span></h1>
+      <p>Pour découvrir Atlas, il suffit d’un PC. Pour voir les oiseaux de votre jardin, commencez par le serveur.</p>
+      <nav aria-label="Sommaire du guide">
+        <a href="#pc">Fond d’écran Windows</a>
+        <a href="#installation">Serveur Atlas</a>
+        <a href="#cadre">Cadre à encre électronique</a>
+        <a href="#station">Station audio</a>
+        <a href="#sources">Code source et fichiers</a>
+      </nav>
+    </div>
+    <div class="chapters">
+      <section id="pc">
+        <p class="label">Windows 10 et 11 · x64</p>
+        <h2>Choisir son fond d’écran</h2>
+        <p>Une seule application propose deux modes. La démo fonctionne sans connexion, sans micro et sans compte.</p>
+        <img src="atlas-windows.png" width="798" height="480" alt="La fenêtre de démarrage propose Démo hors ligne et Mon Atlas, puis Appliquer au bureau.">
+        <div class="actions">
+          <a class="primary" href="../windows/birdygo-atlas.exe" download>Télécharger pour Windows ↓</a>
+          <a class="docs" href="#verification">Vérifier le fichier</a>
+        </div>
+        <p class="small">Version 0.5.0 · Portable · Fichier .exe non signé</p>
+        <h3 id="verification">Avant de lancer l’application</h3>
+        <p>Placez le programme dans un dossier de vos Documents. Il y enregistrera vos préférences et la planche affichée. Comme il est non signé, Windows peut afficher un avertissement.</p>
+        <details>
+          <summary>Vérifier l’empreinte SHA-256</summary>
+          <p>Ouvrez PowerShell dans ce dossier et lancez la commande suivante.</p>
+          <pre><code>Get-FileHash .\birdygo-atlas.exe -Algorithm SHA256</code></pre>
+          <p>Comparez les 64 caractères avec <a href="../windows/SHA256SUMS.txt">l’empreinte de la version 0.5.0</a>. Les majuscules ne comptent pas. En cas de différence, n’ouvrez pas le fichier.</p>
+        </details>
+        <h3>Démo hors ligne</h3>
+        <p>Ouvrez le programme, choisissez <strong>Démo hors ligne</strong> puis <strong>Appliquer au bureau</strong>. Six planches se succèdent toutes les 15 minutes. Cliquez sur l’oiseau près de l’horloge puis sur <strong>Actualiser maintenant</strong> pour passer à la suivante.</p>
+        <h3>Mon Atlas</h3>
+        <p>Dans le menu de l’oiseau, choisissez <strong>Source → Mon Atlas</strong>. Entrez l’adresse de votre serveur, par exemple <code>http://localhost:8185</code> sur le même PC. Depuis un autre PC, remplacez <code>localhost</code> par le nom ou l’adresse locale du serveur. Cliquez sur <strong>Appliquer au bureau</strong>.</p>
+        <details>
+          <summary>Utiliser un autre projet ou vérifier la connexion</summary>
+          <p>Ajoutez <code>/collage.png</code> à l’adresse dans votre navigateur. Vous devez voir une image PNG de 32 Mio maximum, accessible sans mot de passe sur votre réseau de confiance. Entrez seulement l’adresse de base dans l’application. Si la connexion est coupée, le dernier fond reste en place.</p>
+        </details>
+        <details>
+          <summary>Arrêter ou retirer Atlas</summary>
+          <p>Choisissez <strong>Quitter</strong> dans le menu de l’oiseau. Dans les paramètres Windows, ouvrez <strong>Personnalisation → Arrière-plan</strong> pour retrouver votre fond habituel. Vous pouvez ensuite supprimer le dossier de l’application.</p>
+        </details>
+      </section>
+      <section id="installation">
+        <p class="label">Sur votre réseau local</p>
+        <h2>Installer le serveur Atlas</h2>
+        <p>Prévoyez une machine avec Docker Compose, par exemple un NAS ou un Raspberry Pi, et une source audio pour BirdNET-Go. Gardez ces services sur votre réseau privé.</p>
+        <ol>
+          <li><a href="#sources">Téléchargez les sources</a>, décompressez l’archive et ouvrez un terminal dans le dossier contenant <code>Dockerfile</code>.</li>
+          <li>Construisez et démarrez les deux services, puis vérifiez leur état.
+            <pre><code>docker compose -f birdygo-atlas/deploiement/compose.yaml up -d --build
+docker compose -f birdygo-atlas/deploiement/compose.yaml ps</code></pre>
+          </li>
+          <li>Sur la machine qui les héberge, ouvrez <code>http://localhost:8186</code> pour régler BirdNET-Go. Sur un autre appareil, remplacez <code>localhost</code> par l’adresse du serveur. Ajoutez le <a href="#station">flux de la station audio</a>. Pour un micro USB branché sur la machine, consultez <code>docs/container.md</code> dans les sources.</li>
+          <li>Après une première détection, ouvrez <code>http://localhost:8185</code> pour voir votre planche. Si elle reste vide, vérifiez l’heure et les détections dans BirdNET-Go.</li>
+        </ol>
+        <p>Vous pouvez déjà suivre les oiseaux dans le navigateur ou connecter <a href="#pc">l’application Windows</a>. Le cadre est facultatif.</p>
+      </section>
+      <section id="cadre">
+        <p class="label">Écran Seeed de 13,3 pouces</p>
+        <h2>Relier le cadre à Atlas</h2>
+        <p>Dans les réglages du cadre, activez l’écran externe. Choisissez la taille de la dalle, son orientation et la fréquence de rafraîchissement.</p>
+        <ol>
+          <li>À l’adresse du serveur Atlas, vérifiez l’aperçu <code>/frame.png</code> et la disponibilité du fichier <code>/frame.e6</code>.</li>
+          <li>Installez le <a href="https://github.com/fugleramme/clients">client adapté à votre carte EE02</a> en suivant les consignes de sa révision. Indiquez l’adresse locale du serveur Atlas.</li>
+          <li>Faites un premier essai en USB-C. Vérifiez plusieurs rafraîchissements avant de fermer le cadre.</li>
+        </ol>
+        <div class="actions"><a class="primary" href="../cadre/">Atelier du cadre →</a><a class="docs" href="../cadre/#materiel">Liste du matériel</a></div>
+      </section>
+      <section id="station">
+        <p class="label">Micro USB et ESP32-S3</p>
+        <h2>Faire arriver le son</h2>
+        <ol>
+          <li>Testez la carte sur la table. Alimentez-la en 5 V par le port COM et branchez le micro sur le port USB hôte. Ne reliez pas les alimentations entre elles.</li>
+          <li>Sauvegardez la carte. Ouvrez <code>birdygo-atlas/micros/esp32-s3/README.md</code> dans les <a href="#sources">sources</a>. Suivez les étapes PlatformIO et vérifiez l’enregistrement de 15 secondes sur le port série.</li>
+          <li>Suivez la section Wi-Fi de la notice. Avant la compilation, indiquez l’adresse du récepteur BirdNET-Go dans <code>ATLAS_RTSP_CLIENT</code>. Gardez votre clé et le fichier <code>wifi_local.h</code> privés.</li>
+          <li>Réservez une adresse pour la station dans votre box. Dans BirdNET-Go, ajoutez une source RTSP en TCP avec <code>rtsp://ADRESSE_STATION:8554/stream</code>. Remplacez <code>ADRESSE_STATION</code> par l’adresse de la carte.</li>
+        </ol>
+        <p>Vérifiez une détection avant la pose. Le son circule en clair sur le réseau local. Gardez la station à l’abri de la pluie.</p>
+        <div class="actions"><a class="primary" href="../station-audio/">Atelier de la station →</a><a class="docs" href="../station-audio/#materiel">Liste du matériel</a></div>
+      </section>
+      <section id="sources">
+        <p class="label">Projet open source</p>
+        <h2>Les fichiers du projet</h2>
+        <p>L’archive réunit le serveur, l’application Windows, les illustrations, les modèles 3D et le programme du micro. Après extraction, ouvrez <code>README.fr.md</code> pour suivre le guide complet.</p>
+        <div class="actions"><a class="primary" download href="../birdygo-atlas.zip">Télécharger les sources ↓</a></div>
+        <p class="small">ZIP · Environ 400 Mo. Le code est sous licence MIT. Les illustrations Classic sont sous licence CC BY-SA 4.0. Les crédits et les conditions propres à chaque ressource figurent dans l’archive.</p>
+      </section>
+    </div>
+  </main>
+  <footer><div class="wrap">
+    <a class="foot-brand" href="/" aria-label="Accueil BirdyGo"><img src="/assets/logo.svg" alt="" width="40" height="40"><span class="wm">Birdy<span class="wm-dot"></span><span class="wm-go">Go</span></span></a>
+    <a href="../">Projet Atlas</a>
+    <a href="/mentions-legales">Mentions légales</a>
+    <a href="/support">Contact</a>
+  </div></footer>
+</body>
+</html>

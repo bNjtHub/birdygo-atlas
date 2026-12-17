@@ -1,6 +1,7 @@
 """Assemble the public Atlas pages in a copy of the BirdyGo static site."""
 
 import argparse
+import hashlib
 import shutil
 import sys
 from pathlib import Path
@@ -108,11 +109,29 @@ expandView.onclick""",
     (target / "index.html").write_text(tutorial(html, frame), encoding="utf-8")
 
 
-def build(site):
+def downloads(output, windows, sources):
+    name = "birdygo-atlas.exe"
+    checksum = "SHA256SUMS.txt"
+    digest = hashlib.sha256((windows / name).read_bytes()).hexdigest()
+    if (windows / checksum).read_text(encoding="ascii").split() != [digest, name]:
+        raise ValueError("Check the Windows release and its SHA-256 checksum")
+    (output / "windows").mkdir(exist_ok=True)
+    for file in (name, checksum):
+        shutil.copyfile(windows / file, output / "windows" / file)
+    shutil.copyfile(sources, output / "birdygo-atlas.zip")
+
+
+def build(site, windows, sources):
     if not (site / "assets/fonts/Fraunces-Variable-latin2.woff2").is_file():
         raise ValueError("Expected the BirdyGo site with its shared fonts and bird calls")
     output = site / "atlas"
     output.mkdir(exist_ok=True)
+    downloads(output, windows, sources)
+    guide = output / "guide"
+    guide.mkdir(exist_ok=True)
+    for page in ("index.html", "guide.css"):
+        shutil.copyfile(here / "guide" / page, guide / page)
+    shutil.copyfile(repo / "docs/assets/atlas-windows.png", guide / "atlas-windows.png")
     sys.path.insert(0, str(repo / "src"))
     from fugleramme.render.paper import paper_tile
 
@@ -144,4 +163,9 @@ def build(site):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("site", type=Path, help="Copy of BirdyGo/fork/site")
-    build(parser.parse_args().site)
+    parser.add_argument(
+        "--windows", type=Path, required=True, help="Verified portable release folder"
+    )
+    parser.add_argument("--sources", type=Path, required=True, help="Public source archive")
+    args = parser.parse_args()
+    build(args.site, args.windows, args.sources)

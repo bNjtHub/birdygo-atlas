@@ -17,12 +17,12 @@ Un merle chante, puis une mésange lui répond. BirdNET-Go reconnaît leurs chan
 
 | Ton projet | Ce qu’il te faut | Première étape |
 | --- | --- | --- |
-| Essayer sur PC | Windows 10 ou 11 x64 | [Télécharger Atlas 0.5.0](https://github.com/bNjtHub/birdygo-atlas-oss/releases/download/windows-0.5.0/birdygo-atlas.exe) · [Guide Windows](applications/windows/) |
+| Essayer sur PC | Windows 10 ou 11 x64 | [Télécharger Atlas 0.5.0](https://birdygo.app/atlas/windows/birdygo-atlas.exe) · [Guide Windows](applications/windows/) |
 | Afficher les oiseaux du jardin | Une machine avec Docker et une source audio pour BirdNET-Go | [Installer Atlas](README.fr.md#démarrage-rapide-avec-docker) |
 | Fabriquer un cadre | Une dalle Seeed de 13,3 pouces, une carte EE02 et un cadre 30 × 40 cm | [Vérifier le matériel](https://birdygo.app/atlas/cadre/#materiel) · [Monter le cadre](README.fr.md#cadre) |
 | Construire une station audio | Un ESP32-S3 compatible USB hôte et un micro Micverse | [Vérifier le matériel](https://birdygo.app/atlas/station-audio/#materiel) · [Configurer le son](README.fr.md#station) |
 
-Sur Windows, **Démo hors ligne** fait défiler six scènes simulées, sans micro ni serveur. Choisis ensuite **Mon Atlas** pour utiliser ton installation. Le programme portable est non signé. [Vérifier l’empreinte SHA-256](https://github.com/bNjtHub/birdygo-atlas-oss/releases/tag/windows-0.5.0).
+Sur Windows, **Démo hors ligne** fait défiler six scènes simulées, sans micro ni serveur. Choisis ensuite **Mon Atlas** pour utiliser ton installation. Le programme portable est non signé. [Vérifier l’empreinte SHA-256](https://birdygo.app/atlas/guide/#verification).
 
 ## Dans l’atelier
 

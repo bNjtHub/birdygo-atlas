@@ -2,7 +2,7 @@
 
 [Projet Atlas](https://birdygo.app/atlas/#windows) · [Guide de fabrication](../../README.fr.md) · [Code Rust](src/main.rs)
 
-**[Télécharger la version portable 0.5.0 pour Windows x64](https://github.com/bNjtHub/birdygo-atlas-oss/releases/download/windows-0.5.0/birdygo-atlas.exe)** · [Notes et empreinte SHA-256](https://github.com/bNjtHub/birdygo-atlas-oss/releases/tag/windows-0.5.0)
+**[Télécharger la version portable 0.5.0 pour Windows x64](https://birdygo.app/atlas/windows/birdygo-atlas.exe)** · [Vérifier l’empreinte SHA-256](https://birdygo.app/atlas/guide/#verification)
 
 L’application met à jour le fond d’écran du PC. Elle ne capte aucun son. Tu peux commencer avec des oiseaux simulés et connecter ton propre serveur plus tard.
 
@@ -11,7 +11,7 @@ L’application met à jour le fond d’écran du PC. Elle ne capte aucun son. T
 ## Premier lancement
 
 1. Place `birdygo-atlas.exe` dans un dossier à toi, par exemple `Documents\BirdyGo Atlas`. Le programme y écrit ses réglages et son image.
-2. Le fichier est portable et non signé. Compare son empreinte avec `SHA256SUMS.txt` sur la page de la version avant de l’exécuter. Dans PowerShell, utilise `Get-FileHash .\birdygo-atlas.exe -Algorithm SHA256`.
+2. Le fichier est portable et non signé. Compare son empreinte avec `SHA256SUMS.txt` sur le site avant de l’exécuter. Dans PowerShell, utilise `Get-FileHash .\birdygo-atlas.exe -Algorithm SHA256`.
 3. Ouvre l’application, choisis une source et clique sur **Appliquer au bureau**. **Annuler** ferme la première fenêtre sans toucher au fond d’écran.
 4. Clique sur l’oiseau près de l’horloge, parfois rangé dans les icônes masquées, puis sur **Source** pour changer de mode.
 

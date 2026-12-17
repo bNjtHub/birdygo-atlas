@@ -8,7 +8,7 @@ Pour essayer le fond d’écran, commence par la démo Windows. Pour afficher le
 
 ![Fenêtre de choix entre la démo hors ligne et Mon Atlas](docs/assets/atlas-windows.png)
 
-Télécharge [BirdyGo Atlas pour Windows 10 ou 11 x64](https://github.com/bNjtHub/birdygo-atlas-oss/releases/download/windows-0.5.0/birdygo-atlas.exe). Le programme est portable et non signé. [Vérifie son empreinte](https://github.com/bNjtHub/birdygo-atlas-oss/releases/tag/windows-0.5.0), puis place-le dans un dossier où tu peux écrire.
+Télécharge [BirdyGo Atlas pour Windows 10 ou 11 x64](https://birdygo.app/atlas/windows/birdygo-atlas.exe). Le programme est portable et non signé. [Vérifie son empreinte](https://birdygo.app/atlas/guide/#verification), puis place-le dans un dossier où tu peux écrire.
 
 1. Lance le programme et choisis **Démo hors ligne**. Six scènes d’oiseaux simulées sont intégrées.
 2. Clique sur **Appliquer au bureau**. L’oiseau apparaît près de l’horloge. **Actualiser maintenant** passe à la scène suivante.
@@ -33,7 +33,7 @@ Dans un second terminal à la racine du dépôt, lance `uv run fugleramme-dev`. 
 
 Pour les vraies détections, prévois un ordinateur, un NAS compatible ou un Raspberry Pi avec Docker Compose, une source audio et un réseau local de confiance. Si tu as déjà BirdNET-Go, utilise le [guide du conteneur](docs/container.md) pour le relier à Atlas.
 
-1. [Télécharge le projet](https://github.com/bNjtHub/birdygo-atlas-oss/archive/refs/heads/main.zip) et décompresse-le. Ouvre un terminal dans le dossier contenant `Dockerfile`.
+1. [Télécharge le projet](https://birdygo.app/atlas/birdygo-atlas.zip) et décompresse-le. Ouvre un terminal dans le dossier contenant `Dockerfile`.
 2. Construis l’image localement. Les deux services utilisent les ports 8185 et 8186.
 
    ```sh
