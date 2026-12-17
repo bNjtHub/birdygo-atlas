@@ -60,12 +60,12 @@ header = header.replace("<h1>Cadre</h1>", "<h1>Station audio</h1>").replace(
 header = header.replace(
     "<h2>Gabarits de découpe</h2>",
     "<h2>Joints de façade</h2><p>Les deux joints de 76 × 122 mm partagent le même plateau. "
-    "A est à gauche, B à droite. Imprime-les à plat en TPU 95A sur bobine externe. "
+    "A est à gauche, B à droite. Imprimez-les à plat en TPU 95A sur bobine externe. "
     "Ils sont déjà inclus dans les projets de la station et de l’ensemble cadre + station.</p>"
     '<button id="patternTpu">Les deux joints · 3MF X1C</button>'
-    "<p>Pose chaque joint seul dans la rainure. Serre la façade à la main en croix jusqu’aux butées. "
-    "Arrête si elle se courbe ou si la lèvre ressort.</p>"
-    "<h3>Cuve rainurée</h3><p>Pour remplacer la cuve seule, imprime ce plateau en PETG.</p>"
+    "<p>Posez chaque joint seul dans la rainure. Serrez la façade à la main en croix jusqu’aux butées. "
+    "Arrêtez si elle se courbe ou si la lèvre ressort.</p>"
+    "<h3>Cuve rainurée</h3><p>Pour remplacer la cuve seule, imprimez ce plateau en PETG.</p>"
     '<button id="patternCase">Cuve seule · 3MF X1C</button>'
     "<h3>Option en mousse EPDM</h3>",
 )

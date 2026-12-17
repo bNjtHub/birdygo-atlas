@@ -1,7 +1,7 @@
 <h1 align="center">
   <img src="src/fugleramme/web/static/birdygo-atlas.svg" width="270" alt="BirdyGo Atlas">
 </h1>
-<p align="center"><strong>Du chant au salon.</strong></p>
+<p align="center"><strong>Du chant à l’image.</strong></p>
 <p align="center">
   <a href="https://birdygo.app/atlas/">Découvrir le projet</a> ·
   <a href="README.fr.md">Guide pas à pas</a> ·

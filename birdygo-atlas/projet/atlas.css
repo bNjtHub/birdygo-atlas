@@ -29,6 +29,9 @@ button { padding: 0; border: 0; background: none; cursor: pointer; font: inherit
 a:hover, button:hover { color: var(--teal) }
 :focus-visible { outline: 3px solid #c0731f; outline-offset: 4px }
 .icons { display: none }
+.skip { position: absolute; left: 8px; top: -100px; z-index: 10; padding: 10px 16px; background: var(--paper); border-radius: 8px; font-weight: 780 }
+.skip:focus { top: 8px }
+main:focus { outline: none }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
 .solid { fill: currentColor; stroke: none }
 .external { width: 17px; height: 17px; transform: rotate(-45deg) }
@@ -209,7 +212,7 @@ dialog a { color: var(--teal); text-decoration: underline }
 }
 @media (max-width: 520px) {
   .intro { gap: 24px; padding-block: 36px 40px }
-  .label { font-size: 10.5px }
+  .label { font-size: 11.5px }
   h1 { font-size: 17vw; margin-block: 15px 18px }
   .lead { font-size: 16.5px; line-height: 1.5; max-width: 23em }
   .actions { gap: 14px; margin-top: 22px }
@@ -263,7 +266,7 @@ article { display: grid; grid-template-columns: 1fr 35%; column-gap: 12px; align
 #windows .actions { margin-top: 24px; gap: 8px 20px; justify-content: flex-start }
 #windows .primary { gap: 10px; padding-inline: 20px; min-height: 48px }
 #windows p.version { margin-top: 10px; font-size: 13px }
-#windows .version a { text-decoration: underline; text-underline-offset: .18em; white-space: nowrap }
+#windows .version a { display: inline-block; padding-block: 5px; margin-block: -5px; text-decoration: underline; text-underline-offset: .18em; white-space: nowrap }
 @media (max-width: 520px) {
   #windows .actions { gap: 4px 14px }
   #windows .primary { padding-inline: 14px }
