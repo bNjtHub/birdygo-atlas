@@ -63,12 +63,6 @@ def preview(project, page):
     colors = json.loads(files["Metadata/project_settings.config"])["filament_colour"]
     for plate in config.findall("plate"):
         n = meta(plate, "plater_id")
-        if len(config.findall("plate")) > 2 and n not in (
-            "1",
-            "3",
-            str(len(config.findall("plate"))),
-        ):
-            continue
         items = []
         for instance in plate.findall("model_instance"):
             ident = int(meta(instance, "identify_id"))
@@ -135,6 +129,7 @@ if __name__ == "__main__":
             station / "impression/Joint-TPU-X1C.3mf",
             station / "impression/Cuve-X1C.3mf",
             atlas / "impression/BirdyGo-Atlas-Station-audio-X1C.3mf",
+            atlas / "impression/BirdyGo-Atlas-Station-audio-B-X1C.3mf",
             atlas / "impression/BirdyGo-Atlas-Complet-X1C.3mf",
         ]:
             preview(path, page)

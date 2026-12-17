@@ -9,18 +9,24 @@ from manifold3d import Manifold, Mesh
 base = Path(__file__).resolve().parents[1] / "impression"
 
 
-def gasket(width, height):
+# Outer foot, outer crown, inner crown and inner foot. Both use a
+# 0.60 mm root and a 0.55 mm contact land. Only the inclination changes.
+LIPS = {"A": (9.85, 8.85, 8.30, 9.25), "B": (10.18, 8.68, 8.13, 9.58)}
+
+
+def gasket(width, height, variant="A"):
     # The land is 4 mm wide. One inclined bead can flex into the free space.
     # Layer heights are 0.20 mm, then ten layers of 0.15 mm.
     # Each tuple is (corner radius, height) in the radial section.
+    outer, top, inside, root = LIPS[variant]
     profile = [
         (7, 0),
         (11, 0),
         (11, 0.5),
-        (9.85, 0.5),
-        (8.85, 1.7),
-        (8.30, 1.7),
-        (9.25, 0.5),
+        (outer, 0.5),
+        (top, 1.7),
+        (inside, 1.7),
+        (root, 0.5),
         (7, 0.5),
     ]
     points = []
@@ -54,6 +60,8 @@ def gasket(width, height):
 
 if __name__ == "__main__":
     for w, h, name in [(76, 122, "09-Joint-TPU"), (32, 32, "gabarits/Test-joint-TPU")]:
-        obj = gasket(w, h)
-        obj.export(base / f"{name}.stl")
-        print(name, obj.extents, round(obj.volume / 1000, 3))
+        for variant in LIPS:
+            obj = gasket(w, h, variant)
+            suffix = "" if variant == "A" else f"-{variant}"
+            obj.export(base / f"{name}{suffix}.stl")
+            print(name, variant, obj.extents, round(obj.volume / 1000, 3))

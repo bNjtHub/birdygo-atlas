@@ -20,7 +20,8 @@ Avant de trancher le pied, vérifier dans **Strength** les 5 parois, les 6 couch
 |---|---:|---:|---:|---:|
 | [Cadre et station](BirdyGo-Atlas-Complet-X1C.3mf) | 17 | 6 | 25 h 02 | 577 g |
 | [Cadre USB-C](BirdyGo-Atlas-Cadre-X1C.3mf) | 7 | 4 | 13 h 19 | 304 g |
-| [Station audio](BirdyGo-Atlas-Station-audio-X1C.3mf) | 10 | 4 | 12 h 25 | 279 g |
+| [Station audio · A](BirdyGo-Atlas-Station-audio-X1C.3mf) | 10 | 4 | 12 h 25 | 279 g |
+| [Station audio · B](BirdyGo-Atlas-Station-audio-B-X1C.3mf) | 10 | 4 | 12 h 25 | 279 g |
 
 ### Ordre des plateaux
 
@@ -41,7 +42,9 @@ Pour remplacer uniquement la cuve, ouvre le [projet Cuve-X1C](../micros/station-
 
 ### Joint de la station en TPU 95A
 
-Le joint de façade est inclus sur le dernier plateau de la station et du projet complet. Pour tester la lèvre, ouvre le [projet du joint](../micros/station-audio/impression/Joint-TPU-X1C.3mf). Sélectionne la bobine externe et imprime uniquement le plateau 1 (anneau de 32 mm). Le plateau 2 permet de réimprimer le joint seul. Si tu préfères la mousse EPDM, retire l’objet **09 Joint TPU 95A** avant de trancher. Ne superpose pas les deux joints.
+Ouvre le [comparatif X1C](../micros/station-audio/impression/Joint-TPU-X1C.3mf). Le plateau 1 contient le même gabarit vissé en PETG que Cuve-X1C. Sur le plateau 2, imprime les deux essais de 32 mm en TPU 95A sur bobine externe. Repère A à gauche et B à droite. [Compare les deux profils](https://birdygo.app/atlas/station-audio/#essai) avec les quatre vis des rails de 3 × 10 mm, puis récupère les vis.
+
+Pour le joint entier, imprime le plateau 3 (A) ou 4 (B) du comparatif, ou le dernier plateau de la station correspondante avec les inserts. Le projet complet cadre + station contient A. Si tu as choisi B avec ce projet, retire le joint A du plateau 6 et imprime B séparément. Si tu préfères la mousse EPDM, retire l’objet **09 Joint TPU 95A** avant de trancher. Ne superpose pas les deux joints.
 
 ## Avant impression
 

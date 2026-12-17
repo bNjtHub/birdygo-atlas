@@ -9,7 +9,7 @@ import numpy as np
 import trimesh as tm
 from cord import route, tube
 from manifold3d import CrossSection as C, Manifold as M, Mesh
-from seal import gasket
+from seal import LIPS, gasket
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "impression"
@@ -82,8 +82,8 @@ def groove(width, height, z):
     return rim - channel
 
 
-def check_fit(width, height, rim, z):
-    t = gasket(width, height)
+def check_fit(width, height, rim, z, variant):
+    t = gasket(width, height, variant)
     joint = M(Mesh(t.vertices.astype("float32"), t.faces.astype("uint32"))).translate((0, 0, z))
     assert abs(joint.bounding_box()[-1] - z - 1.7) < 1e-5
     assert rim.min_gap(joint, 1) > 0.19
@@ -91,12 +91,36 @@ def check_fit(width, height, rim, z):
         assert (rim ^ joint.translate([x * 0.18, y * 0.18, 0])).volume() < 1e-5
         assert (rim ^ joint.translate([x * 0.25, y * 0.25, 0])).volume() > 0.01
 
+    return joint
 
-# Coupon for the existing 32 mm TPU test loop, printed with the same profile.
-test_rim = groove(32, 32, 2)
-check_fit(32, 32, test_rim, 2)
-coupon = rect(38, 38, 14, 0, 2) - rect(18, 18, 4, -1, 4)
-save(coupon + test_rim, "gabarits/Test-rainure-PETG")
+
+def test_fixture():
+    # Match the housing's .5 mm seat offset on a 0.2 mm PETG layer grid.
+    # A 4 mm lid and four Ø3 x 10 rail screws leave 1.5 mm below each tip.
+    seat, stops = 8.5, 10.0
+    rim = groove(32, 32, seat)
+    tray = rect(46, 46, 6, 0, seat) - rect(18, 18, 4, 2.4, 8)
+    cover = rect(46, 46, 6, stops, 4)
+    for x in (-17, 17):
+        for y in (-17, 17):
+            tray += pin(x, y, seat - 0.5, 3.25, 2)
+            tray -= pin(x, y, 2.5, 1.25, 8)
+            cover -= pin(x, y, 9, 1.8, 6)
+            assert (cover ^ pin(x, y, stops, 1.5, 4)).volume() < 1e-6
+            assert (tray ^ pin(x, y, 4, 1.24, 6)).volume() < 1e-6
+    assert (tray ^ cover).volume() < 1e-6
+    assert abs(tray.bounding_box()[-1] - stops) < 1e-6
+    assert abs(rim.min_gap(cover, 2) - 0.7) < 0.001
+    for variant in LIPS:
+        loop = check_fit(32, 32, rim, seat, variant)
+        assert (loop ^ tray).volume() < 1e-5
+        assert abs((loop ^ cover).bounding_box()[2] - stops) < 1e-5
+        assert abs(loop.bounding_box()[-1] - stops - 0.2) < 1e-5
+    save(tray + rim, "gabarits/Test-rainure-PETG")
+    save(cover, "gabarits/Test-couvercle-PETG")
+
+
+test_fixture()
 
 # Wall at Z=0, cables exit towards negative Y. Concentric inside corners
 # support the entire inner shoulder down to the floor without overhangs.
@@ -106,7 +130,8 @@ rim = groove(76, 122, SEAT)
 # are interrupted, the gasket itself continues over both flat TPU lands.
 for slot_x in (-3, 15):
     rim -= box(slot_x, -59, SEAT - 1, 12.6, 10, 3)
-check_fit(76, 122, rim, SEAT)
+for variant in LIPS:
+    check_fit(76, 122, rim, SEAT, variant)
 assert (rim.translate((0, 0, -0.81)) - back).volume() < 0.001
 back += rim
 lid = rect(92, 130, 9, 38, 4)

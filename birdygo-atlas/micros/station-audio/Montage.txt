@@ -20,8 +20,34 @@ et la condensation sont des sources possibles d’humidité.
 
 Avant la grande impression
 
+Comparer les lèvres A et B avec la même bobine de TPU 95A
+
+Ouvrir Joint-TPU-X1C.3mf comme projet. Imprimer à 100 %, à plat.
+1. Plateau 1 · PETG marine, socle et couvercle. Fermer à vide avec les
+   quatre vis pour plastique Ø 3 × 10 mm à tête non fraisée des rails.
+   Approcher à la main, en croix. Les quatre butées doivent toucher
+   le couvercle sans le cintrer. Si ce n’est pas le cas, vérifier les
+   trous, le fond des logements et la planéité avant de continuer.
+2. Plateau 2 · TPU 95A sur bobine externe. Vu de face, A à gauche
+   (51° par rapport à la base) et B à droite (39°). Les repérer avant
+   de les décoller. La lèvre B est plus longue et pourrait mieux fléchir.
+3. Essayer A puis B séparément. Base à plat, lèvre vers le couvercle.
+   Reprendre les filets, visser en croix jusqu’au contact des butées.
+   Arrêter si le couvercle se courbe, si la lèvre sort ou s’il faut forcer.
+   Comparer l’effort, la régularité de l’appui et le retour de la lèvre
+   après ouverture. Écarter tout profil qui se plisse ou reste écrasé.
+   Récupérer les quatre vis pour les rails. Si aucun essai ne convient,
+   ne pas monter l’électronique.
+4. Plateau 3 · A ou plateau 4 · B sur bobine externe. Choisir un seul
+   grand joint. Le dernier plateau de la station choisie le contient
+   aussi. Le projet complet cadre + station contient A par défaut.
+
+Le petit gabarit reproduit la rainure et le jeu local sous la façade.
+La longueur totale du joint et les deux inserts imposent un second
+essai sur la cuve entière, hors tension, sans électronique.
+
 Pour remplacer la cuve de 92 × 130 mm seule, ouvrir Cuve-X1C.3mf.
-Le plateau 1 contient le gabarit de rainure en PETG. Le plateau 2
+Le plateau 1 reprend le socle et le couvercle du comparatif. Le plateau 2
 contient la cuve 01. Conserver la façade, les inserts et le joint 09.
 La rainure de 4,4 × 0,8 mm laisse 0,2 mm de chaque côté du joint.
 En couches de 0,2 mm, la distance entre le fond de la rainure et
@@ -111,12 +137,8 @@ Point de départ avec buse 0,4 mm, couches de 0,2 mm, 5 parois et 6 couches
 pleines dessus et dessous. Vérifier la planéité des surfaces d’appui.
 
 1. Choisir un seul joint, sans les superposer.
-   TPU 95A · Ouvrir Joint-TPU-X1C.3mf et sélectionner la bobine externe.
-   Placer le petit joint de 32 mm du premier plateau dans le gabarit
-   PETG. Il doit rester à plat. La lèvre doit fléchir et revenir
-   sans fissure. Imprimer ensuite le joint 09 sur le deuxième plateau
-   OU le prendre sur le dernier plateau du projet station. Imprimer à
-   plat sans supports, première couche de 0,20 mm puis 0,15 mm, Arachne.
+   TPU 95A · Garder le profil choisi sur le gabarit. Imprimer le TPU
+   à plat sans supports, première couche de 0,20 mm puis 0,15 mm, Arachne.
    Vérifier les onze couches et la continuité de la lèvre. Poser la base
    plate dans la rainure et la lèvre vers la façade. Hauteur libre 1,70 mm
    pour un espace de 1,50 mm. Variante expérimentale à tester hors tension.
