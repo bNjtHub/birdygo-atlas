@@ -6,18 +6,34 @@ import shutil
 import sys
 from pathlib import Path
 
+from PIL import Image
+
 here = Path(__file__).resolve().parent
 atelier = here.parent
 repo = atelier.parent
+
+
+# Inline so it paints with the first bytes, long before the 5 MB of scripts arrive.
+LOADER = (
+    "<style>#loader{position:fixed;inset:0;z-index:99;display:grid;place-content:center;gap:14px;"
+    "justify-items:center;background:#faf9f3;color:#172f32;font:600 16px Nunito,sans-serif}"
+    "#loader i{width:min(240px,60vw);height:4px;border-radius:2px;background:#09696022;overflow:hidden}"
+    "#loader i::after{content:'';display:block;width:40%;height:100%;background:#096960;"
+    "animation:load 1.4s ease-in-out infinite}"
+    "@keyframes load{from{transform:translateX(-100%)}to{transform:translateX(250%)}}"
+    "@media(prefers-reduced-motion:reduce){#loader i{display:none}}</style>"
+    "<noscript><style>#loader{display:none}</style></noscript>"
+    '<div id="loader" role="status">Chargement de l’atelier 3D…<i></i></div>'
+)
 
 
 def tutorial(html, frame):
     model = "cadre" if frame else "station-audio"
     title = "Préparer le cadre" if frame else "Préparer la station"
     advice = (
-        "Choisis le pied et l’alimentation. Mesure la profondeur de la baguette et le jeu sans dalle. Les couleurs servent à l’aperçu."
+        "Choisissez le pied et l’alimentation. Mesurez la profondeur de la baguette et le jeu sans dalle. Les couleurs servent à l’aperçu."
         if frame
-        else "Choisis la finition et mesure les gaines des deux câbles au pied à coulisse. Ces diamètres déterminent la taille des inserts."
+        else "Choisissez la finition et mesurez les gaines des deux câbles au pied à coulisse. Ces diamètres déterminent la taille des inserts."
     )
     steps = [
         ("settings", "Réglages", ""),
@@ -50,7 +66,7 @@ def tutorial(html, frame):
     )
     html = html.replace(
         '<div id="downloads" hidden>',
-        '<div id="downloads" hidden><h2>Récupérer les pièces<span>.</span></h2><p>Choisis le kit complet ou une pièce à la fois. Les fichiers reprennent tes réglages.</p>',
+        '<div id="downloads" hidden><h2>Récupérer les pièces<span>.</span></h2><p>Choisissez le kit complet ou une pièce à la fois. Les fichiers reprennent vos réglages.</p>',
         1,
     )
     html = html.replace("sous le bouton jaune", "sous le bouton de téléchargement")
@@ -59,7 +75,7 @@ def tutorial(html, frame):
         '<div class="paging"><button class="back" aria-label="Étape précédente" hidden>←</button><button class="next">Matériel →</button><a href="/atlas/#fabrication" hidden>Retour au projet →</a></div></aside>',
         1,
     )
-    html = html.replace("<main>", '<script src="/atlas/atelier.js"></script><main>', 1)
+    html = html.replace("<main>", LOADER + '<script src="/atlas/atelier.js"></script><main>', 1)
     end = html.rindex("})()")
     return html[:end] + ";startWorkshop();\n" + html[end:]
 
@@ -120,6 +136,13 @@ def windows_release(output, windows):
         shutil.copyfile(windows / file, output / "windows" / file)
 
 
+def save_webp(source, target, *, width=None, quality):
+    image = Image.open(source)
+    if width:
+        image = image.resize((width, round(width * image.height / image.width)), Image.LANCZOS)
+    image.save(target, format="WEBP", quality=quality, method=6)
+
+
 def build(site, windows, *, public_repo=False):
     if not (site / "assets/fonts/Fraunces-Variable-latin2.woff2").is_file():
         raise ValueError("Expected the BirdyGo site with its shared fonts and bird calls")
@@ -159,9 +182,11 @@ def build(site, windows, *, public_repo=False):
     (output / "atlas.svg").write_text(light_logo, encoding="utf-8")
     for bird in ("alcedo-atthis", "erithacus-rubecula-2", "cyanistes-caeruleus-2", "turdus-merula"):
         name = f"{bird}.webp"
-        shutil.copyfile(repo / "assets/artwork/classic/birds" / name, output / name)
+        source = repo / "assets/artwork/classic/birds" / name
+        shutil.copyfile(source, output / name)
+        save_webp(source, output / f"{bird}-720.webp", width=720, quality=80)
     shutil.copyfile(repo / "docs/assets/frame-collage.jpg", output / "cadre.jpg")
-    shutil.copyfile(repo / "docs/assets/few.png", output / "bureau.png")
+    save_webp(repo / "docs/assets/few.png", output / "bureau.webp", quality=85)
     shutil.copyfile(atelier / "medias/og-atlas.png", output / "og-atlas.png")
     frame = atelier / "cadres/cadre"
     station = atelier / "micros/station-audio"

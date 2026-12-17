@@ -38,7 +38,7 @@ input[type=checkbox]{width:18px;height:18px}
 __HEADER__
 <div id="settings">
 <div class="field"><small id="caseColorTitle">COULEUR DU BOÎTIER</small><button class="help" aria-label="Aide · Couleur du boîtier" aria-expanded="false" aria-controls="tip-caseColor">i</button><span class="finishName" id="caseColorName" aria-live="polite"></span></div>
-<div class="tip" id="tip-caseColor" hidden>La teinte s’applique à la cuve, à la façade et à la casquette. Le décor AMS reste blanc, turquoise et jaune. Pour imprimer cette couleur, remplace le PETG marine dans Bambu Studio. Les fichiers restent identiques.</div>
+<div class="tip" id="tip-caseColor" hidden>La teinte s’applique à la cuve, à la façade et à la casquette. Le décor AMS reste blanc, turquoise et jaune. Pour imprimer cette couleur, remplacez le PETG marine dans Bambu Studio. Les fichiers restent identiques.</div>
 <div class="swatches" id="caseColor" role="group" aria-labelledby="caseColorTitle">
 <label title="Couleur personnalisée">+<input type="color" aria-label="Couleur personnalisée du boîtier"></label>
 </div>
@@ -54,7 +54,7 @@ __HEADER__
 <div class="choice" id="sealChoice"><button>TPU 95A · imprimé</button><button>EPDM · découpé</button></div>
 <p class="hint" id="sealNote"></p>
 <hr><div class="field"><small>PASSE-CÂBLES · TPU 95A</small><button class="help" aria-label="Aide · Passe-câbles" aria-expanded="false" aria-controls="holesTip">i</button></div>
-<div id="holesTip" class="tip" hidden>Mesure la gaine de chaque câble, hors connecteur. Les inserts sont générés avec un trou de 0,2 mm de moins que la gaine. Vérifie le serrage sur le gabarit avant montage. Si le câble est plus épais ou rigide, réduis le nombre de tours.</div>
+<div id="holesTip" class="tip" hidden>Mesurez la gaine de chaque câble, hors connecteur. Les inserts sont générés avec un trou de 0,2 mm de moins que la gaine. Vérifiez le serrage sur le gabarit avant montage. Si le câble est plus épais ou rigide, réduisez le nombre de tours.</div>
 <label for="mic">Gaine du micro <strong id="micVal"></strong></label>
 <input id="mic" type="range" min="2.6" max="4.6" step=".1" value="3.6">
 <label for="power">Gaine d’alimentation <strong id="powerVal"></strong></label>
@@ -74,10 +74,10 @@ __HEADER__
 <div><dt>Supports</dt><dd>Sous le berceau</dd></div>
 <div><dt>Rails 06</dt><dd>2 exemplaires</dd></div>
 </dl>
-<p id="layers">Inserts 04 et 05 et joint imprimé 09 · TPU 95A sur bobine externe, hors AMS, plateau séparé, remplissage 100 %. Respecte les températures de la bobine et de la plaque.</p>
-<ol><li>Imprime les gabarits pour tester la carte, le micro et les deux inserts à taille réelle.</li>
-<li>Teste la tirette avec la vis de butée de 2 × 8 mm avant de visser la casquette. Réutilise les deux rails et la tirette des essais.</li>
-<li>Teste le joint à lèvre en TPU ou découpe le joint EPDM à 100 %. Monte un seul joint et teste la fermeture à vide.</li></ol>
+<p id="layers">Inserts 04 et 05 et joint imprimé 09 · TPU 95A sur bobine externe, hors AMS, plateau séparé, remplissage 100 %. Respectez les températures de la bobine et de la plaque.</p>
+<ol><li>Imprimez les gabarits pour tester la carte, le micro et les deux inserts à taille réelle.</li>
+<li>Testez la tirette avec la vis de butée de 2 × 8 mm avant de visser la casquette. Réutilisez les deux rails et la tirette des essais.</li>
+<li>Testez le joint à lèvre en TPU ou découpez le joint EPDM à 100 %. Montez un seul joint et testez la fermeture à vide.</li></ol>
 <button id="plate">Télécharger les essais · ZIP</button>
 <button id="sealProject">Essai et joint TPU · 3MF</button>
 <button id="single">Télécharger les deux inserts · 3MF</button>
@@ -86,7 +86,7 @@ __HEADER__
 <div id="totals"></div><button id="pack">Télécharger le kit · ZIP</button><div id="status" role="status"></div>
 <div id="x1c">
 <small>BAMBU STUDIO · X1 CARBON</small>
-<p>Ouvre le 3MF comme projet. Charge les PETG marine, blanc, turquoise et jaune dans cet ordre. Imprime le TPU sur bobine externe.</p>
+<p>Ouvrez le 3MF comme projet. Chargez les PETG marine, blanc, turquoise et jaune dans cet ordre. Imprimez le TPU sur bobine externe.</p>
 <button id="amsProject">Boîtier PETG seul<span>2 plateaux ↓</span></button>
 <button id="stationProject">Station complète<span>4 plateaux ↓</span></button>
 <button id="jointProject">Essai et joint TPU<span>2 plateaux ↓</span></button>
@@ -94,8 +94,8 @@ __HEADER__
 </div>
 <div id="files"></div>
 <details><summary>Montage et précautions</summary>
-<p>Mesurer les deux gaines au pied à coulisse. Seuls les alésages des inserts changent. Le corps du Micverve mesure 12,1 mm. Vérifie la gorge, la pince et la bonnette sur ton exemplaire. Tester les inserts, le berceau et les rails avant d’imprimer la cuve.</p>
-<p>Le projet AMS du ZIP contient deux plateaux X1C. Le projet Joint-TPU-X1C permet de trancher le petit essai puis le joint entier. Si tu imprimes la station complète, son dernier plateau contient déjà le joint. Les autres 3MF du ZIP sont sans profil. Prévoir des supports sous le berceau et imprimer le TPU séparément. Brancher le micro sur USB et le 5 V sur COM.</p>
+<p>Mesurer les deux gaines au pied à coulisse. Seuls les alésages des inserts changent. Le corps du Micverve mesure 12,1 mm. Vérifiez la gorge, la pince et la bonnette sur votre exemplaire. Tester les inserts, le berceau et les rails avant d’imprimer la cuve.</p>
+<p>Le projet AMS du ZIP contient deux plateaux X1C. Le projet Joint-TPU-X1C permet de trancher le petit essai puis le joint entier. Si vous imprimez la station complète, son dernier plateau contient déjà le joint. Les autres 3MF du ZIP sont sans profil. Prévoir des supports sous le berceau et imprimer le TPU séparément. Brancher le micro sur USB et le 5 V sur COM.</p>
 <p>Prototype sous abri sec, sans indice IP validé. Lire la notice incluse avant de monter la carte.</p>Three.js et fflate · MIT</details></div></aside></main>
 <script>/* __LICENSE__ */
 __THREE__
@@ -251,15 +251,15 @@ function updateHoles(){
 }
 
 const poses=[
- ['Ensemble','0123456789abcd',[0,-12,42],[.22,-.58],101,90,'Micverve sous la casquette de 78 mm. Masque la bonnette pour voir le berceau. Boucle extérieure raccourcie.'],
+ ['Ensemble','0123456789abcd',[0,-12,42],[.22,-.58],101,90,'Micverve sous la casquette de 78 mm. Masquez la bonnette pour voir le berceau. Boucle extérieure raccourcie.'],
  ['Façade','1',[0,0,42],[0,0],77,56,'Le décor AMS est incrusté sur 0,6 mm. Importer les quatre STL ensemble ou ouvrir le projet Bambu Studio.'],
  ['Éclaté','0123456789abcd',[0,-9,45],[.24,1.05],122,176,'Faites varier l’écartement pour repérer les rails, le plateau, le joint et les fixations.'],
  ['ESP32','024',[8,12,12],[-.32,.55],45,42,'Rails tête-bêche, dégagement vers les pastilles. USB pour le micro, COM pour l’alimentation.'],
  ['Berceau','35ab',[0,-44,74],[-.16,-.7],41,43,'Micverve Ø 12,1 mm. Insérer de droite à gauche, grille vers soi, pince vers le bas.'],
- ['Tirette','5ab',[0,-40,72],[-.12,-.36],35,42,'Vis de butée 2 × 8 mm côté mur. Lève de 16 mm, insère le micro sans bonnette puis rabaisse la tirette.'],
+ ['Tirette','5ab',[0,-40,72],[-.12,-.36],35,42,'Vis de butée 2 × 8 mm côté mur. Levez de 16 mm, insérez le micro sans bonnette puis rabaissez la tirette.'],
  ['Inserts','07d',[6,-55,19],[.94,-.25],35,40,'Le micro passe à gauche et le 5 V à droite. Les deux épaulements se placent dans la cuve.'],
- ['Câble','02478cd',[0,0,20],[.29,-.34],77,63,'Cordon de 1,50 m · 1,24 m dedans, 26 cm dehors. Maintiens les six tours avec trois liens souples.'],
- ['Joint','06',[0,0,20],[.2,.35],78,68,'Centre le joint à 8 mm des côtés et à 4 mm du haut et du bas.']
+ ['Câble','02478cd',[0,0,20],[.29,-.34],77,63,'Cordon de 1,50 m · 1,24 m dedans, 26 cm dehors. Maintenez les six tours avec trois liens souples.'],
+ ['Joint','06',[0,0,20],[.2,.35],78,68,'Centrez le joint à 8 mm des côtés et à 4 mm du haut et du bas.']
 ];
 function draw(){
  if(!renderer)return;
@@ -279,7 +279,7 @@ function position(){
  [...faces,...visor].forEach(m=>m.visible=ams);mono.visible=monoVisor.visible=!ams;
  printedGasket.visible=tpuSeal;foamGasket.visible=!tpuSeal;
  printedGasket.position.z=mode===8?6:0;
- poses[8][6]=(tpuSeal?'Lèvre vers la façade. Joint soulevé pour la vue. ':'EPDM 2 mm. ')+ 'Laisse 8 mm sur les côtés, 4 mm en haut et en bas.';
+ poses[8][6]=(tpuSeal?'Lèvre vers la façade. Joint soulevé pour la vue. ':'EPDM 2 mm. ')+ 'Laissez 8 mm sur les côtés, 4 mm en haut et en bas.';
  $('palette').hidden=!ams;
  $('spreadBlock').hidden=mode!==2;
  $('foam').parentElement.hidden=mode!==0&&mode!==2;
@@ -360,7 +360,7 @@ function instructions(kit,scope){
  if(kit.test)msg.push('Gabarits PETG facultatifs. Supports sous les bras du berceau. Réutiliser les deux rails et la tirette déjà imprimés avec les tests.');
  if(kit.petg||kit.test)msg.push('En STL, imprimer deux rails 06 et un exemplaire de chaque autre pièce choisie.');
  if(scope!=='petg'){
-  msg.push(tpuSeal?'Commence par le petit joint de 32 mm en TPU 95A. Pose le joint 09 seul, face plate sur la cuve, lèvre vers la façade. Le montage reste à tester.':'Découpe un seul joint EPDM avec le patron A4 à 100 %.');
+  msg.push(tpuSeal?'Commencez par le petit joint de 32 mm en TPU 95A. Posez le joint 09 seul, face plate sur la cuve, lèvre vers la façade. Le montage reste à tester.':'Découpez un seul joint EPDM avec le patron A4 à 100 %.');
   msg.push('TPU 95A sur plateau séparé. Les diamètres ci-dessous remplacent les valeurs nominales de Montage.txt.');
   for(const k of settings)msg.push(k.role+' · gaine '+dim($(k.id).value)+' mm · trou '+dim(+$(k.id).value-.2)+' mm.');
  }else msg.push('Prévoir les deux inserts TPU séparément.');
@@ -392,13 +392,13 @@ function list(){
  const kit=items(),plates=Object.keys(kit.plates);
  $('status').textContent='';
  $('x1c').hidden=!ams||!kit.petg;
- $('sealNote').textContent=tpuSeal?'Pas besoin de mousse. Essaie le petit joint de 32 mm avant le grand. La lèvre se place vers la façade.':'Découpe une seule pièce dans de la mousse EPDM de 2 mm avec le patron A4 à 100 %.';
+ $('sealNote').textContent=tpuSeal?'Pas besoin de mousse. Essayez le petit joint de 32 mm avant le grand. La lèvre se place vers la façade.':'Découpez une seule pièce dans de la mousse EPDM de 2 mm avec le patron A4 à 100 %.';
  [...$('sealChoice').children].forEach((b,k)=>mark(b,tpuSeal===(k===0)));
  $('jointProject').hidden=$('sealProject').hidden=!tpuSeal;
  const nominal=settings.every(k=>+$(k.id).value===k.nominal);
  $('stationProject').hidden=!nominal||!tpuSeal;
- $('nominalGauge').textContent=!tpuSeal?'Pour le joint en mousse, utilise le patron A4 et les inserts du kit.':nominal?'Station complète · gaines de 3,6 et 5 mm. Le plateau 4 réunit le joint 09 et les deux inserts en TPU.':'Diamètres personnalisés · utilise le ZIP pour obtenir les inserts adaptés à tes gaines.';
- $('finishNote').textContent=ams?'Plateau 1 · Façade marine et liseré turquoise. Plateau 2 · Casquette à bord jaune et accessoires. Charge le PETG marine, blanc, turquoise et jaune dans cet ordre.':'Façade monochrome gravée. Choisis ton profil PETG pour les deux plateaux géométriques.';
+ $('nominalGauge').textContent=!tpuSeal?'Pour le joint en mousse, utilisez le patron A4 et les inserts du kit.':nominal?'Station complète · gaines de 3,6 et 5 mm. Le plateau 4 réunit le joint 09 et les deux inserts en TPU.':'Diamètres personnalisés · utilisez le ZIP pour obtenir les inserts adaptés à vos gaines.';
+ $('finishNote').textContent=ams?'Plateau 1 · Façade marine et liseré turquoise. Plateau 2 · Casquette à bord jaune et accessoires. Chargez le PETG marine, blanc, turquoise et jaune dans cet ordre.':'Façade monochrome gravée. Choisissez votre profil PETG pour les deux plateaux géométriques.';
  $('totals').textContent=plates.length+' projet'+(plates.length>1?'s':'')+' 3MF · '+kit.stls.length+' STL · notice et patron du joint';
  $('files').replaceChildren();
  for(const n of [...plates,...kit.stls,'Montage.txt','Gabarit-joints.svg']){

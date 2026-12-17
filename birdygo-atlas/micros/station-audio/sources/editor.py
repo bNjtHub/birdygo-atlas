@@ -57,7 +57,7 @@ header = header.replace("<h1>Cadre</h1>", "<h1>Station audio</h1>").replace(
 )
 header = header.replace(
     "<h2>Gabarits de découpe</h2>",
-    "<h2>Joint de façade</h2><p>En TPU 95A, commence par le petit anneau du plateau 1. "
+    "<h2>Joint de façade</h2><p>En TPU 95A, commencez par le petit anneau du plateau 1. "
     "La lèvre doit fléchir sans se fendre. Le plateau 2 contient le joint entier.</p>"
     '<button id="patternTpu">Essai et joint TPU · 3MF</button>'
     "<h3>Option en mousse EPDM</h3>",
