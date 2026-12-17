@@ -2,6 +2,8 @@ name: Atlas Windows
 
 on:
   push:
+    branches: [main]
+    tags: ["windows-*"]
     paths:
       - applications/windows/**
       - .github/workflows/windows.yml
@@ -21,12 +23,46 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: cargo test --locked
+      - run: cargo test --locked --release
       - run: cargo build --locked --release
-      - name: Check offline preview without changing the wallpaper
+      - name: Check preview and prepare portable files
         shell: pwsh
         run: |
           $app = Resolve-Path target/release/birdygo-atlas.exe
           $p = Start-Process $app -ArgumentList '--preview' -Wait -PassThru
           if ($p.ExitCode -ne 0 -or !(Test-Path target/release/preview.png)) { throw "Preview failed" }
-          Get-FileHash $app
+          $version = (cargo metadata --no-deps --format-version 1 --locked | ConvertFrom-Json).packages[0].version
+          if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne "windows-$version") { throw "Tag mismatch" }
+          New-Item -ItemType Directory -Path portable
+          Copy-Item $app portable/
+          Copy-Item RELEASE.md portable/
+          $hash = (Get-FileHash $app -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  birdygo-atlas.exe" | Set-Content -Encoding ascii portable/SHA256SUMS.txt
+          Write-Host $hash
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/windows-')
+        with:
+          name: windows-portable
+          path: applications/windows/portable/
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    if: github.repository == 'bNjtHub/birdygo-atlas-oss' && startsWith(github.ref, 'refs/tags/windows-')
+    needs: portable
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-portable
+      - name: Verify and publish the Windows executable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tr -d '\r' < SHA256SUMS.txt > checksums
+          sha256sum --check checksums
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "BirdyGo Atlas ${GITHUB_REF_NAME#windows-} pour Windows" \
+            --notes-file RELEASE.md birdygo-atlas.exe SHA256SUMS.txt
