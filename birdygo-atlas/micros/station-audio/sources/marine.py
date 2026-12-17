@@ -1,6 +1,6 @@
 """Render the site logo finish from the assembled model without changing the STL files."""
 
-import re
+import json
 import sys
 from base64 import b64encode
 from pathlib import Path
@@ -85,19 +85,34 @@ name = "Marine-Blanc"
 detail = "Marine-Logo"
 if "--ams" in sys.argv:
     name, detail = "Atlas-AMS-4", "Atlas-AMS-4-Logo"
-    svg = re.sub(r"<defs>.*?</defs>", "", svg, flags=re.DOTALL)
-    svg = svg.replace("url(#plumage) ", "")
-    for source, filament in {
-        "#13233a": "#13233A",
-        "#0b6b74": "#19A7B3",
-        "#4FC3CC": "#19A7B3",
-        "#805c0c": "#F4C542",
-        "#E3A22B": "#F4C542",
-        "#EEF1EC": "#FFFFFF",
-        "#8CD3D9": "#FFFFFF",
-    }.items():
-        svg = svg.replace(source, filament)
-    assert set(re.findall(r"#[a-fA-F0-9]{6}", svg)) == {"#13233A", "#FFFFFF", "#19A7B3", "#F4C542"}
+    # Render the exported inlays themselves, including the negative space of the eye.
+    import trimesh as tm
+
+    items = []
+    for path in sorted((out.parent / "impression/AMS-4").glob("*.stl")):
+        number, slot, _ = path.stem.split("-")
+        vertices = tm.load(path).triangles.astype("<f4")
+        items.append((number, int(slot), b64encode(vertices.tobytes()).decode()))
+    assert len(items) == 6
+    doc = doc.replace(
+        "const inlay=", "if(id===10||(!screw&&(id===1||id===5)))continue;const inlay="
+    ).replace("screw?0xa9b3bf", "screw?0x22252b")
+    doc = doc.replace(
+        "let seed=42;",
+        """
+for (const [part,slot,encoded] of """
+        + json.dumps(items)
+        + """){
+ const geom=new T.BufferGeometry();
+ geom.setAttribute('position',new T.BufferAttribute(new Float32Array(Uint8Array.from(atob(encoded),x=>x.charCodeAt(0)).buffer),3));
+ if(part==='02')geom.rotateX(Math.PI).translate(0,0,42);
+ else geom.translate(0,0,2.8/Math.hypot(1,.1)).rotateX(Math.PI/2+Math.atan(.1));
+ geom.computeVertexNormals();
+ const piece=new T.Mesh(geom,new T.MeshStandardMaterial({color:[navy,0xffffff,0x19a7b3,0xf4c542][slot-1],roughness:.7}));
+ piece.castShadow=piece.receiveShadow=true;g[part==='02'?1:5].add(piece)
+}
+let seed=42;""",
+    )
     doc = (
         doc.replace("LOGO DU SITE · THÈME CLAIR", "AMS · 4 COULEURS")
         .replace("Marine et blanc", "Aperçu AMS")

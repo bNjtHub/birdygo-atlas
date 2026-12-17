@@ -58,8 +58,8 @@ logo = read(root.parents[2] / "src/fugleramme/web/static/birdygo-atlas.svg")
 logo = logo.replace("@media (prefers-color-scheme: dark)", "@media all")
 assembly = read(views / "Atlas-station-audio.html")
 parts, _ = json.JSONDecoder().raw_decode(assembly.split("for(const [id,color,data] of ")[1])
-# The printable face and TPU inserts replace the simplified assembly meshes.
-parts = [p for p in parts if p[0] not in (7, 13) and (p[0] != 1 or p[1] == 0xABBCCC)]
+# The printable face, visor and TPU inserts replace the simplified assembly meshes.
+parts = [p for p in parts if p[0] not in (7, 10, 13) and (p[0] not in (1, 5) or p[1] == 0xABBCCC)]
 values = {
     "SHEETS": subprocess.check_output(
         [sys.executable, shared / "sheets.py", here.parent / "Joint-EPDM-A4.pdf"], text=True

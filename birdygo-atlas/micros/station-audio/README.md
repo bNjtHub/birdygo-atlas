@@ -4,7 +4,14 @@
 
 Prototype sous avancée de toit, alimenté en USB 5 V. Le micro et la bonnette restent exposés. Aucun indice IP validé.
 
-![Logo de la façade AMS](vues/Atlas-AMS-4-Logo.png)
+<table>
+  <tr>
+    <td width="34%"><a href="https://birdygo.app/atlas/station-audio/"><img src="vues/Atlas-AMS-4.png" alt="Station audio de trois quarts, casquette à bord jaune et micro sous la visière"></a></td>
+    <td width="66%"><a href="vues/Atlas-AMS-4-Logo.png"><img src="vues/Atlas-AMS-4-Logo.png" alt="Logo BirdyGo Atlas avec œil bleu marine et liseré turquoise"></a></td>
+  </tr>
+</table>
+
+Dans l’éditeur, choisissez **AMS · 4 couleurs** puis **Façade** pour examiner le logo. La vue **Ensemble** montre le bord jaune de la casquette et la bonnette du micro.
 
 ## Éditeur 3D et téléchargements
 
@@ -17,7 +24,7 @@ Prototype sous avancée de toit, alimenté en USB 5 V. Le micro et la bonnette r
 3. Commencer par **Essais d’ajustement**. Imprimer le TPU 95A séparément. Les deux rails et la tirette de test sont réutilisables.
 4. Télécharger le kit, le PETG seul ou les inserts TPU seuls. Le menu sous le bouton donne accès aux fichiers individuels. Le ZIP contient aussi la notice et le patron du joint. Les diamètres du fichier Lire-moi correspondent aux valeurs choisies dans l’éditeur.
 
-Le projet AMS fourni reste inchangé. Les autres 3MF sont des plateaux géométriques de 256 × 256 mm. Sélectionner la machine et la matière, puis vérifier les supports sous le berceau dans Bambu Studio. Imprimer les 3MF ou les STL, sans doubler les pièces.
+Le projet AMS contient deux plateaux X1C. Les autres 3MF sont des plateaux géométriques de 256 × 256 mm. Sélectionner la machine et la matière, puis vérifier les supports sous le berceau dans Bambu Studio. Imprimer les 3MF ou les STL, sans doubler les pièces.
 
 ## Vérifier les ajustements
 
@@ -32,18 +39,18 @@ Ouvrir le [3MF](impression/AMS-4/BirdyGo-Atlas-AMS.3mf) comme projet dans Bambu 
 | Plateau | Contenu | Estimation Bambu Studio |
 |---|---|---|
 | 1 | Façade de 92 × 130 mm, décor contre le plateau | 1 h 47 · 48 g |
-| 2 | Cuve, casquette avec supports, deux rails, tirette et plateau de câble | 6 h 43 · 203 g |
+| 2 | Cuve, casquette à bord jaune avec supports, deux rails, tirette et plateau de câble | 7 h 27 · 215 g |
 
-Associer les filaments du projet aux bobines de l’AMS dans cet ordre. Le décor mesure 0,6 mm de profondeur, soit trois couches de 0,2 mm.
+Associer les filaments du projet aux bobines de l’AMS dans cet ordre. Le décor de façade mesure 0,6 mm de profondeur, soit trois couches de 0,2 mm.
 
 | N° | PETG | Motif |
 |---|---|---|
-| 1 | Marine | Birdy, œil et pièces du plateau 2 |
-| 2 | Blanc | Fond, aile et reflet de l’œil |
-| 3 | Turquoise | Oiseau, Go et onde sonore |
-| 4 | Jaune | Bec, plume, point et ATLAS |
+| 1 | Marine | Fond de façade, œil plein, cuve, casquette et accessoires |
+| 2 | Blanc | Birdy et plumes |
+| 3 | Turquoise | Liseré de 1,5 mm, oiseau, Go et onde sonore |
+| 4 | Jaune | Bord de casquette, bec, plume, point et ATLAS |
 
-Les [quatre STL de façade](impression/AMS-4/) s’importent ensemble comme un seul objet à quatre parties. La [façade monochrome](impression/02-Facade.stl) est une alternative. Imprimer les deux inserts TPU séparément. Les [réparations](impression/reparation/) concernent le modèle de 76 mm.
+Pour importer les [STL AMS](impression/AMS-4/), sélectionnez les quatre fichiers 02 ensemble comme un seul objet à quatre parties. Importez ensuite les deux fichiers 03 ensemble comme un objet à deux parties. Conservez les origines communes. Le bord jaune occupe les derniers 3,6 mm de la casquette. La [façade monochrome](impression/02-Facade.stl) est une alternative. Imprimer les deux inserts TPU séparément. Les [réparations](impression/reparation/) concernent le modèle de 76 mm.
 
 ## Monter et tester
 

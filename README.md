@@ -95,7 +95,7 @@ Pour revenir en arrière, remettre le numéro précédent dans ce fichier et rel
 <table>
   <tr>
     <td width="50%" align="center"><a href="https://birdygo.app/atlas/"><img src="birdygo-atlas/cadres/cadre/vues/Face.png" width="37%" alt="Simulation du cadre en portrait avec un rougegorge"></a></td>
-    <td width="50%" align="center"><a href="https://birdygo.app/atlas/station-audio/"><img src="birdygo-atlas/micros/station-audio/vues/Atlas-AMS-4.png" width="61%" alt="Boîtier blanc et marine avec son micro sous la casquette"></a></td>
+    <td width="50%" align="center"><a href="https://birdygo.app/atlas/station-audio/"><img src="birdygo-atlas/micros/station-audio/vues/Atlas-AMS-4.png" width="61%" alt="Boîtier marine à liseré turquoise avec son micro sous la casquette"></a></td>
   </tr>
   <tr>
     <td valign="top">
@@ -114,6 +114,21 @@ Pour revenir en arrière, remettre le numéro précédent dans ce fichier et rel
     </td>
   </tr>
 </table>
+
+### Station audio en quatre couleurs
+
+<table>
+  <tr>
+    <td width="44%"><a href="birdygo-atlas/micros/station-audio/vues/Atlas-AMS-4-Logo.png"><img src="birdygo-atlas/micros/station-audio/vues/Atlas-AMS-4-Logo.png" alt="Détail du logo incrusté, œil bleu marine et onde turquoise"></a></td>
+    <td><strong>Finition AMS</strong><br>
+      Un liseré turquoise de 1,5 mm suit le contour de la façade bleu marine. Le bord jaune de la casquette reprend la couleur du bec.<br><br>
+      Dans Bambu Studio, ouvrez le <a href="birdygo-atlas/micros/station-audio/impression/AMS-4/BirdyGo-Atlas-AMS.3mf">projet X1C à deux plateaux</a>. Associez les bobines PETG dans l’ordre marine, blanc, turquoise et jaune. Imprimez les inserts TPU 95A séparément.<br><br>
+      <a href="https://birdygo.app/atlas/station-audio/">Examiner la station en 3D</a> · <a href="birdygo-atlas/micros/station-audio/impression/AMS-4/">STL par couleur</a>
+    </td>
+  </tr>
+</table>
+
+### Capture et impression
 
 Le [firmware ESP32-S3](birdygo-atlas/micros/esp32-s3/) sert au diagnostic. Il enregistre **15 secondes sur demande** puis transfère la prise par Wi-Fi ou par port série. [Code embarqué](birdygo-atlas/micros/esp32-s3/src/) · [Capture Wi-Fi](birdygo-atlas/micros/esp32-s3/capture_wifi.py) · [Mesures à 50 Hz](birdygo-atlas/micros/esp32-s3/Journal.md)
 

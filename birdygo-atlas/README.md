@@ -16,13 +16,15 @@ Pour le montage classique hors éditeur, imprimer aussi les [quatre cales e-ink]
 
 ## Construire la station audio
 
+La [finition AMS](micros/station-audio/impression/AMS-4/) associe une façade bleu marine, un liseré turquoise et une casquette à bord jaune. [Voir le logo en détail](micros/station-audio/vues/Atlas-AMS-4-Logo.png).
+
 [Éditeur 3D](https://birdygo.app/atlas/station-audio/) · [Gabarits](https://birdygo.app/atlas/station-audio/#gabarits) · [Joint EPDM](micros/station-audio/Joint-EPDM-A4.pdf)
 
 1. **Fabriquer la station** avec le [boîtier imprimé](micros/station-audio/). Utiliser [l’éditeur hors ligne](micros/station-audio/vues/Editeur-station-audio.html), ouvrir le [projet Bambu Studio AMS](micros/station-audio/impression/AMS-4/BirdyGo-Atlas-AMS.3mf) ou consulter les [STL et gabarits](micros/station-audio/impression/).
 2. **Monter le micro et les câbles** en suivant la [notice](micros/station-audio/Montage.txt) et la [vue 3D du câble de 1,50 m](micros/station-audio/vues/Montage-cables.html).
 3. **Préparer et tester la carte** avec le [projet PlatformIO et les scripts de capture](micros/esp32-s3/). Le diagnostic enregistre 15 secondes sur demande. Consulter le [journal des mesures à 50 Hz](micros/esp32-s3/Journal.md).
 
-[![Station audio, façade blanche et casquette marine](micros/station-audio/vues/Atlas-AMS-4.png)](micros/station-audio/)
+[![Station audio, façade marine à liseré turquoise et casquette à bord jaune](micros/station-audio/vues/Atlas-AMS-4.png)](micros/station-audio/)
 
 ## Autres montages audio
 

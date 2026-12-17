@@ -32,8 +32,8 @@ input[type=checkbox]{width:18px;height:18px}
 </section>
 __HEADER__
 <div id="settings">
-<div class="field"><small>FAÇADE PETG</small><button class="help" aria-label="Aide · Façade" aria-controls="finishTip" aria-expanded="false">i</button></div>
-<div class="tip" id="finishTip" hidden>Choisis le logo incrusté en quatre couleurs avec l’AMS ou le logo gravé pour une seule bobine. La façade et les fichiers suivent ce choix.</div>
+<div class="field"><small>FINITION PETG</small><button class="help" aria-label="Aide · Façade" aria-controls="finishTip" aria-expanded="false">i</button></div>
+<div class="tip" id="finishTip" hidden>Avec l’AMS, la façade marine reçoit un liseré turquoise et la casquette un bord jaune. L’œil est bleu marine. En monochrome, le logo est gravé.</div>
 <div class="choice" id="finish"><button>AMS · 4 couleurs</button><button>Monochrome</button></div>
 <div id="palette"><i style="background:#13233a"></i>Marine<i style="background:white"></i>Blanc<i style="background:#19a7b3"></i>Turquoise<i style="background:#f4c542"></i>Jaune</div>
 <hr><small>VUES 3D</small><nav aria-label="Vues 3D"></nav>
@@ -87,9 +87,10 @@ __TABS__
 __EXPORTS__
 const decode=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
 const files=fflate.unzipSync(decode('__PACK__'));
-const names=Object.keys(files).sort(),by=num=>names.find(n=>n.startsWith(num+'-') && !/^02-\d/.test(n));
+const names=Object.keys(files).sort(),by=num=>names.find(n=>n.startsWith(num+'-') && !/^0[23]-\d/.test(n));
 const inlays=names.filter(n=>/^02-\d/.test(n));
 const amsFile=names.find(n=>n.endsWith('.3mf'));
+const visorParts=names.filter(n=>/^03-\d/.test(n));
 const gauges=names.filter(n=>n.startsWith('Test-'));
 const canvas=document.querySelector('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(2,devicePixelRatio));
@@ -122,10 +123,10 @@ function add(id,g,color){
  const obj=new T.Mesh(g,new T.MeshStandardMaterial({color,roughness:.7}));
  obj.castShadow=obj.receiveShadow=true;groups[id].add(obj);return obj
 }
-const navy=0x172d49;
+const navy=0x13233a;
 for(const [id,color,data] of __SCENE__){
  const screw=color===0xabbccc;
- const shade=screw?color:[0,5,10,11].includes(id)?navy:id===9?0x363f49:color;
+ const shade=screw&&(id===1||id===5)?0x22252b:[0,5,10,11].includes(id)?navy:id===9?0x363f49:color;
  const obj=add(id,geometry(new Float32Array(decode(data).buffer)),shade);
  if(screw&&(id===1||id===5)){
   obj.geometry.computeBoundingBox();
@@ -148,6 +149,13 @@ const faces=inlays.map((name,i)=>{
  const g=fromSTL(name).rotateX(Math.PI).translate(0,0,42);
  return add(1,g,[0x13233a,0xffffff,0x19a7b3,0xf4c542][i])
 });
+// Undo the bed translation and the roof pitch applied by build.py.
+function visorMesh(name,color){
+ const g=fromSTL(name).translate(0,0,2.8/Math.hypot(1,.1)).rotateX(Math.PI/2+Math.atan(.1));
+ return add(5,g,color)
+}
+const visor=visorParts.map((name,i)=>visorMesh(name,i?0xf4c542:navy));
+const monoVisor=visorMesh(by('03'),navy);
 const mono=add(1,fromSTL(by('02')).translate(0,0,38),0xe6edf2);
 const inserts=[add(13,new T.BufferGeometry(),0x168e92),add(7,new T.BufferGeometry(),0x364e70)];
 let ams=true,mode=0,zoom=1;
@@ -201,7 +209,7 @@ function position(){
   const shift=[0,94,34,136,51,110,84,0,0,136,110,110,51,0][j];
   g.position.set(-x,-y+(mode===5&&j===11?16:0),-z+f*(shift-72))
  });
- faces.forEach(m=>m.visible=ams);mono.visible=!ams;
+ [...faces,...visor].forEach(m=>m.visible=ams);mono.visible=monoVisor.visible=!ams;
  $('palette').hidden=!ams;
  $('spreadBlock').hidden=mode!==2;
  $('foam').parentElement.hidden=mode!==0&&mode!==2;
@@ -237,11 +245,11 @@ function items(scope=$('scope').value){
  const all=scope==='all',petg=all||scope==='petg',test=all||scope==='test';
  const plates={},stls=new Set();
  if(petg){
-  for(const n of ['01','03','06','07','08'])stls.add(by(n));
+  for(const n of ['01','06','07','08'])stls.add(by(n));
   if(ams){
-   inlays.forEach(n=>stls.add(n));plates[amsFile]=null
+   [...inlays,...visorParts].forEach(n=>stls.add(n));plates[amsFile]=null
   }else{
-   stls.add(by('02'));
+   stls.add(by('02'));stls.add(by('03'));
    plates['01-Facade-PETG.3mf']=[[by('02'),128,128]];
    plates['02-Cuve-accessoires-PETG.3mf']=[[by('01'),76,120],[by('03'),191,68],[by('06'),48,217],[by('06'),74,217],[by('07'),104,216],[by('08'),193,170]]
   }
@@ -273,7 +281,7 @@ function makeFile(name,kit){
 }
 function instructions(kit,scope){
  const msg=['BirdyGo Atlas · Station audio','Imprimer les projets 3MF OU les STL. Les doublons des rails sont déjà placés dans les plateaux.'];
- if(kit.petg)msg.push(ams?'Ouvrir BirdyGo-Atlas-AMS.3mf comme projet X1C. PETG marine, blanc, turquoise et jaune dans cet ordre. Les quatre STL 02 gardent leur origine commune.':'Deux plateaux PETG monochromes. Prévoir des supports sous le berceau de la casquette.');
+ if(kit.petg)msg.push(ams?'Ouvrir BirdyGo-Atlas-AMS.3mf comme projet X1C. PETG marine, blanc, turquoise et jaune dans cet ordre. Importer les quatre STL 02 ensemble, puis les deux STL 03 ensemble, en conservant les origines communes de chaque groupe.':'Deux plateaux PETG monochromes. Prévoir des supports sous le berceau de la casquette.');
  if(kit.test)msg.push('Gabarits PETG facultatifs. Supports sous les bras du berceau. Réutiliser les deux rails et la tirette déjà imprimés avec les tests.');
  if(kit.petg||kit.test)msg.push('En STL, imprimer deux rails 06 et un exemplaire de chaque autre pièce choisie.');
  if(scope!=='petg'){
@@ -300,7 +308,7 @@ function save(name,scope=$('scope').value){
 function list(){
  const kit=items(),plates=Object.keys(kit.plates);
  $('status').textContent='';
- $('finishNote').textContent=ams?'Ouvre le projet AMS à deux plateaux. Charge le PETG marine, blanc, turquoise et jaune dans cet ordre.':'Façade monochrome gravée. Choisis ton profil PETG pour les deux plateaux géométriques.';
+ $('finishNote').textContent=ams?'Plateau 1 · Façade marine et liseré turquoise. Plateau 2 · Casquette à bord jaune et accessoires. Charge le PETG marine, blanc, turquoise et jaune dans cet ordre.':'Façade monochrome gravée. Choisis ton profil PETG pour les deux plateaux géométriques.';
  $('totals').textContent=plates.length+' projet'+(plates.length>1?'s':'')+' 3MF · '+kit.stls.length+' STL · notice et patron du joint';
  $('files').replaceChildren();
  for(const n of [...plates,...kit.stls,'Montage.txt','Gabarit-joints.svg']){

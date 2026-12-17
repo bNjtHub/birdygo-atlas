@@ -1,4 +1,4 @@
-"""Build the four aligned face-down inlays and a Bambu project after build.py."""
+"""Build the face and visor inlays and a Bambu project after build.py."""
 
 import json
 import subprocess
@@ -28,7 +28,7 @@ blank = lid.slice(2).simplify(0.001)
 logo = (blank - lid.slice(3.7)).simplify(0.002)
 
 
-navy, teal, yellow = C(), C(), C()
+white, teal, yellow = C(), C(), C()
 for piece in logo.decompose():
     x, y, _, _ = piece.bounds()
     if x < -30:
@@ -41,38 +41,64 @@ for piece in logo.decompose():
             key=lambda h: h.bounds()[0],
         )
         assert len(holes) == 5
-        navy += holes[0] - C.circle(0.31, 24).translate((-25.69, 31.65))
+        white += holes[1] + holes[3] + holes[4]
         yellow += holes[2]
     elif y < 12 or x > 20:
         teal += piece
     elif y < 23 or x > 17:
         yellow += piece
     else:
-        navy += piece
+        white += piece
 
 
 def inlay(section):
     return section.mirror((0, 1)).extrude(0.6)
 
 
+# Inset the turquoise line 0.85 mm from the outer contour, clear of the screw bores.
+outline = C([max(blank.to_polygons(), key=len)])
+rim = outline.offset(-0.85) - outline.offset(-2.35)
+assert abs((rim ^ blank).area() - rim.area()) < 0.001
+teal += rim
 full = blank.mirror((0, 1)).extrude(4)
-parts = [inlay(navy), full - inlay(navy + teal + yellow), inlay(teal), inlay(yellow)]
-assert abs(sum(a.volume() for a in parts) - full.volume()) < 0.001
-facade = []
-for i, part in enumerate(parts):
-    assert part.volume() > 1
-    for other in parts[:i]:
-        assert (part ^ other).volume() < 0.001
-    m = part.to_mesh()
-    t = tm.Trimesh(m.vert_properties[:, :3], m.tri_verts)
-    path = out / f"02-{i + 1}-{names[i]}.stl"
-    t.export(path)
-    t = tm.load(path)
-    print(path.name, t.volume, t.is_volume, len(t.split()), t.area_faces.min())
-    assert (
-        t.is_volume and t.is_watertight and t.area_faces.min() > 0 and abs(t.bounds[0, 2]) < 0.001
-    )
-    facade.append((i + 1, names[i], t))
+parts = [full - inlay(white + teal + yellow), inlay(white), inlay(teal), inlay(yellow)]
+
+
+def export_parts(number, original, pieces):
+    assert abs(sum(a.volume() for _, a in pieces) - original.volume()) < 0.001
+    result = []
+    for slot, part in pieces:
+        assert part.volume() > 1
+        for _, other in pieces[: len(result)]:
+            assert (part ^ other).volume() < 0.001
+        m = part.to_mesh()
+        path = out / f"{number:02}-{slot}-{names[slot - 1]}.stl"
+        tm.Trimesh(m.vert_properties[:, :3], m.tri_verts).export(path)
+        t = tm.load(path)
+        print(path.name, t.volume, t.is_volume, len(t.split()), t.area_faces.min())
+        assert (
+            t.is_volume
+            and t.is_watertight
+            and t.area_faces.min() > 0
+            and abs(t.bounds[0, 2]) < 0.001
+        )
+        result.append((slot, names[slot - 1], t))
+    return result
+
+
+facade = export_parts(2, full, list(enumerate(parts, 1)))
+# The sloped roof is on the bed. Split the last 3.6 mm along the slope
+# through the roof only, keeping the ribs and the microphone holder navy.
+t = load(3)
+hood = M(Mesh(t.vertices.astype("f"), t.faces.astype("uint32")))
+top = float(t.vertices[t.vertices[:, 1] > 100, 2][t.vertices[t.vertices[:, 1] > 100, 2] < 4].max())
+front = float(t.vertices[t.vertices[:, 2] < 0.001, 1].max())
+mask = (
+    M.cube((100, 10, top + 1))
+    .translate((-50, front - 3.6, -1))
+    .transform([[1, 0, 0, 0], [0, 1, 0.1, 0], [0, 0, 1, 0]])
+)
+visor = export_parts(3, hood, [(1, hood - mask), (4, hood ^ mask)])
 
 template = base.parents[1] / "parabole/impression/BirdyGo-Atlas-Parabole-250-orientable-X1C.3mf"
 with ZipFile(template) as z:
@@ -114,8 +140,8 @@ profile.update(
     bottom_shell_layers="6",
     wall_generator="arachne",
     initial_layer_height="0.2",
-    wipe_tower_x=["15", "15"],
-    wipe_tower_y=["205", "205"],
+    wipe_tower_x=["15", "52"],
+    wipe_tower_y=["205", "11"],
 )
 # Use the installed X1C machine templates for startup and tool changes.
 machine = Path("C:/Program Files/Bambu Studio/resources/profiles/BBL/machine")
@@ -151,7 +177,7 @@ def meta(el, **kw):
 
 
 for i, name in enumerate(
-    ["Facade AMS - logo contre le plateau", "Marine - cuve et accessoires"], 1
+    ["Facade AMS - logo contre le plateau", "Cuve et casquette - marine et jaune"], 1
 ):
     plate = ET.Element("plate")
     meta(
@@ -170,7 +196,7 @@ def add(plate, name, items, x, y, support=False):
     idx = len(build) + 1
     oid = str(10 * idx)
     cfg = ET.SubElement(settings, "object", id=oid)
-    meta(cfg, name=name, extruder=2 if plate == 0 else 1)
+    meta(cfg, name=name, extruder=1)
     if support:
         meta(cfg, enable_support=1, support_type="normal(auto)", support_on_build_plate_only=0)
     bounds = np.array([a.bounds for _, _, a in items])
@@ -215,7 +241,7 @@ for n, name, x, y in [
     (7, "Tirette", 104, 216),
     (8, "Plateau cable", 193, 170),
 ]:
-    add(1, name, [(1, name, load(n))], x, y, n == 3)
+    add(1, name, visor if n == 3 else [(1, name, load(n))], x, y, n == 3)
 settings.extend(plates)
 ET.SubElement(settings, "assemble")
 files["_rels/.rels"] = (
@@ -246,8 +272,11 @@ with TemporaryDirectory() as temp:
         assert z.testzip() is None
         cfg = ET.fromstring(z.read("Metadata/model_settings.config"))
         assert len(cfg.findall("plate")) == 2
-        assert [
-            node.get("value") for node in cfg.findall("./object/part/metadata[@key='extruder']")
-        ] == ["1", "2", "3", "4"]
+        slots = [
+            sorted(node.get("value") for node in obj.findall("./part/metadata[@key='extruder']"))
+            for obj in cfg.findall("./object")
+            if len(obj.findall("part")) > 1
+        ]
+        assert sorted(slots) == [["1", "2", "3", "4"], ["1", "4"]], slots
         assert json.loads(z.read("Metadata/project_settings.config"))["filament_colour"] == colors
     (out / name).write_bytes(project.read_bytes())

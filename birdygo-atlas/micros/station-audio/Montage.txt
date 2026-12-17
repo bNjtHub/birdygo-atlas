@@ -1,7 +1,9 @@
 BirdyGo Atlas / Station audio
 
-Pour la façade quatre couleurs, ouvrir impression/AMS-4/BirdyGo-Atlas-AMS.3mf.
+Pour la finition quatre couleurs, ouvrir impression/AMS-4/BirdyGo-Atlas-AMS.3mf.
 Le plateau 1 remplace la pièce 02. Le plateau 2 contient les pièces PETG restantes.
+Pour les STL AMS, importer séparément les groupes 02 (4 fichiers) et 03 (2 fichiers).
+Chaque groupe forme un objet à plusieurs parties. 1 marine, 2 blanc, 3 turquoise, 4 jaune.
 Imprimer 04 et 05 en TPU séparément.
 
 Les chemins des pièces sont relatifs au dossier impression/.
