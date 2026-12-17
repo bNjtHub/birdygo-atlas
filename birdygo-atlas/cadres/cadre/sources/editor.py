@@ -30,7 +30,18 @@ logo = read(here.parents[3] / "src/fugleramme/web/static/birdygo-atlas.svg")
 logo = logo.replace("@media (prefers-color-scheme: dark)", "@media all")
 model = read(here / "editor.html")
 badge = here.parent / "impression/Pied-B"
+manifold = here / "node_modules/manifold-3d"
+
+
+def encode(path):
+    return base64.b64encode(path.read_bytes()).decode()
+
+
 values = {
+    "OVAL": encode(badge / "Pied-central-B.stl"),
+    "MANIFOLD_JS": encode(manifold / "manifold.js"),
+    "MANIFOLD_WASM": encode(manifold / "manifold.wasm"),
+    "MANIFOLD_LICENSE": read(manifold / "LICENSE"),
     "BADGE_PROJECT": base64.b64encode((badge / "Logo-BirdyGo-AMS.3mf").read_bytes()).decode(),
     "BADGE": json.dumps(
         [

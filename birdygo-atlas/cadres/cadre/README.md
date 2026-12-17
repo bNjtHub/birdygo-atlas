@@ -8,9 +8,19 @@ Prototype du 16 décembre 2026 pour Nielsen Apollon 30 × 40 cm en portrait, See
 
 ![Dos du cadre](vues/Dos.png)
 
-## Pied B et logo BirdyGo
+<a id="pied-b-et-logo-birdygo"></a>
 
-[Projet X1C du cadre sans capot](../../impression/BirdyGo-Atlas-Cadre-X1C.3mf) · [Pied B et logo séparés](impression/Pied-B/) · [Voir la façade en 3D](https://birdygo.app/atlas/#logo)
+## Pied ovale et logo BirdyGo
+
+[Voir les ouvertures en 3D](https://birdygo.app/atlas/#pied) · [Pied seul pour X1C](impression/Pied-B/Pied-central-B.3mf) · [STL](impression/Pied-B/Pied-central-B.stl)
+
+[![Les deux ouvertures ovales et les nervures du pied central](vues/Pied-ovale.png)](https://birdygo.app/atlas/#pied)
+
+Dans **Réglages**, sélectionner **1 pied central**, **USB-C seul** et **Pied seul**. La profondeur et l’inclinaison modifient le modèle téléchargé. Conserver le flanc posé sur le plateau pour imprimer la nervure en pente sans supports.
+
+Pour la version 30 mm à 9°, Bambu Studio estime **236,7 g de PETG en 7 h 54** hors logo sur X1C, buse de 0,4 mm, couches de 0,2 mm, cinq parois et remplissage gyroïde à 20 %. Vérifier le tranchage après toute modification des cotes. La rigidité sous charge reste à tester sur la pièce imprimée.
+
+[Projet X1C du cadre sans capot](../../impression/BirdyGo-Atlas-Cadre-X1C.3mf) · [Pied ovale et logo séparés](impression/Pied-B/) · [Voir la façade en 3D](https://birdygo.app/atlas/#logo)
 
 Le pied central USB-C fait 56 mm de large. La version fournie correspond à une baguette de 30 mm et une inclinaison de 9°. Imprimer le pied sur le flanc et le logo à plat, décor contre le plateau. Glisser le logo BirdyGo Atlas de 56 × 15 mm par le côté de la rainure, puis aligner les extrémités. Le logement de 1,6 mm de profondeur laisse 0,15 mm de jeu en haut et en bas. Tester à sec sans forcer.
 
@@ -18,7 +28,7 @@ Le pied central USB-C fait 56 mm de large. La version fournie correspond à une 
 
 ## Configurer et télécharger les pièces
 
-[![Cadre noir mat sur pied B et réglages de couleur](vues/Editeur-cadre.png)](https://birdygo.app/atlas/)
+[![Cadre noir mat sur pied ovale et réglages de couleur](vues/Editeur-cadre.png)](https://birdygo.app/atlas/)
 
 Dans **Réglages**, ajuster indépendamment **Couleur du cadre** et **Couleur du pied**. Par défaut, la baguette est noir mat et le pied bleu marine. La teinte du pied s’applique aussi au fond du logo et aux deux pieds latéraux si cette option est sélectionnée.
 
@@ -27,9 +37,9 @@ Chaque palette propose sept teintes et une couleur personnalisée avec **+**. Le
 Pour travailler hors ligne, télécharger [l’éditeur autonome](vues/Editeur-cadre.html) et ouvrir le fichier HTML dans un navigateur WebGL. Choisir un pied central ou deux pieds latéraux, puis la batterie Xiaomi ou une alimentation USB-C externe. La vue **Module** montre le montage arrière. La vue **Socle** isole la pièce à imprimer.
 
 - Mesurer la profondeur de la baguette avant de choisir la gorge du pied. La valeur initiale de 30 mm est une hypothèse. La gorge ajoute 0,4 mm de jeu pour le pied central (56 mm en USB-C, 84 mm avec batterie) ou 0,8 mm pour les deux pieds. La vue **Appui du pied** masque les montants pour montrer le contact de l’arche sur le panneau au-dessus du boîtier. Vérifier le retrait du fond de 19 mm et sa rigidité avant montage. Vérifier la stabilité avec le cadre vide, particulièrement sur un pied central.
-- En USB-C seul, le pied B reçoit le logo coulissant. Avec la Xiaomi, imprimer aussi la rallonge du plateau 05. La faire coulisser latéralement dans la queue d’aronde avant de poser le cadre, jusqu’à aligner les flancs. Contrôler le maintien de la jonction et le passage du câble. Ne pas utiliser si le panneau fléchit ou si le pied touche un composant.
+- En USB-C seul, le pied ovale reçoit le logo coulissant. Avec la Xiaomi, imprimer aussi la rallonge du plateau 05. La faire coulisser latéralement dans la queue d’aronde avant de poser le cadre, jusqu’à aligner les flancs. Contrôler le maintien de la jonction et le passage du câble. Ne pas utiliser si le panneau fléchit ou si le pied touche un composant.
 - Les vues **Cales** et **Lèvres** montrent les quatre pièces monoblocs en TPU 95A. Le jaune indique les lèvres intégrées. Les petites équerres V1 sont une variante distincte. Ne pas mélanger les deux jeux.
-- **Télécharger le kit** prépare un ZIP avec quatre ou cinq plateaux 3MF géométriques et, pour le pied B, le projet AMS du logo, les STL individuels et la liste des quantités. Imprimer les plateaux ou les STL. Les fichiers unitaires sont aussi disponibles sous le bouton. La version USB-C conserve le capot et retire le berceau, les clips et les trois bandes de collage de la batterie.
+- **Télécharger le kit** prépare un ZIP avec quatre ou cinq plateaux 3MF géométriques et, pour le pied ovale, le projet AMS du logo, les STL individuels et la liste des quantités. Imprimer les plateaux ou les STL. Les fichiers unitaires sont aussi disponibles sous le bouton. La version USB-C conserve le capot et retire le berceau, les clips et les trois bandes de collage de la batterie.
 - Pour reconstruire l’éditeur après les commandes de génération ci-dessous, installer Poppler (`pdftoppm` dans le PATH) et lancer dans `sources/` les commandes `npm install --no-save manifold-3d@4.0.0 fflate@0.8.2`, `node build.mjs` puis `python editor.py`. Les maillages du cadre et la planche proviennent de la vue de montage. Les calculs et les téléchargements restent locaux.
 
 ### Régler les épaisseurs sans vitre

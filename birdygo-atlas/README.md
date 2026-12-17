@@ -4,7 +4,7 @@
 
 ## Projets Bambu Studio
 
-[Ensemble, cadre USB-C et station audio](impression/) · Trois projets X1 Carbon avec les pièces souples sur leur propre plateau. Le pied B reçoit le logo en façade. Les deux projets avec cadre supposent que le capot est déjà imprimé.
+[Ensemble, cadre USB-C et station audio](impression/) · Trois projets X1 Carbon avec les pièces souples sur leur propre plateau. Le [pied ovale](https://birdygo.app/atlas/#pied) reçoit le logo en façade. Les deux projets avec cadre supposent que le capot est déjà imprimé.
 
 ## Construire le cadre
 
