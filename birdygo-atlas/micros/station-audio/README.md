@@ -23,10 +23,10 @@ Dans l’éditeur, choisissez **AMS · 4 couleurs** puis **Façade** pour examin
 
 1. Choisir la façade AMS à quatre couleurs ou la façade monochrome gravée. Examiner la vue éclatée, les rails, la tirette, le joint et le rangement du câble. La bonnette et l’écartement modifient uniquement la vue.
 2. Mesurer les gaines. Régler le micro entre 2,6 et 4,6 mm et l’alimentation entre 3,5 et 6,5 mm. L’éditeur réduit le diamètre de chaque trou de 0,2 mm pour un léger serrage à tester. Seuls les deux alésages des inserts TPU sont paramétriques. Le câble dessiné garde son diamètre nominal.
-3. Commencer par **Essais d’ajustement**. Imprimer le TPU 95A séparément. Les deux rails et la tirette de test sont réutilisables.
+3. Imprimer les deux joints ensemble en TPU 95A. Les gabarits pour la carte, le berceau et les câbles restent disponibles séparément dans **Essais d’ajustement**.
 4. Télécharger le kit, le PETG seul ou les pièces TPU seules. Le menu sous le bouton donne accès aux fichiers individuels. Le ZIP contient aussi la notice et le patron du joint. Les diamètres du fichier Lire-moi correspondent aux valeurs choisies dans l’éditeur.
 
-Dans **Réglages → Essai vissé**, choisis le profil A ou B. Le ZIP contient les deux petits essais et le STL du grand joint choisi. Le projet AMS du ZIP contient deux plateaux X1C. Dans **Fichiers**, le bouton **Station · joint A** ou **Station · joint B** donne aussi accès au projet à quatre plateaux avec les gaines de 3,6 et 5 mm. Si tu modifies les diamètres, utilise le ZIP personnalisé pour obtenir les bons inserts. Les autres 3MF du ZIP sont des plateaux géométriques de 256 × 256 mm. Sélectionner la machine et la matière, puis vérifier les supports sous le berceau dans Bambu Studio. Imprimer les 3MF ou les STL, sans doubler les pièces.
+Dans **Réglages → Joint**, les boutons A et B changent la vue 3D. Le ZIP complet contient les deux joints à taille réelle. Dans **Fichiers**, choisis **Station · joints A et B** pour la station seule ou **Cadre + station · A et B** pour le projet complet. Les gaines prévues mesurent 3,6 et 5 mm. Si tu modifies les diamètres, utilise le ZIP personnalisé pour obtenir les bons inserts. Les autres 3MF du ZIP sont des plateaux géométriques de 256 × 256 mm. Sélectionner la machine et la matière, puis vérifier les supports sous le berceau dans Bambu Studio. Imprimer les 3MF ou les STL, sans doubler les pièces.
 
 ## Ce qui change pour le Micverve
 
@@ -39,39 +39,32 @@ Dans **Réglages → Essai vissé**, choisis le profil A ou B. Le ZIP contient l
 
 ## Remplacer la cuve seule
 
-Si tu as déjà imprimé la station de 92 × 130 mm avec le joint 09, garde la façade, la casquette, la visserie, le joint et les deux inserts. Ouvre [Cuve-X1C.3mf](impression/Cuve-X1C.3mf) comme projet dans Bambu Studio. Les deux plateaux utilisent le PETG marine de l’emplacement 1. La version à clips de 76 mm est différente.
+Si tu as déjà imprimé la station de 92 × 130 mm avec le joint 09, garde la façade, la casquette, la visserie, le joint et les deux inserts. Ouvre [Cuve-X1C.3mf](impression/Cuve-X1C.3mf) comme projet dans Bambu Studio. Son unique plateau utilise le PETG marine de l’emplacement 1. La version à clips de 76 mm est différente.
 
 | Plateau | Pièce | Estimation sur X1C |
 |---|---|---|
-| 1 | [Gabarit de rainure](impression/gabarits/Test-rainure-PETG.stl) et [couvercle](impression/gabarits/Test-couvercle-PETG.stl) du comparatif | 56 min · 21 g |
-| 2 | [Cuve 01 rainurée](impression/01-Cuve.stl) seule, à plat | 5 h 13 · 150 g |
+| 1 | [Cuve 01 rainurée](impression/01-Cuve.stl) seule, à plat | 5 h 13 · 150 g |
 
 La rainure mesure **4,4 mm de large et 0,8 mm de profondeur**. Ses deux bords de 1,2 mm laissent un jeu nominal de 0,2 mm de chaque côté de la base de 4 mm. Ils s’interrompent au passage des deux inserts. La base du joint repose sur les plats des inserts à ces endroits. Le plan d’appui et les butées de la façade gardent leurs hauteurs d’origine.
 
 La distance prévue entre le fond de rainure et la façade est de 1,5 mm. Avec les couches de 0,2 mm, Bambu Studio arrondit les hauteurs. Sur le tranchage de la cuve seule, le fond finit à 36,6 mm et les butées à 38 mm, soit 1,4 mm entre les deux. Vérifie la fermeture sans forcer avant d’installer la carte.
 
-## Comparer deux joints en TPU 95A
+## Imprimer les deux joints en TPU 95A
 
-[Ouvrir le gabarit en 3D](https://birdygo.app/atlas/station-audio/#essai) · [Télécharger le comparatif X1C](impression/Joint-TPU-X1C.3mf) · [Montage détaillé](Montage.txt)
+[Voir les profils sur la cuve](https://birdygo.app/atlas/station-audio/#joints) · [Deux joints seuls pour X1C](impression/Joint-TPU-X1C.3mf) · [Montage détaillé](Montage.txt)
 
-Les deux joints ont une base de 4 × 0,50 mm et une hauteur libre de 1,70 mm. La lèvre A fait 51° par rapport au fond. La lèvre B, plus longue et inclinée à 39°, pourrait demander moins d’effort. Vérifie-le avec ta bobine, à réglages identiques.
+Les deux joints de **76 × 122 mm** sont déjà sur le plateau 4 de la [station AB](../../impression/BirdyGo-Atlas-Station-audio-AB-X1C.3mf) et sur le plateau 6 de l’[ensemble cadre et station](../../impression/BirdyGo-Atlas-Complet-X1C.3mf). Pour les imprimer seuls, ouvre **Joint-TPU-X1C.3mf** comme projet. Son unique plateau demande environ **30 min et 2,55 g** sur X1C.
 
-[![Le gabarit, un joint d’essai, le couvercle et les quatre vis en vue éclatée](vues/Essai-joints.png)](https://birdygo.app/atlas/station-audio/#essai)
-
-| Plateau | À imprimer à 100 % | Estimation sur X1C |
+| Position face à la machine | Profil | Angle de la lèvre par rapport au fond |
 |---|---|---|
-| 1 · PETG | Socle et couvercle de 46 × 46 mm, identiques à ceux de Cuve-X1C | 56 min · 21 g |
-| 2 · TPU 95A | Anneaux de 32 mm, [A à gauche](impression/gabarits/Test-joint-TPU.stl) et [B à droite](impression/gabarits/Test-joint-TPU-B.stl) | 15 min · 0,92 g |
-| 3 · TPU 95A | [Joint A](impression/09-Joint-TPU.stl) de 76 × 122 mm | 20 min · 1,44 g |
-| 4 · TPU 95A | [Joint B](impression/09-Joint-TPU-B.stl) de 76 × 122 mm | 20 min · 1,44 g |
+| Gauche | [A · origine](impression/09-Joint-TPU.stl) | 51° |
+| Droite | [B · lèvre plus inclinée](impression/09-Joint-TPU-B.stl) | 39° |
 
-Ouvre le 3MF comme projet dans Bambu Studio. Sélectionne le PETG marine pour le plateau 1. Pour les plateaux 2 à 4, utilise la **bobine externe**, hors AMS. Buse de 0,4 mm, première couche TPU de 0,20 mm puis dix de 0,15 mm, Arachne sans supports. Vérifie la continuité de la lèvre jusqu’à la dernière couche.
+1. Imprime à plat à 100 % sur **bobine externe**, hors AMS. Buse de 0,4 mm, première couche de 0,20 mm puis dix de 0,15 mm, Arachne sans supports. Repère A et B avant de les décoller.
+2. Monte **un seul joint à la fois**, sans électronique. Pose la base plate au fond de la rainure, lèvre vers la façade. Engage les angles puis les côtés sans étirer le joint. Vérifie le passage sur les deux inserts.
+3. Serre à la main en croix jusqu’aux butées. Arrête si la façade se courbe, si le joint ressort ou s’il faut forcer. La lèvre B pourrait fléchir plus facilement. Compare la fermeture et le retour de chaque lèvre après ouverture. Fais le contrôle au papier sec avec le joint retenu.
 
-1. Ferme le gabarit à vide avec les quatre vis pour plastique de 3 × 10 mm des rails. Le couvercle de 4 mm doit toucher les quatre butées. Repère A et B avant de les décoller du plateau.
-2. Essaie un seul joint à la fois, base plate au fond et lèvre vers le couvercle. Visse en croix à la main. Arrête au contact des butées ou dès qu’il faut forcer. Compare l’effort à la fermeture et le retour de la lèvre après ouverture. Écarte tout profil qui se plisse ou fait bomber le couvercle. Récupère les vis.
-3. Imprime le profil retenu une seule fois, sur le plateau **3 ou 4** ou sur le dernier plateau de la station correspondante. Sur la cuve, engage les angles puis les côtés sans étirer le joint. Vérifie les deux inserts et fais le test au papier sec sans électronique.
-
-L’espace prévu est de 1,50 mm, soit 0,20 mm de flexion nominale. Avec les couches PETG de 0,20 mm, le tranchage fourni donne 1,40 mm entre le fond et les butées, donc 0,30 mm d’écart avec la lèvre libre. Mesure tes pièces. Le gabarit reproduit cette hauteur locale. Il ne prédit ni l’effort sur toute la façade ni l’étanchéité. Aucun indice IP validé. Le [patron EPDM](Joint-EPDM-A4.pdf) reste facultatif.
+Les deux profils ont une base de 4 × 0,50 mm et une hauteur libre de 1,70 mm. L’écart avec la façade fermée vaut 0,20 mm en conception et environ 0,30 mm sur le tranchage fourni. Mesure tes pièces. Aucun indice IP validé. Le [patron EPDM](Joint-EPDM-A4.pdf) reste facultatif.
 
 ## Vérifier les ajustements
 
@@ -81,7 +74,7 @@ L’espace prévu est de 1,50 mm, soit 0,20 mm de flexion nominale. Avec les cou
 
 ## Imprimer le coffret
 
-[Station X1C · joint A](../../impression/BirdyGo-Atlas-Station-audio-X1C.3mf) · [Station X1C · joint B](../../impression/BirdyGo-Atlas-Station-audio-B-X1C.3mf) · [Ordre des quatre plateaux](../../impression/). Pour le PETG seul, utiliser le projet AMS à deux plateaux ci-dessous.
+[Station X1C · A et B](../../impression/BirdyGo-Atlas-Station-audio-AB-X1C.3mf) · [Station X1C · joint A](../../impression/BirdyGo-Atlas-Station-audio-X1C.3mf) · [Station X1C · joint B](../../impression/BirdyGo-Atlas-Station-audio-B-X1C.3mf) · [Ordre des quatre plateaux](../../impression/). Pour le PETG seul, utiliser le projet AMS à deux plateaux ci-dessous.
 
 Ouvrir le [3MF](impression/AMS-4/BirdyGo-Atlas-AMS.3mf) comme projet dans Bambu Studio. Profil X1 Carbon, buse de 0,4 mm, plaque PEI texturée et PETG générique. Vérifier les profils de bobines et les volumes de purge, surtout du marine au blanc.
 
@@ -109,7 +102,7 @@ Suivre la [notice](Montage.txt) et le [montage interactif](vues/Montage-cables.h
 
 ## Régénérer les fichiers
 
-La commande `projects.py` actualise les pièces de la station dans les projets X1C existants à quatre et six plateaux et génère la station B, la cuve seule et le comparatif PETG et TPU. Pour utiliser Chromium et une autre installation de Bambu Studio, définir `ATLAS_CHROMIUM`, `ATLAS_FONT` (fichier de police gras) et `BAMBUSTUDIO` avec leurs chemins absolus.
+La commande `projects.py` actualise les pièces de la station dans les projets X1C existants à quatre et six plateaux et génère les versions B et AB de la station, la cuve seule et le plateau des deux joints. Pour utiliser Chromium et une autre installation de Bambu Studio, définir `ATLAS_CHROMIUM`, `ATLAS_FONT` (fichier de police gras) et `BAMBUSTUDIO` avec leurs chemins absolus.
 
 Depuis ce dossier, avec les [dépendances Python](../../sources/requirements.txt) et Edge, installer Poppler (`pdftoppm` dans le PATH) puis exécuter dans l’ordre les commandes suivantes. Le générateur AMS utilise les modèles de machine de Bambu Studio installé sous Windows et le profil PETG du [projet X1C de la parabole](../parabole/impression/BirdyGo-Atlas-Parabole-250-orientable-X1C.3mf).
 

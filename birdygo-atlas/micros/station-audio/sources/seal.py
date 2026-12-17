@@ -1,4 +1,4 @@
-"""One-piece TPU trial gasket and small closed coupon for the 1.5 mm lid gap."""
+"""Full-size TPU gasket profiles for the 1.5 mm lid gap."""
 
 from pathlib import Path
 
@@ -59,9 +59,8 @@ def gasket(width, height, variant="A"):
 
 
 if __name__ == "__main__":
-    for w, h, name in [(76, 122, "09-Joint-TPU"), (32, 32, "gabarits/Test-joint-TPU")]:
-        for variant in LIPS:
-            obj = gasket(w, h, variant)
-            suffix = "" if variant == "A" else f"-{variant}"
-            obj.export(base / f"{name}{suffix}.stl")
-            print(name, variant, obj.extents, round(obj.volume / 1000, 3))
+    for variant in LIPS:
+        obj = gasket(76, 122, variant)
+        suffix = "" if variant == "A" else f"-{variant}"
+        obj.export(base / f"09-Joint-TPU{suffix}.stl")
+        print(variant, obj.extents, round(obj.volume / 1000, 3))

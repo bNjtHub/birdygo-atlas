@@ -91,36 +91,6 @@ def check_fit(width, height, rim, z, variant):
         assert (rim ^ joint.translate([x * 0.18, y * 0.18, 0])).volume() < 1e-5
         assert (rim ^ joint.translate([x * 0.25, y * 0.25, 0])).volume() > 0.01
 
-    return joint
-
-
-def test_fixture():
-    # Match the housing's .5 mm seat offset on a 0.2 mm PETG layer grid.
-    # A 4 mm lid and four Ø3 x 10 rail screws leave 1.5 mm below each tip.
-    seat, stops = 8.5, 10.0
-    rim = groove(32, 32, seat)
-    tray = rect(46, 46, 6, 0, seat) - rect(18, 18, 4, 2.4, 8)
-    cover = rect(46, 46, 6, stops, 4)
-    for x in (-17, 17):
-        for y in (-17, 17):
-            tray += pin(x, y, seat - 0.5, 3.25, 2)
-            tray -= pin(x, y, 2.5, 1.25, 8)
-            cover -= pin(x, y, 9, 1.8, 6)
-            assert (cover ^ pin(x, y, stops, 1.5, 4)).volume() < 1e-6
-            assert (tray ^ pin(x, y, 4, 1.24, 6)).volume() < 1e-6
-    assert (tray ^ cover).volume() < 1e-6
-    assert abs(tray.bounding_box()[-1] - stops) < 1e-6
-    assert abs(rim.min_gap(cover, 2) - 0.7) < 0.001
-    for variant in LIPS:
-        loop = check_fit(32, 32, rim, seat, variant)
-        assert (loop ^ tray).volume() < 1e-5
-        assert abs((loop ^ cover).bounding_box()[2] - stops) < 1e-5
-        assert abs(loop.bounding_box()[-1] - stops - 0.2) < 1e-5
-    save(tray + rim, "gabarits/Test-rainure-PETG")
-    save(cover, "gabarits/Test-couvercle-PETG")
-
-
-test_fixture()
 
 # Wall at Z=0, cables exit towards negative Y. Concentric inside corners
 # support the entire inner shoulder down to the floor without overhangs.

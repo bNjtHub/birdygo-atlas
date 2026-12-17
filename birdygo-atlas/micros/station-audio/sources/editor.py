@@ -30,8 +30,8 @@ def payload():
                 archive.write(path, path.name)
         for path in (
             directory / "AMS-4/BirdyGo-Atlas-AMS.3mf",
-            root.parents[1] / "impression/BirdyGo-Atlas-Station-audio-X1C.3mf",
-            root.parents[1] / "impression/BirdyGo-Atlas-Station-audio-B-X1C.3mf",
+            root.parents[1] / "impression/BirdyGo-Atlas-Station-audio-AB-X1C.3mf",
+            root.parents[1] / "impression/BirdyGo-Atlas-Complet-X1C.3mf",
             directory / "Joint-TPU-X1C.3mf",
             directory / "Cuve-X1C.3mf",
             root / "Gabarit-joints.svg",
@@ -59,14 +59,14 @@ header = header.replace("<h1>Cadre</h1>", "<h1>Station audio</h1>").replace(
 )
 header = header.replace(
     "<h2>Gabarits de découpe</h2>",
-    "<h2>Comparer les joints</h2><p>Ouvre le comparatif X1C. Imprime le socle et son couvercle en PETG sur le plateau 1, "
-    "puis les deux joints de 32 mm en TPU 95A sur le plateau 2. Repère A à gauche et B à droite avant de les décoller.</p>"
-    '<button id="patternTpu">Comparatif A et B · 3MF X1C</button>'
-    "<p>Ferme à vide avec les quatre vis des rails de 3 × 10 mm. Essaie ensuite chaque joint seul. "
-    "Visse en croix à la main, sans forcer. La lèvre doit reprendre sa forme après ouverture. "
-    "Imprime le profil retenu sur le plateau 3 (A) ou 4 (B).</p>"
-    "<h3>Cuve rainurée</h3><p>Le plateau 1 reprend le même gabarit. Passe directement au plateau 2 si tu l’as déjà imprimé.</p>"
-    '<button id="patternCase">Gabarit et cuve PETG · 3MF</button>'
+    "<h2>Joints de façade</h2><p>Les deux joints de 76 × 122 mm partagent le même plateau. "
+    "A est à gauche, B à droite. Imprime-les à plat en TPU 95A sur bobine externe. "
+    "Ils sont déjà inclus dans les projets de la station et de l’ensemble cadre + station.</p>"
+    '<button id="patternTpu">Les deux joints · 3MF X1C</button>'
+    "<p>Pose chaque joint seul dans la rainure. Serre la façade à la main en croix jusqu’aux butées. "
+    "Arrête si elle se courbe ou si la lèvre ressort.</p>"
+    "<h3>Cuve rainurée</h3><p>Pour remplacer la cuve seule, imprime ce plateau en PETG.</p>"
+    '<button id="patternCase">Cuve seule · 3MF X1C</button>'
     "<h3>Option en mousse EPDM</h3>",
 )
 logo = read(root.parents[2] / "src/fugleramme/web/static/birdygo-atlas.svg")

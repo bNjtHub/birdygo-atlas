@@ -4,10 +4,10 @@ Pour la finition quatre couleurs, ouvrir impression/AMS-4/BirdyGo-Atlas-AMS.3mf.
 Le plateau 1 remplace la pièce 02. Le plateau 2 contient les pièces PETG restantes.
 Pour les STL AMS, importer séparément les groupes 02 (4 fichiers) et 03 (2 fichiers).
 Chaque groupe forme un objet à plusieurs parties. 1 marine, 2 blanc, 3 turquoise, 4 jaune.
-Imprimer 04, 05 et le joint 09 en TPU 95A sur bobine externe, hors AMS.
-Avec le joint EPDM, omettre la pièce 09.
+Imprimer 04, 05 et les deux profils du joint 09 en TPU 95A sur bobine externe, hors AMS.
+Avec le joint EPDM, omettre les deux profils TPU.
 Pour tout ouvrir dans Bambu Studio avec les gaines de 3,6 et 5 mm,
-choisir à la place BirdyGo-Atlas-Station-audio-X1C.3mf. Les plateaux
+choisir BirdyGo-Atlas-Station-audio-AB-X1C.3mf. Les plateaux
 sont alors dans cet ordre · cuve et accessoires, façade, casquette, TPU.
 Vérifier les couleurs, les purges et les supports avant de lancer chaque plateau.
 
@@ -18,37 +18,22 @@ directes. Alimentation USB 5 V uniquement. Aucun indice IP validé.
 La bonnette et le micro restent exposés. L’impression, les fentes du TPU
 et la condensation sont des sources possibles d’humidité.
 
-Avant la grande impression
+Joints de façade A et B · 76 × 122 mm
 
-Comparer les lèvres A et B avec la même bobine de TPU 95A
+Les deux joints sont déjà sur le plateau 4 de la station AB et sur
+le plateau 6 du projet complet cadre + station. Pour les imprimer seuls,
+ouvrir Joint-TPU-X1C.3mf comme projet. Un plateau, échelle 100 %,
+TPU 95A sur bobine externe. Avant de les décoller, repérer A à gauche
+(lèvre à 51°) et B à droite (39°). Les angles se mesurent depuis la base.
 
-Ouvrir Joint-TPU-X1C.3mf comme projet. Imprimer à 100 %, à plat.
-1. Plateau 1 · PETG marine, socle et couvercle. Fermer à vide avec les
-   quatre vis pour plastique Ø 3 × 10 mm à tête non fraisée des rails.
-   Approcher à la main, en croix. Les quatre butées doivent toucher
-   le couvercle sans le cintrer. Si ce n’est pas le cas, vérifier les
-   trous, le fond des logements et la planéité avant de continuer.
-2. Plateau 2 · TPU 95A sur bobine externe. Vu de face, A à gauche
-   (51° par rapport à la base) et B à droite (39°). Les repérer avant
-   de les décoller. La lèvre B est plus longue et pourrait mieux fléchir.
-3. Essayer A puis B séparément. Base à plat, lèvre vers le couvercle.
-   Reprendre les filets, visser en croix jusqu’au contact des butées.
-   Arrêter si le couvercle se courbe, si la lèvre sort ou s’il faut forcer.
-   Comparer l’effort, la régularité de l’appui et le retour de la lèvre
-   après ouverture. Écarter tout profil qui se plisse ou reste écrasé.
-   Récupérer les quatre vis pour les rails. Si aucun essai ne convient,
-   ne pas monter l’électronique.
-4. Plateau 3 · A ou plateau 4 · B sur bobine externe. Choisir un seul
-   grand joint. Le dernier plateau de la station choisie le contient
-   aussi. Le projet complet cadre + station contient A par défaut.
-
-Le petit gabarit reproduit la rainure et le jeu local sous la façade.
-La longueur totale du joint et les deux inserts imposent un second
-essai sur la cuve entière, hors tension, sans électronique.
+Monter chaque profil séparément sur la cuve, sans électronique.
+La lèvre B est plus longue et pourrait fléchir plus facilement. Approcher
+les vis en croix à la main. Arrêter si la façade se courbe, si la lèvre
+se plisse ou si la fermeture résiste. Vérifier le retour de la lèvre après
+ouverture et faire le contrôle au papier sec avec le joint retenu.
 
 Pour remplacer la cuve de 92 × 130 mm seule, ouvrir Cuve-X1C.3mf.
-Le plateau 1 reprend le socle et le couvercle du comparatif. Le plateau 2
-contient la cuve 01. Conserver la façade, les inserts et le joint 09.
+Son unique plateau contient la cuve 01 en PETG.
 La rainure de 4,4 × 0,8 mm laisse 0,2 mm de chaque côté du joint.
 En couches de 0,2 mm, la distance entre le fond de la rainure et
 la façade peut varier de 0,1 mm autour des 1,5 mm prévus.
@@ -137,7 +122,7 @@ Point de départ avec buse 0,4 mm, couches de 0,2 mm, 5 parois et 6 couches
 pleines dessus et dessous. Vérifier la planéité des surfaces d’appui.
 
 1. Choisir un seul joint, sans les superposer.
-   TPU 95A · Garder le profil choisi sur le gabarit. Imprimer le TPU
+   TPU 95A · Comparer les deux profils sur la cuve. Imprimer le TPU
    à plat sans supports, première couche de 0,20 mm puis 0,15 mm, Arachne.
    Vérifier les onze couches et la continuité de la lèvre. Poser la base
    plate dans la rainure et la lèvre vers la façade. Hauteur libre 1,70 mm

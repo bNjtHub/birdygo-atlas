@@ -38,7 +38,7 @@ La casquette de 78 mm protège le haut du Micverve. Utiliser la nouvelle tirette
 
 La [finition AMS](micros/station-audio/impression/AMS-4/) associe une façade bleu marine, un liseré turquoise et une casquette à bord jaune. [Voir le logo en détail](micros/station-audio/vues/Atlas-AMS-4-Logo.png).
 
-[Éditeur 3D](https://birdygo.app/atlas/station-audio/) · [Gabarits](https://birdygo.app/atlas/station-audio/#gabarits) · [Cuve rainurée seule et gabarit](micros/station-audio/impression/Cuve-X1C.3mf) · [Gabarit vissé en 3D](https://birdygo.app/atlas/station-audio/#essai) · [Comparatif TPU 95A A et B](micros/station-audio/impression/Joint-TPU-X1C.3mf) · [Joint EPDM](micros/station-audio/Joint-EPDM-A4.pdf)
+[Éditeur 3D](https://birdygo.app/atlas/station-audio/) · [Gabarits](https://birdygo.app/atlas/station-audio/#gabarits) · [Cuve rainurée seule](micros/station-audio/impression/Cuve-X1C.3mf) · [Profils en 3D](https://birdygo.app/atlas/station-audio/#joints) · [Station X1C avec A et B](impression/BirdyGo-Atlas-Station-audio-AB-X1C.3mf) · [Deux joints TPU 95A](micros/station-audio/impression/Joint-TPU-X1C.3mf) · [Joint EPDM](micros/station-audio/Joint-EPDM-A4.pdf)
 
 1. **Fabriquer la station** avec le [boîtier imprimé](micros/station-audio/). Utiliser [l’éditeur hors ligne](micros/station-audio/vues/Editeur-station-audio.html), ouvrir le [projet Bambu Studio AMS](micros/station-audio/impression/AMS-4/BirdyGo-Atlas-AMS.3mf) ou consulter les [STL et gabarits](micros/station-audio/impression/).
 2. **Monter le micro et les câbles** en suivant la [notice](micros/station-audio/Montage.txt) et la [vue 3D du câble de 1,50 m](micros/station-audio/vues/Montage-cables.html).

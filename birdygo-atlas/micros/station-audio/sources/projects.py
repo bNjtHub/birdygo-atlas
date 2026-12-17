@@ -66,32 +66,18 @@ def set_value(obj, key, value):
     field.set("value", str(value))
 
 
-def add_seal(files, model, settings, count):
-    # Reuse the TPU preset of a grommet, on the same plate and external spool.
+def add_second_seal(files, model, settings):
+    # Clone A's TPU preset once. The B mesh is loaded by refresh below.
     plate = settings.findall("plate")[-1]
-    set_value(
-        plate,
-        "plater_name",
-        "TPU 95A - Joint et passe-cables" + (" et cales" if count == 6 else ""),
-    )
-    if count == 6:
-        # Keep the four 74 mm frame spacers clear of the 76 mm centre gasket.
-        for cfg in settings.findall("object"):
-            label = meta(cfg, "name")
-            if not label.startswith("Cale-"):
-                continue
-            index = cfg.get("id")
-            item = model.find(f"./{{*}}build/{{*}}item[@objectid='{index}']")
-            values = item.get("transform").split()
-            values[-3] = str(742.4 + (82 if label.endswith("droite") else -82))
-            item.set("transform", " ".join(values))
-    name = "09 Joint TPU 95A"
+    name = "09 Joint TPU 95A - B"
     existing = next((x for x in settings.findall("object") if meta(x, "name") == name), None)
     if existing is not None:
         return
     resources = model.find("{*}resources")
     build = model.find("{*}build")
-    example = next(x for x in settings.findall("object") if meta(x, "name") == "Micro 3.6 mm")
+    example = next(
+        x for x in settings.findall("object") if meta(x, "name") == "09 Joint TPU 95A - A"
+    )
     sample_id = example.get("id")
     idx = str(2 + max(int(c.get("id")) for c in resources))
     pid = str(int(idx) - 1)
@@ -108,17 +94,13 @@ def add_seal(files, model, settings, count):
     component = group.find("./{*}components/{*}component")
     component.set("objectid", pid)
     file = component.get(f"{{{prod}}}path").lstrip("/")
-    path = "3D/Objects/gasket.model"
+    path = "3D/Objects/gasket_B.model"
     contents = ET.fromstring(files[file])
     raw = contents.find("./{*}resources/{*}object")
     raw.set("id", pid)
     component.set(f"{{{prod}}}path", "/" + path)
     item = deepcopy(build.find(f"{{*}}item[@objectid='{sample_id}']"))
     item.set("objectid", idx)
-    v = item.get("transform").split()
-    # Both original projects put the two inserts at +/-12 mm about the plate centre.
-    v[-3] = str(float(v[-3]) + 12)
-    item.set("transform", " ".join(v))
     for node in [group, component, raw, item]:
         node.set(f"{{{prod}}}UUID", str(uuid4()))
     files[path] = ET.tostring(contents, encoding="utf-8", xml_declaration=True)
@@ -126,7 +108,7 @@ def add_seal(files, model, settings, count):
     links = ET.fromstring(files[rel])
     link = deepcopy(links[0])
     link.set("Target", "/" + path)
-    link.set("Id", "rel-seal")
+    link.set("Id", "rel-seal-B")
     links.append(link)
     files[rel] = links_xml(links)
     resources.append(group)
@@ -141,8 +123,52 @@ def add_seal(files, model, settings, count):
     plate.append(instance)
 
 
-def plate_project(filename, layouts):
-    """Reuse the station's PETG and external TPU presets, with one material per plate."""
+def arrange_seals(files, model, settings, count):
+    # Local bed coordinates in mm, seen from the front of the printer.
+    # On the six-plate project each insert fits inside its own gasket.
+    plate = settings.findall("plate")[-1]
+    set_value(
+        plate,
+        "plater_name",
+        "TPU 95A - A gauche, B droite et inserts" + (" et cales" if count == 6 else ""),
+    )
+    positions = {
+        "09 Joint TPU 95A - A": (64, 128),
+        "09 Joint TPU 95A - B": (192, 128),
+    }
+    if count == 6:
+        positions = {
+            "09 Joint TPU 95A - A": (44, 92),
+            "09 Joint TPU 95A - B": (128, 92),
+            "Micro 3.6 mm": (44, 92),
+            "Alim 5 mm": (128, 92),
+            "Cale-bas-droite": (212, 92),
+            "Cale-bas-gauche": (44, 203),
+            "Cale-haut-gauche": (128, 203),
+            "Cale-haut-droite": (212, 203),
+        }
+    for obj in settings.findall("object"):
+        if meta(obj, "name") == "09 Joint TPU 95A":
+            for node in (obj, obj.find("part")):
+                set_value(node, "name", "09 Joint TPU 95A - A")
+    add_second_seal(files, model, settings)
+    for obj in settings.findall("object"):
+        label = meta(obj, "name")
+        if label not in positions:
+            continue
+        x, y = positions.pop(label)
+        idx = obj.get("id")
+        for item in model.findall(f"./{{*}}build/{{*}}item[@objectid='{idx}']") + settings.findall(
+            f"./assemble/assemble_item[@object_id='{idx}']"
+        ):
+            v = item.get("transform").split()
+            v[-3:-1] = [str(x + (614.4 if count == 6 else 307.2)), str(y - 307.2)]
+            item.set("transform", " ".join(v))
+    assert not positions
+
+
+def plate_project(filename, label, template, parts):
+    """Build a single plate using the matching station preset."""
     with ZipFile(projects / "BirdyGo-Atlas-Station-audio-X1C.3mf") as z:
         files = {
             k: z.read(k)
@@ -153,134 +179,101 @@ def plate_project(filename, layouts):
         rel = "3D/_rels/3dmodel.model.rels"
         links = ET.fromstring(z.read(rel))
         settings = ET.Element("config")
-        templates = {}
-        for material, template in [("PETG", "Cuve"), ("TPU 95A externe", "09 Joint TPU 95A")]:
-            cfg = next(x for x in original.findall("object") if meta(x, "name") == template)
-            idx = cfg.get("id")
-            resources = model.find("{*}resources")
-            build = model.find("{*}build")
-            source = resources.find(f"{{*}}object[@id='{idx}']")
-            item = build.find(f"{{*}}item[@objectid='{idx}']")
-            contents = ET.fromstring(
-                z.read(
-                    source.find("./{*}components/{*}component").get(f"{{{prod}}}path").lstrip("/")
-                )
-            )
-            templates[material] = cfg, source, item, contents
+        cfg = next(x for x in original.findall("object") if meta(x, "name") == template)
+        idx = cfg.get("id")
+        resources = model.find("{*}resources")
+        build = model.find("{*}build")
+        source = resources.find(f"{{*}}object[@id='{idx}']")
+        item = build.find(f"{{*}}item[@objectid='{idx}']")
+        contents = ET.fromstring(
+            z.read(source.find("./{*}components/{*}component").get(f"{{{prod}}}path").lstrip("/"))
+        )
     resources.clear()
     for element in list(build):
         build.remove(element)
     link = deepcopy(links[0])
     links.clear()
-    plates = []
-    n = 0
-    assert len(layouts) in (2, 4)
-    for index, (label, material, parts) in enumerate(layouts):
-        plate = ET.Element("plate")
-        for k, v in {
-            "plater_id": index + 1,
-            "plater_name": f"{label} - {material}",
-            "locked": "false",
-            "filament_map_mode": "Auto For Flush",
-            "filament_maps": "1 1 1 1 1",
-            "filament_volume_maps": "0 0 0 0 0",
-        }.items():
-            set_value(plate, k, v)
-        for name, file, x in parts:
-            n += 1
-            cx = x + 307.2 * (index % 2)
-            cy = 128 - 307.2 * (index // 2)
-            oid, pid = str(n * 2), str(n * 2 - 1)
-            obj, group, placement, data = map(deepcopy, templates[material])
-            mesh = tm.load(base / file)
-            obj.set("id", oid)
-            set_value(obj, "name", name)
-            obj.find("metadata[@face_count]").set("face_count", str(len(mesh.faces)))
-            part = obj.find("part")
-            part.set("id", pid)
-            part.set("uuid", str(uuid4()))
-            set_value(part, "name", name)
-            part.find("mesh_stat").set("face_count", str(len(mesh.faces)))
-            settings.append(obj)
-            path = f"3D/Objects/object_{n}.model"
-            raw = data.find("./{*}resources/{*}object")
-            raw.set("id", pid)
-            write_mesh(raw, mesh, mesh.bounds.mean(0))
-            group.set("id", oid)
-            comp = group.find("./{*}components/{*}component")
-            comp.set("objectid", pid)
-            comp.set(f"{{{prod}}}path", "/" + path)
-            placement.set("objectid", oid)
-            placement.set("transform", f"1 0 0 0 1 0 0 0 1 {cx} {cy} {mesh.extents[2] / 2}")
-            for node in [group, comp, raw, placement]:
-                node.set(f"{{{prod}}}UUID", str(uuid4()))
-            resources.append(group)
-            build.append(placement)
-            files[path] = ET.tostring(data, encoding="utf-8", xml_declaration=True)
-            reference = deepcopy(link)
-            reference.set("Target", "/" + path)
-            reference.set("Id", f"rel-{n}")
-            links.append(reference)
-            instance = ET.SubElement(plate, "model_instance")
-            for k, v in {"object_id": oid, "instance_id": 0, "identify_id": 100 + n}.items():
-                set_value(instance, k, v)
-        plates.append(plate)
-    settings.extend(plates)
+    plate = ET.Element("plate")
+    for k, v in {
+        "plater_id": 1,
+        "plater_name": label,
+        "locked": "false",
+        "filament_map_mode": "Auto For Flush",
+        "filament_maps": "1 1 1 1 1",
+        "filament_volume_maps": "0 0 0 0 0",
+    }.items():
+        set_value(plate, k, v)
+    for n, (name, file, cx) in enumerate(parts, 1):
+        oid, pid = str(n * 2), str(n * 2 - 1)
+        obj, group, placement, data = map(deepcopy, (cfg, source, item, contents))
+        mesh = tm.load(base / file)
+        obj.set("id", oid)
+        set_value(obj, "name", name)
+        obj.find("metadata[@face_count]").set("face_count", str(len(mesh.faces)))
+        part = obj.find("part")
+        part.set("id", pid)
+        part.set("uuid", str(uuid4()))
+        set_value(part, "name", name)
+        part.find("mesh_stat").set("face_count", str(len(mesh.faces)))
+        settings.append(obj)
+        path = f"3D/Objects/object_{n}.model"
+        raw = data.find("./{*}resources/{*}object")
+        raw.set("id", pid)
+        write_mesh(raw, mesh, mesh.bounds.mean(0))
+        group.set("id", oid)
+        comp = group.find("./{*}components/{*}component")
+        comp.set("objectid", pid)
+        comp.set(f"{{{prod}}}path", "/" + path)
+        placement.set("objectid", oid)
+        placement.set("transform", f"1 0 0 0 1 0 0 0 1 {cx} 128 {mesh.extents[2] / 2}")
+        for node in [group, comp, raw, placement]:
+            node.set(f"{{{prod}}}UUID", str(uuid4()))
+        resources.append(group)
+        build.append(placement)
+        files[path] = ET.tostring(data, encoding="utf-8", xml_declaration=True)
+        reference = deepcopy(link)
+        reference.set("Target", "/" + path)
+        reference.set("Id", f"rel-{n}")
+        links.append(reference)
+        instance = ET.SubElement(plate, "model_instance")
+        for k, v in {"object_id": oid, "instance_id": 0, "identify_id": 100 + n}.items():
+            set_value(instance, k, v)
+    settings.append(plate)
     ET.SubElement(settings, "assemble")
     files[rel] = links_xml(links)
-    export(files, model, settings, base / filename, len(layouts))
-
-
-fixture = (
-    "Gabarit visse",
-    "PETG",
-    [
-        ("Socle rainure", "gabarits/Test-rainure-PETG.stl", 90),
-        ("Couvercle 4 mm", "gabarits/Test-couvercle-PETG.stl", 166),
-    ],
-)
+    export(files, model, settings, base / filename, 1)
 
 
 def housing_project():
-    plate_project(
-        "Cuve-X1C.3mf",
-        [
-            fixture,
-            ("Cuve rainuree", "PETG", [("Cuve", "01-Cuve.stl", 128)]),
-        ],
-    )
+    plate_project("Cuve-X1C.3mf", "Cuve rainuree - PETG", "Cuve", [("Cuve", "01-Cuve.stl", 128)])
 
 
-def sample_project():
-    tpu = "TPU 95A externe"
+def seal_project():
     plate_project(
         "Joint-TPU-X1C.3mf",
+        "TPU 95A externe - A gauche et B droite",
+        "09 Joint TPU 95A",
         [
-            fixture,
-            (
-                "Essais A gauche et B droite",
-                tpu,
-                [
-                    ("A - 32 mm", "gabarits/Test-joint-TPU.stl", 94),
-                    ("B - 32 mm", "gabarits/Test-joint-TPU-B.stl", 162),
-                ],
-            ),
-            ("Joint A", tpu, [("A - 76 x 122 mm", "09-Joint-TPU.stl", 128)]),
-            ("Joint B", tpu, [("B - 76 x 122 mm", "09-Joint-TPU-B.stl", 128)]),
+            ("A - 76 x 122 mm", "09-Joint-TPU.stl", 64),
+            ("B - 76 x 122 mm", "09-Joint-TPU-B.stl", 192),
         ],
     )
 
 
-def refresh(project, count, *, alternative=None):
+def refresh(project, count, *, alternative=None, both=False):
     with ZipFile(project) as z:
         files = {k: z.read(k) for k in z.namelist()}
     model = ET.fromstring(files["3D/3dmodel.model"])
     settings = ET.fromstring(files["Metadata/model_settings.config"])
-    add_seal(files, model, settings, count)
+    lookup = sources.copy()
+    if both:
+        arrange_seals(files, model, settings, count)
+        del lookup["09 Joint TPU 95A"]
+        lookup.update({"09 Joint TPU 95A - A": 9, "09 Joint TPU 95A - B": 9})
     updated = set()
     for obj in settings.findall("object"):
         name = meta(obj, "name")
-        if name not in sources:
+        if name not in lookup:
             continue
         idx = obj.get("id")
         group = model.find(f"./{{*}}resources/{{*}}object[@id='{idx}']")
@@ -293,10 +286,15 @@ def refresh(project, count, *, alternative=None):
         for c in components:
             pid = c.get("objectid")
             part = obj.find(f"part[@id='{pid}']")
-            n = sources[name]
+            n = lookup[name]
             if n == 9:
-                source = base / ("09-Joint-TPU-B.stl" if alternative else "09-Joint-TPU.stl")
-                if alternative:
+                single_b = alternative and not both
+                source = base / (
+                    "09-Joint-TPU-B.stl"
+                    if single_b or name.endswith(" - B")
+                    else "09-Joint-TPU.stl"
+                )
+                if single_b:
                     for node in [obj, part]:
                         set_value(node, "name", f"{name} - B")
                     set_value(
@@ -335,7 +333,7 @@ def refresh(project, count, *, alternative=None):
             v[-1] = str(origin[2] - low[2])
             item.set("transform", " ".join(v))
         updated.add(name)
-    assert updated == set(sources)
+    assert updated == set(lookup)
     export(files, model, settings, alternative or project, count)
 
 
@@ -373,9 +371,19 @@ def station_b():
     )
 
 
+def both_projects():
+    refresh(
+        projects / "BirdyGo-Atlas-Station-audio-X1C.3mf",
+        4,
+        alternative=projects / "BirdyGo-Atlas-Station-audio-AB-X1C.3mf",
+        both=True,
+    )
+    refresh(projects / "BirdyGo-Atlas-Complet-X1C.3mf", 6, both=True)
+
+
 if __name__ == "__main__":
     station_b()
     refresh(projects / "BirdyGo-Atlas-Station-audio-X1C.3mf", 4)
-    refresh(projects / "BirdyGo-Atlas-Complet-X1C.3mf", 6)
-    sample_project()
+    both_projects()
+    seal_project()
     housing_project()

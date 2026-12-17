@@ -130,6 +130,7 @@ if __name__ == "__main__":
             station / "impression/Cuve-X1C.3mf",
             atlas / "impression/BirdyGo-Atlas-Station-audio-X1C.3mf",
             atlas / "impression/BirdyGo-Atlas-Station-audio-B-X1C.3mf",
+            atlas / "impression/BirdyGo-Atlas-Station-audio-AB-X1C.3mf",
             atlas / "impression/BirdyGo-Atlas-Complet-X1C.3mf",
         ]:
             preview(path, page)
