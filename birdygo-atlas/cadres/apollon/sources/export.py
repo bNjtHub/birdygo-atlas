@@ -85,9 +85,10 @@ guide = load("guide")
 stl("Cale-EInk-x4", guide)
 make(
     "03-Cales-EInk",
-    [(f"Cale-{i}", guide, x, y) for i, (x, y) in enumerate(
-        [(110, 110), (146, 110), (110, 146), (146, 146)], 1
-    )],
+    [
+        (f"Cale-{i}", guide, x, y)
+        for i, (x, y) in enumerate([(110, 110), (146, 110), (110, 146), (146, 146)], 1)
+    ],
 )
 
 B, C, K = map(load, ["base", "lid", "catch"])

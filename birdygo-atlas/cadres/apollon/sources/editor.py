@@ -1,4 +1,5 @@
 """Package the local configurator after running build.mjs."""
+
 import html
 import json
 import re
@@ -30,7 +31,9 @@ values = {
     "META": extract(r"for\(const \[name,col,n,t\] of (\[.*\])\)"),
     "BIN": extract(r"const bin=Uint8Array.from\(atob\('([^']+)"),
     "BIRD": extract(r'const textures=await Promise.all\(\["(data:image/webp;base64,[^"]+)'),
-    "PARTS": json.dumps({key: json.loads(read(here / f"{key}.json")) for key in ("base","back","lid","catch")}),
+    "PARTS": json.dumps(
+        {key: json.loads(read(here / f"{key}.json")) for key in ("base", "back", "lid", "catch")}
+    ),
 }
 for name, data in values.items():
     model = model.replace(f"__{name}__", data)
