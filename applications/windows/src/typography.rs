@@ -15,6 +15,7 @@ use windows::{
 };
 use windows_sys::Win32::Graphics::Gdi as gdi;
 
+#[derive(Default)]
 pub(super) struct Label {
     pub x: i32,
     pub y: i32,
@@ -22,13 +23,16 @@ pub(super) struct Label {
     pub bold: bool,
     pub color: u32,
     pub text: Vec<u16>,
+    // Centres the text in this many pixels from x. 0 keeps it left-aligned.
+    pub width: i32,
+    pub serif: bool,
 }
 
 struct Renderer {
     write: IDWriteFactory,
     target: ID2D1DCRenderTarget,
     brush: ID2D1SolidColorBrush,
-    formats: Vec<(i32, bool, IDWriteTextFormat)>,
+    formats: Vec<(i32, bool, bool, IDWriteTextFormat)>,
 }
 impl Renderer {
     unsafe fn new() -> Result<Self> {
@@ -77,7 +81,7 @@ impl Renderer {
             if !self
                 .formats
                 .iter()
-                .any(|(s, b, _)| *s == size && *b == l.bold)
+                .any(|(s, b, f, _)| (*s, *b, *f) == (size, l.bold, l.serif))
             {
                 let weight = if l.bold {
                     DWRITE_FONT_WEIGHT_SEMI_BOLD
@@ -85,7 +89,11 @@ impl Renderer {
                     DWRITE_FONT_WEIGHT_NORMAL
                 };
                 let format = self.write.CreateTextFormat(
-                    w!("Segoe UI"),
+                    if l.serif {
+                        w!("Georgia")
+                    } else {
+                        w!("Segoe UI")
+                    },
                     None,
                     weight,
                     DWRITE_FONT_STYLE_NORMAL,
@@ -94,16 +102,21 @@ impl Renderer {
                     w!(""),
                 )?;
                 format.SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP)?;
-                self.formats.push((size, l.bold, format));
+                self.formats.push((size, l.bold, l.serif, format));
             }
         }
         self.target.BeginDraw();
         for l in labels {
-            let (_, _, format) = self
+            let (.., format) = self
                 .formats
                 .iter()
-                .find(|(s, b, _)| *s == px(l.size) as i32 && *b == l.bold)
+                .find(|(s, b, f, _)| (*s, *b, *f) == (px(l.size) as i32, l.bold, l.serif))
                 .unwrap();
+            let _ = format.SetTextAlignment(if l.width > 0 {
+                DWRITE_TEXT_ALIGNMENT_CENTER
+            } else {
+                DWRITE_TEXT_ALIGNMENT_LEADING
+            });
             let ch = |shift: u32| ((l.color >> shift) & 255) as f32 / 255.;
             self.brush.SetColor(&D2D1_COLOR_F {
                 r: ch(16),
@@ -117,7 +130,11 @@ impl Renderer {
                 &D2D_RECT_F {
                     left: px(l.x),
                     top: px(l.y),
-                    right: width as f32,
+                    right: if l.width > 0 {
+                        px(l.x + l.width)
+                    } else {
+                        width as f32
+                    },
                     bottom: height as f32,
                 },
                 &self.brush,

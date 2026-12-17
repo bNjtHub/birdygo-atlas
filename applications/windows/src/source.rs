@@ -8,26 +8,56 @@ use windows_sys::Win32::{Graphics::Gdi::InvalidateRect, UI::Controls::EM_SETLIMI
 unsafe fn selected(h: HWND) -> i32 {
     GetWindowLongPtrW(h, GWLP_USERDATA) as i32
 }
+// The template's dialog units are not square and round differently at each DPI, so the
+// window and its controls are placed in the logical pixels welcome.rs paints in.
 unsafe fn select(h: HWND, id: i32) {
     SetWindowLongPtrW(h, GWLP_USERDATA, id as isize);
-    ShowWindow(
-        GetDlgItem(h, ADDRESS),
-        if id == SERVER { SW_SHOW } else { SW_HIDE },
+    let dpi = GetDpiForWindow(h);
+    let px = |n: i32| (n * dpi as i32 + 48) / 96;
+    let mut frame = RECT {
+        left: 0,
+        top: 0,
+        right: px(welcome::W),
+        bottom: px(welcome::H),
+    };
+    let style = |index| GetWindowLongW(h, index) as u32;
+    AdjustWindowRectExForDpi(&mut frame, style(GWL_STYLE), 0, style(GWL_EXSTYLE), dpi);
+    SetWindowPos(
+        h,
+        null_mut(),
+        0,
+        0,
+        frame.right - frame.left,
+        frame.bottom - frame.top,
+        SWP_NOMOVE | SWP_NOZORDER,
     );
-    for win in [h, GetDlgItem(h, DEMO), GetDlgItem(h, SERVER)] {
+    for control in [DEMO, SERVER, IDCANCEL, IDOK, ADDRESS] {
+        let [x, y, w, height] = welcome::place(control, id == SERVER);
+        // The address field ends on top of the server card that grows to hold it.
+        let flags = if control == ADDRESS { 0 } else { SWP_NOZORDER };
+        let win = GetDlgItem(h, control);
+        SetWindowPos(win, HWND_TOP, px(x), px(y), px(w), px(height), flags);
         InvalidateRect(win, null(), 0);
     }
+    let show = if id == SERVER { SW_SHOW } else { SW_HIDE };
+    ShowWindow(GetDlgItem(h, ADDRESS), show);
 }
 pub static OFFLINE: AtomicBool = AtomicBool::new(false);
 static CHOOSING: AtomicBool = AtomicBool::new(false);
 static VISIT: AtomicU32 = AtomicU32::new(0);
-const PLATES: [&[u8]; 6] = [
+const PLATES: [&[u8]; 12] = [
     include_bytes!("../demo/1.png"),
     include_bytes!("../demo/2.png"),
     include_bytes!("../demo/3.png"),
     include_bytes!("../demo/4.png"),
     include_bytes!("../demo/5.png"),
     include_bytes!("../demo/6.png"),
+    include_bytes!("../demo/7.png"),
+    include_bytes!("../demo/8.png"),
+    include_bytes!("../demo/9.png"),
+    include_bytes!("../demo/10.png"),
+    include_bytes!("../demo/11.png"),
+    include_bytes!("../demo/12.png"),
 ];
 
 pub fn next_plate() -> Vec<u8> {
@@ -72,28 +102,25 @@ unsafe extern "system" fn dialog(h: HWND, msg: u32, w: WPARAM, _param: LPARAM) -
             } else {
                 clean
             };
-            for (id, text) in [
-                (
-                    DEMO,
-                    label(
-                        "Offline demo  ·  Six simulated bird visits",
-                        "Démo hors ligne  ·  Six scènes d’oiseaux simulées",
-                    ),
-                ),
-                (
-                    SERVER,
-                    label(
-                        "My Atlas  ·  Use my server",
-                        "Mon Atlas  ·  Utiliser mon serveur",
-                    ),
-                ),
-                (ADDRESS, addr),
-                (IDOK, label("Apply wallpaper", "Appliquer au bureau")),
-                (IDCANCEL, label("Cancel", "Annuler")),
-            ] {
-                SetDlgItemTextW(h, id, wide(text).as_ptr());
+            for id in [DEMO, SERVER, IDOK, IDCANCEL] {
+                let (title, subtitle) = welcome::copy(id);
+                let name = format!("{title} {subtitle}");
+                SetDlgItemTextW(h, id, wide(name.trim()).as_ptr());
             }
+            SetDlgItemTextW(h, ADDRESS, wide(addr).as_ptr());
             SendDlgItemMessageW(h, ADDRESS, EM_SETLIMITTEXT, 2048, 0);
+            for (kind, metric) in [(ICON_SMALL, SM_CXSMICON), (ICON_BIG, SM_CXICON)] {
+                let size = GetSystemMetrics(metric);
+                let icon = LoadImageW(
+                    GetModuleHandleW(null()),
+                    1usize as _,
+                    IMAGE_ICON,
+                    size,
+                    size,
+                    LR_SHARED,
+                );
+                SendMessageW(h, WM_SETICON, kind as WPARAM, icon as LPARAM);
+            }
             select(h, if demo { DEMO } else { SERVER });
             1
         }
@@ -106,11 +133,24 @@ unsafe extern "system" fn dialog(h: HWND, msg: u32, w: WPARAM, _param: LPARAM) -
             1
         }
         WM_ERASEBKGND => 1,
+        // The dialog manager rescales the font and the window first. Then the pixels are placed.
+        WM_DPICHANGED => {
+            PostMessageW(h, WM_APP, 0, 0);
+            0
+        }
+        WM_APP => {
+            select(h, selected(h));
+            1
+        }
         WM_COMMAND => {
             let id = (w & 0xffff) as i32;
             match id {
                 DEMO | SERVER => {
                     select(h, id);
+                }
+                // The address card's border follows the field's focus.
+                ADDRESS if matches!((w >> 16) as u32, EN_SETFOCUS | EN_KILLFOCUS) => {
+                    InvalidateRect(GetDlgItem(h, SERVER), null(), 0);
                 }
                 IDCANCEL => {
                     EndDialog(h, 0);

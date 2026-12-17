@@ -255,15 +255,44 @@ impl Canvas {
             }
         }
     }
-    pub fn text(&self, x: i32, y: i32, size: i32, bold: bool, color: u32, text: &str) {
+    fn label(&self, text: &str, label: typography::Label) {
         self.labels.borrow_mut().push(typography::Label {
+            text: text.encode_utf16().collect(),
+            ..label
+        });
+    }
+    pub fn text(&self, x: i32, y: i32, size: i32, bold: bool, color: u32, text: &str) {
+        let style = typography::Label {
             x,
             y,
             size,
             bold,
             color,
-            text: text.encode_utf16().collect(),
-        });
+            ..Default::default()
+        };
+        self.label(text, style);
+    }
+    pub fn heading(&self, x: i32, y: i32, size: i32, color: u32, text: &str) {
+        let style = typography::Label {
+            x,
+            y,
+            size,
+            color,
+            serif: true,
+            ..Default::default()
+        };
+        self.label(text, style);
+    }
+    pub fn centered(&self, y: i32, width: i32, size: i32, color: u32, text: &str) {
+        let style = typography::Label {
+            y,
+            size,
+            bold: true,
+            color,
+            width,
+            ..Default::default()
+        };
+        self.label(text, style);
     }
 
     unsafe fn finish_frame(&self, dc: HDC, width: i32, height: i32, scale: f32) -> bool {

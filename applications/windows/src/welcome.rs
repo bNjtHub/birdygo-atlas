@@ -1,9 +1,13 @@
 // The controls remain keyboard-accessible Windows buttons and a standard address field.
 use super::*;
+use crate::canvas::Canvas;
 use std::sync::OnceLock;
 use windows_sys::Win32::{
     Graphics::Gdi::*,
-    UI::Controls::{DRAWITEMSTRUCT, ODS_FOCUS, ODS_NOFOCUSRECT, ODS_SELECTED},
+    UI::{
+        Controls::{DRAWITEMSTRUCT, ODS_FOCUS, ODS_NOFOCUSRECT, ODS_SELECTED},
+        Input::KeyboardAndMouse::GetFocus,
+    },
 };
 
 const PAPER: u32 = 0xfffdf8;
@@ -11,79 +15,68 @@ const INK: u32 = 0x13233a;
 const TEAL: u32 = 0x0b6e77;
 const MUTED: u32 = 0x486063;
 const LINE: u32 = 0xd6ded8;
+const WHITE: u32 = 0xffffff;
 
-fn color(c: u32) -> u32 {
-    c.swap_bytes() >> 8
+// Everything is in logical pixels at 96 DPI. welcome.png is 660 x 1060, the ratio of the art panel.
+pub(super) const W: i32 = 800;
+pub(super) const H: i32 = 514;
+const PANEL: i32 = 320;
+const COLUMN: i32 = 360;
+const CARDS: i32 = 120;
+const CARD: i32 = 84;
+const BUTTONS: i32 = 404;
+// The address box inside the open server card.
+const FIELD: [i32; 4] = [60, 116, 320, 36];
+
+// BODY is also the dialog font of source.rc, 11 pt, which the address field uses.
+const HEAD: i32 = 30;
+const BODY: i32 = 15;
+const SMALL: i32 = 13;
+
+pub(super) fn place(id: i32, open: bool) -> [i32; 4] {
+    let server = CARDS + CARD + 12;
+    match id {
+        DEMO => [COLUMN, CARDS, 400, CARD],
+        SERVER => [COLUMN, server, 400, if open { 2 * CARD } else { CARD }],
+        ADDRESS => [
+            COLUMN + FIELD[0] + 12,
+            server + FIELD[1] + 7,
+            FIELD[2] - 24,
+            FIELD[3] - 14,
+        ],
+        IDCANCEL => [COLUMN, BUTTONS, 120, 48],
+        _ => [COLUMN + 132, BUTTONS, 268, 48],
+    }
 }
 
-unsafe fn rect(h: HWND, x: i32, y: i32, w: i32, height: i32) -> RECT {
-    let mut r = RECT {
-        left: x,
-        top: y,
-        right: x + w,
-        bottom: y + height,
-    };
-    MapDialogRect(h, &mut r);
-    r
+// The title and subtitle a control shows, which are also its accessible name.
+pub(super) fn copy(id: i32) -> (&'static str, &'static str) {
+    match id {
+        DEMO => (
+            label("Offline demo", "Démo hors ligne"),
+            label(
+                "Twelve illustrated scenes, no server needed.",
+                "Douze planches illustrées, sans serveur.",
+            ),
+        ),
+        SERVER => (
+            label("My Atlas", "Mon Atlas"),
+            label(
+                "The birds heard in your garden.",
+                "Les oiseaux entendus dans votre jardin.",
+            ),
+        ),
+        IDCANCEL => (label("Cancel", "Annuler"), ""),
+        _ => (label("Apply wallpaper", "Appliquer au bureau"), ""),
+    }
 }
 
-unsafe fn text(
-    h: HWND,
-    dc: HDC,
-    mut bounds: RECT,
-    size: i32,
-    weight: i32,
-    ink: u32,
-    s: &str,
-    centered: bool,
-) {
-    let face = if size > 13 { "Georgia" } else { "Segoe UI" };
-    let font = CreateFontW(
-        -rect(h, 0, 0, 0, size).bottom,
-        0,
-        0,
-        0,
-        weight,
-        0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        CLEARTYPE_QUALITY as _,
-        0,
-        wide(face).as_ptr(),
-    );
-    let old = SelectObject(dc, font);
-    SetBkMode(dc, TRANSPARENT as _);
-    SetTextColor(dc, color(ink));
-    let flags = DT_SINGLELINE
-        | DT_VCENTER
-        | DT_NOPREFIX
-        | DT_END_ELLIPSIS
-        | if centered { DT_CENTER } else { DT_LEFT };
-    DrawTextW(dc, wide(s).as_ptr(), -1, &mut bounds, flags);
-    SelectObject(dc, old);
-    DeleteObject(font);
+fn boxed(c: &Canvas, [x, y, w, h]: [i32; 4], r: i32, border: u32, inside: u32) {
+    c.round(x, y, w, h, r, border);
+    c.round(x + 1, y + 1, w - 2, h - 2, r - 1, inside);
 }
 
-unsafe fn rounded(dc: HDC, r: RECT, d: i32, border: u32, inside: u32) {
-    let old = SelectObject(dc, GetStockObject(DC_PEN));
-    let brush = SelectObject(dc, GetStockObject(DC_BRUSH));
-    SetDCPenColor(dc, color(border));
-    SetDCBrushColor(dc, color(inside));
-    RoundRect(dc, r.left, r.top, r.right, r.bottom, d, d);
-    SelectObject(dc, brush);
-    SelectObject(dc, old);
-}
-
-pub(super) unsafe fn paint(h: HWND) {
-    let mut ps: PAINTSTRUCT = std::mem::zeroed();
-    let dc = BeginPaint(h, &mut ps);
-    let mut bounds: RECT = std::mem::zeroed();
-    GetClientRect(h, &mut bounds);
-    SetDCBrushColor(dc, color(PAPER));
-    FillRect(dc, &bounds, GetStockObject(DC_BRUSH));
+unsafe fn art(dc: HDC, w: i32, h: i32) {
     static ART: OnceLock<image::RgbaImage> = OnceLock::new();
     let art = ART.get_or_init(|| {
         let mut img = image::load_from_memory(include_bytes!("../welcome.png"))
@@ -106,8 +99,8 @@ pub(super) unsafe fn paint(h: HWND) {
         dc,
         0,
         0,
-        rect(h, 0, 0, 180, 0).right,
-        bounds.bottom,
+        w,
+        h,
         0,
         0,
         art.width() as i32,
@@ -117,176 +110,129 @@ pub(super) unsafe fn paint(h: HWND) {
         DIB_RGB_COLORS,
         SRCCOPY,
     );
-    let line = |y, height, size, weight, ink, s| {
-        text(
-            h,
-            dc,
-            rect(h, 203, y, 230, height),
-            size,
-            weight,
-            ink,
-            s,
-            false,
-        )
+}
+
+unsafe fn show(
+    dc: HDC,
+    r: RECT,
+    w: i32,
+    h: i32,
+    draw: impl FnOnce(&Canvas),
+    over: impl FnOnce(HDC),
+) {
+    Canvas::compose(dc, w, h, r.right, r.bottom, draw, |frame| {
+        over(frame);
+        BitBlt(dc, 0, 0, r.right, r.bottom, frame, 0, 0, SRCCOPY);
+    });
+}
+
+pub(super) unsafe fn paint(h: HWND) {
+    let mut ps: PAINTSTRUCT = std::mem::zeroed();
+    let dc = BeginPaint(h, &mut ps);
+    let mut r: RECT = std::mem::zeroed();
+    GetClientRect(h, &mut r);
+    let draw = |c: &Canvas| {
+        c.rect(0, 0, W, H, PAPER);
+        let eyebrow = "B I R D Y G O    /    W I N D O W S";
+        c.text(COLUMN, 36, SMALL, true, TEAL, eyebrow);
+        let title = label("Your wallpaper", "Votre fond d’écran");
+        c.heading(COLUMN, 58, HEAD, INK, title);
+        let hint = [
+            label(
+                "Later, the bird icon next to the clock opens the settings.",
+                "Ensuite, l’oiseau près de l’horloge ouvre les réglages.",
+            ),
+            label(
+                "It is sometimes tucked into the hidden icons.",
+                "Il est parfois rangé dans les icônes masquées.",
+            ),
+        ];
+        for (line, y) in hint.into_iter().zip([464, 482]) {
+            c.text(COLUMN, y, SMALL, false, MUTED, line);
+        }
     };
-    line(
-        20,
-        12,
-        7,
-        700,
-        TEAL,
-        label(
-            "B I R D Y G O    /    W I N D O W S",
-            "B I R D Y G O    /    W I N D O W S",
-        ),
-    );
-    line(
-        33,
-        26,
-        18,
-        500,
-        INK,
-        label("Your wallpaper", "Votre fond d’écran"),
-    );
-    if selected(h) == DEMO {
-        line(
-            180,
-            14,
-            8,
-            400,
-            MUTED,
-            label(
-                "Change source or timing at any time",
-                "Changez de source ou de fréquence",
-            ),
-        );
-        line(
-            193,
-            14,
-            8,
-            400,
-            MUTED,
-            label(
-                "from the bird icon next to the clock.",
-                "depuis l’oiseau près de l’horloge.",
-            ),
-        );
-    } else {
-        line(
-            176,
-            14,
-            8,
-            600,
-            MUTED,
-            label(
-                "Server address  ·  HTTP or HTTPS",
-                "Adresse du serveur  ·  HTTP ou HTTPS",
-            ),
-        );
-    }
+    // The art goes straight onto the finished frame, so it is resampled once.
+    show(dc, r, W, H, draw, |frame| {
+        art(frame, r.right * PANEL / W, r.bottom)
+    });
     EndPaint(h, &ps);
 }
 
 pub(super) unsafe fn draw(h: HWND, item: &DRAWITEMSTRUCT) {
-    let dc = item.hDC;
-    let r = item.rcItem;
     let id = item.CtlID as i32;
+    let r = item.rcItem;
+    let active = selected(h) == id;
     let pressed = item.itemState & ODS_SELECTED != 0;
     let focus = item.itemState & (ODS_FOCUS | ODS_NOFOCUSRECT) == ODS_FOCUS;
-    SetDCBrushColor(dc, color(PAPER));
-    FillRect(dc, &r, GetStockObject(DC_BRUSH));
-    let round = |n| rect(h, 0, 0, n, 0).right;
-    if id == DEMO || id == SERVER {
-        let active = selected(h) == id;
-        rounded(
-            dc,
-            r,
-            round(16),
-            if active || focus { TEAL } else { LINE },
-            if pressed {
-                0xd4e7e2
-            } else if active {
-                0xe8f2ed
-            } else {
-                0xffffff
-            },
-        );
-        let (title, subtitle) = if id == DEMO {
-            (
-                label("Offline demo", "Démo hors ligne"),
-                label(
-                    "Six illustrated scenes, no server needed.",
-                    "Six planches illustrées, sans serveur.",
-                ),
-            )
+    let typing = GetFocus() == GetDlgItem(h, ADDRESS);
+    let [.., w, height] = place(id, active);
+    let (title, subtitle) = copy(id);
+    let card = |c: &Canvas| {
+        let fill = if pressed {
+            0xd4e7e2
+        } else if active {
+            0xe8f2ed
         } else {
-            (
-                label("My Atlas", "Mon Atlas"),
-                label(
-                    "The birds heard in your garden.",
-                    "Les oiseaux entendus dans votre jardin.",
-                ),
-            )
+            WHITE
         };
-        let radio = rect(h, 12, 17, 12, 12);
-        rounded(
-            dc,
-            radio,
-            round(12),
-            if active { TEAL } else { 0x8ca19d },
-            if active { TEAL } else { 0xffffff },
+        let edge = if active || focus { TEAL } else { LINE };
+        let (ring, ink) = if active {
+            (TEAL, TEAL)
+        } else {
+            (0x8ca19d, INK)
+        };
+        c.rect(0, 0, w, height, PAPER);
+        boxed(c, [0, 0, w, height], 14, edge, fill);
+        boxed(
+            c,
+            [20, 32, 20, 20],
+            10,
+            ring,
+            if active { TEAL } else { WHITE },
         );
         if active {
-            rounded(dc, rect(h, 16, 21, 4, 4), round(4), 0xffffff, 0xffffff);
+            c.round(26, 38, 8, 8, 4, WHITE);
         }
-        text(
-            h,
-            dc,
-            rect(h, 34, 6, 191, 17),
-            10,
-            650,
-            if active { TEAL } else { INK },
-            title,
-            false,
+        c.text(60, 21, BODY, true, ink, title);
+        c.text(60, 45, SMALL, false, MUTED, subtitle);
+        if !active || id != SERVER {
+            return;
+        }
+        let caption = label(
+            "Server address  ·  HTTP or HTTPS",
+            "Adresse du serveur  ·  HTTP ou HTTPS",
         );
-        text(
-            h,
-            dc,
-            rect(h, 34, 23, 191, 16),
-            8,
-            400,
-            MUTED,
-            subtitle,
-            false,
-        );
+        c.text(FIELD[0], 90, SMALL, true, MUTED, caption);
+        // The address field sits on top of this box; see select() in source.rs.
+        boxed(c, FIELD, 8, if typing { TEAL } else { LINE }, WHITE);
+    };
+    let button = |c: &Canvas| {
+        c.rect(0, 0, w, height, PAPER);
+        if id == IDOK {
+            let fill = if pressed { 0x064d49 } else { TEAL };
+            c.round(0, 0, w, height, height / 2, fill);
+        }
+        let ink = if id == IDOK { WHITE } else { MUTED };
+        c.centered(14, w, BODY, ink, title);
+    };
+    if id == DEMO || id == SERVER {
+        show(item.hDC, r, w, height, card, |_| ());
     } else {
-        let action = id == IDOK;
-        let fill = if pressed && action {
-            0x064d49
-        } else if action {
-            TEAL
-        } else {
-            PAPER
-        };
-        rounded(dc, r, r.bottom, if action { TEAL } else { PAPER }, fill);
-        text(
-            h,
-            dc,
-            r,
-            9,
-            650,
-            if action { 0xffffff } else { MUTED },
-            if action {
-                label("Apply wallpaper", "Appliquer au bureau")
-            } else {
-                label("Cancel", "Annuler")
-            },
-            true,
-        );
+        show(item.hDC, r, w, height, button, |_| ());
     }
     if focus {
+        let inset = -8 * r.right / w;
         let mut ring = r;
-        InflateRect(&mut ring, -round(5), -round(4));
-        DrawFocusRect(dc, &ring);
+        InflateRect(&mut ring, inset, inset);
+        DrawFocusRect(item.hDC, &ring);
     }
+}
+
+#[test]
+fn art_fills_its_panel() {
+    let art = image::load_from_memory(include_bytes!("../welcome.png")).unwrap();
+    assert_eq!(
+        (PANEL as f32 * art.height() as f32 / art.width() as f32).round() as i32,
+        H
+    );
 }
