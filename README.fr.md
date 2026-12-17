@@ -6,6 +6,8 @@ Pour essayer le fond d’écran, commence par la démo Windows. Pour afficher le
 
 ## Essayer sur Windows
 
+![Fenêtre de choix entre la démo hors ligne et Mon Atlas](docs/assets/atlas-windows.png)
+
 Télécharge [BirdyGo Atlas pour Windows 10 ou 11 x64](https://github.com/bNjtHub/birdygo-atlas-oss/releases/download/windows-0.5.0/birdygo-atlas.exe). Le programme est portable et non signé. [Vérifie son empreinte](https://github.com/bNjtHub/birdygo-atlas-oss/releases/tag/windows-0.5.0), puis place-le dans un dossier où tu peux écrire.
 
 1. Lance le programme et choisis **Démo hors ligne**. Six scènes d’oiseaux simulées sont intégrées.
