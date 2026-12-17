@@ -79,6 +79,17 @@ def make(file, parts):
         )
 
 
+stl("Socle-USB-C", load("back"))
+
+guide = load("guide")
+stl("Cale-EInk-x4", guide)
+make(
+    "03-Cales-EInk",
+    [(f"Cale-{i}", guide, x, y) for i, (x, y) in enumerate(
+        [(110, 110), (146, 110), (110, 146), (146, 146)], 1
+    )],
+)
+
 B, C, K = map(load, ["base", "lid", "catch"])
 for n, m in [("Socle", B), ("Capot", C), ("Clip-imprimer-deux-fois", K)]:
     stl(n, m)

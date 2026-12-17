@@ -6,7 +6,11 @@
 
 [Notice du cadre Nielsen 30 × 40 cm](cadres/apollon/) · [Guide A4 et gabarit à taille réelle](cadres/apollon/Guide-Apollon-A4.pdf) · [Vue 3D hors ligne](cadres/apollon/vues/Montage.html)
 
-Pour la dalle Seeed EE02 de 13,3 pouces, commencer par le [socle](cadres/apollon/impression/01-Socle.3mf), puis le [capot et les deux clips](cadres/apollon/impression/02-Capot-et-clips.3mf). Le [plateau complet X1C](cadres/apollon/impression/Atlas-V1-X1C.3mf) réunit les mêmes pièces. Ces fichiers géométriques demandent de choisir le profil d’impression dans Bambu Studio.
+[Éditeur 3D et export des pièces](cadres/apollon/vues/Editeur-Apollon.html) · [Socle carte seule](cadres/apollon/impression/Socle-USB-C.stl) · [Capot commun](cadres/apollon/impression/Capot.stl)
+
+Pour la version avec batterie de la dalle Seeed EE02 de 13,3 pouces, commencer par le [socle](cadres/apollon/impression/01-Socle.3mf), puis le [capot et les deux clips](cadres/apollon/impression/02-Capot-et-clips.3mf). Le [plateau complet X1C](cadres/apollon/impression/Atlas-V1-X1C.3mf) réunit les mêmes pièces. Ces fichiers géométriques demandent de choisir le profil d’impression dans Bambu Studio.
+
+Pour le montage classique hors éditeur, imprimer aussi les [quatre cales e-ink](cadres/apollon/impression/03-Cales-EInk.3mf) et suivre le [plan de pose](cadres/apollon/vues/Cales-EInk.svg). Le kit de l’éditeur contient déjà ses propres cales ajourées.
 
 ## Capter le son avec un ESP32-S3
 

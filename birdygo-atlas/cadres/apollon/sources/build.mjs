@@ -7,6 +7,12 @@ function dump(n,a){const {vertProperties:v,triVerts:f}=a.getMesh();console.log(n
 function profile(z,Z,d=0){return rr(-6+d,-44+d,96-d,44-d,z,Z,6-d).add(rr(-73+d,-44+d,30-d,-12-d,z,Z,6-d))}
 let floor=profile(0,3)
 
+// Flat edge guides, with relief around each glass corner. No lip over the display.
+const guide = rr(0,0,30,30,0,1,2)
+  .subtract(box(14,14,-1,31,31,2))
+  .subtract(rr(11,11,17,17,-1,2,1))
+dump('guide',guide)
+
 // Board interface, in mm. Three blind pilot holes for M2 plastic screws.
 let B=floor
 const mounts=[[11.95,-5.30],[11.95,30.90],[86.85,30.90]]

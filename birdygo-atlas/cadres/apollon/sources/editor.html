@@ -1,0 +1,294 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apollon · Atelier BirdyGo Atlas</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#142942;font:15px "Segoe UI",sans-serif;background:#f7f5ef}
+main{display:grid;grid-template-columns:1fr 366px;height:100dvh}
+section{position:relative;min-width:0;background:radial-gradient(ellipse at 42% 34%,#fffdf7,#dee5e4)}
+canvas{display:block;width:100%;height:100%;touch-action:none;position:absolute;cursor:grab}
+aside{background:#102743;color:white;padding:25px;overflow:auto}
+small,b{font-size:11px;letter-spacing:2px;color:#0a7879;font-weight:700}
+aside small{color:#69d8d1}h1{font:40px Georgia;margin:7px 0 15px}
+nav,.choice{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.choice{grid-template-columns:1fr 1fr;margin:7px 0}
+button,select{border:none;background:#233c56;color:inherit;text-align:center;border-radius:8px;cursor:pointer;font:600 14px "Segoe UI";padding:10px 2px}
+button:hover{background:#30516a}button.active{background:#70d9cf;color:#102743}
+article{margin:15px 0;line-height:1.45;color:#dfe9eb;font-size:14px}strong{color:#ffd05c;font-weight:600}
+header,footer{position:absolute;left:4%;pointer-events:none}
+header{top:1%;font-size:14px;font-weight:700;background:#fffdf7e6;border-radius:10px;padding:8px 13px}
+footer{padding:5px;background:#fffdf7de;border-radius:6px;bottom:2%;color:#526171;font-size:12px}
+.zoom{position:absolute;bottom:3%;right:4%}.zoom button{background:white;min-width:40px;font-size:17px;padding:8px}
+a{color:inherit}details{font-size:13px;color:#d4deed;margin:15px 0;line-height:1.5}summary{cursor:pointer}
+label{display:flex;align-items:center;justify-content:space-between;margin:9px 0;font-size:14px}input{accent-color:#70d9cf;width:100%;margin:0}
+hr{border:0;border-top:1px solid #ffffff30;margin:18px 0}
+#pack{background:#ffcc58;color:#102743;width:100%;padding:13px;margin:12px 0 4px}
+#files button{font:13px "Segoe UI";margin:3px 4px 2px 0;padding:7px}
+#status{font-size:13px;color:#9be9df}#totals{line-height:1.5;font-size:13px;color:#dfe9eb}
+@media(max-width:750px){main{grid-template-columns:1fr;grid-template-rows:48dvh 52dvh}aside{padding:14px 18px 40px}aside>small,h1,footer,header{display:none}.zoom{top:5%;right:2%;bottom:auto;display:grid;gap:4px}.zoom button{min-width:32px;padding:5px}button{padding:9px 3px;font-size:13px}article{margin:8px 0}hr{margin:12px 0}}
+</style>
+<main><section><canvas></canvas><header>BirdyGo &nbsp; / &nbsp; Atlas<br><b>APOLLON &nbsp; • &nbsp; 30 × 40 CM</b></header>
+<footer>Glisser pour tourner · Molette pour zoomer</footer><div class="zoom"><button aria-label="Réduire">−</button> <button aria-label="Recentrer">↺</button> <button aria-label="Agrandir">+</button></div></section>
+<aside><small>ATELIER &nbsp; / &nbsp; SÉRIE CADRES</small><h1>Apollon</h1>
+<div class="choice" id="feet"><button>1 pied central</button><button>2 pieds latéraux</button></div>
+<div class="choice" id="power"><button>USB-C seul</button><button>Avec batterie</button></div>
+<label for="depth">Profondeur de baguette <strong id="depthVal"></strong></label>
+<input id="depth" type="range" min="28" max="36" step=".1" value="30">
+<label for="angle">Inclinaison <strong id="angleVal"></strong></label>
+<input id="angle" type="range" min="6" max="12" value="9">
+<label for="thick">Épaisseur des cales<select id="thick"><option value=".8">0,8 mm</option><option selected value="1">1 mm</option><option value="1.2">1,2 mm</option></select></label>
+<hr><nav></nav><article></article>
+<hr><small>PIÈCES À IMPRIMER</small><div id="totals"></div>
+<button id="pack">Télécharger le kit · ZIP</button><div id="status" role="status"></div>
+<details><summary>STL et plateaux 3MF à l’unité</summary><div id="files"></div></details>
+<details><summary>Mesures et précautions</summary><p>Mesurer la baguette de face à dos. Le réglage change la gorge du pied et la face avant simulée, en conservant les 19 mm arrière. Si le cadre diffère, vérifier le passage réel du module. Les couleurs servent de repères. Plateaux géométriques de 256 mm sans profil.</p>
+<p>Prototype à tester à vide. Le pied central repose sur la traverse basse et laisse moins de marge latérale. Vérifier la stabilité, surtout avec la batterie à gauche. Le câble USB-C externe est à prévoir. Vérifier l’épaisseur disponible pour les cales sans comprimer le verre.</p>
+BirdyGo Atlas · Montage Apollon · <a href="https://creativecommons.org/licenses/by-sa/4.0/">Planche Classic, CC BY-SA 4.0</a> · Three.js et fflate MIT</details></aside></main>
+<script>/* __LICENSE__ */
+__ZIP__
+__THREE__
+</script>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id);
+const parts=__PARTS__;
+let twin=true,battery=true,tilt,cs,sn,width,depth,foot;
+const T=THREE,can=document.querySelector('canvas'),renderer=new T.WebGLRenderer({canvas:can,antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,3500);
+const group=(parent)=>{let o=new T.Group;parent.add(o);return o};
+const body=group(scene), wood=group(body),back=group(body),mat=group(body),screen=group(body),guides=group(body),stand=group(scene);
+const mesh=(p,g,c)=>{let m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,side:T.DoubleSide,roughness:.72}));p.add(m);return m};
+function box(p,w,h,d,x,y,z,c){let m=mesh(p,new T.BoxGeometry(w,h,d),c);m.position.set(x,y,z);return m}
+const data=Uint8Array.from(atob('__BIN__'),c=>c.charCodeAt(0));
+const buf=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+let off=0;
+for(const [name,col,n,t] of __META__){
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.BufferAttribute(Float32Array.from(new Int16Array(buf,off,3*n),v=>v*.01),3));off+=n*6;
+ g.setIndex(new T.BufferAttribute(new Uint16Array(buf,off,t*3),1));off+=t*6;
+ if(['Mur','Platine','VisCadre','VisMur','Patins','Conflit','Ecran','Passe','USB','Socle'].includes(name))continue;
+ const m=mesh(name==='Cadre'?wood:back,g.toNonIndexed(),name==='Cadre'?'#926a47':'#'+col);m.geometry.computeVertexNormals();m.name=name;
+}
+for(let s of [-1,1]){
+ box(mat,300,66,1.5,0,167*s,-7.35,0xfffcf4);box(mat,49.5,268,1.5,125.25*s,0,-7.35,0xfffcf4)
+}
+box(screen,208.8,284.7,.85,0,-4.15,-6.175,0x354151);
+const img=new Image;img.src='__BIRD__';await img.decode();
+const tex=new T.Texture(img);tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;
+const art=new T.Mesh(new T.PlaneGeometry(202.8,270.4),new T.MeshBasicMaterial({map:tex}));art.rotation.y=Math.PI;art.position.z=-6.605;screen.add(art);
+box(screen,132,17,.15,0,-155,-5.95,0xd78b30);
+const path=(a)=>{const s=new T.Shape;for(const [k,...v] of a)s[k](...v);return s}
+const M='moveTo',L='lineTo',Q='quadraticCurveTo',C='bezierCurveTo';
+function ext(p,s,d,col,bevel=0){
+ return mesh(p,new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:!!bevel,bevelThickness:bevel,bevelSize:bevel,bevelSegments:4,curveSegments:26}),col)
+}
+const corners=[];
+for(const sx of [-1,1])for(const sy of [-1,1]){
+ const w=44.2,h=sy>0?60:52.5;
+ const s=path([[M,10,0],[L,56,0],[Q,61.2,0,61.2,5],[L,61.2,h-4],[Q,61.2,h,57,h],[L,w+3,h],[L,w+3,h-2],[Q,w+3,h-3,w+2,h-3],[L,w-2,h-3],[Q,w-3,h-3,w-3,h-2],[L,w-3,h+2],[Q,w-3,h+3,w-2,h+3],[L,w,h+3],[L,w,h+20],[Q,w,h+24,w-4,h+24],[L,6,h+24],[Q,0,h+24,0,h+18],[L,0,10],[Q,0,0,10,0]]);
+ s.holes.push(path([[M,10,h+9],[L,10,16],[C,10,4,30,7,45,11],[C,58,14,32,h-11,23,h+8],[Q,10,h+23,10,h+9]]));
+ const m=ext(guides,s,1,sy>0?0x0faca7:0xf5b52b);corners.push(m);m.scale.set(-sx,-sy,1);m.position.set(149*sx,199*sy,-6.6);
+}
+function original(key){
+ const [v,f]=parts[key],g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(f);
+ return g.toNonIndexed()
+}
+const bases=['back','base'].map(key=>{
+ const g=original(key);g.computeVertexNormals();
+ const m=mesh(back,g,0x1e425c);m.position.set(0,-114,.5);return m
+});
+const pt=(u,v)=>[u*cs+v*sn,15+v*cs-u*sn];
+function configure(){
+ depth=+$('depth').value;tilt=+$('angle').value*Math.PI/180;cs=Math.cos(tilt);sn=Math.sin(tilt);
+ $('depthVal').textContent=depth.toLocaleString('fr')+' mm';
+ $('angleVal').textContent=$('angle').value+'°';
+ $('status').textContent='';
+ wood.scale.z=depth/30;wood.position.z=19*(1-depth/30);
+ for(const m of corners)m.scale.z=+$('thick').value;
+
+ bases[0].visible=!battery;bases[1].visible=battery;
+ while(stand.children.length){
+  const m=stand.children[0];stand.remove(m);m.geometry.dispose();m.material.dispose()
+ }
+ // The groove has 0.8 mm total play. A central foot clears the electronics above the lower rail.
+ const r=depth/2+.4, rise=twin?96:79, relief=twin?0:5;
+ const [x,y]=pt(r+relief,rise);
+ const s=path([[M,-37,0],[L,124,0],[Q,136,0,131,10],
+  [C,119,38,x+37,y-6,x+8,y+3],[Q,x,y+5,x,y],
+  ...(!twin?[[L,...pt(r+5,23)],[L,...pt(r,13)]]:[]),
+  [L,...pt(r,0)],[L,...pt(-r,0)],[L,...pt(-r,10)],
+  [Q,-25,32,-31,23],[L,-41,8],[Q,-46,0,-37,0]]);
+ const [a,b]=pt(r+relief+11,rise-25);
+ s.holes.push(path([[M,46,12],[L,106,12],[Q,116,12,105,24],
+  [C,91,40,a+17,b+1,a+5,b+2],[Q,a,b+3,a,b-5],[L,r+relief+11,21],[Q,r+relief+9,12,46,12]]));
+ width=twin?25:112;
+ for(const pos of twin?[-151,151]:[0]){
+  const m=ext(stand,s,width,0x173756);m.rotation.y=-Math.PI/2;m.position.x=pos+width/2;
+  foot=m.geometry
+ }
+ $('totals').textContent=(twin?'2 pieds latéraux':'1 pied central')+' · 4 cales · socle '+(battery?'avec berceau · 2 clips':'USB-C')+' · capot';
+ document.querySelectorAll('.choice').forEach(div=>[...div.children].forEach((el,k)=>{
+  const active=k===Number(div.id==='feet'?twin:battery);el.classList.toggle('active',active);el.setAttribute('aria-pressed',active)
+ }));
+ select(i);listFiles()
+}
+scene.add(new T.HemisphereLight(0xfffcf6,0xc3d3e2,1.85));
+for(let [x,y,z,k] of [[-300,620,-450,2.1],[350,450,500,1.35]]){
+ const l=new T.DirectionalLight(0xfff5e1,k);l.position.set(x,y,z);scene.add(l)
+}
+const modes=[
+ ['Ensemble',-.63,.17,530],['Dos',2.62,.24,540],['Profil',1.57,.025,540],
+ ['Cales',Math.PI,.025,475],['Détail',2.72,.34,158],['Pied seul',1.04,.36,210],
+ ['Socle',2.86,.42,275],['Module',2.83,.29,300]
+];
+let i=0,yaw,pitch,zoom,center;
+function draw(){
+ const a=can.clientWidth/can.clientHeight,h=modes[i][3]*Math.max(1.05,(i===2?.52:i===5?1.18:i===4?1.12:1.04)/a)/zoom;
+ Object.assign(cam,{top:h/2,bottom:-h/2,left:-h*a/2,right:h*a/2});
+ cam.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(1100).add(center);
+ cam.lookAt(center);cam.updateProjectionMatrix();renderer.setSize(can.clientWidth,can.clientHeight,false);renderer.render(scene,cam)
+}
+function select(j){
+ i=j;[yaw,pitch]=modes[i].slice(1,3);zoom=1;
+ const assembled=i<3||i===7;
+ body.visible=i!==5;wood.visible=assembled;back.visible=assembled||i===6;stand.visible=assembled||i===5;
+ guides.visible=screen.visible=mat.visible=i!==6;
+ for(const m of back.children)if(!bases.includes(m))m.visible=assembled&&(battery||!['Xiaomi','TypeC','Clips','Ruban','Cable','Support'].includes(m.name));
+ stand.children.forEach(o=>o.visible=assembled||o.position.x>0);
+ body.rotation.x=assembled?tilt:0;
+ const z=19-depth/2+.4;
+ body.position.set(0,assembled?15+215*cs+z*sn:0,assembled?215*sn-z*cs:0);
+ center=new T.Vector3(...(i===7?[0,165,36]:assembled?[0,222,39]:i===4?[104,-148,-6]:i===5?[twin?151:0,52,46]:i===6?[battery?0:11,battery?-60:-114,7]:[0,0,0]));
+ document.querySelectorAll('nav button').forEach((b,k)=>{b.classList.toggle('active',k===i);b.setAttribute('aria-pressed',k===i)});
+ const info=[twin?'Deux appuis espacés de 302 mm sous les montants.':'Un appui central de 112 mm. Tester la stabilité latérale à vide.',
+ battery?'La Xiaomi prend place à gauche de la carte.':'Alimentation USB-C externe. Le berceau et ses deux clips sont retirés.',
+ 'Gorge de '+(depth+.8).toFixed(1).replace('.',',')+' mm. Mesurer la baguette avant impression.',
+ 'Turquoise en haut, jaune en bas. Les quatre cales se posent au dos du passe-partout.',
+ 'Coin inférieur droit. La découpe libère le verre et la nappe reste dégagée.',
+ twin?'Imprimer deux exemplaires sur le flanc.':'Le dos du pied est en retrait au-dessus de la traverse pour dégager le module.',
+ battery?'Socle complet avec logement de batterie.':'Socle court pour la carte EE02 et la nappe. Le capot reste identique.',
+ battery?'Le capot et le berceau partagent le même socle.':'Le capot se visse sur le socle court. Prévoir le passage du câble USB-C externe.'];
+ document.querySelector('article').textContent=info[i];draw()
+}
+modes.forEach((m,k)=>{let b=document.createElement('button');b.textContent=m[0];b.onclick=()=>select(k);document.querySelector('nav').append(b)});
+for(const el of document.querySelectorAll('input,select'))el.oninput=configure;
+for(const el of document.querySelectorAll('.choice'))[...el.children].forEach((btn,k)=>btn.onclick=()=>{
+ if(el.id==='feet'){twin=!!k;if(i===6||i===3||i===4)i=0}
+ else {battery=!!k;if(i!==6&&i!==7)i=1}
+ configure()
+});
+// Mesh coordinates are expressed in the print orientation, centered on XY, bottom at zero.
+function printable(g){
+ g.computeBoundingBox();const {min,max}=g.boundingBox;
+ g.translate(-(min.x+max.x)/2,-(min.y+max.y)/2,-min.z);
+ return g
+}
+function kit(){
+ const stem=twin?'Pied-lateral':'Pied-central',base=battery?'Socle-Xiaomi':'Socle-USB-C';
+ const objects={[base]:original(battery?'base':'back'),Capot:original('lid').rotateX(Math.PI),[stem]:foot.clone()};
+ const cap=[['Capot',128,172]];
+ if(battery){
+  objects.Clip=original('catch').rotateY(Math.PI/2);
+  cap.push(['Clip',100,70],['Clip',156,70])
+ }
+ const blocks=[];
+ for(const m of corners){
+  const upper=m.scale.y<0;
+  const name='Cale-'+(upper?'haut':'bas')+(m.scale.x>0?'-gauche':'-droite');
+  const g=m.geometry.clone().scale(1,1,m.scale.z);
+  if(m.scale.x<0)g.rotateY(Math.PI);
+  if(m.scale.y<0)g.rotateX(Math.PI);
+  objects[name]=g;blocks.push([name,m.scale.x>0?88:168,upper?177:80])
+ }
+ for(const g of Object.values(objects))printable(g);
+ return {objects,plates:{
+  '01-Socle':[[base,128,128]],'02-Capot':cap,'03-Cales':blocks,
+  '04-Pied':twin?[[stem,128,68],[stem,128,188]]:[[stem,128,128]]
+ }}
+}
+function stl(g){
+ const p=g.attributes.position,bytes=new Uint8Array(84+p.count/3*50),v=new DataView(bytes.buffer);
+ v.setUint32(80,p.count/3,true);let offset=84;
+ const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3();
+ for(let k=0;k<p.count;k+=3){
+  a.fromBufferAttribute(p,k);b.fromBufferAttribute(p,k+1);c.fromBufferAttribute(p,k+2);
+  T.Triangle.getNormal(a,b,c,n);
+  for(const vector of [n,a,b,c])for(const x of vector){v.setFloat32(offset,x,true);offset+=4}
+  offset+=2
+ }
+ return bytes
+}
+const {strToU8,zipSync}=fflate;
+function model(g,id,name){
+ const points=new Map(),vertices=[],triangles=[],p=g.attributes.position;
+ function index(k){
+  const x=p.getX(k),y=p.getY(k),z=p.getZ(k),key=[x,y,z].join();
+  if(!points.has(key)){
+   points.set(key,points.size);
+   vertices.push('<vertex x="'+x+'" y="'+y+'" z="'+z+'"/>')
+  }
+  return points.get(key)
+ }
+ for(let k=0;k<p.count;k+=3)triangles.push('<triangle v1="'+index(k)+'" v2="'+index(k+1)+'" v3="'+index(k+2)+'"/>');
+ return '<object id="'+id+'" name="'+name+'" type="model"><mesh><vertices>'+vertices.join('')+'</vertices><triangles>'+triangles.join('')+'</triangles></mesh></object>'
+}
+function plate(items,objects){
+ const models=items.map(([name],i)=>model(objects[name],i+1,name)).join('');
+ const build=items.map(([,x,y],i)=>'<item objectid="'+(i+1)+'" transform="1 0 0 0 1 0 0 0 1 '+x+' '+y+' 0"/>').join('');
+ return zipSync({
+  '[Content_Types].xml':strToU8('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'),
+  '_rels/.rels':strToU8('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" /></Relationships>'),
+  '3D/3dmodel.model':strToU8('<model unit="millimeter" xml:lang="fr-FR" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>'+models+'</resources><build>'+build+'</build></model>')
+ })
+}
+function download(name,data){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));
+ a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function exportFiles(file){
+ const {objects,plates}=kit(),files={};
+ const label='Apollon-'+(twin?'2p':'1p')+(battery?'-Xiaomi':'-USB')+'-'+depth+'mm-'+$('angle').value+'deg-c'+$('thick').value;
+ for(const [key,g] of Object.entries(objects)){
+  const name=key+'.stl';
+  if(!file||file===name)files['STL/'+name]=stl(g)
+ }
+ for(const [key,items] of Object.entries(plates)){
+  const name=key+'.3mf';
+  if(!file||file===name)files['3MF/'+name]=plate(items,objects)
+ }
+ if(file)download(label+'-'+file,Object.values(files)[0]);
+ else {
+  const counts=Object.values(plates).flat().map(x=>x[0]);
+  const list=Object.keys(objects).map(k=>counts.filter(x=>x===k).length+' × '+k+'.stl').join('\r\n');
+  files['Lire-moi.txt']=strToU8(['BirdyGo Atlas · Apollon · prototype',label,
+   'Baguette '+depth+' mm, gorge +0,8 mm, angle '+$('angle').value+'°, cales '+$('thick').value+' mm.',
+   'Imprimer les 4 plateaux 3MF OU les STL selon les quantités indiquées.',
+   '3MF géométriques 256 × 256 mm. Sélectionner la machine et le matériau dans Bambu Studio.',
+   'Contrôler le tranchage, le passage de la nappe et tester le cadre vide avant la dalle.',
+   'Pieds sur le flanc. Cales vues du dos du passe-partout, en retrait de 1 mm des bords du carton 300 × 400.',
+   twin?'Entraxe des pieds 302 mm.':'Centrer sous la traverse basse. Vérifier la stabilité latérale.',
+   battery?'Batterie Xiaomi P16ZM à gauche.':'Alimentation USB-C externe, câble à prévoir.', '',list].join('\r\n'));
+  download(label+'.zip',zipSync(files))
+ }
+ $('status').textContent=file||'Kit préparé · 4 plateaux et '+Object.keys(objects).length+' STL distincts'
+}
+function listFiles(){
+ const {objects,plates}=kit();$('files').replaceChildren();
+ for(const name of [...Object.keys(plates).map(k=>k+'.3mf'),...Object.keys(objects).map(k=>k+'.stl')]){
+  const b=document.createElement('button');b.textContent=name;b.onclick=()=>exportFiles(name);$('files').append(b)
+ }
+}
+$('pack').onclick=()=>exportFiles();
+function scale(f){zoom=Math.min(6,Math.max(.5,zoom*f));draw()}
+document.querySelectorAll('.zoom button').forEach((b,k)=>b.onclick=()=>k===1?select(i):scale(k?1.25:.8));
+let pointers=new Map;
+can.onpointerdown=e=>{pointers.set(e.pointerId,e);can.setPointerCapture(e.pointerId)};
+can.onpointermove=e=>{let p=pointers.get(e.pointerId);if(!p)return;
+ if(pointers.size===1){yaw-=(e.clientX-p.clientX)*.009;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-p.clientY)*.009));draw()}
+ else {let q=[...pointers.values()].find(x=>x!==p),dist=x=>Math.hypot(x.clientX-q.clientX,x.clientY-q.clientY);scale(dist(e)/Math.max(1,dist(p)))}
+ pointers.set(e.pointerId,e)};
+can.onpointerup=can.onpointercancel=e=>pointers.delete(e.pointerId);
+can.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};onresize=draw;configure()
+})()
+</script></html>

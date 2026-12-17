@@ -104,6 +104,8 @@ Pour revenir en arrière, remettre le numéro précédent dans ce fichier et rel
 
 Le [firmware ESP32-S3](birdygo-atlas/micros/esp32-s3/) sert au diagnostic. Il enregistre **15 secondes sur demande** puis transfère la prise par Wi-Fi ou par port série. [Code embarqué](birdygo-atlas/micros/esp32-s3/src/) · [Capture Wi-Fi](birdygo-atlas/micros/esp32-s3/capture_wifi.py) · [Mesures à 50 Hz](birdygo-atlas/micros/esp32-s3/Journal.md)
 
+**[Éditeur 3D Apollon](birdygo-atlas/cadres/apollon/vues/Editeur-Apollon.html)** · Téléchargez le fichier HTML et ouvrez-le dans votre navigateur. Choisissez un ou deux pieds, avec ou sans batterie, puis exportez les STL et les plateaux 3MF. Pour la carte seule, le [socle USB-C](birdygo-atlas/cadres/apollon/impression/Socle-USB-C.stl) utilise le même [capot](birdygo-atlas/cadres/apollon/impression/Capot.stl).
+
 [Explorer tout l’atelier](birdygo-atlas/) · [Film du cadre Apollon](birdygo-atlas/cadres/apollon/vues/BirdyGo-Atlas-9x16.mp4) · [Film de l’abri AGPTEK](birdygo-atlas/medias/BirdyGo-Atlas-teaser-silencieux.mp4)
 
 ## Origine et maintenance
