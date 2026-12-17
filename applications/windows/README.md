@@ -2,7 +2,7 @@
 
 [Projet Atlas](https://birdygo.app/atlas/#windows) · [Guide de fabrication](../../README.fr.md) · [Code Rust](src/main.rs)
 
-**[Télécharger la version portable 0.5.0 pour Windows x64](https://birdygo.app/atlas/windows/birdygo-atlas.exe)** · [Vérifier l’empreinte SHA-256](https://birdygo.app/atlas/guide/#verification)
+**[Télécharger la version portable 0.5.1 pour Windows x64](https://birdygo.app/atlas/windows/birdygo-atlas.exe)** · [Vérifier l’empreinte SHA-256](https://birdygo.app/atlas/guide/#verification)
 
 L’application met à jour le fond d’écran du PC. Elle ne capte aucun son. Tu peux commencer avec des oiseaux simulés et connecter ton propre serveur plus tard.
 
@@ -17,7 +17,7 @@ L’application met à jour le fond d’écran du PC. Elle ne capte aucun son. T
 
 ## Démo hors ligne
 
-Six planches simulées sont intégrées. Aucun micro, compte, NAS ou accès à Internet n’est nécessaire. **Actualiser maintenant** affiche la planche suivante. Le rythme automatique est de 15 minutes par défaut. Choisis 1, 5, 15, 30 ou 60 minutes dans le menu.
+Douze planches simulées sont intégrées. Aucun micro, compte, NAS ou accès à Internet n’est nécessaire. **Actualiser maintenant** affiche la planche suivante. Le rythme automatique est de 15 minutes par défaut. Choisis 1, 5, 15, 30 ou 60 minutes dans le menu.
 
 ## Mon Atlas
 
@@ -45,6 +45,6 @@ cargo test --locked
 cargo build --release --locked
 ```
 
-Le fichier est dans `target/release/birdygo-atlas.exe`. Pour régénérer les six planches à la racine du dépôt, utilise `uv run python applications/windows/demo/generate.py`. Les fichiers PNG sont embarqués à la compilation.
+Le fichier est dans `target/release/birdygo-atlas.exe`. Pour régénérer les douze planches à la racine du dépôt, utilise `uv run python applications/windows/demo/generate.py`. Les fichiers PNG sont embarqués à la compilation.
 
 Planches composées avec le moteur de [Fugleramme](https://github.com/arnegiacomo/fugleramme) et ses [illustrations Classic](../../assets/artwork/classic/ATTRIBUTION.md) sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Crédits des icônes](icons/README.md).

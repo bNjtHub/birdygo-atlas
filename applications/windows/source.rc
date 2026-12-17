@@ -1,12 +1,12 @@
-// Fixed dialog units. No dependency on an SDK-specific resource include path.
-200 DIALOGEX 0, 0, 456, 274
-STYLE 0x80C808C0
+// select() in source.rs places everything in pixels. This size only centres the window.
+200 DIALOGEX 0, 0, 380, 206
+STYLE 0x82C80840
 CAPTION "BirdyGo Atlas"
-FONT 9, "Segoe UI"
+FONT 11, "Segoe UI"
 BEGIN
-    CONTROL "", 102, "Button", 0x5003000B, 203, 72, 230, 46
-    CONTROL "", 103, "Button", 0x5001000B, 203, 124, 230, 46
-    EDITTEXT 104, 203, 192, 230, 19, 0x50830080
-    CONTROL "", 2, "Button", 0x5001000B, 203, 225, 68, 27
-    CONTROL "", 1, "Button", 0x5001000B, 281, 225, 152, 27
+    CONTROL "", 102, "Button", 0x5003000B, 0, 0, 0, 0
+    CONTROL "", 103, "Button", 0x5401000B, 0, 0, 0, 0
+    CONTROL "", 104, "Edit", 0x50010080, 0, 0, 0, 0, 0
+    CONTROL "", 2, "Button", 0x5001000B, 0, 0, 0, 0
+    CONTROL "", 1, "Button", 0x5001000B, 0, 0, 0, 0
 END
