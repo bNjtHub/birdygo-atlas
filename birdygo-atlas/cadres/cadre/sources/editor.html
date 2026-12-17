@@ -125,7 +125,7 @@ nav button{font-size:13px;padding:11px 1px}
 </div>
 <div id="warning" role="alert"></div>
 <div id="settings">
-<div class="field"><small>PIEDS</small><button class="help" aria-label="Aide · Pieds" aria-expanded="false" aria-controls="tip-feet">i</button></div><div class="tip" id="tip-feet" hidden>Deux pieds écartés donnent plus de marge sur les côtés. Centre l’arche sous la traverse basse. Son sommet touche le panneau de fond en retrait de 19 mm. Avec batterie, emboîte la rallonge par le côté. Vérifie le contact dans la vue Appui et teste à vide sur une table plane.</div><div class="choice" id="feet"><button>1 pied central</button><button>2 pieds latéraux</button></div>
+<div class="field"><small>PIEDS</small><button class="help" aria-label="Aide · Pieds" aria-expanded="false" aria-controls="tip-feet">i</button></div><div class="tip" id="tip-feet" hidden>Deux pieds écartés donnent plus de marge sur les côtés. En USB-C seul, le pied B mesure 56 mm et reçoit le logo coulissant. Centre l’arche sous la traverse basse. Son sommet touche le panneau de fond en retrait de 19 mm. Avec batterie, emboîte la rallonge par le côté. Vérifie le contact dans la vue Appui et teste à vide sur une table plane.</div><div class="choice" id="feet"><button>1 pied central</button><button>2 pieds latéraux</button></div>
 <div class="field"><small>ALIMENTATION</small><button class="help" aria-label="Aide · Alimentation" aria-expanded="false" aria-controls="tip-power">i</button></div><div class="tip" id="tip-power" hidden>USB-C seul utilise le socle court et un câble externe. Avec batterie ajoute le logement Xiaomi et deux clips. La batterie décale le poids vers la gauche.</div><div class="choice" id="power"><button>USB-C seul</button><button>Avec batterie</button></div>
 <div class="field"><label for="depth">Profondeur du bois</label><button class="help" aria-label="Aide · Profondeur du bois" aria-expanded="false" aria-controls="tip-depth">i</button><strong id="depthVal"></strong></div><div class="tip" id="tip-depth" hidden>Mesure le bois de la face avant à la face arrière au bas du cadre, sans inclure le boîtier. Ne mesure ni la largeur visible de face ni le creux du fond. La gorge du pied ajoute le jeu automatiquement.</div>
 <input id="depth" type="range" min="28" max="36" step=".1" value="30">
@@ -257,7 +257,18 @@ function printState(error,gap,lip){
   'Adapte les hauteurs de couche. Avec 0,20 puis 0,15 mm, le tranchage ne tombe pas exactement sur les deux cotes de '+mm(lip)+' et '+mm(gap)+'.'
 }
 const parts=__PARTS__;
-let twin=true,battery=true,tilt,cs,sn,depth,foot;
+const logoFile='Logo-BirdyGo-AMS.3mf';
+const logoProject=Uint8Array.from(atob('__BADGE_PROJECT__'),c=>c.charCodeAt(0));
+const badgeParts=__BADGE__.map(([color,encoded])=>{
+ const view=new DataView(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer);
+ const vertices=[];
+ for(let pos=84;pos<view.byteLength;pos+=50)
+  for(let j=12;j<48;j+=4)vertices.push(view.getFloat32(pos+j,true));
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.computeVertexNormals();
+ return [color,g]
+});
+let twin=false,battery=false,tilt,cs,sn,depth,foot;
 const T=THREE,can=document.querySelector('canvas'),renderer=new T.WebGLRenderer({canvas:can,antialias:true,alpha:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(2,devicePixelRatio));
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,3500);
@@ -377,6 +388,31 @@ function configure(){
   s.holes.push(path([[M,46,12],[L,106,12],[Q,116,12,105,24],
    [C,91,40,a+17,b+1,a+5,b+2],[Q,a,b+3,a,b-5],[L,r+11,21],[Q,r+9,12,46,12]]));
   for(const pos of [-151,151])foot=addPart(s,25,pos)
+ }else if(!battery){
+  // The slot and the badge use the same local axes: up the lip, then into it.
+  const at=(z,h)=>pt(r-19+z,h);
+  const a=Math.atan(.27),co=Math.cos(a),si=Math.sin(a);
+  const face=(t,d=0)=>[-r-8+t*si+d*co,14+t*co-d*si];
+  const s=path([[M,...pt(r,0)],[L,...pt(-r,0)],[L,...pt(-r,10)],
+   [Q,...pt(-r,14),...face(12)],[L,...face(7.65)],
+   [L,...face(7.65,1.6)],[L,...face(3.85,1.6)],[L,...face(4.97,3.85)],
+   [L,...face(-4.97,3.85)],[L,...face(-3.85,1.6)],[L,...face(-7.65,1.6)],
+   [L,...face(-7.65)],[L,...face(-10)],
+   [Q,-r-12,0,-r-6,0],[L,126,0],[C,145,0,137,19,123,38],
+   [C,70,110,113,184,...at(23,188)],[L,...at(5,188)],
+   [Q,...at(0,188),...at(0,183)],[L,...at(0,165)],[Q,...at(0,161),...at(5,161)],
+   [L,...at(20,161)],[Q,...at(28,161),...at(28,151)],[L,...at(28,26)],
+   [Q,...at(28,17),...at(21,14)],[L,...pt(r,12)],[L,...pt(r,0)]]);
+  s.holes.push(path([[M,46,9],[Q,38,9,39,19],[L,...at(37,137)],
+   [C,60,186,79,159,80,123],[C,81,55,115,35,119,16],[Q,121,9,109,9],[L,46,9]]));
+  foot=addPart(s,56,0);
+  for(const [color,data] of badgeParts){
+   const g=data.clone();
+   // Logo is printed face down. Mirror both screen axes for the front view.
+   const [z,y]=face(0);
+   g.applyMatrix4(new T.Matrix4().set(-1,0,0,0,0,-co,-si,y,0,-si,co,z,0,0,0,1));
+   mesh(stand,g,color==='#13233a'?0x173756:color)
+  }
  }else{
   // Coordinates from the backing board and bottom edge. Leave room for the cable loop.
   const at=(z,h)=>pt(r-19+z,h);
@@ -389,22 +425,21 @@ function configure(){
    [L,...at(32-g,183+g)],[L,...at(35-g,170)]];
   const s=path([[M,-37,0],[L,150,0],[Q,168,0,161,18],
    [C,144,65,...at(65,118),...at(56,154)],
-   ...(battery?[[L,...at(56,170)],...key(0),[L,...at(28,170)]]:crown(188)),
+   [L,...at(56,170)],...key(0),[L,...at(28,170)],
    [L,...at(28,28)],[Q,...at(28,19),...at(23,16)],[L,...pt(r,13)],...seat]);
   s.holes.push(path([[M,58,14],[L,129,14],[Q,148,14,137,32],
    [C,124,57,...at(71,104),...at(57,119)],
    [Q,...at(41,135),...at(41,109)],[L,...at(41,32)],[Q,...at(41,14),58,14]]));
   foot=addPart(s,84,0);
-  if(battery){
-   const upper=path([[M,...at(56,170)],[L,...at(56,305)],...crown(342),
+  const upper=path([[M,...at(56,170)],[L,...at(56,305)],...crown(342),
     [L,...at(28,170)],...key(.25).reverse(),[L,...at(56,170)]]);
-   addPart(upper,84,0)
-  }
+  addPart(upper,84,0)
  }
- $('totals').textContent=(twin?'2 pieds latéraux':'1 pied central')+(!twin&&battery?' + rallonge':'')+' · 4 cales TPU · socle '+(battery?'avec berceau · 2 clips':'USB-C')+' · capot';
+ $('totals').textContent=(twin?'2 pieds latéraux':'1 pied central')+(!twin?(battery?' + rallonge':' B · 56 mm + logo'):'')+' · 4 cales TPU · socle '+(battery?'avec berceau · 2 clips':'USB-C')+' · capot';
  document.querySelectorAll('.choice').forEach(div=>[...div.children].forEach((el,k)=>{
   const active=k===Number(div.id==='feet'?twin:battery);el.classList.toggle('active',active);el.setAttribute('aria-pressed',active)
  }));
+ if(i===9&&(twin||battery))i=5;
  select(i);
  if(fit.error)$('files').replaceChildren();else listFiles()
 }
@@ -414,10 +449,10 @@ for(let [x,y,z,k] of [[-300,620,-450,2.1],[350,450,500,1.35]]){
 }
 const modes=[
  ['Ensemble',-.63,.17,530],['Dos',2.39,.22,540],['Profil',1.57,.025,540],
- ['Cales',Math.PI,.025,475],['Lèvres',2.60,-.84,59],['Pied seul',1.04,.36,242],
- ['Socle',2.86,.42,275],['Module',2.83,.29,300],['Appui du pied',Math.PI/2,0,72]
+ ['Cales',Math.PI,.025,475],['Lèvres',2.60,-.84,59],['Pied seul',.88,.23,242],
+ ['Socle',2.86,.42,275],['Module',2.83,.29,300],['Appui du pied',Math.PI/2,0,72],['Logo',.23,.29,75]
 ];
-let i=0,yaw,pitch,zoom,center;
+let i=5,yaw,pitch,zoom,center;
 function draw(){
  const span=!twin&&i===5?(battery?413:297):!twin&&i===8?(battery?407:260):modes[i][3];
  const a=can.clientWidth/can.clientHeight,h=span*Math.max(1.05,(i===2?.52:i===5?1.18:i===4?1.12:1.04)/a)/zoom;
@@ -428,28 +463,29 @@ function draw(){
 function select(j){
  i=j;[yaw,pitch]=modes[i].slice(1,3);zoom=1;
  const assembled=i<3||i===7||i===8;
- body.visible=i!==5;wood.visible=assembled;back.visible=assembled||i===6;stand.visible=assembled||i===5;
+ body.visible=i!==5&&i!==9;wood.visible=assembled;back.visible=assembled||i===6;stand.visible=assembled||i===5||i===9;
  renderer.localClippingEnabled=!twin&&i===8;
  const cut=new T.Plane(new T.Vector3(0,-cs,-sn),15*cs+14.9);
  for(const m of wood.children)m.material.clippingPlanes=renderer.localClippingEnabled?[cut]:null;
  guides.visible=i!==6&&!fit.error;screen.visible=mat.visible=i!==6;
  for(const m of back.children)if(!bases.includes(m))m.visible=assembled&&(battery||!['Xiaomi','TypeC','Clips','Ruban','Cable','Support'].includes(m.name));
- stand.children.forEach(o=>o.visible=assembled||o.position.x>0);
+ stand.children.forEach(o=>o.visible=!twin||assembled||o.position.x>0);
  body.rotation.x=assembled?tilt:0;
  const z=19-(depth+clearance())/2;
  body.position.set(0,assembled?15+bottom*cs+z*sn:0,assembled?bottom*sn-z*cs:0);
- center=new T.Vector3(...(i===8?(twin?[0,23,5]:[0,battery?179:104,61]):i===7?[0,165,36]:assembled?[0,222,39]:i===4?[100,-142,-4]:i===5?[twin?151:0,twin?52:battery?173:100,twin?46:65]:i===6?[battery?0:11,battery?-60:-114,7]:[0,0,0]));
- document.querySelectorAll('nav button').forEach((b,k)=>{b.classList.toggle('active',k===i);b.setAttribute('aria-pressed',k===i)});
- const info=[twin?'Deux appuis espacés de 302 mm sous les montants.':'Arche centrale de 84 mm. Le sommet prend appui sur le fond. Tester à vide.',
+ center=new T.Vector3(...(i===9?[0,14,-(depth+clearance())/2-8]:i===8?(twin?[0,23,5]:[0,battery?179:104,61]):i===7?[0,165,36]:assembled?[0,222,39]:i===4?[100,-142,-4]:i===5?[twin?151:0,twin?52:battery?173:100,twin?46:65]:i===6?[battery?0:11,battery?-60:-114,7]:[0,0,0]));
+ document.querySelectorAll('nav button').forEach((b,k)=>{if(k===9)b.hidden=twin||battery;b.classList.toggle('active',k===i);b.setAttribute('aria-pressed',k===i)});
+ const info=[twin?'Deux appuis espacés de 302 mm sous les montants.':battery?'Arche centrale de 84 mm avec rallonge.':'Pied B de 56 mm avec logo coulissant. Le sommet prend appui sur le fond. Tester à vide.',
  battery?'La Xiaomi prend place à gauche de la carte.':'Alimentation USB-C externe. Le berceau et ses deux clips sont retirés.',
  'Gorge de '+(depth+clearance()).toFixed(1).replace('.',',')+' mm. Mesurer la baguette avant impression.',
  'Quatre cales monoblocs en TPU 95A. Les plus longues vont en haut, la nappe sort en bas.',
  'Coin inférieur droit. Les deux lèvres jaunes recouvrent le dos de la dalle. Elles font partie de la cale turquoise.',
- twin?'Imprimer deux exemplaires sur le flanc.':battery?'Glisser la rallonge par le côté jusqu’à aligner les deux flancs. Vérifier la tenue avant montage.':'Arche monobloc de 84 mm de large à imprimer sur le flanc.',
+ twin?'Imprimer deux exemplaires sur le flanc.':battery?'Glisser la rallonge par le côté jusqu’à aligner les deux flancs. Vérifier la tenue avant montage.':'Pied B · 56 mm. Imprimer sur le flanc et glisser le logo dans la rainure avant depuis le côté.',
  battery?'Socle complet avec logement de batterie.':'Socle court pour la carte EE02 et la nappe. Le capot reste identique.',
  battery?'Le capot et le berceau partagent le même socle.':'Le capot se visse sur le socle court. Prévoir le passage du câble USB-C externe.',
  !twin?'Montants masqués de profil. Le sommet de l’arche touche le fond au-dessus '+(battery?'du câble et de la batterie.':'du capot.')+' Le bas du cadre repose dans la gorge.':
- 'À gauche, le bois touche la butée arrière. En bas, il repose dans la gorge. Jeu à droite côté façade de '+clearance().toLocaleString('fr')+' mm. Aucun appui sur la carte.'];
+ 'À gauche, le bois touche la butée arrière. En bas, il repose dans la gorge. Jeu à droite côté façade de '+clearance().toLocaleString('fr')+' mm. Aucun appui sur la carte.',
+ 'Logo BirdyGo encastré. Imprime le 3MF AMS face contre le plateau. Glisse la pièce par le côté jusqu’à aligner les deux bords.'];
  document.querySelector('article').textContent=info[i];draw()
 }
 modes.forEach((m,k)=>{let b=document.createElement('button');b.textContent=m[0];b.onclick=()=>select(k);document.querySelector('nav').append(b)});
@@ -538,6 +574,7 @@ function download(name,data){
 }
 function exportFiles(file){
  const {objects,plates}=kit(),files={};
+ if(!twin&&!battery&&(!file||file===logoFile))files['3MF/'+logoFile]=logoProject;
  const label='cadre-'+(twin?'2p':'1p')+(battery?'-Xiaomi':'-USB')+'-'+depth+'mm-'+$('angle').value+'deg-TPU95A-'+fit.gap/100+'mm-dalle'+readSize('panel')/100;
  for(const [key,g] of Object.entries(objects)){
   const name=key+'.stl';
@@ -558,6 +595,7 @@ function exportFiles(file){
    'Tester une cale sur une dalle factice avant montage. Vérifier les hauteurs imprimées. Ne pas forcer sur le verre.',
    '3MF géométriques 256 × 256 mm. Sélectionner la machine et le matériau dans Bambu Studio.',
    'Contrôler le tranchage, le passage de la nappe et tester le cadre vide avant la dalle.',
+   ...(!twin&&!battery?['Pied B : imprimer le logo AMS à plat et le glisser latéralement en façade.']:[]),
    'Pieds sur le flanc. Cales vues du dos du passe-partout, sans adhésif, côtés longs en haut du cadre 300 × 400, nappe en bas.',
    twin?'Entraxe des pieds 302 mm.':'Centrer sous la traverse basse. Vérifier le retrait du fond (19 mm), le contact haut et la stabilité latérale.',
    ...(!twin&&battery?['Glisser la rallonge par le côté à fleur des flancs. Vérifier la tenue et dégager le câble.']:[]),
@@ -568,6 +606,7 @@ function exportFiles(file){
 }
 function listFiles(){
  const {objects,plates}=kit();$('files').replaceChildren();
+ if(!twin&&!battery)plates['Logo-BirdyGo-AMS']=[];
  for(const [items,ext,title] of [[plates,'3mf','PLATEAUX 3MF'],[objects,'stl','PIÈCES STL']]){
   const heading=document.createElement('small');heading.textContent=title;$('files').append(heading);
   for(const key of Object.keys(items)){
@@ -589,6 +628,7 @@ can.onpointermove=e=>{let p=pointers.get(e.pointerId);if(!p)return;
  pointers.set(e.pointerId,e)};
 can.onpointerup=can.onpointercancel=e=>pointers.delete(e.pointerId);
 can.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};onresize=draw;
+if(location.hash==='#logo')i=9;
 if(location.hash==='#impression'){switchPanel('tips');i=4}
 if(location.hash==='#mesures'){$('measure').open=true;i=3}
 if(location.hash==='#arche'){twin=false;battery=false;i=1}

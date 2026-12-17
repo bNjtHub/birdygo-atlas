@@ -34,6 +34,8 @@ Le projet AMS contient deux plateaux X1C. Les autres 3MF sont des plateaux géom
 
 ## Imprimer le coffret
 
+[Projet X1C avec les deux passe-câbles TPU](../../impression/BirdyGo-Atlas-Station-audio-X1C.3mf) · [Ordre des quatre plateaux](../../impression/). Pour le PETG seul, utiliser le projet AMS à deux plateaux ci-dessous.
+
 Ouvrir le [3MF](impression/AMS-4/BirdyGo-Atlas-AMS.3mf) comme projet dans Bambu Studio. Profil X1 Carbon, buse de 0,4 mm, plaque PEI texturée et PETG générique. Vérifier les profils de bobines et les volumes de purge, surtout du marine au blanc.
 
 | Plateau | Contenu | Estimation Bambu Studio |

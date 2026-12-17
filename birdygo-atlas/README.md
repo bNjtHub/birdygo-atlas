@@ -2,6 +2,10 @@
 
 [Retour au projet](../README.md) · [Stations audio](micros/) · [Installation Docker](deploiement/compose.yaml) · [Guides de l’application](../docs/index.md)
 
+## Projets Bambu Studio
+
+[Ensemble, cadre USB-C et station audio](impression/) · Trois projets X1 Carbon avec les pièces souples sur leur propre plateau. Le pied B reçoit le logo en façade. Les deux projets avec cadre supposent que le capot est déjà imprimé.
+
 ## Construire le cadre
 
 [Éditeur 3D](https://birdygo.app/atlas/) · [Gabarits](https://birdygo.app/atlas/#gabarits) · [Patron du passe-partout](cadres/cadre/Passe-partout-A4.pdf)

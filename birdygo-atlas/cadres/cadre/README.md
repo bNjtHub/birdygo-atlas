@@ -8,14 +8,22 @@ Prototype du 16 décembre 2026 pour Nielsen Apollon 30 × 40 cm en portrait, See
 
 ![Dos du cadre](vues/Dos.png)
 
+## Pied B et logo BirdyGo
+
+[Projet X1C du cadre sans capot](../../impression/BirdyGo-Atlas-Cadre-X1C.3mf) · [Pied B et logo séparés](impression/Pied-B/) · [Voir la façade en 3D](https://birdygo.app/atlas/#logo)
+
+Le pied central USB-C fait 56 mm de large. La version fournie correspond à une baguette de 30 mm et une inclinaison de 9°. Imprimer le pied sur le flanc et le logo à plat, décor contre le plateau. Glisser le logo de 56 × 15 mm par le côté de la rainure, puis aligner les extrémités. Le logement de 1,6 mm de profondeur laisse 0,15 mm de jeu en haut et en bas. Tester à sec sans forcer.
+
+[![Logo BirdyGo encastré dans le pied](vues/Logo-pied-B.png)](https://birdygo.app/atlas/#logo)
+
 ## Configurer et télécharger les pièces
 
 Pour travailler hors ligne, télécharger [l’éditeur autonome](vues/Editeur-cadre.html) et ouvrir le fichier HTML dans un navigateur WebGL. Choisir un pied central ou deux pieds latéraux, puis la batterie Xiaomi ou une alimentation USB-C externe. La vue **Module** montre le montage arrière. La vue **Socle** isole la pièce à imprimer.
 
-- Mesurer la profondeur de la baguette avant de choisir la gorge du pied. La valeur initiale de 30 mm est une hypothèse. La gorge ajoute 0,4 mm de jeu pour le pied central de 84 mm ou 0,8 mm pour les deux pieds. La vue **Appui du pied** masque les montants pour montrer le contact de l’arche sur le panneau au-dessus du boîtier. Vérifier le retrait du fond de 19 mm et sa rigidité avant montage. Vérifier la stabilité avec le cadre vide, particulièrement sur un pied central.
-- En USB-C seul, le pied central est monobloc. Avec la Xiaomi, imprimer aussi la rallonge du plateau 05. La faire coulisser latéralement dans la queue d’aronde avant de poser le cadre, jusqu’à aligner les flancs. Contrôler le maintien de la jonction et le passage du câble. Ne pas utiliser si le panneau fléchit ou si le pied touche un composant.
+- Mesurer la profondeur de la baguette avant de choisir la gorge du pied. La valeur initiale de 30 mm est une hypothèse. La gorge ajoute 0,4 mm de jeu pour le pied central (56 mm en USB-C, 84 mm avec batterie) ou 0,8 mm pour les deux pieds. La vue **Appui du pied** masque les montants pour montrer le contact de l’arche sur le panneau au-dessus du boîtier. Vérifier le retrait du fond de 19 mm et sa rigidité avant montage. Vérifier la stabilité avec le cadre vide, particulièrement sur un pied central.
+- En USB-C seul, le pied B reçoit le logo coulissant. Avec la Xiaomi, imprimer aussi la rallonge du plateau 05. La faire coulisser latéralement dans la queue d’aronde avant de poser le cadre, jusqu’à aligner les flancs. Contrôler le maintien de la jonction et le passage du câble. Ne pas utiliser si le panneau fléchit ou si le pied touche un composant.
 - Les vues **Cales** et **Lèvres** montrent les quatre pièces monoblocs en TPU 95A. Le jaune indique les lèvres intégrées. Les petites équerres V1 sont une variante distincte. Ne pas mélanger les deux jeux.
-- **Télécharger le kit** prépare un ZIP avec quatre ou cinq plateaux 3MF géométriques, les STL individuels et la liste des quantités. Imprimer les plateaux ou les STL. Les fichiers unitaires sont aussi disponibles sous le bouton. La version USB-C conserve le capot et retire le berceau, les clips et les trois bandes de collage de la batterie.
+- **Télécharger le kit** prépare un ZIP avec quatre ou cinq plateaux 3MF géométriques et, pour le pied B, le projet AMS du logo, les STL individuels et la liste des quantités. Imprimer les plateaux ou les STL. Les fichiers unitaires sont aussi disponibles sous le bouton. La version USB-C conserve le capot et retire le berceau, les clips et les trois bandes de collage de la batterie.
 - Pour reconstruire l’éditeur après les commandes de génération ci-dessous, installer Poppler (`pdftoppm` dans le PATH) et lancer dans `sources/` les commandes `npm install --no-save manifold-3d@4.0.0 fflate@0.8.2`, `node build.mjs` puis `python editor.py`. Les maillages du cadre et la planche proviennent de la vue de montage. Les calculs et les téléchargements restent locaux.
 
 ### Régler les épaisseurs sans vitre
@@ -32,7 +40,7 @@ Renseigner **Jeu réel sans dalle** avec la plus petite mesure entre le dos du p
 
 Utiliser le [socle USB-C](impression/Socle-USB-C.stl) et le [capot commun](impression/Capot.stl). Le corps en L de 169 × 88 × 14,4 mm conserve les trois appuis de la carte, les quatre fixations du capot et les passages de nappe et d’alimentation. Utiliser uniquement les trois bandes sous le boîtier. Laisser de côté le socle Xiaomi et ses clips.
 
-[![Éditeur du cadre avec pied central et alimentation USB-C](vues/Editeur-cadre.png)](https://birdygo.app/atlas/)
+[![Pied B avec logo dans l’éditeur du cadre USB-C](vues/Editeur-cadre.png)](https://birdygo.app/atlas/)
 
 ## Ouvrir la vue 3D
 

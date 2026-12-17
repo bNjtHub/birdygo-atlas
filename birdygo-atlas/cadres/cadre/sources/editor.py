@@ -29,7 +29,19 @@ def read(path):
 logo = read(here.parents[3] / "src/fugleramme/web/static/birdygo-atlas.svg")
 logo = logo.replace("@media (prefers-color-scheme: dark)", "@media all")
 model = read(here / "editor.html")
+badge = here.parent / "impression/Pied-B"
 values = {
+    "BADGE_PROJECT": base64.b64encode((badge / "Logo-BirdyGo-AMS.3mf").read_bytes()).decode(),
+    "BADGE": json.dumps(
+        [
+            [color, base64.b64encode(part.read_bytes()).decode()]
+            for color, part in zip(
+                ["#13233a", "#ffffff", "#19a7b3", "#f4c542"],
+                sorted(badge.glob("Logo-*.stl")),
+                strict=True,
+            )
+        ]
+    ),
     "SHEETS": subprocess.check_output(
         [
             sys.executable,

@@ -93,6 +93,10 @@ Pour revenir en arrière, remettre le numéro précédent dans ce fichier et rel
 
 ## Fabriquer le cadre et la station audio
 
+[Télécharger le projet complet X1C](birdygo-atlas/impression/BirdyGo-Atlas-Complet-X1C.3mf) · [Cadre USB-C seul](birdygo-atlas/impression/BirdyGo-Atlas-Cadre-X1C.3mf) · [Station audio seule](birdygo-atlas/impression/BirdyGo-Atlas-Station-audio-X1C.3mf)
+
+Ces projets Bambu Studio utilisent quatre PETG dans l’AMS et un plateau séparé en TPU 95A. Le cadre comprend le pied central B avec [logo BirdyGo encastré](https://birdygo.app/atlas/#logo). Le capot arrière est à réutiliser. [Plateaux, quantités et réglages](birdygo-atlas/impression/)
+
 <table>
   <tr>
     <td width="50%" align="center"><a href="https://birdygo.app/atlas/"><img src="birdygo-atlas/cadres/cadre/vues/Face.png" width="37%" alt="Simulation du cadre en portrait avec un rougegorge"></a></td>
