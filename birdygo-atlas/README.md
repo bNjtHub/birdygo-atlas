@@ -8,6 +8,8 @@
 
 ## Construire le cadre
 
+[![Cadre noir mat et palette de couleurs dans l’éditeur 3D](cadres/cadre/vues/Editeur-cadre.png)](https://birdygo.app/atlas/)
+
 [Éditeur 3D](https://birdygo.app/atlas/) · [Gabarits](https://birdygo.app/atlas/#gabarits) · [Patron du passe-partout](cadres/cadre/Passe-partout-A4.pdf)
 
 [Notice du cadre Nielsen 30 × 40 cm](cadres/cadre/) · [Guide A4 et gabarit à taille réelle](cadres/cadre/Guide-cadre-A4.pdf) · [Vue 3D hors ligne](cadres/cadre/vues/Montage.html)
@@ -29,7 +31,7 @@ La [finition AMS](micros/station-audio/impression/AMS-4/) associe une façade bl
 3. **Préparer et tester la carte** avec le [projet PlatformIO et les scripts de capture](micros/esp32-s3/). Enregistrer 15 secondes avec ou sans le filtre 50 Hz et [comparer les mesures](micros/esp32-s3/Journal.md).
 4. **[Relier la station à BirdNET-Go](../README.md#station-audio-en-direct)** en RTSP sur TCP. Le filtre 50 Hz est actif par défaut et les prises de diagnostic restent disponibles pendant le direct.
 
-[![Station audio, façade marine à liseré turquoise et casquette à bord jaune](micros/station-audio/vues/Atlas-AMS-4.png)](micros/station-audio/)
+[![Éditeur de la station audio avec la façade marine et la casquette à bord jaune](micros/station-audio/vues/Editeur-station-audio.png)](https://birdygo.app/atlas/station-audio/)
 
 ## Autres montages audio
 

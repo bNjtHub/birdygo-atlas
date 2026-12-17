@@ -18,6 +18,10 @@ Le pied central USB-C fait 56 mm de large. La version fournie correspond à une 
 
 ## Configurer et télécharger les pièces
 
+[![Cadre noir mat sur pied B et réglages de couleur](vues/Editeur-cadre.png)](https://birdygo.app/atlas/)
+
+Dans **Réglages → Couleur du cadre**, choisir le noir mat par défaut, le blanc, le gris, le chêne clair, le bois naturel, le noyer ou le bleu marine. Utiliser **+** pour une teinte personnalisée. Le navigateur mémorise la couleur de la baguette. Ce choix ne modifie ni les STL ni les 3MF.
+
 Pour travailler hors ligne, télécharger [l’éditeur autonome](vues/Editeur-cadre.html) et ouvrir le fichier HTML dans un navigateur WebGL. Choisir un pied central ou deux pieds latéraux, puis la batterie Xiaomi ou une alimentation USB-C externe. La vue **Module** montre le montage arrière. La vue **Socle** isole la pièce à imprimer.
 
 - Mesurer la profondeur de la baguette avant de choisir la gorge du pied. La valeur initiale de 30 mm est une hypothèse. La gorge ajoute 0,4 mm de jeu pour le pied central (56 mm en USB-C, 84 mm avec batterie) ou 0,8 mm pour les deux pieds. La vue **Appui du pied** masque les montants pour montrer le contact de l’arche sur le panneau au-dessus du boîtier. Vérifier le retrait du fond de 19 mm et sa rigidité avant montage. Vérifier la stabilité avec le cadre vide, particulièrement sur un pied central.
@@ -39,8 +43,6 @@ Renseigner **Jeu réel sans dalle** avec la plus petite mesure entre le dos du p
 ### Imprimer le boîtier de la carte seule
 
 Utiliser le [socle USB-C](impression/Socle-USB-C.stl) et le [capot commun](impression/Capot.stl). Le corps en L de 169 × 88 × 14,4 mm conserve les trois appuis de la carte, les quatre fixations du capot et les passages de nappe et d’alimentation. Utiliser uniquement les trois bandes sous le boîtier. Laisser de côté le socle Xiaomi et ses clips.
-
-[![Pied B avec logo dans l’éditeur du cadre USB-C](vues/Editeur-cadre.png)](https://birdygo.app/atlas/)
 
 ## Ouvrir la vue 3D
 

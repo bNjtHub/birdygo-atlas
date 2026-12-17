@@ -95,12 +95,16 @@ Pour revenir en arrière, remettre le numéro précédent dans ce fichier et rel
 
 [Télécharger le projet complet X1C](birdygo-atlas/impression/BirdyGo-Atlas-Complet-X1C.3mf) · [Cadre USB-C seul](birdygo-atlas/impression/BirdyGo-Atlas-Cadre-X1C.3mf) · [Station audio seule](birdygo-atlas/impression/BirdyGo-Atlas-Station-audio-X1C.3mf)
 
-Ces projets Bambu Studio utilisent quatre PETG dans l’AMS et un plateau séparé en TPU 95A. Le cadre comprend le pied central B avec [logo BirdyGo encastré](https://birdygo.app/atlas/#logo). Le capot arrière est à réutiliser. [Plateaux, quantités et réglages](birdygo-atlas/impression/)
+Ces projets Bambu Studio utilisent quatre PETG dans l’AMS et un plateau séparé en TPU 95A. Le cadre comprend le pied central B avec [logo BirdyGo Atlas encastré](https://birdygo.app/atlas/#logo). Le capot arrière est à réutiliser. [Plateaux, quantités et réglages](birdygo-atlas/impression/)
+
+### Configurer les modèles en 3D
+
+Les deux éditeurs utilisent un thème sombre. Dans **Réglages → Couleur du cadre**, choisissez parmi sept teintes ou utilisez **+** pour créer la vôtre. Le noir mat est sélectionné à la première ouverture. La couleur reste mémorisée dans le navigateur et ne modifie que l’aperçu 3D.
 
 <table>
   <tr>
-    <td width="50%" align="center"><a href="https://birdygo.app/atlas/"><img src="birdygo-atlas/cadres/cadre/vues/Face.png" width="37%" alt="Simulation du cadre en portrait avec un rougegorge"></a></td>
-    <td width="50%" align="center"><a href="https://birdygo.app/atlas/station-audio/"><img src="birdygo-atlas/micros/station-audio/vues/Atlas-AMS-4.png" width="61%" alt="Boîtier marine à liseré turquoise avec son micro sous la casquette"></a></td>
+    <td width="50%" align="center"><a href="https://birdygo.app/atlas/"><img src="birdygo-atlas/cadres/cadre/vues/Editeur-cadre.png" width="100%" alt="Éditeur 3D du cadre noir mat avec pied central et palette de couleurs"></a></td>
+    <td width="50%" align="center"><a href="https://birdygo.app/atlas/station-audio/"><img src="birdygo-atlas/micros/station-audio/vues/Editeur-station-audio.png" width="100%" alt="Éditeur 3D de la station audio en finition AMS quatre couleurs"></a></td>
   </tr>
   <tr>
     <td valign="top">
