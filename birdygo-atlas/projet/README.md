@@ -5,13 +5,12 @@ The page at `/atlas/` shares the BirdyGo site's fonts and audio clips. The web e
 With NumPy and Pillow installed, from this repository's root, run the following command against a staging copy of the complete BirdyGo `fork/site` directory before deploying the site.
 
 ```sh
-git archive --format=zip -1 --prefix=birdygo-atlas/ -o /tmp/birdygo-atlas.zip origin/publication/atlas
-python3 birdygo-atlas/projet/build.py /path/to/staging --windows /path/to/portable --sources /tmp/birdygo-atlas.zip
+python3 birdygo-atlas/projet/build.py /path/to/staging --windows /path/to/portable
 ```
 
-Use the public snapshot only. The portable folder contains the Windows release files `birdygo-atlas.exe` and `SHA256SUMS.txt`. The build verifies the checksum before copying them. The guide, sources and Windows downloads are served directly from the project site.
+The portable folder contains the Windows release files `birdygo-atlas.exe` and `SHA256SUMS.txt`. The build verifies the checksum before copying them. The site serves the guide and the Windows app. Always start with a fresh staging directory. The source code stays on GitHub. Add `--public-repo` only after verifying that the canonical repository is available without signing in.
 
-Serve the staging directory at the root of a web server. Check the four sound samples, both hardware lists, the 3D views and the three PDFs. The old links such as `/atlas/#materiel` and `/atlas/#gabarits` should open the corresponding frame panel. Check the links to the five sections of `/atlas/guide/` and both downloads.
+Serve the staging directory at the root of a web server. Check the four sound samples, both hardware lists, the 3D views and the three PDFs. The old links such as `/atlas/#materiel` and `/atlas/#gabarits` should open the corresponding frame panel. Check the links to the five sections of `/atlas/guide/` and the Windows download and checksum.
 
 The two silent previews and their posters are rendered from the 3D editors. To refresh after a model change, serve staging on localhost port 4367 and run `python3 previews.py cadre` and `python3 previews.py station-audio` here with Playwright, Chromium and FFmpeg installed. Run build.py again to copy the new assets.
 

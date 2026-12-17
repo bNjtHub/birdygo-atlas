@@ -40,3 +40,16 @@ tools/platereview/review*/
 # under .claude/skills are checked in, so the folder is ignored a child at a time.
 .claude/*
 !.claude/skills/
+
+# Local conversations, credentials and device-specific settings
+[Ee]changes.md
+[Éé]changes.md
+.env
+.env.local
+*.pem
+*.key
+wifi_local.h
+atlas.txt
+atlas.tmp
+preferences.txt
+minutes.txt

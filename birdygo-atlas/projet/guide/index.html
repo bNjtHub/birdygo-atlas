@@ -66,7 +66,7 @@
         <h2>Installer le serveur Atlas</h2>
         <p>Prévoyez une machine avec Docker Compose, par exemple un NAS ou un Raspberry Pi, et une source audio pour BirdNET-Go. Gardez ces services sur votre réseau privé.</p>
         <ol>
-          <li><a href="#sources">Téléchargez les sources</a>, décompressez l’archive et ouvrez un terminal dans le dossier contenant <code>Dockerfile</code>.</li>
+          <li>Depuis le <a href="#sources">dépôt GitHub</a>, choisissez <strong>Code → Download ZIP</strong>. Décompressez le projet et ouvrez un terminal dans le dossier contenant <code>Dockerfile</code>.</li>
           <li>Construisez et démarrez les deux services, puis vérifiez leur état.
             <pre><code>docker compose -f birdygo-atlas/deploiement/compose.yaml up -d --build
 docker compose -f birdygo-atlas/deploiement/compose.yaml ps</code></pre>
@@ -102,9 +102,9 @@ docker compose -f birdygo-atlas/deploiement/compose.yaml ps</code></pre>
       <section id="sources">
         <p class="label">Projet open source</p>
         <h2>Les fichiers du projet</h2>
-        <p>L’archive réunit le serveur, l’application Windows, les illustrations, les modèles 3D et le programme du micro. Après extraction, ouvrez <code>README.fr.md</code> pour suivre le guide complet.</p>
-        <div class="actions"><a class="primary" download href="../birdygo-atlas.zip">Télécharger les sources ↓</a></div>
-        <p class="small">ZIP · Environ 400 Mo. Le code est sous licence MIT. Les illustrations Classic sont sous licence CC BY-SA 4.0. Les crédits et les conditions propres à chaque ressource figurent dans l’archive.</p>
+        <p>Le dépôt GitHub regroupe le serveur, l’application Windows, les illustrations, les modèles 3D et le programme du micro. Ouvrez <code>README.fr.md</code> pour suivre le guide complet.</p>
+        <!-- repository --><div class="actions"><a class="primary" href="https://github.com/bNjtHub/birdygo-atlas">Voir le projet sur GitHub ↗</a></div><!-- /repository -->
+        <p class="small">Le code est sous licence MIT. Les illustrations Classic sont sous licence CC BY-SA 4.0. Les crédits et les conditions propres à chaque ressource figurent dans le dépôt.</p>
       </section>
     </div>
   </main>
