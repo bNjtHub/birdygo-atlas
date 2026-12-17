@@ -12,9 +12,9 @@ Prototype du 16 décembre 2026 pour Nielsen Apollon 30 × 40 cm en portrait, See
 
 [Projet X1C du cadre sans capot](../../impression/BirdyGo-Atlas-Cadre-X1C.3mf) · [Pied B et logo séparés](impression/Pied-B/) · [Voir la façade en 3D](https://birdygo.app/atlas/#logo)
 
-Le pied central USB-C fait 56 mm de large. La version fournie correspond à une baguette de 30 mm et une inclinaison de 9°. Imprimer le pied sur le flanc et le logo à plat, décor contre le plateau. Glisser le logo de 56 × 15 mm par le côté de la rainure, puis aligner les extrémités. Le logement de 1,6 mm de profondeur laisse 0,15 mm de jeu en haut et en bas. Tester à sec sans forcer.
+Le pied central USB-C fait 56 mm de large. La version fournie correspond à une baguette de 30 mm et une inclinaison de 9°. Imprimer le pied sur le flanc et le logo à plat, décor contre le plateau. Glisser le logo BirdyGo Atlas de 56 × 15 mm par le côté de la rainure, puis aligner les extrémités. Le logement de 1,6 mm de profondeur laisse 0,15 mm de jeu en haut et en bas. Tester à sec sans forcer.
 
-[![Logo BirdyGo encastré dans le pied](vues/Logo-pied-B.png)](https://birdygo.app/atlas/#logo)
+[![Logo BirdyGo Atlas encastré dans le pied](vues/Logo-pied-B.png)](https://birdygo.app/atlas/#logo)
 
 ## Configurer et télécharger les pièces
 

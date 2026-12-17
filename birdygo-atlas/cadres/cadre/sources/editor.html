@@ -485,7 +485,7 @@ function select(j){
  battery?'Le capot et le berceau partagent le même socle.':'Le capot se visse sur le socle court. Prévoir le passage du câble USB-C externe.',
  !twin?'Montants masqués de profil. Le sommet de l’arche touche le fond au-dessus '+(battery?'du câble et de la batterie.':'du capot.')+' Le bas du cadre repose dans la gorge.':
  'À gauche, le bois touche la butée arrière. En bas, il repose dans la gorge. Jeu à droite côté façade de '+clearance().toLocaleString('fr')+' mm. Aucun appui sur la carte.',
- 'Logo BirdyGo encastré. Imprime le 3MF AMS face contre le plateau. Glisse la pièce par le côté jusqu’à aligner les deux bords.'];
+ 'Logo BirdyGo Atlas encastré. Imprime le 3MF AMS face contre le plateau. Glisse la pièce par le côté jusqu’à aligner les deux bords.'];
  document.querySelector('article').textContent=info[i];draw()
 }
 modes.forEach((m,k)=>{let b=document.createElement('button');b.textContent=m[0];b.onclick=()=>select(k);document.querySelector('nav').append(b)});
