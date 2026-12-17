@@ -309,6 +309,10 @@ unchanged page responds with `304` and nothing to download. `404` means the
 setting is off or the panel size is not 7.3", 7.5" or 13.3", and `503` that
 the frame has not drawn a page yet.
 
+## On Windows 10 and 11
+
+[BirdyGo Atlas for Windows x64](../applications/windows/) can display six offline sample collages. Choose **My Atlas** to use a personal server instead. Enter the server URL with no credentials. The app adds `/collage.png` and keeps the last wallpaper if the connection fails. Use the bird next to the clock to change source, refresh immediately or adjust the interval. See the [portable app and build instructions](../applications/windows/README.md).
+
 ## As a desktop wallpaper and/or screensaver (MacOs)
 
 Turn off **Lock to panel** on the admin page and

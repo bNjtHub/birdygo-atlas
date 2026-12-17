@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+ <g font-family="Arial,sans-serif" fill="#163550" font-size="4">
+ <text x="20" y="22" font-size="7" font-weight="bold">BirdyGo Atlas / Station audio</text>
+ <text x="20" y="33">Imprimer sur A4 à 100 %. Vérifier la graduation avant découpe.</text>
+ <text x="20" y="49">Façade · mousse EPDM 2 mm</text>
+ <g stroke="black" stroke-width=".15" fill="none">
+ <rect x="20" y="56" width="76" height="122" rx="11"/>
+ <rect x="24" y="60" width="68" height="114" rx="7"/>
+ <path d="M20 212h50m-50 -3v6m50 -6v6"/>
+ </g>
+ <text x="20" y="189">76 × 122 mm · largeur du joint 4 mm</text>
+ <text x="20" y="222">Contrôle 50 mm</text>
+ </g>
+</svg>

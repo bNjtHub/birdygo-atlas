@@ -1,0 +1,68 @@
+BIRDYGO ATLAS S3    /    COMPACT V2
+
+Les chemins des pièces sont relatifs au dossier impression/.
+Prototype mural sous abri sec. Entrée 5 V USB uniquement.
+76 × 120 × 42 mm, profondeur 54 mm avec la visière. Unités en mm.
+Les couleurs du rendu illustrent une finition peinte. Les STL sont monochromes.
+
+AVANT DE LANCER L’IMPRESSION
+Mesurer le circuit imprimé seul, hors prises. Cette version est conçue pour une carte
+de 57 × 28 mm, épaisseur 1,55 mm, et un module micro rond de diamètre 13,5 mm,
+épaisseur 0,9 mm, avec orifice acoustique central. Largeur aux ergots de découpe de 14 mm.
+Si les dimensions diffèrent, adapter les logements avant impression. Les clones de S3
+peuvent varier. Vérifier aussi la position du port USB qui assure l’alimentation.
+
+Imprimer d’abord les deux pièces du dossier gabarits à 100 %. Vérifier sans forcer le jeu,
+l’encliquetage et la position des soudures. Les deux tests sont indépendants du boîtier.
+Privilégier des fils souples soudés et des soudures basses. Éviter les longues barrettes
+de broches aux points de clipsage. La visière et les clips ne rendent pas le boîtier étanche.
+
+PIÈCES À IMPRIMER
+01  Dos à clips, à plat côté mur. Utiliser du PETG. Vérifier les petits surplombs
+    des crochets dans le trancheur. Ne pas remplir les espaces de flexion de supports.
+02  Façade, gravure contre le plateau propre et lisse. Logo et onde en creux de 0,6 mm.
+03  Visière, base à plat. Essayer à sec dans la rainure en U au-dessus du micro,
+    puis coller dans le logement avec une colle compatible PETG. La pente descend
+    vers l’extérieur. Garder l’ouverture acoustique libre. Laisser sécher avant montage.
+04  Passe-câble rigide en PETG, ouverture en U de 5 mm. Le dos ferme le U.
+    Convient au passage d’un cordon de moins de 5 mm sans forcer. Il guide le fil.
+    Prévoir une fixation indépendante du cordon pour ne pas tirer sur la prise.
+
+Options du dossier options
+• La façade monobloc remplace 02 et 03 si l’on préfère une visière solidaire.
+  Export sur la tranche. Utiliser une bordure d’adhérence et des supports adaptés
+  dans le trancheur, notamment sous la grande paroi du haut et la visière.
+• À la place de 04, imprimer UNE bague fendue en TPU 95A. Alésages 3,7 / 4,2 / 4,7.
+  Mesurer le diamètre de la gaine et choisir un alésage légèrement supérieur.
+  Exemple pour un cordon de 4 mm, prendre 4,2. Le rendu montre cette option.
+• Réglages de départ pour PETG : buse 0,4 mm, couches 0,2 mm, 4 parois, remplissage
+  20 %, échelle 100 %. Contrôler les ponts au niveau de la gravure et des gorges.
+  Pour la finition, remplir les gravures de peinture compatible puis essuyer la surface.
+
+MONTAGE
+1. Prévoir 4 vis à tête large pour plastique 3 × 12 mm, avant-trous Ø 2,5 mm.
+   Vérifier le filet en serrant à la main. Le dos se fixe à part au mur par deux
+   trous Ø 4,8 mm, axe à 21 mm du bord gauche du dos, à 7 et 77 mm du haut.
+   Entraxe vertical 70 mm. Vis murales adaptées au support, tête Ø 9 mm maximum.
+2. Hors tension, câbler d’après Cablage.png. Prévoir du mou sans bloquer les clips.
+   Vérifier la sérigraphie. Ne jamais alimenter le micro en 5 V.
+3. Placer l’ESP32 sur les deux rails, antenne en haut, USB en bas. Écarter doucement
+   les 4 languettes le temps de poser la carte. Ne pas appuyer sur les composants.
+4. Mettre le micro sur ses quatre appuis, trou acoustique vers la façade. Faire passer
+   les fils entre les pieds. Orienter les deux ergots à gauche et à droite, entre les griffes.
+   Garder les rangées de soudures en haut et en bas.
+   Prévoir un anneau souple en mousse à cellules fermées, épaisseur 2 mm pour
+   1,8 mm de jeu nominal, Ø extérieur 6 mm, intérieur 4 mm. Le centrer autour
+   de l’orifice sans masquer le son ni peser sur des soudures. Joint non fourni.
+5. Le passage est aligné sur la prise à droite vue de face, axe à 15 mm à droite
+   du centre du boîtier et 14,6 mm du mur. Tester l’alimentation avec le cordon
+   USB-C droit avant de fermer. Vérifier la place du surmoulage et du câble.
+   Placer la bague autour du cordon, fente vers le mur. Faire coulisser l’encoche
+   du capot entre les deux lèvres de la bague, en fermant doucement le boîtier.
+   Contrôler que les fils, le joint et les crochets sont libres. Serrer sans forcer.
+6. Installer sous une avancée à l’abri des projections et de la condensation.
+   Garder le cordon orienté vers le bas. Aucun indice IP, aucune arrivée secteur.
+   Le passe-câble ne remplace pas un presse-étoupe étanche ni un arrêt de traction.
+
+Contrôles numériques uniquement. Les maillages et l’assemblage nominal ont été
+vérifiés, le clipsage physique et la réponse acoustique restent à tester.

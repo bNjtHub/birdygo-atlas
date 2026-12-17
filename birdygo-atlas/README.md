@@ -1,66 +1,68 @@
 # L’atelier BirdyGo Atlas
 
-![Casquette avec le micro clipsé et le logo sur la façade](outputs/BirdyGo-Atlas-montage-3D.png)
+[Retour au projet](../README.md) · [Stations audio](micros/) · [Installation Docker](deploiement/compose.yaml) · [Guides de l’application](../docs/index.md)
 
-## Imprimer la casquette
+## Choisir un parcours
 
-| Fichier | Usage |
+| Projet | Préparer | Construire | Mettre en service |
+| --- | --- | --- | --- |
+| Cadre | [Liste du matériel](https://birdygo.app/atlas/cadre/#materiel) | [Tutoriel 3D](https://birdygo.app/atlas/cadre/) | [Connecter la dalle](../README.fr.md#cadre) |
+| Station audio | [Liste du matériel](https://birdygo.app/atlas/station-audio/#materiel) | [Tutoriel 3D](https://birdygo.app/atlas/station-audio/) | [Relier le micro](../README.fr.md#station) |
+| Fond d’écran | PC Windows 10 ou 11 x64 | [Essayer la démo](../applications/windows/) | [Brancher son Atlas](../applications/windows/#mon-atlas) |
+
+Les six étapes en ligne vont des réglages au montage. Les éditeurs hors ligne permettent aussi de préparer les pièces et de les télécharger. Pour les premières versions de la casquette et du réflecteur, consulte le [guide des abris](ABRIS.md).
+
+## Projets Bambu Studio
+
+[Ensemble, cadre USB-C et station audio](impression/) · Trois projets X1 Carbon avec les pièces souples sur leur propre plateau. Le [pied ovale](https://birdygo.app/atlas/cadre/#pied) reçoit le logo en façade. Les deux projets avec cadre supposent que le capot est déjà imprimé.
+
+## Construire le cadre
+
+[![Cadre noir mat et palette de couleurs dans l’éditeur 3D](cadres/cadre/vues/Editeur-cadre.png)](https://birdygo.app/atlas/cadre/)
+
+Dans **Réglages**, choisir séparément la couleur de la baguette et celle du pied. La plaque du logo reprend la teinte du pied.
+
+[Éditeur 3D](https://birdygo.app/atlas/cadre/) · [Gabarits](https://birdygo.app/atlas/cadre/#gabarits) · [Patron du passe-partout](cadres/cadre/Passe-partout-A4.pdf)
+
+[Notice du cadre Nielsen 30 × 40 cm](cadres/cadre/) · [Guide A4 et gabarit à taille réelle](cadres/cadre/Guide-cadre-A4.pdf) · [Vue 3D hors ligne](cadres/cadre/vues/Montage.html)
+
+[Éditeur hors ligne](cadres/cadre/vues/Editeur-cadre.html) · [Socle carte seule](cadres/cadre/impression/Socle-USB-C.stl) · [Capot commun](cadres/cadre/impression/Capot.stl)
+
+Pour la version avec batterie de la dalle Seeed EE02 de 13,3 pouces, commencer par le [socle](cadres/cadre/impression/01-Socle.3mf), puis le [capot et les deux clips](cadres/cadre/impression/02-Capot-et-clips.3mf). Le [plateau complet X1C](cadres/cadre/impression/Atlas-V1-X1C.3mf) réunit les mêmes pièces. Ces fichiers géométriques demandent de choisir le profil d’impression dans Bambu Studio.
+
+Pour le montage classique hors éditeur, imprimer aussi les [quatre cales e-ink](cadres/cadre/impression/03-Cales-EInk.3mf) et suivre le [plan de pose](cadres/cadre/vues/Cales-EInk.svg). Le kit de l’éditeur contient déjà ses quatre cales monoblocs en TPU 95A.
+
+## Construire la station audio
+
+La [finition AMS](micros/station-audio/impression/AMS-4/) associe une façade bleu marine, un liseré turquoise et une casquette à bord jaune. [Voir le logo en détail](micros/station-audio/vues/Atlas-AMS-4-Logo.png).
+
+[Éditeur 3D](https://birdygo.app/atlas/station-audio/) · [Gabarits](https://birdygo.app/atlas/station-audio/#gabarits) · [Joint EPDM](micros/station-audio/Joint-EPDM-A4.pdf)
+
+1. **Fabriquer la station** avec le [boîtier imprimé](micros/station-audio/). Utiliser [l’éditeur hors ligne](micros/station-audio/vues/Editeur-station-audio.html), ouvrir le [projet Bambu Studio AMS](micros/station-audio/impression/AMS-4/BirdyGo-Atlas-AMS.3mf) ou consulter les [STL et gabarits](micros/station-audio/impression/).
+2. **Monter le micro et les câbles** en suivant la [notice](micros/station-audio/Montage.txt) et la [vue 3D du câble de 1,50 m](micros/station-audio/vues/Montage-cables.html).
+3. **Préparer et tester la carte** avec le [projet PlatformIO et les scripts de capture](micros/esp32-s3/). Enregistrer 15 secondes avec ou sans le filtre 50 Hz et [comparer les mesures](micros/esp32-s3/Journal.md).
+4. **[Relier la station à BirdNET-Go](../README.fr.md#station)** en RTSP sur TCP. Le filtre 50 Hz est actif par défaut et les prises de diagnostic restent disponibles pendant le direct.
+
+[![Éditeur de la station audio avec la façade marine et la casquette à bord jaune](micros/station-audio/vues/Editeur-station-audio.png)](https://birdygo.app/atlas/station-audio/)
+
+**Couleur du boîtier** permet de prévisualiser la cuve, la façade et la casquette dans la même teinte, en finition AMS ou monochrome. Pour l’impression, choisir la bobine dans Bambu Studio.
+
+## Autres montages audio
+
+| Matériel | Dossier |
 |---|---|
-| [3MF en cinq couleurs](outputs/BirdyGo-Atlas-casquette-5-couleurs.3mf) | Version conseillée. Associer les cinq pièces colorées aux filaments dans le trancheur. |
-| [STL avec le logo en façade](outputs/BirdyGo-Atlas-casquette-facade.stl) | Impression monochrome avec le logo sous la vis de droite. |
-| [STL colorisé](outputs/BirdyGo-Atlas-casquette-couleur.stl) | Variante binaire VisCAM. Certains logiciels ignorent les couleurs. |
-| [STL sans logo](outputs/casquette-AGPTEK-murale.stl) | Casquette seule avec languette pour la pince. |
-| [Logo sur le toit](outputs/BirdyGo-Atlas-casquette.stl) et [plaque indépendante](outputs/BirdyGo-Atlas-plaque.stl) | Premières variantes. |
+| Micverse USB-C, première façade de 76 mm | [Boîtier à clips](micros/station-audio-v1/) · [Pièces de réparation](micros/station-audio/impression/reparation/) |
+| Micro numérique INMP441 sur bus I²S | [Compact V2 et câblage](micros/compact-v2/) |
+| Micro-cravate AGPTEK avec Raspberry Pi | [Abri mural et montage réseau](micros/agptek/) |
+| Réflecteur sur poteau | [Parabole de 250 mm et fixations](micros/parabole/) |
 
-La pièce mesure 104 × 80 × 78 mm. Le STL est orienté dos au plateau. Les deux trous de fixation de Ø 4,8 mm ont un entraxe de 70 mm. La pince du micro-cravate AGPTEK saisit la languette de 2 mm. Vérifier la pince et l’encombrement de la bonnette réelle avant impression. Le rendu du micro est indicatif.
+## Retrouver les fichiers
 
-## Logos et aperçus
+Chaque modèle regroupe les pièces dans `impression/`, les aperçus et les pages HTML dans `vues/` et les générateurs dans `sources/`. Télécharger les pages HTML et les ouvrir dans un navigateur avec WebGL.
 
-- [Logo couleur](outputs/BirdyGo-Atlas.svg), [signature horizontale à incruster](outputs/BirdyGo-Atlas-signature.svg) et [version sur deux lignes](outputs/BirdyGo-Atlas-incrustation.svg).
-- [Montage interactif en couleur](outputs/BirdyGo-Atlas-montage-3D.html) et [détail du clipsage](outputs/clipsage-agptek.html). Télécharger le HTML et l’ouvrir dans un navigateur avec WebGL.
-- [Gros plan du relief](outputs/BirdyGo-Atlas-detail-3D.png) et [vue de la façade](outputs/BirdyGo-Atlas-facade.png).
+- [Logos et motifs vectoriels](logos/) · [Vidéos et comparaisons audio](medias/)
+- [Bibliothèques et polices communes](sources/) · [Dépendances Python](sources/requirements.txt)
 
-## Vidéos verticales
-
-- [Teaser final silencieux](outputs/BirdyGo-Atlas-teaser-silencieux.mp4) · 9,6 s · 1080 × 1920. La première image montre la casquette. Le logo apparaît, puis le micro se clipse. Le mouvement de caméra accompagne les trois étapes.
-- [Première version avec voix française](outputs/BirdyGo-Atlas-teaser-vertical.mp4) · 8 s · 1080 × 1920.
-
-## Montage réseau
-
-Le Pi 3 sous Raspberry Pi OS Lite 64 bits utilise la carte son USB MOSWAG et le micro AGPTEK en TRRS. Installer [BirdNET-Go Remote Mic](https://github.com/tphakala/birdnet-go-remote-mic) sur le Pi, lancer son service, puis ouvrir son interface HTTPS sur le port 8443. Activer la carte USB en mono, 48 kHz, et copier son URL RTSP dans les sources audio de BirdNET-Go.
-
-Sur un serveur Docker, [l’exemple Compose](deploiement/compose.yaml) utilise l’image privée `ghcr.io/bnjthub/birdygo-atlas-oss:latest` et lance BirdNET-Go. Pour la télécharger, se connecter d’abord avec `docker login ghcr.io`, puis exécuter `docker compose -f birdygo-atlas/deploiement/compose.yaml up -d` à la racine du dépôt. Pour construire Atlas en local à la place, ajouter `--build` à cette commande. Atlas écoute sur le port 8185 et le détecteur sur le port 8186. L’exemple crée ses propres volumes. Pour migrer une installation existante, réutiliser ses volumes de données.
-
-## Modifier les sources
-
-Depuis ce dossier, installer les dépendances Python de [sources/requirements.txt](sources/requirements.txt) dans un environnement virtuel. Pour les vidéos ou les captures du navigateur, installer aussi Chromium avec `python -m playwright install chromium`.
-
-| Objet | Scripts dans `sources/`, dans l’ordre |
-|---|---|
-| Géométrie, logo et modèles imprimables | `canopy.py`, `atlas-mark.py`, `atlas-front.py`, `atlas-colorprint.py` |
-| Visuels | `hood-render.py`, `atlas-front-render.py`, `build-preview.py`, `atlas-scene.py`, `render-views.py` |
-| Vidéos | `atlas-film.py` (voix) ou `atlas-film-sequence.py` (silencieux), après `atlas-scene.py` |
-
-Lancer chaque script avec `python sources/nom-du-script.py`. Les fichiers livrables sont écrits dans `outputs/`. Le modèle géométrique est défini en millimètres.
+Pour les captures avec Chromium, installer le navigateur avec `python -m playwright install chromium`. Les aperçus Micverse utilisent Microsoft Edge sous Windows. Les dimensions des modèles sont en millimètres.
 
 L’oiseau et la palette proviennent de [BirdyGo](https://birdygo.app/). Le visualiseur embarque [Three.js r160](sources/LICENSE-three.txt). Le lettrage utilise [Nunito](sources/LICENSE-Nunito.txt).
-
-## Parabole de 250 mm et abris de jardin
-
-### Version orientable pour poteau carré
-
-Le [projet 3MF pour Bambu Studio et la X1 Carbon](outputs/BirdyGo-Atlas-Parabole-250-orientable-X1C.3mf) contient les quatre quartiers de la parabole de 250 mm, le bras du MicVerve et les trois pièces de la fixation à deux pivots. Les deux plateaux sont tranchés pour une buse de 0,4 mm en PETG, avec des couches de 0,20 mm. Bambu Studio estime le total à 7 h 09 et 226 g.
-
-[Télécharger l’aperçu 3D autonome](outputs/BirdyGo-parabole-250-assemblage.html) et ouvrir le fichier dans un navigateur. Dans **Fixation arrière**, les curseurs **Direction** et **Inclinaison** permettent de voir les deux pivots en mouvement. Le modèle montre un poteau de 40 × 40 mm et un débattement de ±25° en direction et ±15° en inclinaison. La tenue au vent reste à valider sur le montage imprimé.
-
-Pour monter la fixation, prévoir deux colliers inox de 8 mm de large, une vis M5 × 30 pour la direction, une M5 × 25 pour l’inclinaison, quatre rondelles M5 et deux écrous frein M5. Pour les quartiers et le bras micro, prévoir six M3 × 12, deux M3 × 20 pour la jonction portant la fixation, deux M3 × 14 et dix écrous M3.
-
-![Fixation sur poteau carré](outputs/BirdyGo-bras-discret-arriere.png)
-
-### Variantes fixes et abris
-
-Pour une fixation fixe, imprimer quatre [quartiers](outputs/BirdyGo-parabole-250-quart.stl), un [bras porte-micro](outputs/BirdyGo-parabole-250-bras.stl) et le support adapté au [poteau carré](outputs/BirdyGo-parabole-250-support-carre.stl) ou au [poteau rond de 40 mm](outputs/BirdyGo-parabole-250-support-discret.stl).
-
-L’[abri ouvert avec clip de câble](outputs/BirdyGo-Atlas-abri-clip-cable.stl) et l’[abri à réflecteur de 55 mm](outputs/BirdyGo-Atlas-abri-parabolique.stl) sont deux modèles distincts de la parabole de 250 mm.
-
-Pour régénérer les variantes fixes depuis ce dossier, lancer les scripts de `sources/` dans cet ordre : `atlas-cable-guide.py`, `atlas-parabole.py`, `atlas-parabole-250.py`, `bras-discret.py`, `bras-poteau-carre.py`, puis `preview-parabole250.py`.

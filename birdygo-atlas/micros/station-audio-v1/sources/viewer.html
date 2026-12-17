@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>BirdyGo • Atlas S3</title><style>
+body{margin:0;background:#eaf1f2;color:#132c47;font:16px 'Segoe UI',sans-serif;text-align:center}canvas{touch-action:none;width:100%;height:68vh;display:block}b{letter-spacing:2px;color:#00746b}header{padding-top:2vh}button{font:inherit;border:0;border-radius:20px;padding:8px 14px;margin:2px;background:white;color:#132c47}button.active{background:#153953;color:white}p{font-size:14px;margin:6px}</style>
+<header><b>BIRDYGO　/　ATLAS S3</b>　 Micverse · 76 × 120 mm</header><canvas></canvas><nav><button>Montage</button><button>Clips ESP32</button><button>Logements vides</button><button>Pince micro</button><button>Capot fermé</button><button>Vue éclatée</button><button>Guides intégrés</button><button>Clips de visière</button><button>Visière seule</button></nav><p id="legend" style="font-weight:600"></p><p>Glisser pour tourner · Molette pour zoomer · Micro indicatif, longueur de câble indicative · Logo peint · Cotes provisoires</p><script>__THREE__
+</script>
+<script>
+const T=THREE,c=document.querySelector('canvas'),r=new T.WebGLRenderer({canvas:c,alpha:true,antialias:true}),s=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,1200),root=new T.Group(),g=[0,1,2,3,4,5,6].map(()=>new T.Group());
+s.add(root);root.add(...g);s.add(new T.HemisphereLight(0xfffaff,0xb6c4df,2.1));
+for(const [x,y,z,p] of [[-2,3,4,2.1],[3,1,-2,1.5],[2,-3,1,1]]){let l=new T.DirectionalLight(0xffffff,p);l.position.set(x,y,z);s.add(l)}
+for(const [id,color,data] of __PARTS__){
+let geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(new Float32Array(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer),3));geo.computeVertexNormals();
+let o=new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:.72}));o.position.z=0;g[id].add(o);
+if(id<2&&data.length>50000){let e=new T.LineSegments(new T.EdgesGeometry(geo,26),new T.LineBasicMaterial({color:0x08192a,transparent:true,opacity:.28}));o.add(e)}
+}
+
+let mode,zoom,p;
+const label=['4 clips sur la carte · USB-C vers le bas','ESP32-S3 · 4 languettes latérales et 2 rails sous le circuit','Les clips turquoise restent sur le dos mural','Pince sur languette 16 × 2 mm','Micverse sous visière · câble extérieur','Du mur vers l’extérieur · support, carte, capot et visière','Guides moulés dans le dos · micro à gauche, alimentation à droite vus de face','Capot ouvert, vu de dos · Pincer les deux crochets turquoise vers le centre pour dégager les butées dorées','Visière vue de dos · Insérer les deux clips dans la façade, languette du micro vers le bas'];
+function draw(){let a=c.clientWidth/c.clientHeight,h=Math.max([87,41,77,36,91,108,25,26,40][mode],[58,32,60,40,75,154,27,35,43][mode]/a)/zoom;Object.assign(cam,{top:h,bottom:-h,left:-a*h,right:a*h});cam.position.z=500;cam.updateProjectionMatrix();r.setSize(c.clientWidth,c.clientHeight,false);r.render(s,cam)}
+function view(i){mode=i;zoom=1;
+let [x,y,z]=[[0,-10,20],[8,12,12],[0,0,20],[0,-28,63],[0,-15,38],[0,0,107],[8,-48,11],[0,-16,33],[0,-22,50]][i];
+g.forEach((v,j)=>{v.visible=true;v.position.set(-x,-y,-z+(i==5?[0,92,38,145,0,121,68][j]:0))});
+g[1].visible=i===4||i===5;g[6].visible=i>=4;
+g[2].visible=i!==2&&i!==3;g[3].visible=i>=3&&i!==6;g[5].visible=i>=3&&i!==6;
+if(i>=7)g.forEach((v,j)=>v.visible=j===5||(i===7&&j===1));
+root.rotation.set([.22,.2,.34,.27,-.16,.25,-.68,-.52,-.4][i],[-.37,.55,-.42,-.63,-.45,1.04,-.48,3.33,2.38][i],0,'YXZ');
+document.getElementById('legend').textContent=label[i];
+document.querySelectorAll('button').forEach((b,j)=>b.className=i===j?'active':'');draw()}
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>view(i));c.onpointerdown=e=>{p=e;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(p){root.rotation.y+=(e.clientX-p.clientX)*.012;root.rotation.x+=(e.clientY-p.clientY)*.012;p=e;draw()}};c.onpointerup=c.onpointercancel=()=>p=null;c.onwheel=e=>{e.preventDefault();zoom=Math.max(.5,Math.min(4,zoom*Math.exp(-e.deltaY*.001)));draw()};onresize=draw;r.setPixelRatio(1.5);view(4)
+</script>

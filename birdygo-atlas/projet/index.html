@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BirdyGo Atlas · Du chant au salon.</title>
+  <meta name="description" content="BirdyGo Atlas illustre les oiseaux entendus dans votre jardin. Fabriquez un cadre à encre électronique ou affichez la planche en fond d’écran sous Windows.">
+  <link rel="canonical" href="https://birdygo.app/atlas/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BirdyGo Atlas · Du chant au salon.">
+  <meta property="og:description" content="Les oiseaux de votre jardin s’invitent dans un cadre ou en fond d’écran sous Windows, au fil de leurs chants.">
+  <meta property="og:url" content="https://birdygo.app/atlas/">
+  <meta property="og:image" content="https://birdygo.app/atlas/og-atlas.png">
+  <meta property="og:image:alt" content="Cadre à encre électronique et station audio BirdyGo Atlas">
+  <meta name="theme-color" content="#f2ede2">
+  <link rel="icon" href="/assets/favicon-32.png">
+  <link rel="preload" href="/assets/fonts/Fraunces-Variable-latin2.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Keep links to individual frame views from earlier versions of the workshop.
+    function openFrameView() {
+      if (/^#(materiel|gabarits|montage|fichiers|pied|mesures|logo|impression|arche|appui)$/.test(location.hash))
+        location.replace('/atlas/cadre/' + location.search + location.hash);
+    }
+    openFrameView();
+    window.addEventListener('hashchange', openFrameView);
+  </script>
+  <link rel="stylesheet" href="atlas.css">
+  <script defer src="atlas.js"></script>
+</head>
+<body id="projet">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 4v15c3 0 7 0 10 2 3-2 7-2 10-2V4c-3 0-7 0-10 2v15"/></symbol>
+  </svg>
+  <header class="wrap">
+    <a class="brand" href="#projet"><img src="atlas.svg" alt="BirdyGo Atlas" width="147" height="54"></a>
+    <button class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h20M2 12h20M2 17h20"/></svg>
+    </button>
+    <nav id="nav" aria-label="Navigation principale">
+      <a href="#projet" aria-current="location">Le projet</a>
+      <a href="#fabrication">Matériel</a>
+      <a href="cadre/">Atelier 3D</a>
+      <a href="#windows">Windows</a>
+      <a class="github" href="https://github.com/bNjtHub/birdygo-atlas-oss">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="solid"><path d="M12 .7a11.6 11.6 0 0 0-3.66 22.6c.58.1.8-.25.8-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.29-1.71-1.29-1.71-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.3-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.19-3.12-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.19 1.19a11.1 11.1 0 0 1 5.81 0c2.21-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.78.12 3.07.74.82 1.18 1.85 1.18 3.12 0 4.45-2.72 5.42-5.31 5.71.42.37.79 1.07.79 2.16v3.21c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
+        GitHub <svg class="external" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro wrap" aria-labelledby="titre">
+      <div class="copy">
+        <p class="label">Projet open source</p>
+        <h1 id="titre">Du chant<br><em>au salon<span class="dot">.</span></em></h1>
+        <p class="lead">BirdyGo Atlas réunit les oiseaux entendus dans votre jardin sur une planche naturaliste. Dans un cadre ou sur votre PC, elle évolue au fil de la journée.</p>
+        <div class="actions">
+          <a class="primary" href="#fabrication">Fabriquer Atlas <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="docs" href="https://github.com/bNjtHub/birdygo-atlas-oss/blob/main/README.fr.md"><svg aria-hidden="true"><use href="#book"/></svg> Documentation</a>
+        </div>
+      </div>
+      <figure aria-label="Oiseaux illustrés et chants">
+        <img id="plate" width="1200" height="972" fetchpriority="high" src="alcedo-atthis.webp" alt="Martin-pêcheur perché au bord de l’eau, illustration de John Gould">
+        <figcaption>
+          <button id="listen" aria-label="Écouter le martin-pêcheur d’Europe" title="Écouter">
+            <svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path id="play" d="M7 4.5q0-1 1-.5l12 7.3q1 .7 0 1.4L8 20q-1 .5-1-.5Z"/><path id="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+          </button>
+          <div class="species" aria-live="polite" aria-atomic="true">
+            <strong>Martin-pêcheur d’Europe</strong>
+            <i lang="la">Alcedo atthis</i>
+          </div>
+          <div class="turn">
+            <button aria-label="Oiseau précédent" id="prev"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            <button aria-label="Oiseau suivant" id="next"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </div>
+        </figcaption>
+        <audio preload="none" src="/assets/calls/martin-pecheur.m4a"></audio>
+        <p id="audioError" role="status"></p>
+      </figure>
+    </section>
+    <section id="fabrication" aria-labelledby="build">
+      <div class="workshop wrap">
+        <img class="photo" src="cadre.jpg" loading="lazy" alt="Sur une table en bois, un cadre à encre électronique affiche les oiseaux entendus dans le jardin." width="800" height="1200">
+        <div>
+          <p class="label">Matériel et montage</p>
+          <h2 id="build">Fabriquer Atlas</h2>
+          <p>Un micro capte les chants et BirdNET-Go identifie les espèces. Atlas associe à chacune une illustration ancienne. La planche s’affiche dans un navigateur ou sur un cadre à construire soi-même.</p>
+          <article>
+            <h3>Le cadre</h3>
+            <button type="button" class="preview" aria-label="Rotation 3D du cadre" aria-pressed="false">
+              <video width="512" height="512" muted playsinline loop preload="none" poster="cadre.png" data-src="cadre.mp4" aria-hidden="true"></video>
+              <svg viewBox="0 0 24 24" class="solid" aria-hidden="true"><path d="M7 4v16l13-8Z"/><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+            </button>
+            <p>Un cadre de 30 × 40 cm, un écran à encre électronique de 13,3 pouces et un support imprimé en 3D.</p>
+            <div class="links">
+              <a href="cadre/#materiel" aria-label="Matériel du cadre">Liste du matériel <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+              <a href="cadre/" aria-label="Atelier 3D du cadre"><svg aria-hidden="true"><use href="#box"/></svg> Atelier 3D</a>
+            </div>
+          </article>
+          <article>
+            <h3>La station audio</h3>
+            <button type="button" class="preview" aria-label="Rotation 3D de la station audio" aria-pressed="false">
+              <video width="512" height="512" muted playsinline loop preload="none" poster="station-audio.png" data-src="station-audio.mp4" aria-hidden="true"></video>
+              <svg viewBox="0 0 24 24" class="solid" aria-hidden="true"><path d="M7 4v16l13-8Z"/><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+            </button>
+            <p>Un micro USB, une carte ESP32-S3 et un boîtier à installer à l’abri de la pluie.</p>
+            <div class="links">
+              <a href="station-audio/#materiel" aria-label="Matériel de la station audio">Liste du matériel <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+              <a href="station-audio/" aria-label="Atelier 3D de la station audio"><svg aria-hidden="true"><use href="#box"/></svg> Atelier 3D</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="windows" class="wrap" aria-labelledby="wallpaper">
+      <div>
+        <p class="label">Application Windows 10 et 11</p>
+        <h2 id="wallpaper">Le jardin en fond d’écran</h2>
+        <p>Essayez Atlas sans micro ni serveur. En <strong>démo hors ligne</strong>, six planches illustrées se succèdent sur votre bureau.</p>
+        <p>Vous avez déjà un serveur ? Choisissez <strong>Mon Atlas</strong> pour afficher les oiseaux de votre jardin. Cliquez sur l’oiseau près de l’horloge pour changer de source ou de fréquence.</p>
+        <div class="actions">
+          <a class="primary" href="https://github.com/bNjtHub/birdygo-atlas-oss/releases/download/windows-0.5.0/birdygo-atlas.exe"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Télécharger pour Windows</a>
+          <a class="docs" href="https://github.com/bNjtHub/birdygo-atlas-oss/tree/main/applications/windows">Guide Windows <svg class="external" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <p class="version">Version portable 0.5.0 · x64 · .exe non signé · <a href="https://github.com/bNjtHub/birdygo-atlas-oss/releases/tag/windows-0.5.0">Vérifier le fichier</a></p>
+      </div>
+      <div class="monitor">
+        <div class="desktop">
+          <img src="bureau.png" width="1000" height="750" loading="lazy" alt="Aperçu du fond d’écran Atlas avec une pie, une mésange et quatre autres oiseaux sur papier crème.">
+          <div class="taskbar" aria-hidden="true">
+            <svg viewBox="0 0 80 20"><path stroke="none" fill="#56b5ff" d="M1 1h8v8H1zm10 0h8v8h-8zM1 11h8v8H1zm10 0h8v8h-8z"/><circle cx="38" cy="8" r="6.5"/><path d="m43 13 5 5"/><path fill="#f4c542" stroke="none" d="M60 4h7l3 3h10v11H60z"/></svg>
+            <img src="/assets/logo.svg" width="20" height="20" alt="">09:15
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap">
+    <a class="foot-brand" href="/" aria-label="Accueil BirdyGo"><img src="/assets/logo.svg" alt="" width="40" height="40"><span class="wm">Birdy<span class="wm-dot"></span><span class="wm-go">Go</span></span></a>
+    <a href="https://github.com/bNjtHub/birdygo-atlas-oss/blob/main/README.fr.md#démarrage-rapide-avec-docker">Installer Atlas</a>
+    <button aria-haspopup="dialog" id="credits">Crédits</button>
+    <a href="/mentions-legales">Mentions légales</a>
+    <a href="/support">Contact</a>
+  </div></footer>
+  <dialog aria-labelledby="sources">
+    <form method="dialog"><button aria-label="Fermer">×</button></form>
+    <h2 id="sources">Crédits</h2>
+    <p>BirdyGo Atlas s’appuie sur <a href="https://github.com/arnegiacomo/fugleramme">Fugleramme</a> d’Arne Giacomo Munthe-Kaas, à l’origine de la photo du cadre, de la planche du fond d’écran et des restaurations numériques.</p>
+    <p>Planches anciennes détourées et adaptées pour le projet, sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>.</p>
+    <ul>
+      <li><a href="https://commons.wikimedia.org/wiki/File:GouldBirdsEuropeIIKingfisher.jpg">Martin-pêcheur</a> et <a href="https://commons.wikimedia.org/wiki/File:GouldBirdsEuropeIIBlackbird.jpg">merles</a> de John Gould</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:H._E._Dresser._A_history_of_the_birds_of_Europe._Volume_II._1871-1881.jpg">Rougegorges</a> de l’ouvrage de Henry E. Dresser</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Cyanistes_caeruleus_1869.jpg">Mésange bleue</a> de John Gerrard Keulemans</li>
+    </ul>
+    <p>Extraits sonores raccourcis et normalisés. Le <a href="https://xeno-canto.org/1033111">martin-pêcheur de Mark Plummer</a> et le <a href="https://commons.wikimedia.org/wiki/File:Turdus_merula_-_Common_Blackbird_XC550669.mp3">merle de Benoît Van Hecke</a> sont diffusés sous <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>. Le <a href="https://xeno-canto.org/996955">rougegorge de Gobi</a> et la <a href="https://xeno-canto.org/1059369">mésange de Lionel Triboulin</a> sont sous <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.fr">CC0</a>.</p>
+  </dialog>
+</body>
+</html>

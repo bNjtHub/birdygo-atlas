@@ -1,76 +1,46 @@
-# BirdyGo Atlas
+<h1 align="center">
+  <img src="src/fugleramme/web/static/birdygo-atlas.svg" width="270" alt="BirdyGo Atlas">
+</h1>
+<p align="center"><strong>Du chant au salon.</strong></p>
+<p align="center">
+  <a href="https://birdygo.app/atlas/">Découvrir le projet</a> ·
+  <a href="README.fr.md">Guide pas à pas</a> ·
+  <a href="birdygo-atlas/">Atelier 3D</a> ·
+  <a href="README.en.md">English</a>
+</p>
 
-[Lire en français](README.fr.md) · [Hardware and print files](birdygo-atlas/README.md) · [Contributing](CONTRIBUTING.md)
+Un merle chante, puis une mésange lui répond. BirdNET-Go reconnaît leurs chants. BirdyGo Atlas réunit les oiseaux entendus dans le jardin sur une planche illustrée qui évolue au fil de la journée.
 
-BirdyGo Atlas turns the birds heard in your garden into an illustrated field guide that changes throughout the day. [BirdNET-Go](https://github.com/tphakala/birdnet-go) identifies calls. Atlas matches each species to a historical illustration and arranges the birds on a single page for a browser, a TV or a Raspberry Pi with an Inky Impression display.
+[![Exemple de planche naturaliste avec une mésange, un rougegorge et une sittelle](applications/windows/demo/1.png)](https://birdygo.app/atlas/)
 
-| A few visitors | A busy garden |
+## Par où commencer ?
+
+| Ton projet | Ce qu’il te faut | Première étape |
+| --- | --- | --- |
+| Essayer sur PC | Windows 10 ou 11 x64 | [Télécharger Atlas 0.5.0](https://github.com/bNjtHub/birdygo-atlas-oss/releases/download/windows-0.5.0/birdygo-atlas.exe) · [Guide Windows](applications/windows/) |
+| Afficher les oiseaux du jardin | Une machine avec Docker et une source audio pour BirdNET-Go | [Installer Atlas](README.fr.md#démarrage-rapide-avec-docker) |
+| Fabriquer un cadre | Une dalle Seeed de 13,3 pouces, une carte EE02 et un cadre 30 × 40 cm | [Vérifier le matériel](https://birdygo.app/atlas/cadre/#materiel) · [Monter le cadre](README.fr.md#cadre) |
+| Construire une station audio | Un ESP32-S3 compatible USB hôte et un micro Micverse | [Vérifier le matériel](https://birdygo.app/atlas/station-audio/#materiel) · [Configurer le son](README.fr.md#station) |
+
+Sur Windows, **Démo hors ligne** fait défiler six scènes simulées, sans micro ni serveur. Choisis ensuite **Mon Atlas** pour utiliser ton installation. Le programme portable est non signé. [Vérifier l’empreinte SHA-256](https://github.com/bNjtHub/birdygo-atlas-oss/releases/tag/windows-0.5.0).
+
+## Dans l’atelier
+
+| [Le cadre à encre électronique](https://birdygo.app/atlas/cadre/) | [La station audio](https://birdygo.app/atlas/station-audio/) |
 | --- | --- |
-| ![A small group of illustrated birds](docs/assets/few.png) | ![A collage of many garden birds](docs/assets/many.png) |
+| [![Cadre sur pied](birdygo-atlas/projet/cadre.png)](https://birdygo.app/atlas/cadre/) | [![Boîtier et micro](birdygo-atlas/projet/station-audio.png)](https://birdygo.app/atlas/station-audio/) |
+| [Notice](birdygo-atlas/cadres/cadre/) · [Passe-partout A4](birdygo-atlas/cadres/cadre/Passe-partout-A4.pdf) · [Pièces](birdygo-atlas/cadres/cadre/impression/) | [Notice](birdygo-atlas/micros/station-audio/) · [Joint EPDM](birdygo-atlas/micros/station-audio/Joint-EPDM-A4.pdf) · [Firmware](birdygo-atlas/micros/esp32-s3/) |
 
-These examples come from [Fugleramme](https://github.com/arnegiacomo/fugleramme), the project by Arne Giacomo that Atlas builds on. [bNjtHub](https://github.com/bNjtHub) maintains this edition. The public source snapshot includes Fugleramme through [69cefd5](https://github.com/arnegiacomo/fugleramme/commit/69cefd5b457136771545f75d56337d3e0a589591). Commands and environment variables keep their original names.
+Les deux prototypes se construisent séparément. Vérifie les cotes et imprime les pièces d’essai avant de lancer un plateau complet. La station est prévue sous abri. Aucun indice d’étanchéité n’a été validé.
 
-## What Atlas adds
+## Pour aller plus loin
 
-- **Natural layout and seasons.** Flying birds tend to the top of the page, perched birds to the middle and waterbirds to the bottom. Optional decorations follow the local season and hemisphere. [Layout guide in French](docs/birdygo-render.md)
-- **Local gallery.** Save the first illustrated page of each day and browse the previous 30 days. Set `FUGLERAMME_GALLERY=1` before starting the frame. [Gallery guide in French](docs/birdygo-gallery.md)
-- **French interface and printable hardware.** Explore the [microphone shelters, mounts and 250 mm reflector](birdygo-atlas/README.md) or [watch the silent assembly preview](birdygo-atlas/outputs/BirdyGo-Atlas-teaser-silencieux.mp4).
+- [Guide de démarrage et dépannage](README.fr.md) · [Écrans, téléviseur et macOS](docs/screens.md) · [Installation sur Raspberry Pi](docs/install.md)
+- [Fichiers Bambu Studio](birdygo-atlas/impression/) · [Autres montages audio](birdygo-atlas/micros/) · [Galerie locale](docs/birdygo-gallery.md)
+- [Serveur](src/fugleramme/) · [Appli Windows](applications/windows/) · [Documentation](docs/index.md) · [Contribuer](CONTRIBUTING.md) · [Sécurité](SECURITY.md)
 
-## Try it without a microphone
+## Crédits et licences
 
-Use Linux or WSL for the local demo. The admin interface depends on Unix file permissions and date formatting.
+BirdyGo Atlas est adapté de [Fugleramme](https://github.com/arnegiacomo/fugleramme) d’Arne Giacomo Munthe-Kaas. Les commandes et les variables conservent le nom Fugleramme. Le code est sous [licence MIT](LICENSE). Les [illustrations Classic](assets/artwork/classic/ATTRIBUTION.md) et les planches de démonstration sont sous CC BY-SA 4.0. BirdNET-Go s’installe séparément et son modèle est réservé aux usages non commerciaux. La marque et le logo BirdyGo restent la propriété de BirdyGo.
 
-With [uv](https://docs.astral.sh/uv/) installed, run the simulated detector in one terminal.
-
-```sh
-git clone https://github.com/bNjtHub/birdygo-atlas-oss.git
-cd birdygo-atlas-oss
-uv sync --locked
-uv run fugleramme-fake-detector
-```
-
-In a second terminal in the same directory, run `uv run fugleramme-dev`. Open [the frame](http://localhost:8080/) or [the settings](http://localhost:8080/admin). Stop both processes with Ctrl+C.
-
-## Run with BirdNET-Go
-
-Build from source with Docker Compose in the repository root.
-
-```sh
-docker compose -f birdygo-atlas/deploiement/compose.yaml up -d --build
-```
-
-Open [Atlas](http://localhost:8185/) and set up an audio source in [BirdNET-Go](http://localhost:8186/). This example uses French labels and Paris time. For a USB microphone on Linux, use the [container guide](docs/container.md). Keep both services on a trusted network.
-
-## Contribute
-
-[Report an issue](https://github.com/bNjtHub/birdygo-atlas-oss/issues/new/choose) with your hardware, operating system and steps to reproduce it. Please remove credentials and precise locations from logs. See [Contributing](CONTRIBUTING.md) for the development setup and tests.
-
-## License
-
-- BirdyGo name, logo and brand visuals: all rights reserved by [BirdyGo](https://birdygo.app/mentions-legales).
-- Code: MIT - see [`LICENSE`](LICENSE).
-- Detection ([BirdNET-Go](https://github.com/tphakala/birdnet-go), installed
-  separately as a container): CC BY-NC-SA 4.0, non-commercial only. BirdNET model
-  by the Cornell Lab of Ornithology and Chemnitz University of Technology,
-  taxonomy data powered by eBird.org.
-- Bird images: each style folder carries its own terms and sources, and its
-  manifest links the plate every file was cut from. `classic` is
-  CC BY-SA 4.0 - see
-  [`assets/artwork/classic/ATTRIBUTION.md`](assets/artwork/classic/ATTRIBUTION.md).
-- Label fonts (`assets/fonts/`): SIL OFL 1.1 - see
-  [`assets/fonts/ATTRIBUTION.md`](assets/fonts/ATTRIBUTION.md).
-- Bird sizes (`assets/bird_sizes.csv`): body mass from AVONET (Tobias et al.
-  2022, Ecology Letters, [doi:10.1111/ele.13898](https://doi.org/10.1111/ele.13898)),
-  and from BIRDBASE (Şekercioğlu et al. 2025, Scientific Data,
-  [doi:10.1038/s41597-025-05615-3](https://doi.org/10.1038/s41597-025-05615-3))
-  for the species AVONET has no row for. Both CC BY 4.0; each row names its source.
-- BirdNET scientific-name aliases (`assets/birdnet_aliases.json`):
-  [OpenFauna](https://github.com/tphakala/openfauna)'s compiled taxonomic alias
-  map, CC BY-SA 4.0 - see [`assets/ATTRIBUTION.md`](assets/ATTRIBUTION.md).
-- Bird labels (`assets/bird_labels.txt`): the birds among the labels of
-  BirdNET v2.4, BirdNET+ v3.0 and Perch v2, the newer two Apache 2.0 - see
-  [`assets/ATTRIBUTION.md`](assets/ATTRIBUTION.md#bird-labels).
-- Kiosk icons (`src/fugleramme/web/static/`): cut from a von Wright plate,
-  CC BY-SA 4.0 - see [`assets/ATTRIBUTION.md`](assets/ATTRIBUTION.md#kiosk-icons).
-- Docs search (`docs/assets/fuse.min.js`): [Fuse.js](https://www.fusejs.io/) by
-  Kiro Risk, Apache 2.0.
+[Licences détaillées et sources](README.en.md#license) · [Données et polices](assets/ATTRIBUTION.md) · [Icônes de l’application](applications/windows/icons/)
