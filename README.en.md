@@ -12,7 +12,7 @@ These examples come from [Fugleramme](https://github.com/arnegiacomo/fugleramme)
 
 ## Try the wallpaper or build the hardware
 
-- [Portable Windows app](applications/windows/) for Windows 10 and 11 x64. Start with six offline bird scenes or connect your own server.
+- [Portable Windows app](applications/windows/) for Windows 10 and 11 x64. Start with twelve offline bird scenes or connect your own server.
 - [Frame workshop](https://birdygo.app/atlas/cadre/) and [audio station workshop](https://birdygo.app/atlas/station-audio/) with checklists, 3D views, templates and print files. [Assembly notes](birdygo-atlas/README.md) are in French.
 
 ## What Atlas adds

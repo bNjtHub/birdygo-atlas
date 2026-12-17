@@ -10,7 +10,7 @@ Pour essayer le fond d’écran, commence par la démo Windows. Pour afficher le
 
 Télécharge [BirdyGo Atlas pour Windows 10 ou 11 x64](https://birdygo.app/atlas/windows/birdygo-atlas.exe). Le programme est portable et non signé. [Vérifie son empreinte](https://birdygo.app/atlas/guide/#verification), puis place-le dans un dossier où tu peux écrire.
 
-1. Lance le programme et choisis **Démo hors ligne**. Six scènes d’oiseaux simulées sont intégrées.
+1. Lance le programme et choisis **Démo hors ligne**. Douze scènes d’oiseaux simulées sont intégrées.
 2. Clique sur **Appliquer au bureau**. L’oiseau apparaît près de l’horloge. **Actualiser maintenant** passe à la scène suivante.
 3. Quand ton serveur sera prêt, clique sur l’oiseau puis **Source → Mon Atlas**. Renseigne l’adresse qui ouvre Atlas dans ton navigateur.
 

@@ -18,7 +18,13 @@ use windows_sys::Win32::{
     Foundation::*,
     Globalization::GetUserDefaultUILanguage,
     Networking::WinInet::*,
-    System::{LibraryLoader::GetModuleHandleW, Threading::CreateMutexW},
+    System::{
+        LibraryLoader::GetModuleHandleW,
+        Threading::{
+            CreateMutexW, OpenProcess, QueryFullProcessImageNameW, WaitForSingleObject,
+            PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE,
+        },
+    },
     UI::{HiDpi::*, Shell::*, WindowsAndMessaging::*},
 };
 
@@ -30,6 +36,7 @@ static PERIOD: AtomicU32 = AtomicU32::new(15);
 const PROGRESS: u32 = WM_APP + 4;
 const STAGE: u32 = WM_APP + 3;
 static RESTART: AtomicU32 = AtomicU32::new(0);
+static SHOW: AtomicU32 = AtomicU32::new(0);
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 fn wide(s: &str) -> Vec<u16> {
@@ -41,6 +48,15 @@ fn label(en: &'static str, fr: &'static str) -> &'static str {
     } else {
         en
     }
+}
+fn version() -> u32 {
+    [
+        env!("CARGO_PKG_VERSION_MAJOR"),
+        env!("CARGO_PKG_VERSION_MINOR"),
+        env!("CARGO_PKG_VERSION_PATCH"),
+    ]
+    .iter()
+    .fold(0, |v, part| v << 8 | part.parse::<u32>().unwrap_or(0))
 }
 fn period(value: &str) -> u32 {
     value
@@ -451,9 +467,68 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> 
         n if n == RESTART.load(Ordering::Relaxed) => {
             notify(hwnd, NIM_ADD, null_mut());
         }
+        n if n == SHOW.load(Ordering::Relaxed) => {
+            feedback::dismiss(hwnd, true);
+            menu::open();
+            return version() as LRESULT;
+        }
         _ => return DefWindowProcW(hwnd, msg, w, l),
     }
     0
+}
+
+// A second launch shows the running copy's menu, or replaces the copy when it is older.
+// 0.5.0 leaves SHOW unanswered, so 0 marks a copy older than every release that answers.
+// A running exe cannot be overwritten, so once the old copy has quit this one copies itself
+// over it and starts from there, keeping the settings that live next to it.
+unsafe fn handover(mutex: HANDLE) -> bool {
+    let hwnd = FindWindowW(wide("BirdyGo Atlas").as_ptr(), null());
+    if hwnd.is_null() {
+        return false;
+    }
+    let mut pid = 0;
+    GetWindowThreadProcessId(hwnd, &mut pid);
+    AllowSetForegroundWindow(pid);
+    if SendMessageW(hwnd, SHOW.load(Ordering::Relaxed), 0, 0) as u32 >= version() {
+        return false;
+    }
+    let ask = label(
+        "An older BirdyGo Atlas is already running. Replace it with this version? Your settings are kept.",
+        "Une version plus ancienne de BirdyGo Atlas est déjà ouverte. La remplacer par celle-ci ? Tes réglages sont conservés.",
+    );
+    if MessageBoxW(
+        null_mut(),
+        wide(ask).as_ptr(),
+        wide(TITLE).as_ptr(),
+        MB_YESNO | MB_ICONQUESTION,
+    ) != IDYES
+    {
+        return false;
+    }
+    let process = OpenProcess(
+        PROCESS_SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION,
+        0,
+        pid,
+    );
+    if process.is_null() {
+        SendMessageW(hwnd, WM_CLOSE, 0, 0);
+        return true;
+    }
+    let mut buf = [0u16; 1024];
+    let mut len = buf.len() as u32;
+    let found = QueryFullProcessImageNameW(process, PROCESS_NAME_WIN32, buf.as_mut_ptr(), &mut len);
+    SendMessageW(hwnd, WM_CLOSE, 0, 0);
+    WaitForSingleObject(process, 5000);
+    CloseHandle(process);
+    let old = std::path::PathBuf::from(String::from_utf16_lossy(&buf[..len as usize]));
+    let Ok(this) = std::env::current_exe() else {
+        return true;
+    };
+    if found == 0 || old == this || fs::copy(&this, &old).is_err() {
+        return true;
+    }
+    CloseHandle(mutex);
+    std::process::Command::new(&old).spawn().is_err()
 }
 
 unsafe fn run() -> Result<()> {
@@ -462,11 +537,17 @@ unsafe fn run() -> Result<()> {
     if std::env::args().nth(1).as_deref() == Some("--preview") {
         return update(null_mut(), false).map(|_| ());
     }
+    SHOW.store(
+        RegisterWindowMessageW(wide("BirdyGoAtlasShow").as_ptr()),
+        Ordering::Relaxed,
+    );
     let mutex = CreateMutexW(null(), 0, wide("Local\\BirdyGoAtlasWallpaper").as_ptr());
-    if mutex.is_null() || GetLastError() == ERROR_ALREADY_EXISTS {
+    let running = GetLastError() == ERROR_ALREADY_EXISTS;
+    if mutex.is_null() || running && !handover(mutex) {
         return Ok(());
     }
-    match source::configured() {
+    let configured = source::configured();
+    match &configured {
         Ok(addr) => source::OFFLINE.store(addr.is_none(), Ordering::Relaxed),
         Err(_) => {
             if !source::choose()? {
@@ -509,11 +590,10 @@ unsafe fn run() -> Result<()> {
     }
     menu::init(hwnd)?;
     STATUS.set(State::Same);
-    begin(
-        hwnd,
-        std::env::args().nth(1).as_deref() == Some("--refresh"),
-        false,
-    );
+    // A source that was just chosen shows its first wallpaper like a manual refresh: with the
+    // status card by the clock, and with a visible result when the image or the server fails.
+    let manual = configured.is_err() || std::env::args().nth(1).as_deref() == Some("--refresh");
+    begin(hwnd, manual, false);
     let mut msg: MSG = std::mem::zeroed();
     while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
         DispatchMessageW(&msg);

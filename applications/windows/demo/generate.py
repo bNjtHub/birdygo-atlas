@@ -13,6 +13,12 @@ visits = [
     "Passer domesticus, Carduelis carduelis, Fringilla coelebs, Parus major, Cyanistes caeruleus",
     "Pica pica, Garrulus glandarius, Columba palumbus",
     "Alcedo atthis, Hirundo rustica, Erithacus rubecula, Troglodytes troglodytes",
+    "Aegithalos caudatus, Regulus regulus, Certhia brachydactyla, Lophophanes cristatus, Poecile palustris",
+    "Pyrrhula pyrrhula, Chloris chloris, Coccothraustes coccothraustes, Serinus serinus, Linaria cannabina",
+    "Sturnus vulgaris, Motacilla alba, Phoenicurus ochruros, Prunella modularis, Passer montanus",
+    "Upupa epops, Oriolus oriolus, Streptopelia decaocto, Emberiza citrinella",
+    "Sylvia atricapilla, Phylloscopus collybita, Turdus philomelos, Apus apus, Delichon urbicum",
+    "Athene noctua, Strix aluco, Falco tinnunculus, Corvus corone, Ardea cinerea",
 ]
 for index, group in enumerate(visits, 1):
     entries = [
