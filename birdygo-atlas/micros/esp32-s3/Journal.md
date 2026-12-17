@@ -42,7 +42,7 @@ La carte a retrouvé le Wi-Fi après une interruption pendant le déplacement. U
 |---:|---:|---:|---:|
 | −64,92 dBFS | −92,94 dBFS | −99,15 dBFS | −93,31 dBFS |
 
-![Niveaux du 50 Hz selon le lieu et l’alimentation](../micverse/Mesures-50Hz.svg)
+![Niveaux du 50 Hz selon le lieu et l’alimentation](../station-audio-v1/Mesures-50Hz.svg)
 
 Le transfert a passé le contrôle CRC et aucun échantillon n’a atteint la pleine échelle. Le 50 Hz dépasse les deux prises intérieures sur batterie de 13,99 et 15,37 dB. Le changement de lieu, l’environnement sonore et la disposition des câbles restent des facteurs possibles. Cette comparaison ne permet pas de trancher entre bruit acoustique et perturbation électrique. Le boîtier était encore en impression.
 
@@ -64,7 +64,7 @@ Le script [levels.py](levels.py) nécessite NumPy. Il retire la moyenne, appliqu
 
 ## Boîtier en cours d’impression
 
-[Vue du montage](../micverse/vues/Apercu.png) · [Clips de la visière](../micverse/vues/Clips-visiere.png) · [Notice](../micverse/Montage.txt)
+[Vue du montage](../station-audio-v1/vues/Apercu.png) · [Clips de la visière](../station-audio-v1/vues/Clips-visiere.png) · [Notice](../station-audio-v1/Montage.txt)
 
 Le dos reçoit la carte et les deux guides de cordons. La visière s’enclenche dans la façade. La pince du micro prend appui sur la languette de 2 mm. Pour déposer la visière, ouvrir le capot et pincer les deux crochets vers le centre. La station est prévue pour un mur sous avancée de toit, à l’abri des projections et de la condensation.
 

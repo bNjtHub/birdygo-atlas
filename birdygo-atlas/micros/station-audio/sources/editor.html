@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Station audio · Atelier BirdyGo Atlas</title>
+<link rel="canonical" href="https://birdygo.app/atlas/station-audio/">
+<meta name="description" content="Configurez le boîtier du micro et de l’ESP32-S3, puis téléchargez les pièces STL, les plateaux 3MF et le patron du joint.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="BirdyGo Atlas">
+<meta property="og:title" content="Station audio · Atelier BirdyGo Atlas">
+<meta property="og:description" content="Configurez le boîtier du micro et de l’ESP32-S3, puis téléchargez les pièces STL, les plateaux 3MF et le patron du joint.">
+<meta property="og:url" content="https://birdygo.app/atlas/station-audio/">
+<meta property="og:image" content="https://birdygo.app/atlas/og-atlas.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BirdyGo Atlas, cadre à encre électronique avec un rougegorge et station audio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://birdygo.app/atlas/og-atlas.png">
+<style>
+__STYLE__
+canvas:active{cursor:grabbing}
+input[type=checkbox]{width:18px;height:18px}
+.hint{font-size:13px;color:#dfe9eb;line-height:1.45}
+#scope{padding:10px}
+#finish button{font-size:13px;padding:12px 6px;gap:5px}
+#files button{overflow-wrap:anywhere;text-align:left;gap:8px}
+#palette{display:flex;align-items:center;gap:4px;font-size:12px;color:#dce7f0;margin:10px 0}
+#palette i{display:inline-block;width:13px;height:13px;border:1px solid #ffffff70;border-radius:50%;margin-left:5px}
+</style>
+<main><section><canvas aria-label="Vue 3D du boîtier de la station audio"></canvas>
+<footer>Glisser pour tourner · Molette pour zoomer</footer>
+<div class="zoom"><button aria-label="Réduire">−</button> <button aria-label="Recentrer">↺</button> <button aria-label="Agrandir">+</button></div>
+</section>
+__HEADER__
+<div id="settings">
+<div class="field"><small>FAÇADE PETG</small><button class="help" aria-label="Aide · Façade" aria-controls="finishTip" aria-expanded="false">i</button></div>
+<div class="tip" id="finishTip" hidden>Choisis le logo incrusté en quatre couleurs avec l’AMS ou le logo gravé pour une seule bobine. La façade et les fichiers suivent ce choix.</div>
+<div class="choice" id="finish"><button>AMS · 4 couleurs</button><button>Monochrome</button></div>
+<div id="palette"><i style="background:#13233a"></i>Marine<i style="background:white"></i>Blanc<i style="background:#19a7b3"></i>Turquoise<i style="background:#f4c542"></i>Jaune</div>
+<hr><small>VUES 3D</small><nav aria-label="Vues 3D"></nav>
+<label for="foam">Afficher la bonnette<input id="foam" type="checkbox" checked></label>
+<div id="spreadBlock" hidden><label for="spread">Écartement <strong id="percent"></strong></label><input id="spread" type="range" min="0" max="100" value="85"></div>
+<article></article>
+<hr><div class="field"><small>PASSE-CÂBLES · TPU 95A</small><button class="help" aria-label="Aide · Passe-câbles" aria-expanded="false" aria-controls="holesTip">i</button></div>
+<div id="holesTip" class="tip" hidden>Mesure la gaine de chaque câble, hors connecteur. Les inserts sont générés avec un trou de 0,2 mm de moins que la gaine. Vérifie le serrage sur le gabarit avant montage.</div>
+<label for="mic">Gaine du micro <strong id="micVal"></strong></label>
+<input id="mic" type="range" min="2.6" max="4.6" step=".1" value="3.6">
+<label for="power">Gaine d’alimentation <strong id="powerVal"></strong></label>
+<input id="power" type="range" min="3.5" max="6.5" step=".1" value="5">
+<div class="hint" id="holes"></div>
+<p class="hint">Prototype sous abri sec · aucun indice IP validé.</p>
+</div>
+<div id="tips" hidden>
+<small>STATION AUDIO</small>
+<h2>Bambu Studio · X1C</h2>
+<p id="finishNote"></p>
+<dl>
+<div><dt>Boîtier</dt><dd>PETG · buse 0,4 mm</dd></div>
+<div><dt>Hauteur de couche</dt><dd>0,20 mm</dd></div>
+<div><dt>Parois</dt><dd>5</dd></div>
+<div><dt>Dessus et dessous</dt><dd>6 couches chacun</dd></div>
+<div><dt>Supports</dt><dd>Sous le berceau</dd></div>
+<div><dt>Rails 06</dt><dd>2 exemplaires</dd></div>
+</dl>
+<p id="layers">Inserts 04 et 05 · TPU 95A sur bobine externe, hors AMS, plateau séparé, remplissage 100 %. Respecte les températures de la bobine et de la plaque.</p>
+<ol><li>Imprime les gabarits pour tester la carte, le micro et les deux inserts à taille réelle.</li>
+<li>Vérifie la planéité des surfaces, puis le passage de la tirette. Réutilise les deux rails et la tirette des essais.</li>
+<li>Découpe le joint EPDM de 2 mm avec le patron A4 à 100 %. Teste la fermeture à vide avant de monter la carte.</li></ol>
+<button id="plate">Télécharger les essais · ZIP</button>
+<button id="single">Télécharger les deux inserts · 3MF</button>
+</div>
+<div id="downloads" hidden><label for="scope">À imprimer<select id="scope"><option value="all">Kit complet</option><option value="petg">Boîtier PETG</option><option value="tpu">Inserts TPU</option><option value="test">Essais d’ajustement</option></select></label>
+<div id="totals"></div><button id="pack">Télécharger le kit · ZIP</button><div id="status" role="status"></div>
+<div id="files"></div>
+<details><summary>Montage et précautions</summary>
+<p>Mesurer les deux gaines au pied à coulisse. Seuls les alésages des inserts changent. La réserve de câble et le micro Ø 12,1 mm sont illustratifs. Tester les inserts, le berceau et les rails avant d’imprimer la cuve.</p>
+<p>Le projet AMS conserve ses deux plateaux X1C. Les autres 3MF sont géométriques, sans profil. Prévoir des supports sous le berceau et imprimer le TPU séparément. Brancher le micro sur USB et le 5 V sur COM.</p>
+<p>Prototype sous abri sec, sans indice IP validé. Lire la notice incluse avant de monter la carte.</p>Three.js et fflate · MIT</details></div></aside></main>
+<script>/* __LICENSE__ */
+__THREE__
+__ZIP__
+</script>
+<script>
+(()=>{
+const T=THREE,$=id=>document.getElementById(id);
+const booklets=__SHEETS__;
+__TABS__
+__EXPORTS__
+const decode=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+const files=fflate.unzipSync(decode('__PACK__'));
+const names=Object.keys(files).sort(),by=num=>names.find(n=>n.startsWith(num+'-') && !/^02-\d/.test(n));
+const inlays=names.filter(n=>/^02-\d/.test(n));
+const amsFile=names.find(n=>n.endsWith('.3mf'));
+const gauges=names.filter(n=>n.startsWith('Test-'));
+const canvas=document.querySelector('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,1800);
+const root=new T.Group(),groups=Array.from({length:14},()=>new T.Group());
+scene.add(root);root.add(...groups);
+scene.add(new T.HemisphereLight(0xfffcf8,0xc3d3e2,1.65));
+for(const [x,y,z,k] of [[-2,3,4,1.9],[3,1,-2,1.5],[2,-3,1,1]]){
+ const l=new T.DirectionalLight(0xffffff,k);l.position.set(x,y,z);scene.add(l)
+}
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=T.PCFSoftShadowMap;
+const key=scene.children.find(o=>o.isDirectionalLight);
+key.position.multiplyScalar(85);key.castShadow=true;
+Object.assign(key.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:1,far:820});
+key.shadow.camera.updateProjectionMatrix();key.shadow.mapSize.set(2048,2048);
+key.shadow.bias=-.0002;key.shadow.normalBias=.09;
+function geometry(pos){
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.BufferAttribute(pos,3));
+ g.computeVertexNormals();return g
+}
+function fromSTL(name){
+ const bytes=files[name],v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const n=v.getUint32(80,true),a=new Float32Array(9*n);
+ for(let i=0;i<n;i++)for(let j=0;j<9;j++)a[9*i+j]=v.getFloat32(96+50*i+4*j,true);
+ return geometry(a)
+}
+function add(id,g,color){
+ const obj=new T.Mesh(g,new T.MeshStandardMaterial({color,roughness:.7}));
+ obj.castShadow=obj.receiveShadow=true;groups[id].add(obj);return obj
+}
+const navy=0x172d49;
+for(const [id,color,data] of __SCENE__){
+ const screw=color===0xabbccc;
+ const shade=screw?color:[0,5,10,11].includes(id)?navy:id===9?0x363f49:color;
+ const obj=add(id,geometry(new Float32Array(decode(data).buffer)),shade);
+ if(screw&&(id===1||id===5)){
+  obj.geometry.computeBoundingBox();
+  const box=obj.geometry.boundingBox,center=box.getCenter(new T.Vector3());
+  for(const angle of [.45,.45+Math.PI/2]){
+   const slot=new T.Mesh(new T.BoxGeometry(3,.66,.05),new T.MeshBasicMaterial({color:0x303743}));
+   slot.position.set(center.x,center.y,box.max.z);slot.rotation.z=angle;obj.add(slot)
+  }
+ }
+}
+let seed=42;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+let lines=[],colors=[];
+for(let i=0;i<27000;i++){
+ let z=rand()*1.7-.7,a=rand()*6.283,h=Math.sqrt(1-z*z),x=h*Math.cos(a),y=h*Math.sin(a),l=21+rand()*2.9;
+ lines.push(x*20.8,-49+y*20.8,90+z*17.68,x*l+rand()-.5,-49+y*l-rand()*1.6,90+z*l*.85+rand()-.5);
+ let t=.025+.25*rand()**3;colors.push(.015,.02,.025,t,t*1.05,t*1.1)
+}
+let fur=new T.BufferGeometry();fur.setAttribute('position',new T.Float32BufferAttribute(lines,3));fur.setAttribute('color',new T.Float32BufferAttribute(colors,3));groups[9].add(new T.LineSegments(fur,new T.LineBasicMaterial({vertexColors:true})));
+const faces=inlays.map((name,i)=>{
+ const g=fromSTL(name).rotateX(Math.PI).translate(0,0,42);
+ return add(1,g,[0x13233a,0xffffff,0x19a7b3,0xf4c542][i])
+});
+const mono=add(1,fromSTL(by('02')).translate(0,0,38),0xe6edf2);
+const inserts=[add(13,new T.BufferGeometry(),0x168e92),add(7,new T.BufferGeometry(),0x364e70)];
+let ams=true,mode=0,zoom=1;
+function dim(s){return Number(s).toFixed(1).replace('.',',')}
+const settings=[
+ {id:'mic',part:'04',role:'Micro',x:-3,nominal:3.6},
+ {id:'power',part:'05',role:'Alim',x:15,nominal:5}
+];
+function insertName(k){return k.part+'-TPU-'+k.role+'-'+dim($(k.id).value).replace(',','_')+'.stl'}
+function insertMesh(k){
+ const g=fromSTL(by(k.part)),a=g.attributes.position;
+ const ratio=(+$(k.id).value-.2)/(k.nominal-.2);
+ // Only the two circular boundaries of the bore move. The flange and stem stay fixed.
+ for(let i=0;i<a.count;i++){
+  const x=a.getX(i)-k.x,y=a.getY(i)-14.6;
+  if(Math.abs(Math.hypot(x,y)-(k.nominal-.2)/2)<.001)a.setXY(i,k.x+x*ratio,14.6+y*ratio)
+ }
+ g.computeVertexNormals();return g
+}
+function updateHoles(){
+ settings.forEach((k,i)=>{
+  $(k.id+'Val').textContent=dim($(k.id).value)+' mm';
+  inserts[i].geometry.dispose();
+  inserts[i].geometry=insertMesh(k).rotateX(Math.PI/2).translate(0,-53,0)
+ });
+ $('holes').textContent='Alésages de '+settings.map(k=>dim(+$(k.id).value-.2)).join(' et ')+' mm. Mesurer puis tester à vide.'
+}
+
+const poses=[
+ ['Ensemble','0123456789abcd',[0,-12,42],[.22,-.58],101,90,'Façade vissée, casquette et micro. La bonnette se masque pour examiner le berceau.'],
+ ['Façade','1',[0,0,42],[0,0],77,56,'Le décor AMS est incrusté sur 0,6 mm. Importer les quatre STL ensemble ou ouvrir le projet Bambu Studio.'],
+ ['Éclaté','0123456789abcd',[0,-9,45],[.24,1.05],122,176,'Faites varier l’écartement pour repérer les rails, le plateau, le joint et les fixations.'],
+ ['ESP32','024',[8,12,12],[-.32,.55],45,42,'Deux rails identiques, montés tête-bêche. USB pour le micro, COM pour l’alimentation.'],
+ ['Berceau','35ab',[0,-44,74],[-.16,-.7],41,43,'Micro Ø 12,1 mm. Insérer de droite à gauche, grille vers soi, pince vers le bas.'],
+ ['Tirette','5ab',[0,-40,72],[-.12,-.36],35,42,'Tirette levée de 16 mm. Après insertion du micro, la redescendre dans le logement inférieur.'],
+ ['Inserts','07d',[6,-55,19],[.94,-.25],35,40,'Le micro passe à gauche et le 5 V à droite. Les deux épaulements se placent dans la cuve.'],
+ ['Câble','02478cd',[0,0,20],[.29,-.34],77,63,'Six tours sur deux rangées représentent environ 1,28 m de réserve sur le cordon de 1,5 m.'],
+ ['Joint','06',[0,0,20],[.2,.35],78,68,'Joint EPDM en jaune. Le patron est inclus dans le ZIP. Vérifier la fermeture hors tension.']
+];
+function draw(){
+ const a=canvas.clientWidth/canvas.clientHeight,p=poses[mode],h=Math.max(p[4],p[5]/a)/zoom;
+ Object.assign(camera,{top:h,bottom:-h,left:-a*h,right:a*h});
+ camera.position.z=700;camera.updateProjectionMatrix();renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+ renderer.render(scene,camera)
+}
+function position(){
+ const [,mask,[x,y,z]]=poses[mode],f=mode===2?+$('spread').value/100:0;
+ $('percent').textContent=$('spread').value+' %';
+ groups.forEach((g,j)=>{
+  g.visible=mask.includes(j.toString(16))&&(j!==9||$('foam').checked);
+  const shift=[0,94,34,136,51,110,84,0,0,136,110,110,51,0][j];
+  g.position.set(-x,-y+(mode===5&&j===11?16:0),-z+f*(shift-72))
+ });
+ faces.forEach(m=>m.visible=ams);mono.visible=!ams;
+ $('palette').hidden=!ams;
+ $('spreadBlock').hidden=mode!==2;
+ $('foam').parentElement.hidden=mode!==0&&mode!==2;
+ document.querySelector('article').textContent=!ams&&mode===1?'Façade à logo gravé, sans changement de filament. Choisir la couleur du PETG dans Bambu Studio.':poses[mode][6];
+ draw()
+}
+function mark(b,active){b.classList.toggle('active',active);b.setAttribute('aria-pressed',active)}
+function view(i){
+ mode=i;zoom=1;root.rotation.set(...poses[i][3],0,'YXZ');
+ document.querySelectorAll('nav button').forEach((b,k)=>mark(b,i===k));position()
+}
+poses.forEach(([label],i)=>{
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>view(i);document.querySelector('nav').append(b)
+});
+function scale(f){zoom=Math.min(5,Math.max(.5,zoom*f));draw()}
+document.querySelectorAll('.zoom button').forEach((b,k)=>b.onclick=()=>k===1?view(mode):scale(k?1.25:.8));
+const pointers=new Map();
+canvas.onpointerdown=e=>{pointers.set(e.pointerId,e);canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{
+ const p=pointers.get(e.pointerId);if(!p)return;
+ if(pointers.size===1){
+  root.rotation.y+=(e.clientX-p.clientX)*.009;
+  root.rotation.x=Math.max(-1.57,Math.min(1.57,root.rotation.x+(e.clientY-p.clientY)*.009));draw()
+ }else{
+  const q=[...pointers.values()].find(x=>x!==p),dist=x=>Math.hypot(x.clientX-q.clientX,x.clientY-q.clientY);
+  scale(dist(e)/Math.max(1,dist(p)))
+ }
+ pointers.set(e.pointerId,e)
+};
+canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
+canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};onresize=draw;
+function items(scope=$('scope').value){
+ const all=scope==='all',petg=all||scope==='petg',test=all||scope==='test';
+ const plates={},stls=new Set();
+ if(petg){
+  for(const n of ['01','03','06','07','08'])stls.add(by(n));
+  if(ams){
+   inlays.forEach(n=>stls.add(n));plates[amsFile]=null
+  }else{
+   stls.add(by('02'));
+   plates['01-Facade-PETG.3mf']=[[by('02'),128,128]];
+   plates['02-Cuve-accessoires-PETG.3mf']=[[by('01'),76,120],[by('03'),191,68],[by('06'),48,217],[by('06'),74,217],[by('07'),104,216],[by('08'),193,170]]
+  }
+ }
+ if(test){
+  gauges.forEach(n=>stls.add(n));stls.add(by('06'));stls.add(by('07'));
+  plates['Gabarits-PETG.3mf']=[['Test-ESP32.stl',65,125],['Test-station-audio-12_1.stl',130,115],['Test-PETG-passe-cables.stl',130,155],[by('06'),182,117],[by('06'),205,117],[by('07'),182,165]]
+ }
+ if(scope!=='petg'){
+  settings.forEach(k=>stls.add(insertName(k)));
+  const suffix=settings.map(k=>dim($(k.id).value).replace(',','_')).join('-');
+  plates['Inserts-TPU-'+suffix+'.3mf']=settings.map((k,i)=>[insertName(k),109+38*i,128])
+ }
+ return {plates,stls:[...stls].sort(),test,petg}
+}
+function makeFile(name,kit){
+ if(files[name])return files[name];
+ const key=settings.find(k=>insertName(k)===name);
+ if(key)return stl(insertMesh(key));
+ const objects={};
+ for(const [id] of kit.plates[name]){
+  if(objects[id])continue;
+  const k=settings.find(v=>insertName(v)===id);
+  const g=k?insertMesh(k):fromSTL(id);
+  g.computeBoundingBox();const c=g.boundingBox.getCenter(new T.Vector3());
+  g.translate(-c.x,-c.y,-g.boundingBox.min.z);objects[id]=g
+ }
+ return plate(kit.plates[name],objects)
+}
+function instructions(kit,scope){
+ const msg=['BirdyGo Atlas · Station audio','Imprimer les projets 3MF OU les STL. Les doublons des rails sont déjà placés dans les plateaux.'];
+ if(kit.petg)msg.push(ams?'Ouvrir BirdyGo-Atlas-AMS.3mf comme projet X1C. PETG marine, blanc, turquoise et jaune dans cet ordre. Les quatre STL 02 gardent leur origine commune.':'Deux plateaux PETG monochromes. Prévoir des supports sous le berceau de la casquette.');
+ if(kit.test)msg.push('Gabarits PETG facultatifs. Supports sous les bras du berceau. Réutiliser les deux rails et la tirette déjà imprimés avec les tests.');
+ if(kit.petg||kit.test)msg.push('En STL, imprimer deux rails 06 et un exemplaire de chaque autre pièce choisie.');
+ if(scope!=='petg'){
+  msg.push('TPU 95A sur plateau séparé. Les diamètres ci-dessous remplacent les valeurs nominales de Montage.txt.');
+  for(const k of settings)msg.push(k.role+' · gaine '+dim($(k.id).value)+' mm · trou '+dim(+$(k.id).value-.2)+' mm.');
+ }else msg.push('Prévoir les deux inserts TPU séparément.');
+ msg.push('Les 3MF hors projet AMS sont géométriques, en mm sur plateau 256 × 256, sans profil. Vérifier le tranchage avant impression. Prototype sous abri sans indice IP validé.');
+ return msg.join('\r\n')
+}
+function save(name,scope=$('scope').value){
+ try{
+  const kit=items(scope);
+  if(name)download(name,makeFile(name,kit));
+  else{
+   const bundle={'Lire-moi.txt':strToU8(instructions(kit,scope)),'Montage.txt':files['Montage.txt'],'Gabarit-joints.svg':files['Gabarit-joints.svg']};
+   for(const n of [...Object.keys(kit.plates),...kit.stls])bundle[(n.endsWith('.stl')?'STL/':'3MF/')+n]=makeFile(n,kit);
+   const id={all:ams?'AMS':'Mono',test:'Essais',petg:ams?'AMS-PETG':'Mono-PETG',tpu:'TPU'}[scope];
+   const diam=scope==='petg'?'':'-'+settings.map(k=>$(k.id).value).join('-');
+   download('station-audio-'+id+diam+'.zip',zipSync(bundle))
+  }
+  $('status').textContent=name||'Archive préparée avec la notice de montage.'
+ }catch(err){$('status').textContent='Export impossible. '+err.message;console.error(err)}
+}
+function list(){
+ const kit=items(),plates=Object.keys(kit.plates);
+ $('status').textContent='';
+ $('finishNote').textContent=ams?'Ouvre le projet AMS à deux plateaux. Charge le PETG marine, blanc, turquoise et jaune dans cet ordre.':'Façade monochrome gravée. Choisis ton profil PETG pour les deux plateaux géométriques.';
+ $('totals').textContent=plates.length+' projet'+(plates.length>1?'s':'')+' 3MF · '+kit.stls.length+' STL · notice et patron du joint';
+ $('files').replaceChildren();
+ for(const n of [...plates,...kit.stls,'Montage.txt','Gabarit-joints.svg']){
+  const heading=n===plates[0]?'PLATEAUX 3MF':n===kit.stls[0]?'PIÈCES STL':n==='Montage.txt'?'MONTAGE':'';
+  if(heading){
+   const el=document.createElement('small');el.textContent=heading;$('files').append(el)
+  }
+  const b=document.createElement('button');b.textContent=n;b.onclick=()=>save(n);$('files').append(b)
+ }
+ [...$('finish').children].forEach((b,k)=>mark(b,ams===(k===0)))
+}
+[...$('finish').children].forEach((b,k)=>b.onclick=()=>{
+ ams=k===0;if(!['all','petg'].includes($('scope').value))$('scope').value='all';
+ list();if(mode===0||mode===1||mode===2)position();else view(0)
+});
+$('scope').onchange=()=>{list();view({all:0,petg:2,tpu:6,test:3}[$('scope').value])};
+$('spread').oninput=$('foam').oninput=position;
+for(const k of settings)$(k.id).oninput=()=>{
+ if($('scope').value==='petg')$('scope').value='all';
+ updateHoles();list();if(mode!==6)view(6);else position()
+};
+$('plate').onclick=()=>save(null,'test');
+$('single').onclick=()=>save(Object.keys(items('tpu').plates)[0],'tpu');
+$('pack').onclick=()=>save();updateHoles();list();view(0)
+})()
+</script></html>

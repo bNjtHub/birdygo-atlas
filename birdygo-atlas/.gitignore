@@ -1,6 +1,6 @@
 # Intermediate CAD, video and slicer files
 /result.json
-/cadres/apollon/sources/node_modules/
-/cadres/apollon/sources/*.json
+/cadres/cadre/sources/node_modules/
+/cadres/cadre/sources/*.json
 /sources/atlas-film*.html
 /sources/*-frame-*.jpg

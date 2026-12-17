@@ -1,6 +1,6 @@
 # ESP32-S3 · Micverse USB diagnostic
 
-[Atelier](../../) · [Firmware](src/main.c) · [PlatformIO](platformio.ini) · [Boîtier et montage](../micverse-pluie/)
+[Atelier](../../) · [Firmware](src/main.c) · [PlatformIO](platformio.ini) · [Boîtier et montage](../station-audio/)
 
 | Outil PC | Fonction |
 |---|---|
@@ -11,7 +11,7 @@
 
 The ESP32-S3 N16R8 uses its native USB port as a full-speed host and its COM port as a 921600 baud serial bridge. The default build is serial only. The firmware only records on request and only accepts the Micverse interface with VID 3302 and PID 336A.
 
-[Montage et mesures du 50 Hz](Journal.md) · [Micverse Pluie](../micverse-pluie/) · [Original enclosure](../micverse/)
+[Montage et mesures du 50 Hz](Journal.md) · [Station audio](../station-audio/) · [Original enclosure](../station-audio-v1/)
 
 ## Build
 
