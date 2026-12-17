@@ -12,6 +12,7 @@
   <meta property="og:url" content="https://birdygo.app/atlas/">
   <meta property="og:image" content="https://birdygo.app/atlas/og-atlas.png">
   <meta property="og:image:alt" content="Cadre à encre électronique et station audio BirdyGo Atlas">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#f2ede2">
   <link rel="icon" href="/assets/favicon-32.png">
   <link rel="preload" href="/assets/fonts/Fraunces-Variable-latin2.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,6 +29,7 @@
   <script defer src="atlas.js"></script>
 </head>
 <body id="projet">
+  <a class="skip" href="#contenu">Aller au contenu</a>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
     <symbol id="box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
@@ -49,7 +51,7 @@
       </a><!-- /repository -->
     </nav>
   </header>
-  <main>
+  <main id="contenu" tabindex="-1">
     <section class="intro wrap" aria-labelledby="titre">
       <div class="copy">
         <p class="label">Projet open source</p>
@@ -61,7 +63,7 @@
         </div>
       </div>
       <figure aria-label="Oiseaux illustrés et chants">
-        <img id="plate" width="1200" height="972" fetchpriority="high" src="alcedo-atthis.webp" alt="Martin-pêcheur perché au bord de l’eau, illustration de John Gould">
+        <img id="plate" width="1200" height="972" fetchpriority="high" src="alcedo-atthis.webp" srcset="alcedo-atthis-720.webp 720w, alcedo-atthis.webp 1200w" sizes="(max-width: 800px) min(90vw, 480px), min(45vw, 624px)" alt="Martin-pêcheur perché au bord de l’eau, illustration de John Gould">
         <figcaption>
           <button id="listen" aria-label="Écouter le martin-pêcheur d’Europe" title="Écouter">
             <svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path id="play" d="M7 4.5q0-1 1-.5l12 7.3q1 .7 0 1.4L8 20q-1 .5-1-.5Z"/><path id="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
@@ -127,7 +129,7 @@
       </div>
       <div class="monitor">
         <div class="desktop">
-          <img src="bureau.png" width="1000" height="750" loading="lazy" alt="Aperçu du fond d’écran Atlas avec une pie, une mésange et quatre autres oiseaux sur papier crème.">
+          <img src="bureau.webp" width="1000" height="750" loading="lazy" alt="Aperçu du fond d’écran Atlas avec une pie, une mésange et quatre autres oiseaux sur papier crème.">
           <div class="taskbar" aria-hidden="true">
             <svg viewBox="0 0 80 20"><path stroke="none" fill="#56b5ff" d="M1 1h8v8H1zm10 0h8v8h-8zM1 11h8v8H1zm10 0h8v8h-8z"/><circle cx="38" cy="8" r="6.5"/><path d="m43 13 5 5"/><path fill="#f4c542" stroke="none" d="M60 4h7l3 3h10v11H60z"/></svg>
             <img src="/assets/logo.svg" width="20" height="20" alt="">09:15

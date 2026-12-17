@@ -1,5 +1,11 @@
+// The loader is inline in the page. Drop it when the workshop is ready, or when a script fails.
+const hideLoader = () => document.querySelector('#loader')?.remove();
+addEventListener('error', hideLoader);
+addEventListener('unhandledrejection', hideLoader);
+
 // The same navigation wraps both offline editors. Their own controls drive the 3D scene.
 function startWorkshop() {
+  hideLoader();
   const panel = document.querySelector('aside');
   const steps = [...panel.querySelectorAll('.tabs button')];
   const paging = document.querySelector('.paging');

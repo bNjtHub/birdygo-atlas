@@ -33,6 +33,7 @@ function showBird(step) {
   audio.pause();
   current = (current + step + birds.length) % birds.length;
   const [name, latin, image, sound] = birds[current];
+  plate.srcset = image + '-720.webp 720w, ' + image + '.webp 1200w';
   plate.src = image + '.webp';
   plate.alt = name + ', illustration naturaliste';
   audio.src = '/assets/calls/' + sound + '.m4a';

@@ -182,7 +182,7 @@ main.fullView{grid-template-columns:1fr;grid-template-rows:1fr}
 <button aria-controls="settings">Réglages</button><button aria-controls="materials">Matériel</button><button aria-controls="tips">Impression</button><button aria-controls="downloads">Fichiers</button><button aria-controls="patterns">Gabarits</button></div></div>
 <div id="materials" hidden>
 <h2>Matériel nécessaire</h2>
-<p>Coche ce que tu as déjà. La liste suit tes réglages.</p>
+<p>Cochez ce que vous avez déjà. La liste suit vos réglages.</p>
 <strong id="readyCount" aria-live="polite"></strong>
 <progress id="readyBar" aria-label="Matériel réuni"></progress>
 <div id="items"></div>
@@ -193,37 +193,37 @@ main.fullView{grid-template-columns:1fr;grid-template-rows:1fr}
 <p id="sheetNote"></p>
 <a id="sheetLink" target="_blank" rel="noopener"></a>
 <button id="sheetZoom">Agrandir l’aperçu</button>
-<p>Imprime le PDF en taille réelle (100 %), sans ajustement. Vérifie la barre de contrôle à la règle avant de découper.</p>
+<p>Imprimez le PDF en taille réelle (100 %), sans ajustement. Vérifiez la barre de contrôle à la règle avant de découper.</p>
 </div>
 <div id="warning" role="alert"></div>
 <div id="settings">
 <div class="field"><small id="frameColorTitle">COULEUR DU CADRE</small><button class="help" aria-label="Aide · Couleur du cadre" aria-expanded="false" aria-controls="tip-frameColor">i</button><span class="finishName" id="frameColorName" aria-live="polite"></span></div>
-<div class="tip" id="tip-frameColor" hidden>Choisis la teinte de la baguette ou utilise + pour une couleur personnalisée. Seul l’aperçu change.</div>
+<div class="tip" id="tip-frameColor" hidden>Choisissez la teinte de la baguette ou utilisez + pour une couleur personnalisée. Seul l’aperçu change.</div>
 <div class="swatches" id="frameColor" role="group" aria-labelledby="frameColorTitle">
 <label title="Couleur personnalisée">+<input type="color" aria-label="Couleur personnalisée du cadre"></label>
 </div>
 <div class="field"><small id="footColorTitle">COULEUR DU PIED</small><button class="help" aria-label="Aide · Couleur du pied" aria-expanded="false" aria-controls="tip-footColor">i</button><span class="finishName" id="footColorName" aria-live="polite"></span></div>
-<div class="tip" id="tip-footColor" hidden>La teinte s’applique aux pieds et au fond du logo. Les fichiers restent identiques. Dans Bambu Studio, associe le filament du pied et le bleu marine du logo à la bobine choisie.</div>
+<div class="tip" id="tip-footColor" hidden>La teinte s’applique aux pieds et au fond du logo. Les fichiers restent identiques. Dans Bambu Studio, associez le filament du pied et le bleu marine du logo à la bobine choisie.</div>
 <div class="swatches" id="footColor" role="group" aria-labelledby="footColorTitle">
 <label title="Couleur personnalisée">+<input type="color" aria-label="Couleur personnalisée du pied"></label>
 </div>
-<div class="field"><small>PIEDS</small><button class="help" aria-label="Aide · Pieds" aria-expanded="false" aria-controls="tip-feet">i</button></div><div class="tip" id="tip-feet" hidden>Deux pieds écartés donnent plus de marge sur les côtés. En USB-C seul, le pied central à deux ouvertures ovales mesure 56 mm et reçoit le logo coulissant. Centre l’arche sous la traverse basse. Son sommet touche le panneau de fond en retrait de 19 mm. Avec batterie, emboîte la rallonge par le côté. Vérifie le contact dans la vue Appui et teste à vide sur une table plane.</div><div class="choice" id="feet"><button>1 pied central</button><button>2 pieds latéraux</button></div>
+<div class="field"><small>PIEDS</small><button class="help" aria-label="Aide · Pieds" aria-expanded="false" aria-controls="tip-feet">i</button></div><div class="tip" id="tip-feet" hidden>Deux pieds écartés donnent plus de marge sur les côtés. En USB-C seul, le pied central à deux ouvertures ovales mesure 56 mm et reçoit le logo coulissant. Centrez l’arche sous la traverse basse. Son sommet touche le panneau de fond en retrait de 19 mm. Avec batterie, emboîtez la rallonge par le côté. Vérifiez le contact dans la vue Appui et testez à vide sur une table plane.</div><div class="choice" id="feet"><button>1 pied central</button><button>2 pieds latéraux</button></div>
 <div class="field"><small>ALIMENTATION</small><button class="help" aria-label="Aide · Alimentation" aria-expanded="false" aria-controls="tip-power">i</button></div><div class="tip" id="tip-power" hidden>USB-C seul utilise le socle court et un câble externe. Avec batterie ajoute le logement Xiaomi et deux clips. La batterie décale le poids vers la gauche.</div><div class="choice" id="power"><button>USB-C seul</button><button>Avec batterie</button></div>
-<div class="field"><label for="depth">Profondeur du bois</label><button class="help" aria-label="Aide · Profondeur du bois" aria-expanded="false" aria-controls="tip-depth">i</button><strong id="depthVal"></strong></div><div class="tip" id="tip-depth" hidden>Mesure le bois de la face avant à la face arrière au bas du cadre, sans inclure le boîtier. Ne mesure ni la largeur visible de face ni le creux du fond. La gorge du pied ajoute le jeu automatiquement.</div>
+<div class="field"><label for="depth">Profondeur du bois</label><button class="help" aria-label="Aide · Profondeur du bois" aria-expanded="false" aria-controls="tip-depth">i</button><strong id="depthVal"></strong></div><div class="tip" id="tip-depth" hidden>Mesurez le bois de la face avant à la face arrière au bas du cadre, sans inclure le boîtier. Ne mesurez ni la largeur visible de face ni le creux du fond. La gorge du pied ajoute le jeu automatiquement.</div>
 <input id="depth" type="range" min="28" max="36" step=".1" value="30">
-<div class="field"><label for="angle">Inclinaison</label><button class="help" aria-label="Aide · Inclinaison" aria-expanded="false" aria-controls="tip-angle">i</button><strong id="angleVal"></strong></div><div class="tip" id="tip-angle" hidden>Angle par rapport à la verticale. À 6°, le cadre est plus droit. À 12°, le haut recule davantage. Regarde la vue Profil avant d’imprimer. Ce réglage change le pied.</div>
+<div class="field"><label for="angle">Inclinaison</label><button class="help" aria-label="Aide · Inclinaison" aria-expanded="false" aria-controls="tip-angle">i</button><strong id="angleVal"></strong></div><div class="tip" id="tip-angle" hidden>Angle par rapport à la verticale. À 6°, le cadre est plus droit. À 12°, le haut recule davantage. Regardez la vue Profil avant d’imprimer. Ce réglage change le pied.</div>
 <input id="angle" type="range" min="6" max="12" value="9">
 <div class="field"><span>Cales TPU 95A</span><button class="help" aria-label="Aide · Cales TPU" aria-expanded="false" aria-controls="tip-thick">i</button><strong id="thick"></strong></div>
-<div class="tip" id="tip-thick" hidden>Quatre pièces sans colle. Les lèvres jaunes sont intégrées. Imprime le plateau 03 en TPU 95A, lèvres contre le plateau. Essaie un coin avec une dalle factice. Mesure le jeu aux quatre coins avec des piles de papier, fond fermé sans forcer, puis saisis la plus petite valeur ci-dessous.</div>
+<div class="tip" id="tip-thick" hidden>Quatre pièces sans colle. Les lèvres jaunes sont intégrées. Imprimez le plateau 03 en TPU 95A, lèvres contre le plateau. Essayez un coin avec une dalle factice. Mesurez le jeu aux quatre coins avec des piles de papier, fond fermé sans forcer, puis saisissez la plus petite valeur ci-dessous.</div>
 <details id="measure"><summary>Mesures du cadre · mm</summary>
 <p>Vitre retirée, même passe-partout avant et après. Le fond est supposé revenir à sa position initiale.</p>
 <label>Vitre retirée<input id="glass" type="number" step=".01" min="0" max="6" required value="1.55"></label>
 <label>Passe-partout conservé<input id="mount" type="number" step=".01" min=".1" max="5" required value="0.92"></label>
 <label>Dalle e-ink<input id="panel" type="number" step=".01" min=".1" max="5" required value="0.85"></label>
 <label>Jeu réel sans dalle<input id="gap" type="number" step=".01" min="0" max="6" placeholder="Auto"></label>
-<p>Mesure du dos du passe-partout au fond fermé, sans cales. La plus petite mesure remplace la vitre dans le calcul. Laisse vide pour estimer.</p>
+<p>Mesure du dos du passe-partout au fond fermé, sans cales. La plus petite mesure remplace la vitre dans le calcul. Laissez vide pour estimer.</p>
 <p id="formula"></p>
-<p>Le jeu sous chaque lèvre est de 0,20 mm au nominal. La cale occupe tout le jeu disponible. Vérifie le tranchage puis la pièce imprimée avant de poser la dalle.</p>
+<p>Le jeu sous chaque lèvre est de 0,20 mm au nominal. La cale occupe tout le jeu disponible. Vérifiez le tranchage puis la pièce imprimée avant de poser la dalle.</p>
 </details><output id="result" aria-live="polite"></output>
 <hr><small>VUES 3D</small><nav aria-label="Vues 3D"></nav><article></article>
 </div>
@@ -242,16 +242,16 @@ main.fullView{grid-template-columns:1fr;grid-template-rows:1fr}
 <div><dt>Supports · bordure</dt><dd>Désactivés</dd></div>
 </dl>
 <p id="layers"></p>
-<p>Températures du profil générique. Respecte la plage de ta bobine et les consignes de ta plaque, notamment pour le démoulage du TPU.</p>
-<ol><li>Ouvre le 3MF comme projet dans Bambu Studio. Vérifie la plaque PEI texturée et le TPU 95A sur bobine externe.</li>
-<li>Garde les lèvres à plat contre le plateau. Contrôle les hauteurs dans l’aperçu après tranchage.</li>
-<li>Teste une cale avec une dalle factice avant de monter l’écran.</li></ol>
+<p>Températures du profil générique. Respectez la plage de votre bobine et les consignes de votre plaque, notamment pour le démoulage du TPU.</p>
+<ol><li>Ouvrez le 3MF comme projet dans Bambu Studio. Vérifiez la plaque PEI texturée et le TPU 95A sur bobine externe.</li>
+<li>Gardez les lèvres à plat contre le plateau. Contrôlez les hauteurs dans l’aperçu après tranchage.</li>
+<li>Testez une cale avec une dalle factice avant de monter l’écran.</li></ol>
 <button id="plate">Télécharger les 4 cales · 3MF</button>
 <button id="single">Essayer un coin · STL bas droit</button>
 </div>
 <div id="downloads" hidden>
-<hr><div class="field"><small>FICHIERS D’IMPRESSION</small><button class="help" aria-label="Aide · Fichiers d’impression" aria-expanded="false" aria-controls="tip-pack">i</button></div><div class="tip" id="tip-pack" hidden>Le ZIP regroupe les STL et les plateaux 3MF selon tes réglages. Choisis l’imprimante et le filament dans Bambu Studio. Les couleurs de la vue sont indicatives. Pour une seule pièce, ouvre la liste sous le bouton jaune.</div><div id="totals"></div>
-<p>Ouvre chaque 3MF comme projet dans Bambu Studio. X1C · buse 0,4 mm · PEI texturé. Pied en PETG · 5 parois · Gyroid 20 % · sans supports.</p>
+<hr><div class="field"><small>FICHIERS D’IMPRESSION</small><button class="help" aria-label="Aide · Fichiers d’impression" aria-expanded="false" aria-controls="tip-pack">i</button></div><div class="tip" id="tip-pack" hidden>Le ZIP regroupe les STL et les plateaux 3MF selon vos réglages. Choisissez l’imprimante et le filament dans Bambu Studio. Les couleurs de la vue sont indicatives. Pour une seule pièce, ouvrez la liste sous le bouton jaune.</div><div id="totals"></div>
+<p>Ouvrez chaque 3MF comme projet dans Bambu Studio. X1C · buse 0,4 mm · PEI texturé. Pied en PETG · 5 parois · Gyroid 20 % · sans supports.</p>
 <button id="pack">Télécharger le kit · ZIP</button><div id="status" role="status"></div>
 <div id="combos"></div>
 <div id="files"></div>
@@ -299,11 +299,11 @@ function showSheet(){
  pageImage.src='data:image/png;base64,'+png;
  zoomPaper(false);
  const joint=booklets.length===1, tiled=doc.pages.length===4;
- $('sheetNote').textContent=joint?'Découpe le joint en une pièce. Contour de 76 × 122 mm, ouverture de 68 × 114 mm. Barre de 50 mm.':
- tiled?'Superpose les croix des 4 feuilles sur 20 mm. Vérifie la fenêtre de 201 × 268 mm et les barres de 100 mm.':
- ['Plan réduit. Reporte les cotes ou sélectionne le patron en 4 feuilles.',
-  'Plan réduit. Valide la fente sur un carton d’essai avec ta nappe. Ne découpe pas le passage de 152 × 17,5 mm.',
-  'Taille réelle pour le socle avec batterie. Vérifie la barre de 100 mm. Les croix servent à aligner la feuille, sans perçage.'][i];
+ $('sheetNote').textContent=joint?'Découpez le joint en une pièce. Contour de 76 × 122 mm, ouverture de 68 × 114 mm. Barre de 50 mm.':
+ tiled?'Superposez les croix des 4 feuilles sur 20 mm. Vérifiez la fenêtre de 201 × 268 mm et les barres de 100 mm.':
+ ['Plan réduit. Reportez les cotes ou sélectionnez le patron en 4 feuilles.',
+  'Plan réduit. Validez la fente sur un carton d’essai avec votre nappe. Ne découpez pas le passage de 152 × 17,5 mm.',
+  'Taille réelle pour le socle avec batterie. Vérifiez la barre de 100 mm. Les croix servent à aligner la feuille, sans perçage.'][i];
  link.textContent=joint?'PDF du joint · 1 page':tiled?'PDF du patron · 4 pages':'PDF du guide · 3 pages';
  if(location.protocol==='file:'){
   if(!doc.url)doc.url=URL.createObjectURL(new Blob([Uint8Array.from(atob(doc.data),c=>c.charCodeAt(0))],{type:'application/pdf'}));
@@ -433,10 +433,10 @@ function printState(error,gap,lip){
  $('warning').textContent=error;
  for(const id of ['pack','plate','single'])$(id).disabled=!!error;
  const layer=z=>1+(z-20)/15;
- $('layers').textContent=error?'Corrige les mesures avant de trancher.':
+ $('layers').textContent=error?'Corrigez les mesures avant de trancher.':
   [lip,gap].every(z=>Number.isInteger(layer(z)))?
   'Fin des lèvres à la couche '+layer(lip)+' ('+mm(lip)+'). Fin de la cale à la couche '+layer(gap)+' ('+mm(gap)+').':
-  'Adapte les hauteurs de couche. Avec 0,20 puis 0,15 mm, le tranchage ne tombe pas exactement sur les deux cotes de '+mm(lip)+' et '+mm(gap)+'.'
+  'Adaptez les hauteurs de couche. Avec 0,20 puis 0,15 mm, le tranchage ne tombe pas exactement sur les deux cotes de '+mm(lip)+' et '+mm(gap)+'.'
 }
 const parts=__PARTS__;
 const logoFile='Logo-BirdyGo-AMS.3mf';
@@ -574,7 +574,7 @@ function measure(){
  const source=auto?'estimé':'mesuré';
  const summary='Vitre retirée '+mm(glass)+' · passe-partout conservé '+mm(mount)+' · dalle '+mm(panel)+' · sans colle';
  const formula='Ensemble initial '+mm(glass+mount)+'. Avec dalle '+mm(mount+panel)+'. Jeu '+source+' derrière la dalle = '+mm(gap)+' − '+mm(panel)+' = '+mm(free)+'.';
- const error=lip<45?'Espace insuffisant pour une lèvre de 0,45 mm et 0,20 mm de jeu.':lip>80?'Lèvre hors plage (0,45 à 0,80 mm). Vérifie les mesures.':'';
+ const error=lip<45?'Espace insuffisant pour une lèvre de 0,45 mm et 0,20 mm de jeu.':lip>80?'Lèvre hors plage (0,45 à 0,80 mm). Vérifiez les mesures.':'';
  const result=error?'Cales hors plage.':'Jeu sous les lèvres 0,20 mm · lèvres '+mm(lip);
  $('thick').textContent=mm(gap);
  $('formula').textContent=formula;
@@ -603,8 +603,8 @@ function configure(){
  $('status').textContent='';
  wood.scale.z=depth/30;wood.position.z=19*(1-depth/30);
  if([...document.querySelectorAll('#measure input')].some(el=>!el.validity.valid)){
-  $('result').textContent='Vérifie les mesures en mm (deux décimales maximum).';
-  $('formula').textContent='';$('files').replaceChildren();printState('Mesures invalides. Vérifie les réglages.');return
+  $('result').textContent='Vérifiez les mesures en mm (deux décimales maximum).';
+  $('formula').textContent='';$('files').replaceChildren();printState('Mesures invalides. Vérifiez les réglages.');return
  }
  fit=measure();
 
@@ -728,7 +728,7 @@ function select(j){
  battery?'Le capot et le berceau partagent le même socle.':'Le capot se visse sur le socle court. Prévoir le passage du câble USB-C externe.',
  !twin?'Montants masqués de profil. Le sommet de l’arche touche le fond au-dessus '+(battery?'du câble et de la batterie.':'du capot.')+' Le bas du cadre repose dans la gorge.':
  'À gauche, le bois touche la butée arrière. En bas, il repose dans la gorge. Jeu à droite côté façade de '+clearance().toLocaleString('fr')+' mm. Aucun appui sur la carte.',
- 'Logo BirdyGo Atlas encastré. Imprime le 3MF AMS face contre le plateau. Glisse la pièce par le côté jusqu’à aligner les deux bords.'];
+ 'Logo BirdyGo Atlas encastré. Imprimez le 3MF AMS face contre le plateau. Glissez la pièce par le côté jusqu’à aligner les deux bords.'];
  document.querySelector('article').textContent=info[i];draw()
 }
 modes.forEach((m,k)=>{let b=document.createElement('button');b.textContent=m[0];b.onclick=()=>select(k);document.querySelector('nav').append(b)});
