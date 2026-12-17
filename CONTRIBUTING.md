@@ -1,6 +1,6 @@
 # Contributing
 
-For BirdyGo Atlas bugs, ideas and setup questions, [open an issue](https://github.com/bNjtHub/birdygo-atlas-oss/issues/new/choose). Please discuss larger changes first. Fixes, documentation and artwork are welcome as pull requests.
+For BirdyGo Atlas bugs, ideas and setup questions, [open an issue](https://github.com/bNjtHub/birdygo-atlas/issues/new/choose). Please discuss larger changes first. Fixes, documentation and artwork are welcome as pull requests.
 
 Everyone taking part in the project agrees to follow the [code of conduct](CODE_OF_CONDUCT.md).
 
@@ -76,9 +76,9 @@ Retouching uses conventional tools - masking, levels, cloning the plate's own st
 | A masked generative fill over a small hole, disclosed | Redrawing texture or feathers |
 | Removing background, plants or another species | Adding anything the plate didn't have |
 
-**A bird missing from `classic`** is the usual one - [Species coverage](https://arnegiacomo.dev/fugleramme/species/) shows the current coverage. Check the [open PRs](https://github.com/bNjtHub/birdygo-atlas-oss/pulls) first, in case someone is already cutting it. Then cut it and open a PR. If
+**A bird missing from `classic`** is the usual one - [Species coverage](https://arnegiacomo.dev/fugleramme/species/) shows the current coverage. Check the [open PRs](https://github.com/bNjtHub/birdygo-atlas/pulls) first, in case someone is already cutting it. Then cut it and open a PR. If
 you'd rather point at a plate than cut it yourself, open a
-[Missing bird](https://github.com/bNjtHub/birdygo-atlas-oss/issues/new/choose)
+[Missing bird](https://github.com/bNjtHub/birdygo-atlas/issues/new/choose)
 issue instead.
 
 **A whole new style** is the nicest thing you can contribute: its own folder

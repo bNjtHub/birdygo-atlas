@@ -21,8 +21,8 @@ Télécharge [BirdyGo Atlas pour Windows 10 ou 11 x64](https://birdygo.app/atlas
 La démo du serveur fonctionne avec Linux ou WSL et [uv](https://docs.astral.sh/uv/). Les oiseaux proviennent de détections simulées. Depuis un premier terminal, lance le simulateur.
 
 ```sh
-git clone https://github.com/bNjtHub/birdygo-atlas-oss.git
-cd birdygo-atlas-oss
+git clone https://github.com/bNjtHub/birdygo-atlas.git
+cd birdygo-atlas
 uv sync --locked
 uv run fugleramme-fake-detector
 ```

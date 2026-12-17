@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please [report a vulnerability privately](https://github.com/bNjtHub/birdygo-atlas-oss/security/advisories/new). Include the affected commit, your setup and steps to reproduce the issue. Leave out passwords, tokens and personal data.
+Please [report a vulnerability privately](https://github.com/bNjtHub/birdygo-atlas/security/advisories/new). Include the affected commit, your setup and steps to reproduce the issue. Leave out passwords, tokens and personal data.
 
 ## Supported versions
 

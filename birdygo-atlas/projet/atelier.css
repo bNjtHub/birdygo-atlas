@@ -57,7 +57,9 @@ aside small, b, strong, #materials h3, #result, #tips dd, #status, :is(#files,#c
 input, #materials progress { accent-color: var(--teal) }
 #tips h2, #patterns h2, #materials h2 { font: 520 26px/1.2 Fraunces, Georgia, serif; letter-spacing: -.03em }
 #materials label { font-size: 15px }
-#materials input { accent-color: var(--teal) }
+#materials input { accent-color: var(--teal); width: 24px; height: 24px }
+input[type=checkbox] { min-width: 24px; min-height: 24px }
+.help { min-width: 24px; min-height: 24px }
 #paper { padding-top: 58px }
 .staticNote { color: white }
 @media (max-width: 750px), (max-height: 520px) {
