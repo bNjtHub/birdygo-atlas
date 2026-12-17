@@ -141,9 +141,8 @@ def add_seal(files, model, settings, count):
     plate.append(instance)
 
 
-def sample_project():
-    # Keep the original material definitions and per-part TPU speeds. The small
-    # closed loop and full gasket are independent print jobs.
+def paired_project(template, material, filename, parts):
+    """Put the fit test and its matching full-sized part on separate plates."""
     with ZipFile(projects / "BirdyGo-Atlas-Station-audio-X1C.3mf") as z:
         files = {
             k: z.read(k)
@@ -154,7 +153,7 @@ def sample_project():
         rel = "3D/_rels/3dmodel.model.rels"
         links = ET.fromstring(z.read(rel))
         settings = ET.Element("config")
-        cfg = next(x for x in original.findall("object") if meta(x, "name") == "09 Joint TPU 95A")
+        cfg = next(x for x in original.findall("object") if meta(x, "name") == template)
         idx = cfg.get("id")
         resources = model.find("{*}resources")
         build = model.find("{*}build")
@@ -169,10 +168,7 @@ def sample_project():
     link = deepcopy(links[0])
     links.clear()
     plates = []
-    for n, (name, file) in enumerate(
-        [("Essai 32 mm", "gabarits/Test-joint-TPU.stl"), ("Joint 76 x 122 mm", "09-Joint-TPU.stl")],
-        1,
-    ):
+    for n, (name, file) in enumerate(parts, 1):
         oid, pid = str(n * 2), str(n * 2 - 1)
         obj, group, placement, data = map(deepcopy, (cfg, source, item, contents))
         mesh = tm.load(base / file)
@@ -194,7 +190,9 @@ def sample_project():
         comp.set("objectid", pid)
         comp.set(f"{{{prod}}}path", "/" + path)
         placement.set("objectid", oid)
-        placement.set("transform", f"1 0 0 0 1 0 0 0 1 {128 + 307.2 * (n - 1)} 128 0.85")
+        placement.set(
+            "transform", f"1 0 0 0 1 0 0 0 1 {128 + 307.2 * (n - 1)} 128 {mesh.extents[2] / 2}"
+        )
         for node in [group, comp, raw, placement]:
             node.set(f"{{{prod}}}UUID", str(uuid4()))
         resources.append(group)
@@ -207,7 +205,7 @@ def sample_project():
         plate = ET.Element("plate")
         for k, v in {
             "plater_id": n,
-            "plater_name": name + " - TPU 95A externe",
+            "plater_name": f"{name} - {material}",
             "locked": "false",
             "filament_map_mode": "Auto For Flush",
             "filament_maps": "1 1 1 1 1",
@@ -221,7 +219,31 @@ def sample_project():
     settings.extend(plates)
     ET.SubElement(settings, "assemble")
     files[rel] = links_xml(links)
-    export(files, model, settings, base / "Joint-TPU-X1C.3mf", 2)
+    export(files, model, settings, base / filename, len(parts))
+
+
+def housing_project():
+    paired_project(
+        "Cuve",
+        "PETG",
+        "Cuve-X1C.3mf",
+        [
+            ("Essai rainure 4.4 x 0.8 mm", "gabarits/Test-rainure-PETG.stl"),
+            ("Cuve rainuree", "01-Cuve.stl"),
+        ],
+    )
+
+
+def sample_project():
+    paired_project(
+        "09 Joint TPU 95A",
+        "TPU 95A externe",
+        "Joint-TPU-X1C.3mf",
+        [
+            ("Essai 32 mm", "gabarits/Test-joint-TPU.stl"),
+            ("Joint 76 x 122 mm", "09-Joint-TPU.stl"),
+        ],
+    )
 
 
 def refresh(project, count):
@@ -312,3 +334,4 @@ if __name__ == "__main__":
     refresh(projects / "BirdyGo-Atlas-Station-audio-X1C.3mf", 4)
     refresh(projects / "BirdyGo-Atlas-Complet-X1C.3mf", 6)
     sample_project()
+    housing_project()

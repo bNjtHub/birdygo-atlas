@@ -9,6 +9,7 @@ import numpy as np
 import trimesh as tm
 from cord import route, tube
 from manifold3d import CrossSection as C, Manifold as M, Mesh
+from seal import gasket
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "impression"
@@ -63,8 +64,51 @@ ink = 0x163550
 base = 0x345975
 gold = 0xE6B659
 
-# Wall at Z=0, cables exit towards negative Y.
-back = rect(92, 130, 9, 0, 36.5) - rect(64, 110, 1.5, 3.2, 40)
+# Keep the original contact plane and screw stops. The two shoulders guide
+# the 4 mm base without reducing the 0.2 mm nominal deflection of the lip.
+SEAT = 36.5
+DEPTH = 0.8
+PLAY = 0.2
+WALL = 1.2
+
+
+def groove(width, height, z):
+    # All four outlines share the same arc centres as the printed gasket.
+    def contour(offset, low, high):
+        return rect(width + 2 * offset, height + 2 * offset, 11 + offset, low, high - low)
+
+    rim = contour(PLAY + WALL, z - 0.2, z + DEPTH) - contour(-4 - PLAY - WALL, z - 1, z + 2)
+    channel = contour(PLAY, z - 0.5, z + 1.5) - contour(-4 - PLAY, z - 1, z + 2)
+    return rim - channel
+
+
+def check_fit(width, height, rim, z):
+    t = gasket(width, height)
+    joint = M(Mesh(t.vertices.astype("float32"), t.faces.astype("uint32"))).translate((0, 0, z))
+    assert abs(joint.bounding_box()[-1] - z - 1.7) < 1e-5
+    assert rim.min_gap(joint, 1) > 0.19
+    for x, y in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+        assert (rim ^ joint.translate([x * 0.18, y * 0.18, 0])).volume() < 1e-5
+        assert (rim ^ joint.translate([x * 0.25, y * 0.25, 0])).volume() > 0.01
+
+
+# Coupon for the existing 32 mm TPU test loop, printed with the same profile.
+test_rim = groove(32, 32, 2)
+check_fit(32, 32, test_rim, 2)
+coupon = rect(38, 38, 14, 0, 2) - rect(18, 18, 4, -1, 4)
+save(coupon + test_rim, "gabarits/Test-rainure-PETG")
+
+# Wall at Z=0, cables exit towards negative Y. Concentric inside corners
+# support the entire inner shoulder down to the floor without overhangs.
+back = rect(92, 130, 9, 0, SEAT) - rect(64, 110, 5, 3.2, 40)
+rim = groove(76, 122, SEAT)
+# Leave both removable inserts free to slide in. Only the two guide walls
+# are interrupted, the gasket itself continues over both flat TPU lands.
+for slot_x in (-3, 15):
+    rim -= box(slot_x, -59, SEAT - 1, 12.6, 10, 3)
+check_fit(76, 122, rim, SEAT)
+assert (rim.translate((0, 0, -0.81)) - back).volume() < 0.001
+back += rim
 lid = rect(92, 130, 9, 38, 4)
 seal = rect(76, 122, 11, 36.5, 1.5) - rect(68, 114, 7, 36, 3)
 add(seal, gold, 6)
@@ -77,12 +121,6 @@ for side in [-1, 1]:
         back -= pin(x, y, 19, 1.25, 21)
         lid -= pin(x, y, 37, 1.8, 7)
         add(pin(x, y, 46 if y == -22 else 42, 3, 1.6), 0xABBCCC, 5 if y == -22 else 1)
-
-
-# Witness marks outside the continuous seal. Keep its full 4 mm width.
-for side in [-1, 1]:
-    back -= box(side * 39.5, 0, 36, 2.4, 1.2, 1)
-    back -= box(-21, side * 62.6, 36, 1.2, 2.6, 1)
 
 
 def bore(x, y, z, r, length):
@@ -113,6 +151,11 @@ for x, radius, name, group in [(-3, 1.8, "04-TPU-Micro-3_6", 13), (15, 2.5, "05-
     add(insert, 0x587AE4 if group == 13 else cyan, group)
     save(grommet(x, radius, True).rotate([-90, 0, 0]), name)
     cords += bore(x, -32, 14.6, radius, 41)
+# The gasket foot sits on the case and both fitted inserts all the way around.
+foot = rect(76, 122, 11, SEAT - 0.15, 0.14) - rect(68, 114, 7, SEAT - 1, 2)
+assert (foot - (back + inserts[0] + inserts[1])).volume() < 0.001
+assert (rim ^ lid).volume() < 0.001
+assert abs(rim.min_gap(lid, 2) - 0.7) < 0.001
 save(back ^ box(6, -59, -1, 42, 18, 40), "gabarits/Test-PETG-passe-cables")
 
 # Removable cable deck, supported at four corners above the PCB.

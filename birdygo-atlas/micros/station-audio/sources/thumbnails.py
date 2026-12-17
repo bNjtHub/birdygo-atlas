@@ -133,6 +133,7 @@ if __name__ == "__main__":
         for path in [
             station / "impression/AMS-4/BirdyGo-Atlas-AMS.3mf",
             station / "impression/Joint-TPU-X1C.3mf",
+            station / "impression/Cuve-X1C.3mf",
             atlas / "impression/BirdyGo-Atlas-Station-audio-X1C.3mf",
             atlas / "impression/BirdyGo-Atlas-Complet-X1C.3mf",
         ]:

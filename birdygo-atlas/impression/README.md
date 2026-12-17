@@ -18,9 +18,9 @@ Avant de trancher le pied, vérifier dans **Strength** les 5 parois, les 6 couch
 
 | Projet 3MF | Pièces | Plateaux | Durée | Filament |
 |---|---:|---:|---:|---:|
-| [Cadre et station](BirdyGo-Atlas-Complet-X1C.3mf) | 17 | 6 | 25 h 00 | 577 g |
+| [Cadre et station](BirdyGo-Atlas-Complet-X1C.3mf) | 17 | 6 | 25 h 02 | 577 g |
 | [Cadre USB-C](BirdyGo-Atlas-Cadre-X1C.3mf) | 7 | 4 | 13 h 19 | 304 g |
-| [Station audio](BirdyGo-Atlas-Station-audio-X1C.3mf) | 10 | 4 | 12 h 23 | 279 g |
+| [Station audio](BirdyGo-Atlas-Station-audio-X1C.3mf) | 10 | 4 | 12 h 25 | 279 g |
 
 ### Ordre des plateaux
 
@@ -34,6 +34,10 @@ Avant de trancher le pied, vérifier dans **Strength** les 5 parois, les 6 couch
 | 6 | Quatre cales, joint et deux passe-câbles TPU | | |
 
 Associer les PETG dans l’ordre **bleu marine, blanc, turquoise, jaune**. Vérifier les profils et les purges selon les bobines. Pour le dernier plateau de chaque projet, sélectionner **TPU 95A sur bobine externe**, hors AMS. Trancher et vérifier chaque plateau avant envoi.
+
+### Cuve rainurée en PETG
+
+Pour remplacer uniquement la cuve, ouvre le [projet Cuve-X1C](../micros/station-audio/impression/Cuve-X1C.3mf). Le plateau 1 sert à tester la rainure avec le petit joint de 32 mm. Le plateau 2 contient la cuve seule. Elle est aussi incluse dans les projets station, complet et AMS. [Voir le montage de la rainure](https://birdygo.app/atlas/station-audio/#rainure).
 
 ### Joint de la station en TPU 95A
 

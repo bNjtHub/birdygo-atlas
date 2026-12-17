@@ -32,6 +32,7 @@ def payload():
             directory / "AMS-4/BirdyGo-Atlas-AMS.3mf",
             root.parents[1] / "impression/BirdyGo-Atlas-Station-audio-X1C.3mf",
             directory / "Joint-TPU-X1C.3mf",
+            directory / "Cuve-X1C.3mf",
             root / "Gabarit-joints.svg",
             root / "Montage.txt",
         ):
@@ -57,8 +58,10 @@ header = header.replace("<h1>Cadre</h1>", "<h1>Station audio</h1>").replace(
 )
 header = header.replace(
     "<h2>Gabarits de découpe</h2>",
-    "<h2>Joint de façade</h2><p>En TPU 95A, commence par le petit anneau du plateau 1. "
-    "La lèvre doit fléchir sans se fendre. Le plateau 2 contient le joint entier.</p>"
+    "<h2>Rainure et joint</h2><p>Imprime le plateau 1 de chaque projet à taille réelle. "
+    "Emboîte le petit joint de 32 mm dans le gabarit PETG. Il doit rester à plat sans forcer. "
+    "Les plateaux 2 contiennent la cuve et le joint définitifs.</p>"
+    '<button id="patternCase">Essai et cuve PETG · 3MF</button>'
     '<button id="patternTpu">Essai et joint TPU · 3MF</button>'
     "<h3>Option en mousse EPDM</h3>",
 )

@@ -1,6 +1,6 @@
 # BirdyGo Atlas · Station audio
 
-[Éditeur 3D](https://birdygo.app/atlas/station-audio/) · [Gabarits](https://birdygo.app/atlas/station-audio/#gabarits) · [Joint TPU X1C](impression/Joint-TPU-X1C.3mf) · [Joint EPDM A4](Joint-EPDM-A4.pdf) · [Atelier](../../) · [Projet Bambu Studio](impression/AMS-4/BirdyGo-Atlas-AMS.3mf) · [Vue 3D en quatre couleurs](vues/Atlas-AMS-4.html) · [Notice de montage](Montage.txt)
+[Éditeur 3D](https://birdygo.app/atlas/station-audio/) · [Gabarits](https://birdygo.app/atlas/station-audio/#gabarits) · [Cuve rainurée X1C](impression/Cuve-X1C.3mf) · [Joint TPU X1C](impression/Joint-TPU-X1C.3mf) · [Joint EPDM A4](Joint-EPDM-A4.pdf) · [Atelier](../../) · [Projet Bambu Studio](impression/AMS-4/BirdyGo-Atlas-AMS.3mf) · [Vue 3D en quatre couleurs](vues/Atlas-AMS-4.html) · [Notice de montage](Montage.txt)
 
 Prototype sous avancée de toit, alimenté en USB 5 V. Le micro et la bonnette restent exposés. Aucun indice IP validé.
 
@@ -33,15 +33,30 @@ Le projet du joint en TPU permet de sélectionner le petit essai ou le grand joi
 - La casquette avance de **78 mm** et conserve ses deux fixations. Les angles sont arrondis et une rainure de 1,4 × 0,8 mm sous le bord aide à détacher les gouttes. La bonnette simulée reste 12 mm en retrait. Vérifier sa taille réelle avant impression.
 - Imprimer la **casquette 03 et la tirette 07 ensemble**. La nouvelle vis de butée pour plastique de 2 × 8 mm se pose par l’arrière du bras supérieur, avant de fixer la casquette. Lever de 16 mm pour présenter le micro sans bonnette. La course se termine vers 17 mm.
 - Les rails dégagent les pastilles de la carte. La sortie du plateau est évasée et trois liens souples maintiennent le câble. Sur le tracé de 1,50 m, 26 cm restent dehors pour former une boucle basse. L’aperçu d’ensemble raccourcit cette boucle. La [vue du câble](vues/Montage-cables.html) montre le trajet complet.
-- Quatre repères aident à centrer le joint de façade. Laisser **8 mm de chaque côté et 4 mm en haut et en bas**. Faire un essai à l’eau hors tension et sans électronique, puis comparer le son à sec selon la notice.
+- La [rainure de la cuve](https://birdygo.app/atlas/station-audio/#rainure) guide la base du joint de façade. Dans la vue 3D, passe de **Rainure** à **Joint levé**, puis à **En place**. Le turquoise signale le fond de la rainure uniquement à l’écran.
+
+[![Rainure de la cuve en gros plan et coupe de la lèvre du joint](vues/Rainure.png)](https://birdygo.app/atlas/station-audio/#rainure)
+
+## Remplacer la cuve seule
+
+Si tu as déjà imprimé la station de 92 × 130 mm avec le joint 09, garde la façade, la casquette, la visserie, le joint et les deux inserts. Ouvre [Cuve-X1C.3mf](impression/Cuve-X1C.3mf) comme projet dans Bambu Studio. Les deux plateaux utilisent le PETG marine de l’emplacement 1. La version à clips de 76 mm est différente.
+
+| Plateau | Pièce | Estimation sur X1C |
+|---|---|---|
+| 1 | [Gabarit de rainure](impression/gabarits/Test-rainure-PETG.stl) pour le petit joint de 32 mm | 15 min · 2,9 g |
+| 2 | [Cuve 01 rainurée](impression/01-Cuve.stl) seule, à plat | 5 h 13 · 150 g |
+
+La rainure mesure **4,4 mm de large et 0,8 mm de profondeur**. Ses deux bords de 1,2 mm laissent un jeu nominal de 0,2 mm de chaque côté de la base de 4 mm. Ils s’interrompent au passage des deux inserts. La base du joint repose sur les plats des inserts à ces endroits. Le plan d’appui et les butées de la façade gardent leurs hauteurs d’origine.
+
+La distance prévue entre le fond de rainure et la façade est de 1,5 mm. Avec les couches de 0,2 mm, Bambu Studio arrondit les hauteurs. Sur le tranchage de la cuve seule, le fond finit à 36,6 mm et les butées à 38 mm, soit 1,4 mm entre les deux. Vérifie la fermeture sans forcer avant d’installer la carte.
 
 ## Sans mousse EPDM
 
 Ouvre le [projet du joint en TPU 95A pour X1C](impression/Joint-TPU-X1C.3mf) et sélectionne la **bobine externe**, hors AMS. Les pièces se posent à plat, sans supports. Buse de 0,4 mm, première couche de 0,20 mm puis couches de 0,15 mm, générateur Arachne. Vérifie dans l’aperçu que la lèvre reste continue jusqu’à la dernière couche.
 
-1. Imprime le [petit anneau de 32 mm](impression/gabarits/Test-joint-TPU.stl) du premier plateau, environ 12 min et 0,62 g. Vérifie que la lèvre se plie sans fendre et reprend sa forme. Ce test contrôle le profil, pas la fermeture sur tout le tour.
+1. Imprime le [petit anneau de 32 mm](impression/gabarits/Test-joint-TPU.stl) du premier plateau, environ 12 min et 0,62 g. Insère-le dans le gabarit PETG du plateau 1 de **Cuve-X1C**. Il doit rester à plat sans se plisser. Vérifie que la lèvre fléchit et reprend sa forme. Le grand joint demandera aussi un essai sur la cuve.
 2. Imprime le [joint 09 de 76 × 122 mm](impression/09-Joint-TPU.stl) du deuxième plateau, environ 20 min et 1,44 g. Il est déjà inclus au dernier plateau des projets station et complet. Imprime-le une seule fois.
-3. Pose le côté plat sur la cuve et la lèvre vers la façade. À vide, la hauteur est de 1,70 mm pour un espace de 1,50 mm entre les pièces fermées. Ne superpose pas les joints. Vérifie la fermeture sans forcer, puis fais le test au papier sec sans carte.
+3. Pose la cuve à plat et engage les quatre angles, puis les côtés du joint sans l’étirer. Pose la base plate au fond de la rainure et la lèvre vers la façade. Le joint mesure 1,70 mm à vide. Ne superpose pas les joints. Vérifie la fermeture sans forcer, puis fais le test au papier sec sans carte.
 
 Cette variante reste expérimentale. Le résultat dépend de la souplesse du TPU et du réglage de la première couche. Si la lèvre s’écrase mal, si la façade se déforme ou si l’eau entre, arrête le montage. Le [patron A4](Joint-EPDM-A4.pdf) reste disponible pour la variante en mousse EPDM de 2 mm.
 
@@ -60,7 +75,7 @@ Ouvrir le [3MF](impression/AMS-4/BirdyGo-Atlas-AMS.3mf) comme projet dans Bambu 
 | Plateau | Contenu | Estimation Bambu Studio |
 |---|---|---|
 | 1 | Façade de 92 × 130 mm, décor contre le plateau | 1 h 47 · 48 g |
-| 2 | Cuve, casquette à bord jaune avec supports, deux rails, tirette et plateau de câble | 7 h 39 · 221 g |
+| 2 | Cuve, casquette à bord jaune avec supports, deux rails, tirette et plateau de câble | 7 h 40 · 221 g |
 
 Associer les filaments du projet aux bobines de l’AMS dans cet ordre. Le décor de façade mesure 0,6 mm de profondeur, soit trois couches de 0,2 mm.
 
@@ -81,7 +96,7 @@ Suivre la [notice](Montage.txt) et le [montage interactif](vues/Montage-cables.h
 
 ## Régénérer les fichiers
 
-La commande `projects.py` actualise les pièces de la station dans les projets X1C existants à quatre et six plateaux et génère le projet du joint en TPU. Pour utiliser Chromium et une autre installation de Bambu Studio, définir `ATLAS_CHROMIUM`, `ATLAS_FONT` (fichier de police gras) et `BAMBUSTUDIO` avec leurs chemins absolus.
+La commande `projects.py` actualise les pièces de la station dans les projets X1C existants à quatre et six plateaux et génère les projets séparés de la cuve en PETG et du joint en TPU. Pour utiliser Chromium et une autre installation de Bambu Studio, définir `ATLAS_CHROMIUM`, `ATLAS_FONT` (fichier de police gras) et `BAMBUSTUDIO` avec leurs chemins absolus.
 
 Depuis ce dossier, avec les [dépendances Python](../../sources/requirements.txt) et Edge, installer Poppler (`pdftoppm` dans le PATH) puis exécuter dans l’ordre les commandes suivantes. Le générateur AMS utilise les modèles de machine de Bambu Studio installé sous Windows et le profil PETG du [projet X1C de la parabole](../parabole/impression/BirdyGo-Atlas-Parabole-250-orientable-X1C.3mf).
 

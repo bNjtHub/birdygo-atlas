@@ -72,7 +72,7 @@ text(18, 217, "Mesurer la barre ci-dessous et vérifier les deux dimensions du c
 text(
     18,
     225,
-    "Présenter le patron sur la cuve vide. Vérifier le passage des câbles et la fermeture du capot.",
+    "Poser le joint dans la rainure de la cuve vide. Vérifier les deux inserts et la fermeture du capot.",
 )
 text(18, 233, "Découper le joint en une seule pièce, sans interruption dans les angles.")
 scale(250, 50)

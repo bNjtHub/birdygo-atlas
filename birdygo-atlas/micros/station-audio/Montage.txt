@@ -20,6 +20,13 @@ et la condensation sont des sources possibles d’humidité.
 
 Avant la grande impression
 
+Pour remplacer la cuve de 92 × 130 mm seule, ouvrir Cuve-X1C.3mf.
+Le plateau 1 contient le gabarit de rainure en PETG. Le plateau 2
+contient la cuve 01. Conserver la façade, les inserts et le joint 09.
+La rainure de 4,4 × 0,8 mm laisse 0,2 mm de chaque côté du joint.
+En couches de 0,2 mm, la distance entre le fond de la rainure et
+la façade peut varier de 0,1 mm autour des 1,5 mm prévus.
+
 Pour réparer le modèle de 76 × 120 mm déjà imprimé, garder la façade et
 la visière. Imprimer seulement reparation/Dos-original-renforce.stl et
 deux fois 06-Rail-ESP32-x2.stl. Conserver les fixations de l’ancien modèle.
@@ -105,20 +112,25 @@ pleines dessus et dessous. Vérifier la planéité des surfaces d’appui.
 
 1. Choisir un seul joint, sans les superposer.
    TPU 95A · Ouvrir Joint-TPU-X1C.3mf et sélectionner la bobine externe.
-   Premier plateau, essai de 32 mm. La lèvre doit fléchir et revenir
+   Placer le petit joint de 32 mm du premier plateau dans le gabarit
+   PETG. Il doit rester à plat. La lèvre doit fléchir et revenir
    sans fissure. Imprimer ensuite le joint 09 sur le deuxième plateau
    OU le prendre sur le dernier plateau du projet station. Imprimer à
    plat sans supports, première couche de 0,20 mm puis 0,15 mm, Arachne.
    Vérifier les onze couches et la continuité de la lèvre. Poser la base
-   plate sur la cuve et la lèvre vers la façade. Hauteur libre 1,70 mm
+   plate dans la rainure et la lèvre vers la façade. Hauteur libre 1,70 mm
    pour un espace de 1,50 mm. Variante expérimentale à tester hors tension.
    EPDM · Découper le cadre dans de la mousse à cellules fermées de 2 mm
    avec le patron A4 à taille réelle. Épaisseur comprimée 1,5 mm.
 2. Monter les inserts comme sur le gabarit. Garder du mou et former
    une boucle basse dehors. Contrôler que les deux plats portent sous
    le joint et que les épaulements sont à l’intérieur.
-3. Centrer le joint de 76 × 122 mm entre les quatre repères de la cuve.
-   Laisser 8 mm à gauche et à droite, 4 mm en haut et en bas.
+3. Poser la cuve à plat. Engager le joint de 76 × 122 mm dans la rainure,
+   les angles puis les côtés, sans tirer. Vérifier les deux passages des
+   câbles en bas. Les bords de la rainure s’y interrompent pour les
+   inserts. Le joint doit rester continu et reposer à plat sur les deux.
+   Sur une ancienne cuve lisse, laisser 8 mm à gauche et à droite,
+   4 mm en haut et en bas.
    Poser la façade puis la casquette, pente vers l’avant. Utiliser six
    vis pour plastique Ø 3 × 16 mm et deux Ø 3 × 20 mm à travers la
    casquette. Serrer progressivement en croix jusqu’aux butées sans forcer.
