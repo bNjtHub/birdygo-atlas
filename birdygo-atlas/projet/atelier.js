@@ -574,10 +574,11 @@ function frameDownloads(gallery,kit,groups,picture){
   gallery.replaceChildren(summary,main,area);
   const plate=key=>groups.Plateaux.find(p=>p.key===key);
   const [foot,box,corners]=groups.family;
+  const views=document.querySelectorAll('#viewButtons button');
   const choices=[
-    ['Boîtier',box,[plate('Atlas-Socle-Standard-et-Capot-AMS'),plate('Atlas-Socle-Encoche-rivet-droit-290x390-et-Capot-AMS'),plate('01-Socle'),plate('02-Capot'),plate('06-Commandes-AMS'),plate('07-Guide-LED-transparent')],/^(Socle|Capot|Reset|Touche|Glissiere|Guide|Clip)/],
-    ['Pied',foot,[plate('04-Pied'),plate('05-Rallonge'),plate('Logo-BirdyGo-AMS')],/^(Pied|Rallonge)/],
-    ['Cales',corners,[corners],/^Cale-/]
+    ['Boîtier',6,box,[plate('Atlas-Socle-Standard-et-Capot-AMS'),plate('Atlas-Socle-Encoche-rivet-droit-290x390-et-Capot-AMS'),plate('01-Socle'),plate('02-Capot'),plate('06-Commandes-AMS'),plate('07-Guide-LED-transparent')],/^(Socle|Capot|Reset|Touche|Glissiere|Guide|Clip)/],
+    ['Pied',5,foot,[plate('04-Pied'),plate('05-Rallonge'),plate('Logo-BirdyGo-AMS')],/^(Pied|Rallonge)/],
+    ['Cales',3,corners,[corners],/^Cale-/]
   ];
   function home(){
     main.hidden=false;
@@ -585,14 +586,15 @@ function frameDownloads(gallery,kit,groups,picture){
     const grid=make('div','frameFamilies');
     for(const choice of choices){
       const el=button('','',()=>open(choice));
-      el.append(art(choice[1].item.images),make('span','',choice[0]));
+      el.append(art(choice[2].item.images),make('span','',choice[0]));
       grid.append(el);
     }
     area.append(grid);
   }
-  function open([name,group,options,match]){
+  function open([name,view,group,options,match]){
+    views[view].click();
     main.hidden=true;
-    const back=button('backParts','‹  Toutes les pièces',home);
+    const back=button('backParts','‹  Toutes les pièces',()=>{views[0].click();home()});
     area.replaceChildren(back,make('h3','',name));
     const list=make('div','pieces');
     const seen=new Set();

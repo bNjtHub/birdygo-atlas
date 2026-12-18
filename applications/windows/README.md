@@ -8,7 +8,15 @@ L’application met à jour le fond d’écran du PC. Elle ne capte aucun son. T
 
 ![Exemple de planche du mode démo](demo/1.png)
 
-## Premier lancement
+## Installation avec le MSI
+
+[Installeur de test (.msi)](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.5.1-x64-Test.msi) · Windows 10 et 11 x64 · 0.5.1
+
+Le MSI installe Atlas dans `%LOCALAPPDATA%\BirdyGo Atlas` pour ton compte et ajoute un raccourci au menu Démarrer. Ouvre ce raccourci, puis suis les étapes 3 et 4 ci-dessous. Tu peux désinstaller Atlas dans les paramètres Windows. Les préférences et les images créées restent dans le dossier utilisateur.
+
+Le MSI et l’application qu’il contient utilisent un certificat de test autosigné. Windows peut afficher un avertissement. Vérifie le fichier téléchargé avec `Get-FileHash .\BirdyGo-Atlas-0.5.1-x64-Test.msi -Algorithm SHA256`. L’empreinte de cette distribution est `443c629dd96f8f9f7a29220a17848119573ebde7137164b41f7bce95a6fe4c00`.
+
+## Premier lancement de la version portable
 
 1. Place `birdygo-atlas.exe` dans un dossier à toi, par exemple `Documents\BirdyGo Atlas`. Le programme y écrit ses réglages et son image.
 2. Le fichier est portable et non signé. Compare son empreinte avec `SHA256SUMS.txt` sur le site avant de l’exécuter. Dans PowerShell, utilise `Get-FileHash .\birdygo-atlas.exe -Algorithm SHA256`.
@@ -46,5 +54,15 @@ cargo build --release --locked
 ```
 
 Le fichier est dans `target/release/birdygo-atlas.exe`. Pour régénérer les douze planches à la racine du dépôt, utilise `uv run python applications/windows/demo/generate.py`. Les fichiers PNG sont embarqués à la compilation.
+
+### Générer un installeur de test
+
+Depuis `applications/windows`, utilise PowerShell 7 et les outils WiX 3.14.1. Le script signe une copie de l’application et le MSI avec une clé temporaire. Chaque compilation produit une empreinte différente. La version portable reste intacte.
+
+```powershell
+./installer.ps1 -Portable ./target/release/birdygo-atlas.exe -WixTools C:/Wix/tools -TestSign
+```
+
+Le MSI et ses empreintes sont dans `target/installer-test`.
 
 Planches composées avec le moteur de [Fugleramme](https://github.com/arnegiacomo/fugleramme) et ses [illustrations Classic](../../assets/artwork/classic/ATTRIBUTION.md) sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Crédits des icônes](icons/README.md).

@@ -10,6 +10,8 @@ python3 birdygo-atlas/projet/build.py /path/to/staging --windows /path/to/portab
 
 The portable folder contains the Windows release files `birdygo-atlas.exe` and `SHA256SUMS.txt`. The build verifies the checksum before copying them. The site serves the guide and the Windows app. Always start with a fresh staging directory. The source code stays on GitHub. Add `--public-repo` only after verifying that the canonical repository is available without signing in.
 
+To include the test MSI alongside the portable EXE, add `--test-installer applications/windows/target/installer-test`. The build checks the MSI against its own SHA-256 manifest. Keep the published MSI and its exact digest together. See [Windows packaging](../../applications/windows/README.md) for the build instructions.
+
 Serve the staging directory at the root of a web server. Check the four sound samples, both hardware lists, the 3D views and the three PDFs. The old links such as `/atlas/#materiel` and `/atlas/#gabarits` should open the corresponding frame panel. Check the links to the five sections of `/atlas/guide/` and the Windows download and checksum.
 
 The two silent previews and their posters are rendered from the 3D editors. To refresh after a model change, serve staging on localhost port 4367 and run `python3 previews.py cadre` and `python3 previews.py station-audio` here with Playwright, Chromium and FFmpeg installed. Run build.py again to copy the new assets.

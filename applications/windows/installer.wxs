@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="BirdyGo Atlas" Language="1036" Version="$(var.Version)"
+           Manufacturer="BirdyGo" UpgradeCode="81BA7B66-A23C-4EEE-A933-EA447F9DF07D">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" Platform="x64" />
+    <MajorUpgrade DowngradeErrorMessage="Une version plus récente de BirdyGo Atlas est déjà installée." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="Atlas.ico" SourceFile="birdygo.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Atlas.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://birdygo.app/atlas/" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramMenuFolder" />
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="INSTALLDIR" Name="BirdyGo Atlas">
+            <Component Id="Atlas" Guid="49D8B130-A530-4BF0-BA1E-59F04AC4C766" Win64="yes">
+            <RegistryValue Root="HKCU" Key="Software\BirdyGo\Atlas" Name="Version"
+                           Type="string" Value="[ProductVersion]" KeyPath="yes" />
+            <File Id="App" Source="$(var.Output)\birdygo-atlas.exe" />
+            <File Source="..\..\LICENSE" Name="LICENSE.txt" />
+            <File Source="icons\LICENSE" Name="Lucide-LICENSE.txt" />
+            <File Source="README.md" />
+            <Shortcut Id="LaunchAtlas" Directory="ProgramMenuFolder" Name="BirdyGo Atlas"
+                      Target="[#App]" WorkingDirectory="INSTALLDIR" Icon="Atlas.ico" />
+            <RemoveFolder Id="RemoveAtlas" On="uninstall" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Main" Title="BirdyGo Atlas" Level="1"><ComponentRef Id="Atlas" /></Feature>
+    <UIRef Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.Output)\license.rtf" />
+  </Product>
+</Wix>

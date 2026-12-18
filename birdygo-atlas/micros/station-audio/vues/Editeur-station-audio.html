@@ -130,6 +130,9 @@ section:has(#materialHint:not([hidden])) footer{display:none}
 #materials progress{width:100%;height:8px;accent-color:#70d9cf}
 #materials h3{margin:21px 0 4px;color:#70d9cf;font:650 14px system-ui}
 #materials label{justify-content:flex-start;gap:12px;min-height:48px;margin:0;padding:10px 0;line-height:1.45;border-bottom:1px solid #ffffff20;cursor:pointer}
+#materials .linkedItem{border-bottom:1px solid var(--rule,#ffffff20)}
+#materials .linkedItem label{border:0;padding-bottom:0}
+#materials .linkedItem a{display:inline-block;margin-left:36px;padding:7px 0 11px;font-size:14px;font-weight:700;color:var(--teal,#70d9cf);text-decoration:underline;text-underline-offset:3px}
 #materials .materialDetail{display:block;font-size:.88em;line-height:1.4;opacity:.86;margin-top:3px}
 #materials input{flex:none;width:20px;height:20px}
 #materials label:has(:checked){color:#9baec1;text-decoration:line-through}
@@ -482,7 +485,8 @@ document.querySelector('section').append(materialHint);
 let materialChecks=[];
 let ghostSurface,ghostLines;
 function renderMaterials(camera,parts,translucent=[]){
- ghostSurface??=new T.MeshStandardMaterial({color:0x627582,transparent:true,opacity:.23,roughness:.9});
+ // Unchecked parts must not occlude one another as the camera rotates.
+ ghostSurface??=new T.MeshStandardMaterial({color:0x627582,transparent:true,opacity:.12,roughness:.9,depthWrite:false,side:T.DoubleSide});
  ghostLines??=new T.LineBasicMaterial({color:0x627582,transparent:true,opacity:.025,depthWrite:false});
  const originals=[];
  const done=materialChecks.filter(box=>box.checked).length;
@@ -505,6 +509,13 @@ function renderMaterials(camera,parts,translucent=[]){
   }
  }
 }
+const productLinks=new Map([
+ ['Cadre 30 × 40 cm avec fond',['Exemple IKEA · vérifier les cotes','https://www.ikea.com/fr/fr/p/roedalm-cadre-motif-chene-00566395/']],
+ ['Dalle Spectra 6 de 13,3″ + carte EE02',['Kit complet Seeed Studio','https://www.seeedstudio.com/XIAO-ePaper-DIY-Kit-EE02-for-13-3-Spectratm-6-E-Ink.html']],
+ ['Batterie Xiaomi P16ZM + câble',['Batterie Xiaomi P16ZM','https://www.mi.com/fr/product/xiaomi-power-bank-10000mah-22w-lite/specs/']],
+ ['Carte ESP32-S3 N16R8',['ESP32-S3 N16R8 sur Amazon','https://www.amazon.fr/dp/B0CJY4HNGL']],
+ ['Micro USB-C Micverve Ø 12,1 mm',['Micverve SJ227 · Primo EM272Z1','https://micverve.com/collections/handcrafted-microphone/products/sj227-primo-em272z1-lavalier-microphone-with-type-c-connector']]
+]);
 function supply(name,detail,...keys){return {name,detail,keys}}
 function checklist({equipment,fasteners,printed,printer}){
  const groups={
@@ -546,7 +557,16 @@ function checklist({equipment,fasteners,printed,printer}){
     text.append(note)
    }
    label.append(box,text);
-   items.append(label)
+   const product=entry===printer?['PETG bleu marine IEMAI','https://www.amazon.fr/dp/B0FG768J5T']:productLinks.get(name);
+   if(!product){items.append(label);continue}
+   const row=document.createElement('div'),link=document.createElement('a');
+   row.className='linkedItem';
+   link.href=product[1];
+   link.target='_blank';
+   link.rel='noopener noreferrer';
+   link.textContent=product[0]+' ↗';
+   row.append(label,link);
+   items.append(row)
   }
  }
  count()

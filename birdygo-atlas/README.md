@@ -2,15 +2,17 @@
 
 [Retour au projet](../README.md) · [Stations audio](micros/) · [Installation Docker](deploiement/compose.yaml) · [Guides de l’application](../docs/index.md)
 
+Dans les deux ateliers, **Matériel** propose les liens vers les articles identifiés. Les pièces restent transparentes pendant la rotation et passent en couleur quand tu les coches. Dans **Fichiers 3D** du cadre, choisis Boîtier, Pied ou Cales pour voir les pièces avant de les télécharger.
+
 ## Choisir un parcours
 
 | Projet | Préparer | Construire | Mettre en service |
 | --- | --- | --- | --- |
 | Cadre | [Liste du matériel](https://birdygo.app/atlas/cadre/#materiel) | [Tutoriel 3D](https://birdygo.app/atlas/cadre/) | [Connecter la dalle](../README.fr.md#cadre) |
 | Station audio | [Liste du matériel](https://birdygo.app/atlas/station-audio/#materiel) | [Tutoriel 3D](https://birdygo.app/atlas/station-audio/) | [Relier le micro](../README.fr.md#station) |
-| Fond d’écran | PC Windows 10 ou 11 x64 | [Essayer la démo](../applications/windows/) | [Brancher son Atlas](../applications/windows/#mon-atlas) |
+| Fond d’écran | PC Windows 10 ou 11 x64 | [Version portable ou installeur de test](https://birdygo.app/atlas/#windows) | [Brancher son Atlas](../applications/windows/#mon-atlas) |
 
-Les six étapes en ligne vont des réglages au montage. Les éditeurs hors ligne permettent aussi de préparer les pièces et de les télécharger. Pour les premières versions de la casquette et du réflecteur, consulte le [guide des abris](ABRIS.md).
+Les étapes en ligne vont des réglages au montage. Les éditeurs hors ligne permettent aussi de préparer les pièces et de les télécharger. Pour les premières versions de la casquette et du réflecteur, consulte le [guide des abris](ABRIS.md).
 
 ## Projets Bambu Studio
 
