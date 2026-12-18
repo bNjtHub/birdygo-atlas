@@ -122,11 +122,15 @@ main{height:100vh;height:100dvh;grid-template-rows:minmax(0,1fr)}
 aside{min-width:0;overscroll-behavior:contain;padding-bottom:max(28px,env(safe-area-inset-bottom))}
 .tabs{grid-template-columns:1fr 1fr 1.24fr .9fr 1fr}
 .tabs button{font:600 12px system-ui;min-height:44px}
+section:has(#materialHint:not([hidden])) footer{display:none}
+#materialHint{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);width:max-content;max-width:70%;padding:8px 16px;border-radius:20px;background:#fffef9;color:#096d70;text-align:center;font:700 14px/1.4 Nunito,system-ui;box-shadow:0 2px 14px #13233a14;pointer-events:none}
+@media(max-width:750px),(max-height:520px){#materialHint{bottom:3px;padding:2px 10px;font-size:12px}}
 #materials h2{font:24px Georgia;margin:14px 0 6px}
 #materials p{color:#c6d6e5;font-size:14px;line-height:1.5}
 #materials progress{width:100%;height:8px;accent-color:#70d9cf}
 #materials h3{margin:21px 0 4px;color:#70d9cf;font:650 14px system-ui}
 #materials label{justify-content:flex-start;gap:12px;min-height:48px;margin:0;padding:10px 0;line-height:1.45;border-bottom:1px solid #ffffff20;cursor:pointer}
+#materials .materialDetail{display:block;font-size:.88em;line-height:1.4;opacity:.86;margin-top:3px}
 #materials input{flex:none;width:20px;height:20px}
 #materials label:has(:checked){color:#9baec1;text-decoration:line-through}
 #expandView,#expandPanel{min-height:44px;padding:0 12px;color:#e0f6ff;background:#172636;font:600 12px system-ui}
@@ -179,13 +183,7 @@ main.fullView{grid-template-columns:1fr;grid-template-rows:1fr}
 section{display:flex;flex-direction:column;min-height:0}
 section>canvas{position:relative;flex:1;min-height:0;height:0}
 section .zoom{top:50%;bottom:auto;transform:translateY(-65%);right:10px}
-#viewButtons{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:6px 12px 12px;margin:0;flex:none}
-#viewButtons button{border-radius:20px;padding:9px 13px;background:#fffef9;color:#14263f;border:1px solid #14263f22;white-space:nowrap}
-#viewButtons button:hover{background:#deeee9}
-#viewButtons button[aria-pressed=true]{background:#096e73;color:white}
 @media(max-width:750px),(max-height:520px){
- #viewButtons{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:3px 8px 7px}
- #viewButtons button{padding:7px 12px;min-width:max-content}
  #settings>p:first-of-type{display:none}
 }
 #settings .options{border-bottom:1px solid #82929455;margin:0;padding:0 0 2px;color:inherit}
@@ -195,6 +193,7 @@ section .zoom{top:50%;bottom:auto;transform:translateY(-65%);right:10px}
 #settings .options[open]>summary:after{content:'−'}
 #settings .options[open]{padding-bottom:14px}
 #settings .options>summary span{margin-left:auto;margin-right:14px;font-size:12px;font-weight:500;opacity:.85}
+
 
 canvas:active{cursor:grabbing}
 input[type=checkbox]{width:18px;height:18px}
@@ -236,7 +235,7 @@ input[type=checkbox]{width:18px;height:18px}
 __FIT_PANEL__
 <div id="materials" hidden>
 <h2>Matériel nécessaire</h2>
-<p>Cochez ce que vous avez déjà. La liste suit vos réglages.</p>
+<p>Cochez ce que vous avez déjà. Les pièces cochées passent du gris à la couleur.</p>
 <strong id="readyCount" aria-live="polite"></strong>
 <progress id="readyBar" aria-label="Matériel réuni"></progress>
 <div id="items"></div>
@@ -268,7 +267,7 @@ __FIT_PANEL__
 <button>Joint A · 51°</button><button>Joint B · 39°</button></div>
 <button id="bothFile" hidden>Les deux joints · 3MF X1C ↓</button>
 <div id="seatPanel" hidden>
-<label for="detail">Gros plan sur la rainure<input id="detail" type="checkbox" checked></label>
+<label for="detail">Gros plan sur la rainure<input id="detail" type="checkbox"></label>
 <svg id="sealSection" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 148" role="img" aria-label="Coupe de la rainure de 4,4 mm de large et 0,8 mm de profondeur, base du joint de 4 mm à plat, lèvre orientée vers la façade">
 <rect width="340" height="148" rx="14" fill="#e6ede8"/>
 <g fill="#13233a" font-family="Nunito,system-ui,sans-serif" font-size="12" font-weight="700" text-anchor="middle">
@@ -418,6 +417,7 @@ function zoomPaper(on){
 pageImage.onclick=$('sheetZoom').onclick=()=>zoomPaper(!paper.classList.contains('wide'));
 function showSheet(){
  const n=Number($('sheetPage').value),{doc,png,i}=sheets[n],link=$('sheetLink');
+ link.hidden=pageImage.hidden=$('sheetZoom').hidden=false;
  pageImage.alt=pageLabels[n];
  pageImage.src='data:image/png;base64,'+png;
  zoomPaper(false);
@@ -478,9 +478,46 @@ const storageKey='atlas.materials.'+document.querySelector('.models [aria-curren
 try{
  for(const name of JSON.parse(localStorage.getItem(storageKey)||'[]'))checkedItems.add(name)
 }catch{}
-function checklist(groups){
+const materialHint=document.createElement('div');
+materialHint.id='materialHint';
+materialHint.hidden=true;
+document.querySelector('section').append(materialHint);
+let materialChecks=[];
+let ghostSurface,ghostLines;
+function renderMaterials(camera,parts,translucent=[]){
+ ghostSurface??=new T.MeshStandardMaterial({color:0x627582,transparent:true,opacity:.23,roughness:.9});
+ ghostLines??=new T.LineBasicMaterial({color:0x627582,transparent:true,opacity:.025,depthWrite:false});
+ const originals=[];
+ const done=materialChecks.filter(box=>box.checked).length;
+ materialHint.textContent=!done?'Cochez les éléments que vous avez déjà':done===materialChecks.length?'Tout le matériel est réuni !':done+' / '+materialChecks.length+' éléments réunis';
+ try{
+  const pending=parts.flatMap((objects,index)=>materialChecks[index].checked?[]:objects);
+  for(const obj of pending.concat(translucent)){
+   obj.traverseVisible(mesh=>{
+    if(!mesh.material)return;
+    originals.push([mesh,mesh.material,mesh.castShadow]);
+    mesh.material=mesh.isLine?ghostLines:ghostSurface;
+    mesh.castShadow=false
+   })
+  }
+  renderer.render(scene,camera)
+ }finally{
+  for(const [mesh,material,shadow] of originals){
+   mesh.material=material;
+   mesh.castShadow=shadow
+  }
+ }
+}
+function supply(name,detail,...keys){return {name,detail,keys}}
+function checklist({equipment,fasteners,printed,printer}){
+ const groups={
+  'Équipement':equipment,
+  'Fixations et accessoires':fasteners,
+  'Pièces à imprimer':printed,
+  'Outillage et filaments':[printer,'Pied à coulisse, cutter, règle et tournevis']
+ };
  const items=$('items');
- items.replaceChildren();
+ items.replaceChildren();materialChecks=[];
  function count(){
   const total=items.querySelectorAll('input').length,done=items.querySelectorAll(':checked').length;
   $('readyCount').textContent=done+' sur '+total+' réunis';
@@ -491,16 +528,27 @@ function checklist(groups){
   const heading=document.createElement('h3');
   heading.textContent=title;
   items.append(heading);
-  for(const name of entries){
+  // Grouped rows keep the original storage keys, including partial selections.
+  for(const entry of entries){
+   const {name,detail,keys} = typeof entry==='string'?{name:entry,keys:[entry]}:entry;
    const label=document.createElement('label'),box=document.createElement('input');
-   box.type='checkbox';
-   box.checked=checkedItems.has(name);
+   box.type='checkbox';materialChecks.push(box);
+   box.checked=keys.every(key=>checkedItems.has(key));
+   box.indeterminate=!box.checked&&keys.some(key=>checkedItems.has(key));
    box.onchange=()=>{
-    if(box.checked)checkedItems.add(name);else checkedItems.delete(name);
+    for(const key of keys)if(box.checked)checkedItems.add(key);else checkedItems.delete(key);
     try{localStorage.setItem(storageKey,JSON.stringify([...checkedItems]))}catch{}
-    count()
+    count();draw()
    };
-   label.append(box,name);
+   const text=document.createElement('span');
+   text.append(name);
+   if(detail){
+    const note=document.createElement('span');
+    note.textContent=detail;
+    note.className='materialDetail';
+    text.append(note)
+   }
+   label.append(box,text);
    items.append(label)
   }
  }
@@ -508,6 +556,8 @@ function checklist(groups){
 }
 const tabs=document.querySelectorAll('.tabs button');
 function switchPanel(id){
+ materialHint.hidden=id!=='materials';
+ if(id==='downloads')list();
  paper.hidden=id!=='patterns';
  if(!paper.hidden&&!pageImage.src)showSheet();
  for(const a of document.querySelectorAll('.models a'))a.hash=id==='materials'?'materiel':paper.hidden?'':'gabarits';
@@ -522,11 +572,11 @@ function switchPanel(id){
 for(const button of tabs)button.onclick=()=>{
  const id=button.getAttribute('aria-controls');
  const hash=id==='fitPanel'?'#mon-cadre':id==='materials'?'#materiel':id==='patterns'?'#gabarits':'';
- if(hash||['#materiel','#gabarits','#mon-cadre'].includes(location.hash))history.replaceState(null,'',hash||location.href.split('#')[0]);
+ if(hash||['#materiel','#gabarits','#mon-cadre','#cales','#mesures'].includes(location.hash))history.replaceState(null,'',hash||location.href.split('#')[0]);
  switchPanel(id);
- if(id==='settings')view(0);
- if(id==='materials')view(0);
- if(id==='tips')view(2)
+ if(id==='settings'){setLayout('');view(0)}
+ if(id==='materials'){setLayout('');view(0)}
+ if(id==='tips')view(2);if(id==='assembly'||id==='downloads')view(0)
 };
 switchPanel(location.hash==='#materiel'?'materials':location.hash==='#gabarits'?'patterns':'settings');
 const finishes={'#202125':'Noir mat','#f6f5ef':'Blanc','#909598':'Gris','#dbb888':'Chêne clair','#926a47':'Bois naturel','#533528':'Noyer'};
@@ -642,6 +692,9 @@ for(const [id,color,data] of [[6,15119961,"lKYUwozWWMIAABJC+hoWwsTFVMIAABJC9s0Sw
  const shade=screw&&(id===1||id===5)?0x22252b:[0,5].includes(id)?navy:id===9?0x363f49:color;
  const obj=add(id,geometry(new Float32Array(decode(data).buffer)),shade);
  if(shade===navy)caseParts.push(obj);
+ if(id===2&&color===0x192230)obj.userData.power=true;
+ if(id===4&&color===0xb8cad4)obj.userData.screw=true;
+ if(id===12&&color===0x192939)obj.userData.cord=true;
  if(screw&&(id===1||id===5)){
   obj.geometry.computeBoundingBox();
   const box=obj.geometry.boundingBox,center=box.getCenter(new T.Vector3());
@@ -723,41 +776,70 @@ function updateHoles(){
 const poses=[
  ['Ensemble','0123456789cd',[0,-12,42],[.22,-.58],101,90,'Micverve sous la casquette de 78 mm. Bonnette Ø 44 mm. Ouvrez la vue Pince pour voir la fixation. Boucle extérieure raccourcie.'],
  ['Façade','1',[0,0,42],[0,0],77,56,'Le décor AMS est incrusté sur 0,6 mm. Importer les quatre STL ensemble ou ouvrir le projet Bambu Studio.'],
- ['Éclaté','0123456789cd',[0,-9,45],[.24,1.05],122,176,'Faites varier l’écartement pour repérer les rails, le plateau, le joint et les fixations.'],
- ['ESP32','024',[8,12,12],[-.32,.55],45,42,'Rails tête-bêche, dégagement vers les pastilles. USB pour le micro, COM pour l’alimentation.'],
- ['Pince','39ab',[6,-47,73],[-.18,-2.36],42,51,'Pince d’origine de 4,4 mm de large, ouverture maximale 12 mm. Masquez la bonnette pour examiner la fixation.'],
- ['Butée','3ab',[10,-53,62.5],[0,Math.PI],27,28,'La lame plate serre la languette turquoise. Les dents se placent au-dessus de la butée jaune. Six rainures estimées sur 13,5 mm à vérifier sur le gabarit.'],
- ['Inserts','07d',[6,-55,19],[.94,-.25],35,40,'Le micro passe à gauche et le 5 V à droite. Les deux épaulements se placent dans la cuve.'],
- ['Câble','02478cd',[0,0,20],[.29,-.34],77,63,'Cordon de 1,50 m · 1,24 m dedans, 26 cm dehors. Maintenez les six tours avec trois liens souples.'],
- ['Joint','067d',[0,0,20],[.2,.35],82,72,'']
+ ['Éclaté','0123456789cd',[0,-13,46],[.21,1.05],116,155,'Faites varier l’écartement pour repérer les rails, le plateau, le joint et les fixations.'],
+ ['ESP32','024',[8,7,15],[-.18,.25],57,50,'Rails tête-bêche, dégagement vers les pastilles. USB pour le micro, COM pour l’alimentation.'],
+ ['Pince','39ab',[4,-52,71],[-.18,-2.36],54,57,'Pince d’origine de 4,4 mm de large, ouverture maximale 12 mm. Masquez la bonnette pour examiner la fixation.'],
+ ['Butée','3ab',[10,-40,62.5],[0,Math.PI],38,37,'La lame plate serre la languette turquoise. Les dents se placent au-dessus de la butée jaune. Six rainures estimées sur 13,5 mm à vérifier sur le gabarit.'],
+ ['Inserts','07d',[6,-58,22],[1.08,-.2],36,39,'Le micro passe à gauche et le 5 V à droite. Les deux épaulements se placent dans la cuve.'],
+ ['Câble','02478cd',[0,-15,20],[.22,-.28],103,79,'Cordon de 1,50 m · 1,24 m dedans, 26 cm dehors. Maintenez les six tours avec trois liens souples.'],
+ ['Joint','067d',[0,0,20],[.12,.17],75,70,''],
+ ['Cuve','0',[0,0,19],[.24,-.42],91,80,'Boîtier arrière et pattes de fixation.'],
+ ['Casquette','5',[0,-26,81],[-.38,-.55],64,78,'Languette crantée et butée sous la casquette.']
 ];
 const seatOverview=poses[8];
 const seatDetail=['Joint','067d',[29,51,36.5],[.62,-.54],18,21,''];
 const seatButtons=[...$('seatControls').children];
 seatButtons.forEach((b,i)=>b.onclick=()=>{
  seatStep=i;
- position()
+ $('detail').checked=i===0;view(8)
 });
 [...$('profiles').children].forEach((b,i)=>b.onclick=()=>{
  profile=i;tpuSeal=true;
- seatStep=2;list();view(8)
+ list();previewPart(8)
 });
 $('detail').onchange=()=>view(8);
+let inspection=null;
+function inspectPart(layers,name){
+ if(layout.classList.contains('fullPanel'))setLayout('');
+ view(0);
+ const group=new T.Group();
+ for(const [color,geometry] of layers){
+  group.add(new T.Mesh(geometry,new T.MeshStandardMaterial({color,side:T.DoubleSide})))
+ }
+ group.position.sub(new T.Box3().setFromObject(group).getCenter(new T.Vector3()));
+ root.add(group);
+ groups.forEach(g=>g.visible=false);
+ const angles=[/^(face|02-)/.test(name)?Math.PI-.28:-.65,.18,-.21];
+ root.rotation.set(...angles);root.updateMatrixWorld(true);
+ const size=new T.Box3().setFromObject(group).getSize(new T.Vector3());
+ inspection={group,angles,height:size.y*.68,width:size.x*.68};
+ draw()
+}
 function draw(){
- if(!renderer)return;
- const a=canvas.clientWidth/canvas.clientHeight,p=poses[mode],h=Math.max(p[4],p[5]/a)/zoom;
+ if(!renderer||!canvas.clientWidth||!canvas.clientHeight)return;
+ const a=canvas.clientWidth/canvas.clientHeight,p=poses[mode],h=Math.max(inspection?.height??p[4],(inspection?.width??p[5])/a)/zoom;
  // Leave the bottom cable entries visible above the placement controls.
  const margin=mode===8&&!$('detail').checked?Math.min(.34,66/canvas.clientHeight):0;
  const half=h/(1-margin);
  Object.assign(camera,{top:h,bottom:h-2*half,left:-a*half,right:a*half});
  camera.position.z=700;camera.updateProjectionMatrix();renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
- renderer.render(scene,camera)
+ if(materialHint.hidden)return renderer.render(scene,camera);
+ const split=(id,key,on)=>groups[id].children.filter(m=>!!m.userData[key]===on);
+ const covers=[...faces,...visor,mono,monoVisor];
+ const screws=id=>groups[id].children.filter(m=>!covers.includes(m));
+ renderMaterials(camera,[
+  split(2,'power',false),[groups[3],groups[9],...split(12,'cord',true)],split(2,'power',true),
+  [...split(4,'screw',true),...screws(1),...screws(5)],[],[],
+  ...(tpuSeal?[]:[[groups[6]]]),
+  [groups[0],...covers],[...split(4,'screw',false),...split(12,'cord',false)],[groups[7],groups[13]],
+  ...(tpuSeal?[[groups[6]]]:[])
+ ])
 }
 function position(){
  const [,mask,[x,y,z]]=poses[mode],f=mode===2?+$('spread').value/100:0;
  $('percent').textContent=$('spread').value+' %';
  groups.forEach((g,j)=>{
-  g.visible=mask.includes(j.toString(16))&&(j!==9||$('foam').checked);
+  g.visible=mask.includes(j.toString(16))&&(j!==9||!materialHint.hidden||$('foam').checked);
   const shift=[0,94,34,136,51,110,84,0,0,136,110,110,51,0][j];
   g.position.set(-x,-y,-z+f*(shift-72))
  });
@@ -787,16 +869,30 @@ function position(){
  draw()
 }
 function mark(b,active){b.classList.toggle('active',active);b.setAttribute('aria-pressed',active)}
+function previewPart(i){
+ if(layout.classList.contains('fullPanel'))setLayout('');
+ if(i===8){seatStep=2;$('detail').checked=false}
+ view(i)
+}
 function view(i){
+ if(inspection){
+  root.remove(inspection.group);
+  for(const mesh of inspection.group.children){mesh.geometry.dispose();mesh.material.dispose()}
+  inspection=null
+ }
  if(i===8)poses[8]=$('detail').checked?seatDetail:seatOverview;
  mode=i;zoom=1;root.rotation.set(...poses[i][3],0,'YXZ');
  document.querySelectorAll('nav button').forEach((b,k)=>mark(b,i===k));position()
 }
 poses.forEach(([label],i)=>{
- const b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(i===8)seatStep=0;view(i)};document.querySelector('nav').append(b)
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>previewPart(i);document.querySelector('nav').append(b)
 });
 function scale(f){zoom=Math.min(5,Math.max(.5,zoom*f));draw()}
-document.querySelectorAll('.zoom button').forEach((b,k)=>b.onclick=()=>k===1?view(mode):scale(k?1.25:.8));
+document.querySelectorAll('.zoom button').forEach((b,k)=>b.onclick=()=>{
+ if(k!==1)return scale(k?1.25:.8);
+ if(!inspection)return view(mode);
+ zoom=1;root.rotation.set(...inspection.angles);draw()
+});
 const pointers=new Map();
 canvas.onpointerdown=e=>{pointers.set(e.pointerId,e);canvas.setPointerCapture(e.pointerId)};
 canvas.onpointermove=e=>{
@@ -882,10 +978,26 @@ function save(name,scope=$('scope').value){
 }
 function list(){
  checklist({
-  'Électronique':['1 ESP32-S3 N16R8 sans barrettes, 57 × 28 mm','1 micro USB Micverve Ø 12,1 mm avec bonnette et cordon de 1,50 m','1 alimentation USB 5 V et câble pour le port COM'],
-  'Joint et fixations':[tpuSeal?'2 joints de façade en TPU 95A · A et B, un seul à monter':'1 feuille de mousse EPDM à cellules fermées, épaisseur 2 mm','4 vis pour plastique Ø 3 × 10 mm à tête non fraisée','6 vis pour plastique Ø 3 × 16 mm','2 vis pour plastique Ø 3 × 20 mm','3 liens souples de 2,4 × 0,85 mm maximum','Fixations murales adaptées au support, entraxe 104 mm'],
-  'À imprimer':['1 cuve, 1 façade et 1 casquette','2 rails et 1 plateau de rangement','2 passe-câbles en TPU 95A'],
-  'Outillage et filaments':[ams?'Imprimante 3D avec AMS et PETG marine, blanc, turquoise et jaune':'Imprimante 3D et PETG monochrome','TPU 95A','Pied à coulisse, cutter, règle et tournevis']
+  equipment:[
+   supply('Carte ESP32-S3 N16R8','57 × 28 mm, sans barrettes.','1 ESP32-S3 N16R8 sans barrettes, 57 × 28 mm'),
+   supply('Micro USB-C Micverve Ø 12,1 mm','Cordon de 1,50 m. Vérifiez la pince et la bonnette Ø 44 mm dans votre kit.','1 micro USB Micverve Ø 12,1 mm avec bonnette et cordon de 1,50 m'),
+   supply('Alimentation USB 5 V','Câble pour le port COM.','1 alimentation USB 5 V et câble pour le port COM')
+  ],
+  fasteners:[
+   supply('Vis pour plastique','Ø 3 mm · 4 de 10 mm à tête non fraisée, 6 de 16 mm et 2 de 20 mm.','4 vis pour plastique Ø 3 × 10 mm à tête non fraisée','6 vis pour plastique Ø 3 × 16 mm','2 vis pour plastique Ø 3 × 20 mm'),
+   '3 liens souples de 2,4 × 0,85 mm maximum',
+   'Fixations murales adaptées au support, entraxe 104 mm',
+   ...(tpuSeal?[]:['1 feuille de mousse EPDM à cellules fermées, épaisseur 2 mm'])
+  ],
+  printed:[
+   '1 cuve, 1 façade et 1 casquette',
+   '2 rails et 1 plateau de rangement',
+   '2 passe-câbles en TPU 95A',
+   ...(tpuSeal?['2 joints de façade en TPU 95A · A et B, un seul à monter']:[])
+  ],
+  printer:supply(ams?'Imprimante 3D avec AMS':'Imprimante 3D',
+   (ams?'PETG marine, blanc, turquoise et jaune. ':'PETG monochrome. ')+'TPU 95A hors AMS.',
+   ams?'Imprimante 3D avec AMS et PETG marine, blanc, turquoise et jaune':'Imprimante 3D et PETG monochrome','TPU 95A')
  });
 
  const kit=items(),plates=Object.keys(kit.plates);
@@ -914,16 +1026,16 @@ function list(){
 }
 [...$('finish').children].forEach((b,k)=>b.onclick=()=>{
  ams=k===0;if(!['all','petg'].includes($('scope').value))$('scope').value='all';
- list();if(mode===0||mode===1||mode===2)position();else view(0)
+ list();previewPart(0)
 });
 $('scope').onchange=()=>{list();view({all:0,petg:2,tpu:6,test:3}[$('scope').value])};
 $('spread').oninput=$('foam').oninput=position;
 for(const k of settings)$(k.id).oninput=()=>{
  if($('scope').value==='petg')$('scope').value='all';
- updateHoles();list();if(mode!==6)view(6);else position()
+ updateHoles();list();previewPart(6)
 };
 [...$('sealChoice').children].forEach((b,k)=>b.onclick=()=>{
- tpuSeal=k===0;seatStep=2;list();view(8);
+ tpuSeal=k===0;list();previewPart(8);
 });
 $('caseProject').onclick=$('patternCase').onclick=()=>save(caseFile);
 $('bothFile').onclick=$('jointProject').onclick=$('patternTpu').onclick=$('sealProject').onclick=()=>save(sealFile);
@@ -935,11 +1047,14 @@ $('completeProject').onclick=()=>save('BirdyGo-Atlas-Complet-X1C.3mf');
 $('plate').onclick=()=>save(null,'test');
 $('single').onclick=()=>save(Object.keys(items('tpu').plates).find(n=>n.startsWith('Inserts-TPU-')),'tpu');
 $('pack').onclick=()=>save();updateHoles();list();view(0);
-colorPicker('caseColor','atlas.station.couleur','#13233a',color=>{
+const navyHex='#13233a';
+colorPicker('caseColor','atlas.station.couleur',navyHex,color=>{
  for(const obj of caseParts)obj.material.color.set(color);
  $('baseChip').style.background=color;
- draw()
-})
+ if(inspection||![0,1,2,9,10].includes(mode))previewPart(0);else view(mode)
+});
+$('caseColor').prepend($('caseColor').querySelector('[data-color="'+navyHex+'"]'));
+$('caseColor').addEventListener('click',()=>{if(layout.classList.contains('fullPanel'))setLayout('')});
 function openGroove(){
  const hash=location.hash==='#essai'?'#joints':location.hash;
  if(!['#rainure','#joints'].includes(hash))return;

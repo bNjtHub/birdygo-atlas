@@ -14,10 +14,24 @@ function startWorkshop(parts) {
   const hashes = steps.map(step => step.dataset.hash);
   let current = 0;
   let expandedFiles = false;
+  const frame = !!parts().sheets;
+  const refreshGuide = frame ? cuttingGuide(parts) : stationGuide(parts);
+  if(frame){
+    document.getElementById('fitExports').closest('details').hidden=true;
+    document.getElementById('directView').onclick=()=>change(hashes.indexOf('mon-cadre'));
+    document.getElementById('directView').textContent='Modifier dans Mon cadre';
+  }
 
   function sync(index) {
     current = index;
     const hash = hashes[index];
+    if(hash==='gabarits')refreshGuide();
+    if(hash==='impression'&&!frame){
+      const state=parts();
+      document.getElementById('layers').textContent=(state.tpuSeal?'Joints et passe-câbles':'Passe-câbles')+' · TPU 95A sur bobine externe, hors AMS. Plateau séparé, remplissage 100 %.';
+      document.querySelectorAll('#tips [data-ams]').forEach(el=>el.hidden=!state.ams);
+    }
+    if(hash!=='montage')panel.querySelectorAll('[data-view].active').forEach(el=>el.classList.remove('active'));
     if (hash === 'fichiers' && matchMedia('(max-width:750px),(max-height:520px)').matches) {
       if (preview.getAttribute('aria-pressed') !== 'true') {
         preview.click();
@@ -50,6 +64,7 @@ function startWorkshop(parts) {
     button.onclick = () => {
       if (preview.getAttribute('aria-pressed') === 'true') preview.click();
       views[Number(button.dataset.view)].click();
+      if(button.hasAttribute('data-groove'))document.querySelector('#seatControls button').click();
       for (const other of panel.querySelectorAll('[data-view]')) other.classList.toggle('active', other === button);
     };
   }
@@ -59,12 +74,13 @@ function startWorkshop(parts) {
   }
   window.addEventListener('hashchange', followHash);
   followHash();
-  if (parts().sheets) cuttingGuide(parts().sheets);
+
   downloadGallery(parts);
 }
 
 // The original sheet selector still synchronizes the preview, instructions and PDF.
-function cuttingGuide(sheets) {
+function cuttingGuide(parts) {
+  const sheets=parts().sheets;
   const panel = document.getElementById('patterns');
   const select = document.getElementById('sheetPage');
   const link = document.getElementById('sheetLink');
@@ -73,14 +89,14 @@ function cuttingGuide(sheets) {
   const names = ['Nappe USB-C directe', 'Passe-partout', 'Nappe avec batterie', 'Socle avec batterie',
     'Haut gauche', 'Haut droite', 'Bas gauche', 'Bas droite'];
   const start = sheets.findIndex(sheet => sheet.doc.pages.length === 4);
-  if (start !== 4 || sheets.length !== names.length) return;
+  if (start !== 4 || sheets.length !== names.length) return ()=>{};
   panel.classList.add('cutting');
   panel.querySelector('label[for=sheetPage]').hidden = select.hidden = true;
   panel.querySelector('p:last-child').remove();
   const picker = document.createElement('div');
   picker.innerHTML = `
     <div class="formats" role="group" aria-label="Document A4">
-      <button>Guide de pose</button><button>Patron à découper</button>
+      <button>Fond du cadre</button><button>Passe-partout</button>
     </div>
     <div class="leaves" role="group" aria-label="Feuille à afficher"></div>`;
   note.before(picker);
@@ -101,32 +117,74 @@ function cuttingGuide(sheets) {
   pager.innerHTML = '<button aria-label="Feuille précédente">‹</button><span></span><button aria-label="Feuille suivante">›</button>';
   paper.after(pager);
   const [prev,count,next] = pager.children;
-  prev.onclick = () => choose(select.selectedIndex-1);
-  next.onclick = () => choose(select.selectedIndex+1);
-  const last = [0,start];
+  let visible=[];
+  prev.onclick = () => choose(visible[visible.indexOf(select.selectedIndex)-1]);
+  next.onclick = () => choose(visible[visible.indexOf(select.selectedIndex)+1]);
+  const last = [0,1];
   tabs.forEach((tab,i) => tab.onclick = () => choose(last[i]));
   function choose(index) {
     const tiled = index >= start;
+    const mount = tiled||index===1;
+    visible=mount?[1,4,5,6,7]:parts().battery?[2,3]:[0];
     const {doc,i} = sheets[index];
-    last[Number(tiled)] = index;
+    last[Number(mount)] = index;
     select.selectedIndex = index;
     select.dispatchEvent(new Event('change'));
-    tabs.forEach((tab,k) => tab.setAttribute('aria-pressed',k===Number(tiled)));
-    list.classList.toggle('tiled',tiled);
+    tabs.forEach((tab,k) => tab.setAttribute('aria-pressed',k===Number(mount)));
+    list.classList.toggle('tiled',mount);
     pages.forEach((button,k) => {
-      button.hidden = (k>=start)!==tiled;
+      button.hidden = !visible.includes(k);
       button.setAttribute('aria-pressed',index===k);
     });
-    count.textContent = (tiled?'Patron':'Guide')+' · '+(i+1)+' / '+doc.pages.length;
-    prev.disabled = index===(tiled?start:0);
-    next.disabled = index===(tiled?sheets.length:start)-1;
-    if(index===0){ count.textContent='USB-C · taille réelle'; return }
+    const n=visible.indexOf(index);
+    count.textContent=names[index]+' · '+(n+1)+' / '+visible.length;
+    prev.disabled=n===0;
+    next.disabled=n===visible.length-1;
+    pager.hidden=list.hidden=visible.length===1;
+    if(index===0)return;
     if (tiled) note.textContent = 'Imprimez les 4 feuilles A4 à 100 %, sans ajustement. Vérifiez les barres de 100 mm, puis alignez les croix avec 20 mm de recouvrement. Fenêtre de 201 × 268 mm.';
     else if (index===1) note.textContent = 'Reportez les cotes sur le carton. Pour découper à taille réelle, utilisez le patron en 4 feuilles A4.';
     else if (index===3) note.textContent = 'Imprimez à 100 %, sans ajustement. Vérifiez la barre de 100 mm. Les croix servent à aligner le socle, sans perçage.';
     link.textContent = tiled?'Ouvrir le patron PDF · 4 pages':'Ouvrir le guide PDF · 3 pages';
   }
-  choose(0);
+  return ()=>{
+    document.getElementById('directView').hidden=parts().battery;
+    last[0]=parts().battery?2:0;
+    last[1]=1;
+    choose(last[0]);
+  };
+}
+
+function stationGuide(parts){
+  const panel=document.getElementById('patterns');
+  const tests=document.createElement('div');
+  tests.innerHTML='<h2>Vérifier les ajustements</h2><p>Testez la pince, les rails et les passe-câbles à taille réelle avant d’imprimer le boîtier.</p>';
+  tests.append(document.getElementById('clipTest'),document.getElementById('plate'));
+  const extras=document.createElement('details');
+  extras.innerHTML='<summary>Essais individuels</summary>';
+  for(const [name,title] of [['Gabarits-PETG.3mf','Plateau PETG · 3MF'],['Test-pince.stl','Pince · STL'],['Test-ESP32.stl','Carte · STL'],['Test-PETG-passe-cables.stl','Passe-câbles · STL']]){
+    const button=document.createElement('button');
+    button.textContent=title;
+    button.onclick=()=>parts().save(name,'test');
+    extras.append(button);
+  }
+  tests.append(extras);
+  const joint=document.createElement('div');
+  joint.innerHTML='<h3>Joint de façade</h3><p>Imprimez les deux profils à plat. Essayez-les un par un dans la rainure.</p>';
+  joint.append(document.getElementById('patternTpu'));
+  const paper=document.getElementById('paper');
+  const foam=document.createElement('div');
+  foam.innerHTML='<h3>Joint en mousse EPDM</h3>';
+  for(const id of ['sheetPage','sheetNote','sheetLink','sheetZoom'])foam.append(document.getElementById(id));
+  foam.querySelector('select').hidden=true;
+  panel.replaceChildren(tests,joint,foam);
+  document.getElementById('tips').querySelector('ol').remove();
+  return ()=>{
+    const state=parts();
+    joint.hidden=!state.tpuSeal;
+    foam.hidden=paper.hidden=state.tpuSeal;
+    if(state.tpuSeal)state.previewPart(8);
+  };
 }
 
 // Keep the editors' export handlers and use their current selection as the catalogue.
@@ -137,21 +195,25 @@ function downloadGallery(parts) {
   const extra = station || panel.querySelector('#combos');
   const gallery = document.createElement('div');
   gallery.className = 'catalogue';
-  files.before(gallery);
-  let selected = '3MF';
+
+  panel.querySelector('h2').after(gallery);
+  let selected = 'all';
   let renderer;
   const row = (title, detail, ...images) => ({title, detail, images});
 
   function update() {
     if (panel.hidden) return;
     const source = parts();
-    const groups = {'3MF':[], Plateaux:[], STL:[], Guides:[]};
-    const labels = station ? stationLabels(source) : frameLabels(source);
+    const groups = {all:[], family:[], test:[], STL:[], Plateaux:[], Guides:[]};
+    const invalidSpacers = !station && document.getElementById('warning').textContent;
+    const kit = station ? source.items() : invalidSpacers ? {} : source.kit();
+    const rivet = kit.rivet;
+    const labels = station ? stationLabels(source) : invalidSpacers ? {} : frameLabels(source,kit.selection);
     const buttons = [...files.querySelectorAll('button')];
     if (!extra.hidden) buttons.unshift(...extra.querySelectorAll('button:not([hidden])'));
     const seen = new Set();
     for (const button of buttons) {
-      const name = button.id || button.textContent;
+      const name = button.id || button.dataset.file || button.textContent;
       const key = name.replace(/\.stl$/, '').replace(/\.3mf$/, '');
       const item = labels[key] || labels[key.split('-')[0]] || row(key.replaceAll('-', ' '), '');
       if (seen.has(item)) continue;
@@ -159,9 +221,23 @@ function downloadGallery(parts) {
       const group = name.endsWith('.stl') ? 'STL' : /\.(txt|svg)$/.test(name) ? 'Guides' : 'Plateaux';
       groups[group].push({button, item, key});
     }
+
     gallery.replaceChildren();
-    if (!buttons.length) return;
-    const kit = station ? source.items() : source.kit();
+    if (invalidSpacers || frameBlocked()) {
+      panel.classList.add('illustrated','guided');
+      const repair=document.createElement('button');
+      const step=invalidSpacers?'groupSize':'fitPanel';
+      repair.textContent=invalidSpacers?'Vérifier mes cales →':'Vérifier mon cadre →';
+      repair.onclick=()=>document.querySelector('.tabs [aria-controls='+step+']').click();
+      gallery.append(repair);
+      return;
+    }
+    function frameBlocked(){return !station && (!buttons.length || (kit.selection&&!kit.selection.ready))}
+    if (!buttons.length) {
+      gallery.textContent = 'Vérifiez les dimensions dans Configuration pour préparer les fichiers.';
+      return;
+    }
+    const cache = new Map();
     const frame = kit.objects;
     const plates = groups.Plateaux;
     const find = key => plates.find(entry => entry.key === key);
@@ -174,48 +250,71 @@ function downloadGallery(parts) {
         const bundle = {};
         for (const {key,button} of members) {
           const name = button.id === 'jointProject' ? 'Joint-TPU-X1C.3mf' : button.textContent;
-          if (station) bundle[name] = source.makeFile(name,kit);
+          if (rivet && key==='01-Socle') {
+            for (const kind of ['solo','pdf']) {
+              const [filename,data]=rivet(kind);
+              bundle[filename]=data;
+            }
+          } else if (station) bundle[name] = source.makeFile(name,kit);
           else if (key === 'Logo-BirdyGo-AMS') bundle[name] = source.logoProject;
           else bundle[name] = source.plate(kit.plates[key],frame,key);
         }
-        if(filename==='Boitier-cadre'&&!source.battery){
+        if(filename==='Boitier-cadre'&&!source.battery&&!rivet){
           const pdf=source.sheets[0].doc;
           bundle[pdf.name]=Uint8Array.from(atob(pdf.data),c=>c.charCodeAt(0));
         }
-        source.download(filename+'.zip',source.zipSync(bundle));
+        source.download(filename+(filename==='Boitier-cadre'&&rivet?'-'+kit.selection.size.replaceAll(' ','')+'-'+kit.selection.label.replaceAll(' ','-'):'')+'.zip',source.zipSync(bundle));
       };
       const format = single ? '3MF' : 'ZIP · '+members.length+' projets 3MF';
-      groups['3MF'].push({button,item:row(title,detail+' · '+format,...images)});
+      groups.family.push({button,item:row(title,detail+' · '+format,...images)});
     }
     if (station) {
       const inserts = plates.find(entry => entry.key.startsWith('Inserts-'));
-      if (kit.test) groups['3MF'].push(...plates);
-      else {
-        family('Boîtier complet',source.ams?'PETG · 2 plateaux AMS':'PETG · 2 plateaux monochromes',
+      family('Boîtier complet',source.ams?'PETG · 2 plateaux AMS':'PETG · 2 plateaux une couleur',
           ['amsProject','BirdyGo-Atlas-AMS','01-Facade-PETG','02-Cuve-accessoires-PETG'],
           ['face','01-Cuve.stl'],'Boitier-station-PETG');
-        groups['3MF'].push(...plates.filter(entry=>['Test-pince-X1C','Casquette-X1C'].includes(entry.key)));
-        const joints = find('jointProject') || find('Joint-TPU-X1C');
-        if (inserts) family(joints?'Passe-câbles et joints':'Passe-câbles','TPU 95A · bobine externe',
+
+      const joints = find('jointProject') || find('Joint-TPU-X1C');
+      if (inserts) family(joints?'Passe-câbles et joints':'Passe-câbles','TPU 95A · bobine externe',
           [inserts.key,joints?.key],['04',joints?'09-Joint-TPU.stl':'05'],'Station-TPU');
-      }
     } else {
       const foot = source.twin ? 'Pied-lateral' : 'Pied-central';
       const addition = find('05-Rallonge') ? 'Rallonge' : find('Logo-BirdyGo-AMS') ? 'logo' : null;
       family(source.twin?'Deux pieds latéraux':'Pied central',
-        addition==='logo'?'Plaque AMS · supports dans les ovales':addition?'Avec rallonge · PETG':source.twin?'PETG':'Sans logo · supports dans les ovales',
+        addition==='logo'?'PETG · pied et plaque AMS · supports dans les ovales':addition?'PETG · pied et rallonge':source.twin?'PETG · sur le flanc':'PETG · sans logo · supports dans les ovales',
         find('Pied-Logo-X1C')?['Pied-Logo-X1C']:['04-Pied','05-Rallonge','Logo-BirdyGo-AMS'],
         [foot,addition].filter(Boolean),'Pied-central');
-      family('Boîtier du cadre',(source.battery?'Socle batterie et clips':'Socle USB-C direct et gabarit A4')+(!source.battery&&source.colorCover?', capot AMS 4 couleurs':', capot gravé')+', commandes et guide LED',
+      family('Boîtier complet','PETG · '+(source.battery?'Socle batterie et clips':'Socle USB-C direct et gabarit A4')+(!source.battery&&source.colorCover?', capot AMS 4 couleurs':', capot gravé')+', commandes et guide LED',
         ['01-Socle','02-Capot','06-Commandes-AMS','07-Guide-LED-transparent'],[source.battery?'Socle-Xiaomi':'Socle-USB-C',!source.battery&&source.colorCover?'CapotAMS':'Capot'],'Boitier-cadre');
-      family('Commandes EE02','4 poussoirs et glissière · AMS',['06-Commandes-AMS'],['Reset','Touche-1','Glissiere']);
-      family('Guide LED','PETG transparent · bobine séparée',['07-Guide-LED-transparent'],['Guide-LED']);
       family('Quatre cales',source.spacer,['03-Cales'],['Cale-bas-droite','Cale-haut-gauche']);
     }
-    const mixed = new Set(['Socle-Pied-X1C','completeProject','stationProject']);
-    groups.Plateaux = plates.filter(entry => !mixed.has(entry.key) && entry.key !== 'Pied-Logo-X1C')
-      .concat(plates.filter(entry => mixed.has(entry.key)));
-    if (kit.test || plates.length === 1) groups.Plateaux = [];
+    const pack = document.getElementById('pack');
+    const custom = station && (!find('stationProject') || !source.ams);
+    if(station) groups.all.push({
+      button:pack, key:'kit',
+      item:row('Station audio · kit ZIP','PETG et TPU · selon vos réglages','01-Cuve.stl',source.ams?'face':'02-Facade.stl')
+    });
+    const direct = (action,item) => {
+      const button = document.createElement('button');
+      button.onclick = action;
+      return {button,item};
+    };
+    if (station) {
+      if (!custom) groups.all.push(find('stationProject'));
+      groups.STL.push(...groups.Guides.filter(entry=>!source.tpuSeal||!entry.key.endsWith('.svg')));
+      groups.Plateaux.push({key:'Casquette-X1C',button:document.getElementById('hoodOnly'),item:labels['Casquette-X1C']});
+    } else {
+      groups.test.push(direct(()=>document.getElementById('single').click(),
+        row('Essayer une cale','PETG · 1 coin inférieur droit · STL','Cale-bas-droite')));
+    }
+    if(kit.objects){
+      panel.classList.add('illustrated','guided');
+      frameDownloads(gallery,kit,groups,pack,picture,source);
+      return;
+    }
+    const separate = plates.filter(({key,button})=>!groups.family.some(entry=>entry.button===button) && !['stationProject','completeProject','Test-pince-X1C','Pied-Logo-X1C'].includes(key));
+    if (separate.length) groups.family.push({heading:'Plateaux individuels · 3MF'},...separate);
+    const titles = {all:'Tout imprimer',family:'Par ensemble',STL:'STL et notice'};
     const tabs = document.createElement('div');
     tabs.className = 'formats';
     tabs.setAttribute('role','group');
@@ -223,33 +322,39 @@ function downloadGallery(parts) {
     const note = document.createElement('p');
     const cards = document.createElement('div');
     cards.className = 'pieces';
-    const finish = document.getElementById('finishB');
-    if (finish && !source.twin && !source.battery) {
-      const label = document.createElement('small');
-      label.textContent = 'FAÇADE DU PIED B';
-      const options = document.createElement('div');
-      options.className = 'formats';
-      options.style.margin = '6px 0 16px';
-      options.setAttribute('role','group');
-      options.setAttribute('aria-label','Façade du pied B');
-      for (const original of finish.children) {
-        const option = original.cloneNode(true);
-        option.onclick = () => {
-          original.click();
-          queueMicrotask(() => gallery.querySelector('[aria-pressed=true]')?.focus({preventScroll:true}));
-        };
-        options.append(option);
-      }
-      gallery.append(label, options);
+    gallery.prepend(tabs, note, cards);
+    const legacy=find('completeProject');
+    if(legacy){
+      const archive=document.createElement('details');
+      archive.innerHTML='<summary>Ancien projet combiné</summary><p>Cadre fixe avec cales TPU. Ce projet ne reprend pas vos mesures.</p>';
+      archive.append(legacy.button.cloneNode(true));
+      archive.lastChild.removeAttribute('id');
+      archive.lastChild.onclick=()=>legacy.button.click();
+      gallery.append(archive);
     }
-    gallery.append(tabs, note, cards);
     const hints = {
-      '3MF':kit.test ? 'Contrôlez les ajustements avant de lancer les grandes pièces.' : 'Choisissez un ensemble à imprimer. Décompressez les ZIP avant d’ouvrir les projets dans Bambu Studio.',
-      Plateaux:station ? 'Utilisez les bobines PETG marine, blanc, turquoise et jaune pour l’AMS. Imprimez le TPU sur bobine externe.' : 'Ouvrez le projet dans Bambu Studio pour conserver les réglages X1C.',
-      STL:'Pour réimprimer une pièce. Choisissez le matériau et les réglages dans votre trancheur.',
-      Guides:'Pour le montage et la découpe du joint.'
+      all:'Le ZIP suit vos réglages. Ouvrez ses 3MF dans Bambu Studio ou utilisez les STL séparément.',
+      family:'Choisissez un ensemble ou retrouvez un plateau individuel plus bas.',
+      STL:'Un fichier par pièce. Réglez la matière et les supports dans votre trancheur.'
     };
-    const cache = new Map();
+    function printInfo(item,key) {
+      const id = item.images[0] || '';
+      if (!id || key==='kit' || item.detail.includes('papier') || item.detail.includes('SVG')) return '';
+      if (key==='stationProject') return 'PETG et TPU · supports sur la casquette';
+      if (key==='Casquette-X1C') return '1 pièce · sans supports';
+      if ((id==='face'||id==='02-Facade.stl') && item.images.length>1) return '6 pièces · vérifier les supports de la casquette';
+      if (id==='01-Cuve.stl' && item.images.includes('03-Casquette.stl')) return '5 pièces · vérifier la casquette';
+      if (id==='roof'||id.startsWith('03-')) {
+        return 'Vérifier la butée après tranchage';
+      }
+      if (id==='04' && item.images.length===2) return item.images[1]==='05'?'2 pièces · sans supports':'4 pièces · sans supports';
+      if (id.startsWith('09-')) return item.images.length===2?'2 joints · sans supports':'1 joint · sans supports';
+      if (id==='Test-pince.stl') return 'Sans supports';
+      if (id==='Test-ESP32.stl' && item.images.length>1) return item.title.includes('ZIP')?'7 pièces':'5 pièces';
+      if (id==='06-Rail-ESP32-x2.stl') return '2 exemplaires';
+      return (item.detail.includes('1 pièce')||item.images.length>1?'':'1 pièce · ')+'Vérifier les supports après tranchage';
+    }
+
 
     function picture(name) {
       if (name === 'Capot' && source.battery) name = 'CapotBatterie';
@@ -270,31 +375,26 @@ function downloadGallery(parts) {
       for (const tab of tabs.children) tab.setAttribute('aria-pressed',tab.dataset.format === format);
       note.textContent = hints[format];
       cards.replaceChildren();
-      let combined = false;
-      for (const {button,item,key} of groups[format]) {
-        if (format==='Plateaux' && mixed.has(key) && !combined) {
-          combined = true;
-          const heading = document.createElement('small');
-          heading.textContent = 'AUTRES COMBINAISONS · HORS ZIP';
-          cards.append(heading);
+      for (const {button,item,key,heading} of groups[format]) {
+        if (heading) {
+          const label = document.createElement('h3');
+          label.textContent = heading;
+          cards.append(label);
+          continue;
         }
+        const detail = [item.detail,printInfo(item,key)].filter(Boolean).join(' · ');
         const card = document.createElement('button');
-        card.className = 'piece';
-        card.setAttribute('aria-label','Télécharger · '+item.title+' · '+item.detail);
+        card.className = item.detail.includes('papier') ? 'piece paper' : 'piece';
+        card.setAttribute('aria-label',item.title+' · '+detail);
         card.title = button.id || !button.textContent ? item.title : button.textContent;
         card.onclick = () => button.click();
+        card.disabled = button.disabled;
         const art = document.createElement('span');
         art.className = 'miniature';
-        art.textContent = format === 'Guides' ? button.textContent.split('.').pop().toUpperCase() : format;
+        art.textContent = key==='kit'?'ZIP':key?.endsWith('.txt')?'TXT':format==='STL'?'STL':'3MF';
         if (item.images.length && renderer !== false) {
           try {
             art.replaceChildren(...item.images.map(picture));
-            if (button.id === 'completeProject') {
-              const photo = new Image();
-              photo.alt = '';
-              photo.src = '/atlas/cadre.png';
-              art.prepend(photo);
-            }
           }
           catch (error) {
             // Downloads also work on phones without WebGL.
@@ -305,21 +405,42 @@ function downloadGallery(parts) {
         const label = document.createElement('span');
         label.textContent = item.title;
         const sub = document.createElement('span');
-        sub.textContent = item.detail;
+        sub.textContent = detail;
         label.append(sub);
         card.append(art,label);
-        cards.append(card);
+        if (!item.images.length || renderer===false) {
+          cards.append(card);
+          continue;
+        }
+        const line = document.createElement('div');
+        line.className='stationFile';
+        const save = document.createElement('button');
+        save.textContent='↓';
+        save.setAttribute('aria-label','Télécharger · '+item.title);
+        save.onclick=card.onclick;
+        save.disabled=card.disabled;
+        card.setAttribute('aria-label','Voir en 3D · '+item.title);
+        card.title='Voir en 3D';
+        card.onclick=()=>{
+          const [name]=item.images;
+          if(item.images.length===1)source.inspectPart(stationLayers(source,name),name);
+          else source.previewPart(name==='04'?6:name.startsWith('09-')?8:key==='kit'||key==='stationProject'?0:2);
+          for(const other of cards.querySelectorAll('.piece'))other.classList.toggle('showing',other===card);
+          requestAnimationFrame(()=>card.scrollIntoView({block:'nearest'}));
+        };
+        line.append(card,save);
+        cards.append(line);
       }
     }
-    for (const format of Object.keys(groups)) {
+    for (const format of Object.keys(titles)) {
       if (!groups[format].length) continue;
       const tab = document.createElement('button');
       tab.dataset.format = format;
-      tab.textContent = ({'3MF':'Ensembles',Plateaux:'3MF',STL:'STL',Guides:'Guides'})[format];
+      tab.textContent = titles[format];
       tab.onclick = () => display(format);
       tabs.append(tab);
     }
-    display(groups[selected].length ? selected : '3MF');
+    display(groups[selected].length ? selected : 'all');
     panel.classList.add('illustrated');
   }
   const changes = new MutationObserver(update);
@@ -327,13 +448,15 @@ function downloadGallery(parts) {
   changes.observe(panel,{attributes:true,attributeFilter:['hidden']});
   update();
 
-  function frameLabels({twin,battery,spacer,colorCover}) {
+  function frameLabels({twin,battery,spacer,colorCover},selection) {
+    const baseTitle=battery?'Socle batterie':selection?.custom?'Socle personnalisé':'Socle standard';
+    const baseDetail=selection?.label||'PETG';
     const foot = twin ? 'Pied-lateral' : 'Pied-central';
     const base = battery ? 'Socle-Xiaomi' : 'Socle-USB-C';
     const labels = {
       'Socle-Pied-X1C':row('Socle et pied','Ensemble en bleu marine · logo à part',base,foot),
       'Pied-Logo-X1C':row('Pied et logo','IEMAI marine · plaque AMS · supports localisés',foot,'logo'),
-      '01-Socle':row(battery?'Socle avec batterie':'Socle USB-C','PETG · 1 pièce',base),
+      '01-Socle':row(baseTitle,baseDetail,base),
       '02-Capot':row(battery?'Capot et deux clips':colorCover?'Capot · logo 4 couleurs':'Capot gravé',battery?'PETG · face gravée dessous':colorCover?'AMS · marine, blanc, turquoise et jaune':'PETG bleu marine',!battery&&colorCover?'CapotAMS':'Capot'),
       '06-Commandes-AMS':row('Commandes EE02','4 poussoirs et glissière · AMS','Reset','Touche-1','Glissiere'),
       '07-Guide-LED-transparent':row('Guide LED','PETG transparent','Guide-LED'),
@@ -344,9 +467,9 @@ function downloadGallery(parts) {
       '04-Pied':row(twin?'Deux pieds latéraux':'Pied central',twin||battery?'PETG · sur le flanc':'PETG IEMAI · supports dans les ovales',foot),
       '05-Rallonge':row('Rallonge du pied','PETG · version avec batterie','Rallonge'),
       'Logo-BirdyGo-AMS':row('Plaque BirdyGo Atlas','4 couleurs AMS · décor dessous','logo'),
-      [base]:row(battery?'Socle avec batterie':'Socle USB-C','PETG',base),
-      [foot]:row(twin?'Pied latéral':'Pied central',twin?'PETG · imprimer deux fois':'PETG',foot),
-      Capot:row('Capot gravé','PETG','Capot'), Clip:row('Clip','PETG · imprimer deux fois','Clip'),
+      [base]:row(baseTitle,baseDetail,base),
+      [foot]:row(twin?'Pied latéral':'Pied central',twin?'PETG':'PETG',foot),
+      Capot:row('Capot gravé','PETG','Capot'), Clip:row('Clip','PETG','Clip'),
       Rallonge:row('Rallonge','PETG','Rallonge')
     };
     for (const k of [1,2,3]) labels['Touche-'+k]=row('Poussoir '+k,'PETG blanc','Touche-'+k);
@@ -363,13 +486,13 @@ function downloadGallery(parts) {
     const shell = row('Boîtier et accessoires','PETG · 2 plateaux AMS','face','roof');
     const labels = {
       stationProject:row('Station complète','4 plateaux · joints A et B inclus','face','01-Cuve.stl'),
-      completeProject:row('Cadre et station','6 plateaux · joints A et B inclus','face'),
-      'Casquette-X1C':row('Casquette seule','PETG monochrome · 1 plateau','03-Casquette.stl'),
-      'Test-pince-X1C':row('Essai de la pince','PETG · taille réelle','Test-pince.stl'),
-      caseProject:row('Cuve seule','PETG · 1 plateau','01-Cuve.stl'),
+      completeProject:row('Cadre et station · version fixe','6 plateaux · joints A et B inclus','face'),
+      'Casquette-X1C':row('Casquette seule','PETG une couleur · 1 plateau','03-Casquette.stl'),
+      'Test-pince-X1C':row('Gabarit de fixation du micro','PETG · 1 pièce · 3MF X1C','Test-pince.stl'),
+      caseProject:row('Boîtier arrière seul','PETG · 1 plateau','01-Cuve.stl'),
       jointProject:seal, 'Joint-TPU-X1C':seal, amsProject:shell, 'BirdyGo-Atlas-AMS':shell,
-      '01-Facade-PETG':row('Façade monochrome','PETG','02-Facade.stl'),
-      '02-Cuve-accessoires-PETG':row('Cuve et accessoires','PETG','01-Cuve.stl','03-Casquette.stl'),
+      '01-Facade-PETG':row('Façade une couleur','PETG','02-Facade.stl'),
+      '02-Cuve-accessoires-PETG':row('Boîtier arrière et accessoires','PETG','01-Cuve.stl','03-Casquette.stl'),
       'Gabarits-PETG':row('Essais d’ajustement','PETG · carte, micro et câbles','Test-ESP32.stl'),
       Inserts:row('Passe-câbles','TPU 95A · '+diameter(0)+' et '+diameter(1),'04','05'),
       'Montage.txt':row('Notice de montage','Texte · TXT'),
@@ -377,10 +500,10 @@ function downloadGallery(parts) {
       '04':row('Passe-câble micro','TPU 95A · '+diameter(0),'04'), '05':row('Passe-câble alimentation','TPU 95A · '+diameter(1),'05')
     };
     for (const [key,label] of Object.entries({
-      '01-Cuve':'Cuve','02-Facade':'Façade','03-Casquette':'Casquette','06-Rail-ESP32-x2':'Rail ESP32',
+      '01-Cuve':'Boîtier arrière','02-Facade':'Façade','03-Casquette':'Casquette','06-Rail-ESP32-x2':'Rail ESP32',
       '08-Plateau-cable':'Plateau du câble','09-Joint-TPU':'Joint A','09-Joint-TPU-B':'Joint B',
-      'Test-ESP32':'Essai de la carte','Test-pince':'Essai du micro','Test-PETG-passe-cables':'Essai des câbles'
-    })) labels[key] = row(label,key.startsWith('09')?'TPU 95A':key.startsWith('06')?'PETG · imprimer deux fois':'PETG',key+'.stl');
+      'Test-ESP32':'Essai de la carte','Test-pince':'Gabarit de fixation du micro','Test-PETG-passe-cables':'Essai des câbles'
+    })) labels[key] = row(label,key.startsWith('09')?'TPU 95A':key.startsWith('06')?'PETG':'PETG',key+'.stl');
     for (const name of [...inlays,...visorParts]) {
       const [part,,color] = name.slice(0,-4).split('-');
       labels[name.slice(0,-4)] = row(part==='02'?'Façade':'Casquette','PETG · '+color,name);
@@ -391,7 +514,7 @@ function downloadGallery(parts) {
 
 function stationLayers(source,name) {
   const {fromSTL,inlays,visorParts,settings,insertMesh} = source;
-  const colors = [0x284463,0xf5f2e7,0x149eac,0xf4bc39];
+  const colors = [document.querySelector("#caseColor input").value,0xf5f2e7,0x149eac,0xf4bc39];
   const insert = settings.find(k=>k.part===name);
   if (insert) return [[0x228982,insertMesh(insert)]];
   const meshes = name==='face'?inlays:name==='roof'?visorParts:[name];
@@ -427,4 +550,85 @@ function thumbnail(renderer,layers,name) {
     mesh.material.dispose();
   }
   return image;
+}
+
+// The selected frame provides a single source for the kit, grouped plates and loose parts.
+function frameDownloads(gallery,kit,groups,pack,picture,source){
+  const selection=kit.selection;
+  const make=(tag,cls,text)=>{
+    const el=document.createElement(tag);
+    el.className=cls;
+    if(text)el.textContent=text;
+    return el;
+  };
+  function button(cls,text,action){
+    const el=make('button',cls,text);
+    el.onclick=action;
+    return el;
+  }
+  function art(images){
+    const box=make('span','miniature');
+    try{box.append(...images.slice(0,2).map(picture))}
+    catch{box.textContent='3D'}
+    return box;
+  }
+  const summary=make('div','frameSummary');
+  const current=make('div','');
+  current.append(make('strong','',selection?(selection.custom?'Personnalisé':'Standard')+' · '+selection.size:'Avec batterie'),
+    make('span','',selection?'USB-C · 4 plots · '+selection.label:'Socle et clips'));
+  summary.append(current,button('editFrame','Modifier',()=>{
+    document.querySelector('.tabs [aria-controls='+(selection?'fitPanel':'settings')+']').click();
+  }));
+  const main=button('frameKit','Télécharger le cadre complet · ZIP',()=>pack.click());
+  const area=make('div','partArea');
+  gallery.replaceChildren(summary,main,area);
+  const plate=key=>groups.Plateaux.find(p=>p.key===key);
+  const [foot,box,corners]=groups.family;
+  const choices=[
+    ['Boîtier',box,[box,plate('01-Socle'),plate('02-Capot'),plate('06-Commandes-AMS'),plate('07-Guide-LED-transparent')],/^(Socle|Capot|Reset|Touche|Glissiere|Guide|Clip)/],
+    ['Pied',foot,[foot,plate('04-Pied'),plate('05-Rallonge'),plate('Logo-BirdyGo-AMS')],/^(Pied|Rallonge)/],
+    ['Cales',corners,[corners,groups.test[0]],/^Cale-/]
+  ];
+  function home(){
+    main.hidden=false;
+    area.replaceChildren(make('h3','','Une partie seulement ?'));
+    const grid=make('div','frameFamilies');
+    for(const choice of choices){
+      const el=button('','',()=>open(choice));
+      el.append(art(choice[1].item.images),make('span','',choice[0]));
+      grid.append(el);
+    }
+    area.append(grid);
+  }
+  function open([name,group,options,match]){
+    main.hidden=true;
+    const back=button('backParts','‹  Toutes les pièces',home);
+    area.replaceChildren(back,make('h3','',name));
+    const list=make('div','pieces');
+    const seen=new Set();
+    function add(entry,format,parent){
+      if(!entry||seen.has(entry.button))return;
+      seen.add(entry.button);
+      const {item,button:original,key}=entry;
+      const link=button('piece','',()=>original.click());
+      const label=make('span','',item.title);
+      const detail=key==='01-Socle'||key?.startsWith('Socle-')?selection?.label:
+        key==='02-Capot'&&format==='3MF'?'':entry===group&&name==='Pied'&&plate('Pied-Logo-X1C')?'Pied et logo':'';
+      label.append(make('span','',[format,detail].filter(Boolean).join(' · ')));
+      link.append(art(item.images),label);
+      parent.append(link);
+    }
+    for(const entry of options){
+      const format=entry===groups.test[0]?'STL':entry===group&&entry.item.detail.includes('ZIP')?'ZIP':'3MF';
+      add(entry,format,list);
+    }
+    area.append(list);
+    const stls=make('details','loose');
+    const parts=make('div','pieces');
+    stls.append(make('summary','','Pièces individuelles · STL'),parts);
+    for(const entry of groups.STL)if(match.test(entry.key))add(entry,'STL',parts);
+    if(parts.childElementCount)area.append(stls);
+    back.focus({preventScroll:true});
+  }
+  home();
 }

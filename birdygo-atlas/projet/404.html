@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f2ede2">
+  <title>Page introuvable · BirdyGo Atlas</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg?v=atlas-2">
+  <link rel="stylesheet" href="/atlas/atlas.css">
+  <style>
+    body { min-height:100svh; display:flex; flex-direction:column }
+    .guide, .routes a { display:inline-flex; align-items:center; gap:9px; font-size:.92rem; font-weight:780; min-height:44px }
+    main.wrap { flex:1; display:grid; grid-template-columns:52% 46%; gap:2%; align-items:center; padding-block:50px }
+    h1 { font-size:clamp(54px,7vw,100px); margin-block:24px }
+    .routes { display:flex; flex-wrap:wrap; gap:0 24px; margin-top:17px }
+    .routes svg, .guide svg { color:var(--teal) }
+    figure { position:relative; isolation:isolate; text-align:center }
+    figure::before { content:""; position:absolute; width:72%; aspect-ratio:1; inset:6% 14% auto; border-radius:50%; background:#efc35160; z-index:-1 }
+    figure img { display:block; width:100%; height:auto; mix-blend-mode:multiply }
+    figcaption { justify-content:center; gap:9px; margin-top:18px; font-size:.82rem; color:#435454 }
+    figcaption em { font-family:var(--serif) }
+    @media(max-width:760px) {
+      main.wrap { display:flex; flex-direction:column-reverse; gap:clamp(18px,4vh,36px); padding-block:22px; justify-content:center; text-align:center }
+      figure { width:min(78%,310px); margin:0 }
+      figcaption { display:none }
+      .label,.actions,.routes { justify-content:center }
+      .label::before { display:none }
+      h1 { font-size:clamp(42px,11vw,60px); margin-block:14px }
+      .lead { font-size:16px; margin:auto }
+      .routes { gap:0 18px; margin-top:10px }
+      .routes a { font-size:14px }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="/atlas/"><img src="/atlas/atlas.svg" alt="BirdyGo Atlas"></a>
+    <a class="guide" href="/atlas/guide/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 4v15c3 0 7 0 10 2 3-2 7-2 10-2V4c-3 0-7 0-10 2v15"/></svg>Guide</a>
+  </header>
+  <main class="wrap">
+    <div>
+      <p class="label">Erreur 404</p>
+      <h1>Cette page<br><em>s’est envolée<span class="dot">.</span></em></h1>
+      <p class="lead">Le lien a peut-être changé. Retrouvez le projet ou ouvrez directement un éditeur 3D.</p>
+      <div class="actions">
+        <a class="primary" href="/atlas/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Retour à l’accueil Atlas</a>
+      </div>
+      <div class="routes">
+        <a href="/atlas/cadre/"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="m7 16 4-5 3 3 3-3M7 6h10v12H7Z"/></svg>Cadre</a>
+        <a href="/atlas/station-audio/"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg>Station audio</a>
+      </div>
+    </div>
+    <figure>
+      <img src="/atlas/erithacus-rubecula-2-720.webp" width="720" height="604" alt="Un rougegorge et un jeune perchés sur une branche">
+      <figcaption>Rougegorge familier <span>·</span> <em lang="la">Erithacus rubecula</em></figcaption>
+    </figure>
+  </main>
+</body>
+</html>

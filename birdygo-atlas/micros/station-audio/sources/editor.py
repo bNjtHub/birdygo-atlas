@@ -59,6 +59,7 @@ header = header.replace(' aria-current="page"', "").replace(
 header = header.replace("<h1>Cadre</h1>", "<h1>Station audio</h1>").replace(
     "30 × 40 cm", "92 × 130 mm"
 )
+header = header.replace('<button aria-controls="groupSize">Cales</button>', "")
 header = header.replace('<button aria-controls="fitPanel">Mon cadre</button>', "")
 header = header.replace(
     '<button id="directView">Voir les cotes sur le socle USB-C en 3D</button>', ""
@@ -89,7 +90,12 @@ tabs = (
     + tabs[tabs.index(" link.removeAttribute('download');") :]
 )
 tabs = tabs.replace("doc===usbSheet||", "").replace("location.hash==='#mon-cadre'?'fitPanel':", "")
-tabs = tabs.replace("select(0)", "view(0)").replace("select(battery?7:12)", "view(0)")
+tabs = tabs.replace("listFiles()", "list()")
+tabs = tabs.replace("select(0)", "view(0)").replace("select(1)", "view(0)")
+tabs = tabs.replace(
+    "if(id==='tips'||id==='assembly'||id==='downloads')view(0)",
+    "if(id==='tips')view(2);if(id==='assembly'||id==='downloads')view(0)",
+)
 values = {
     "POSTER": base64.b64encode((views / "Atlas-AMS-4.png").read_bytes()).decode(),
     "SHEETS": subprocess.check_output(
@@ -97,7 +103,7 @@ values = {
     ).strip(),
     "STYLE": fragment("*{box-sizing", "</style>"),
     "HEADER": header.replace("__LOGO__", base64.b64encode(logo.encode()).decode()),
-    "TABS": tabs.replace("select(4)", "view(2)"),
+    "TABS": tabs,
     "LICENSE": read(shared / "LICENSE-three.txt") + "\n" + read(fflate / "LICENSE"),
     "THREE": read(shared / "three.min.js"),
     "ZIP": read(fflate / "umd/index.js"),

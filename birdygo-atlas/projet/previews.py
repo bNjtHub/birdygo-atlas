@@ -11,10 +11,18 @@ from playwright.sync_api import sync_playwright
 here = Path(__file__).parent
 model = sys.argv[1]
 pose = {
-    "cadre": "yaw = angle; pitch = .17; zoom = 1.08;",
-    "station-audio": "root.rotation.y = -angle; zoom = .94;",
+    "cadre": "yaw = phase * 2 * Math.PI - .42; pitch = .17; zoom = .96;",
+    "station-audio": "root.rotation.y = .94*Math.cos(phase*Math.PI); zoom = .94;",
 }[model]
-url = f"http://127.0.0.1:4367/atlas/{model}/"
+port = os.getenv("PREVIEW_PORT", "4367")
+url = f"http://127.0.0.1:{port}/atlas/{model}/"
+frames = 288 if model == "cadre" else 97
+filters = []
+if model == "station-audio":
+    filters = [
+        "-filter_complex",
+        "[0]split[f][b];[b]reverse,trim=start_frame=1:end_frame=96,setpts=PTS-STARTPTS[r];[f][r]concat=n=2:v=1:a=0",
+    ]
 with sync_playwright() as pw:
     browser = pw.chromium.launch(
         executable_path=os.getenv("CHROMIUM"),
@@ -35,7 +43,6 @@ document.getElementById('viewButtons')?.style.setProperty('display','none');
 renderer.setSize(512,512,false);
 renderer.setClearColor(0xffffff,1);
 window.snapshot = phase => {
- const angle = -.94*Math.cos(phase*Math.PI);
  """
                 + pose
                 + """
@@ -70,8 +77,7 @@ window.snapshot = phase => {
             "24",
             "-i",
             "-",
-            "-filter_complex",
-            "[0]split[f][b];[b]reverse,trim=start_frame=1:end_frame=96,setpts=PTS-STARTPTS[r];[f][r]concat=n=2:v=1:a=0",
+            *filters,
             "-pix_fmt",
             "yuv420p",
             "-c:v",
@@ -84,9 +90,10 @@ window.snapshot = phase => {
         ],
         stdin=subprocess.PIPE,
     ) as encoder:
-        for i in range(97):
-            data = base64.b64decode(page.evaluate("t=>window.snapshot(t)", i / 96))
-            if i == 30:
+        for i in range(frames):
+            phase = i / (frames if model == "cadre" else frames - 1)
+            data = base64.b64decode(page.evaluate("t=>window.snapshot(t)", phase))
+            if i == (0 if model == "cadre" else 30):
                 (here / f"{model}.png").write_bytes(data)
             encoder.stdin.write(data)
     assert encoder.returncode == 0

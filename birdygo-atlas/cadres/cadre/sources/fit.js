@@ -5,19 +5,32 @@ function fitSimulator(){
  document.querySelector('section').append(view);
  const canvas=view.querySelector('canvas'),modes=[...view.querySelectorAll('.modes button')],choices=[...view.querySelectorAll('.switches button')];
  const defaults={W:300,H:400,X:73,Y:45,Gap:2,rivets:[],selected:0};
- const profile=$('fitProfile');
+ let profile;
+ const rightRivet={W:290,H:390,X:68,Y:45,Gap:2,rivets:[{A:38,B:118,C:12,D:2.37,edge:0}],selected:0};
  const preset=window.atlasFitPreset;
  let saved=preset;
  try{saved=JSON.parse(localStorage.getItem(key))||preset}catch{}
- profile.selectedIndex=preset?1:0;
- let state=structuredClone(preset?saved:defaults);
+ const local=['localhost','127.0.0.1'].includes(location.hostname)||location.protocol==='file:';
+ profile=preset?1:0;
+ try{
+  const choice=localStorage.getItem(key+'.choice');
+  if(['0','1','2'].includes(choice)&&(choice!=='1'||saved))profile=Number(choice)
+ }catch{}
+ const selectedState=()=>structuredClone(profile===2?rightRivet:profile&&saved?saved:defaults);
+ let state=selectedState();
  let autoCenter=state.X===state.W/2-77;
- profile.onchange=()=>{
-  state=structuredClone(profile.selectedIndex&&saved?saved:defaults);
+ $('fitStandard').onclick=()=>selectProfile(0);
+ $('fitCustom').onclick=()=>{if(!profile)selectProfile(local&&!preset?2:1)};
+ $('fitPreset').onclick=()=>selectProfile(2);
+ $('fitDraft').onclick=()=>selectProfile(1);
+ function selectProfile(index){
+  profile=index;
+  $('fitMeasures').querySelectorAll('details').forEach(el=>el.open=true);
+  state=selectedState();
   autoCenter=state.X===state.W/2-77;
   sync();focus(0);compare(true)
  };
- function personalize(){profile.selectedIndex=1}
+ function personalize(){profile=1}
  // Existing profiles store untyped riveted tabs in the same list.
  const tab=r=>!r.kind||r.kind==='rivet';
  const rectangular=r=>r?.kind==='hook'||r?.kind==='rect';
@@ -202,7 +215,7 @@ function fitSimulator(){
  function report(status,title,detail){
   const el=$('fitReport');el.dataset.state=status;
   const head=document.createElement('strong');head.textContent=title;
-  el.replaceChildren(head,document.createTextNode(detail))
+  el.replaceChildren(head,document.createTextNode(status==='ok'?'':detail))
  }
  function clear(){
   if(model){model.traverse(m=>{if(m.geometry){m.geometry.dispose();m.material.dispose()}});world.remove(model)}
@@ -215,58 +228,78 @@ function fitSimulator(){
   for(const button of buttons)button.disabled=!data;
   $('fitDownload').textContent=message
  }
- function exportFit(kind){
+ function exportFit(kind,asFile=false,preview){
   if(!prepared||!valid||!adapt)return;
-  const {base,depths,settings}=prepared;
+  const personal=profile===2;
+  const [v,t]=parts.base290;
+  const {base,depths,settings}=personal?{
+   base:{vertProperties:new Float32Array(v),triVerts:new Uint32Array(t)},depths:[2.27],settings:rightRivet
+  }:prepared;
   const {W,H,X,Y,Gap,rivets}=settings;
-  const tag='Atlas-USB-C-'+W+'x'+H+(colorCover?'-AMS':'-Grave');
+  const prefix='Atlas-EE02-'+W+'x'+H+'-4plots-'+(personal?'Encoche-Rivet-Droit':depths.length?'Adapte-'+depths.length+'-encoches':'Sans-encoche')+'-';
+  const tag=personal?prefix+'Boitier'+(colorCover?'-AMS':'-Grave'):'Atlas-USB-C-'+W+'x'+H+(colorCover?'-AMS':'-Grave');
   function template(){
    const solid=new solids.Manifold(new solids.Mesh({numProp:3,vertProperties:base.vertProperties,triVerts:base.triVerts}));
    const outline=solid.project(),footprint=solid.slice(.51);
-   try{return fitTemplate(settings,outline.toPolygons(),footprint.toPolygons())}
+   try{return fitTemplate(settings,outline.toPolygons(),footprint.toPolygons(),preview)}
    finally{footprint.delete();outline.delete();solid.delete()}
   }
-  const objects={'Socle-USB-C':printable(indexed(base.vertProperties,Array.from(base.triVerts))),Capot:printable(original('directCover'))};
+  const baseName=personal?prefix+'Socle':'Socle-USB-C';
+  const objects={[baseName]:printable(indexed(base.vertProperties,Array.from(base.triVerts))),Capot:printable(original('directCover'))};
   const pushers=['Reset','Touche-1','Touche-2','Touche-3'];
   [...pushers,'Guide-LED'].forEach((name,k)=>{
    objects[name]=printable(controlParts[k===4?'lens':'key'+k].geometry.clone().rotateX(-Math.PI/2))
   });
-  const baseItems=[['Socle-USB-C',128,128],...pushers.map((name,k)=>[name,87.5+27*k,60])];
+  const baseItems=[[baseName,128,128],...pushers.map((name,k)=>[name,87.5+27*k,60])];
   // Paint only the horizontal underside of a relief, never the outer walls.
   function pocket(p,k){
    const z=p.getZ(k);
    if(!depths.some(d=>Math.abs(d-z)<.0001)||p.getZ(k+1)!==z||p.getZ(k+2)!==z)return false;
    return (p.getX(k+1)-p.getX(k))*(p.getY(k+2)-p.getY(k))<(p.getY(k+1)-p.getY(k))*(p.getX(k+2)-p.getX(k))
   }
-  const lines=['BirdyGo Atlas · montage USB-C direct','Fond '+W+' × '+H+' mm, vue arrière.',
+  const lines=['BirdyGo Atlas · montage USB-C direct',
+   '4 plots de carte EE02. Utiliser 4 vis pour plastique Ø 2 mm. Pénétration inférieure à 4,45 mm.',
+   ...(personal?['Encoche à droite de profondeur 2,27 mm. Tracé de référence à 68 mm de gauche. Le dégagement couvre les tracés de 68 à 72 mm. Ne pas déplacer une fente existante sans essai de la nappe.']:[]),'Fond '+W+' × '+H+' mm, vue arrière.',
    'Fente 145 × 10 mm à '+X+' mm de gauche et '+Y+' mm du bas. Marge latérale '+Gap+' mm.',
    ...rivets.map((r,j)=>label(r,j)+' · depuis la droite '+r.A+' mm, depuis le bas '+r.B+' mm, largeur '+r.C+' mm, saillie '+r.D+' mm'+(rectangular(r)?', hauteur '+r.E+' mm':tab(r)?', vers '+['la droite','la gauche','le bas','le haut'][r.edge]:'')+'.'),
-   '01 · Socle et quatre poussoirs marine. 03 · Guide LED en PETG transparent.',
-   colorCover?'02 · Capot AMS et glissière. PETG marine, blanc, turquoise et jaune dans cet ordre. Le STL seul est gravé.':'02 · Capot gravé et glissière en PETG bleu marine.',
+   'Socle et quatre poussoirs. Guide LED en PETG transparent.',
+   colorCover?'Capot AMS et glissière. PETG marine, blanc, turquoise et jaune dans cet ordre. Le STL seul est gravé.':'Capot gravé et glissière en PETG bleu marine.',
    'Imprimer le PDF en A4 paysage à 100 %. Vérifier le témoin et tester sur carton avant toute découpe.',
    'Ouvrir les 3MF comme projets X1C. PETG, buse 0,4 mm. Les STL contiennent seulement la géométrie.',
    depths.length?'Retirer les supports sous les évidements. Vérifier le jeu avant collage.':'Aucun évidement requis.',
    'Adhésif prévu de 0,5 mm hors des évidements. Tester la rotation des pattes et le passage de la nappe hors tension.'];
   const files={
+   solo:['Socle-seul.3mf',()=>plate([[baseName,128,128]],objects,'01-Socle',depths.length?pocket:null)],
    base3:['01-Socle-et-4-poussoirs.3mf',()=>plate(baseItems,objects,'01-Socle',depths.length?pocket:null)],
    lid3:[colorCover?'02-Capot-AMS-et-glissiere.3mf':'02-Capot-grave-et-glissiere.3mf',coverProject],
    led:['03-Guide-LED-transparent.3mf',()=>plate([['Guide-LED',128,128]],objects,'07-Guide-LED-transparent')],
-   base:['Socle.stl',()=>stl(objects['Socle-USB-C'])],lid:['Capot.stl',()=>stl(objects.Capot)],
+   base:['Socle.stl',()=>stl(objects[baseName])],lid:['Capot.stl',()=>stl(objects.Capot)],
    pdf:['Gabarit-A4.pdf',template],notes:['Mesures.txt',()=>strToU8(lines.join('\r\n'))]
   };
+  for(const k of ['base','base3','solo'])files[k][0]=prefix+files[k][0];
   try{
+   if(asFile)return [files[kind][0],files[kind][1]()];
    if(kind==='zip')download(tag+'.zip',zipSync(Object.fromEntries(Object.values(files).map(([name,make])=>[name,make()]))));
-   else download(tag+'-'+files[kind][0],files[kind][1]());
+   else download((files[kind][0].startsWith(prefix)?'':tag+'-')+files[kind][0],files[kind][1]());
    $('fitDownload').textContent='Fichier préparé pour le fond de '+W+' × '+H+' mm.'
   }finally{Object.values(objects).forEach(g=>g.dispose())}
  }
  for(const button of buttons)button.onclick=()=>exportFit(button.dataset.fit);
  function update(){
-  if(view.hidden)return;
+  $('fitStandard').setAttribute('aria-pressed',!profile);
+  $('fitCustom').setAttribute('aria-pressed',!!profile);
+  $('fitMeasures').hidden=!profile;
+  ui.classList.toggle('standard',!profile);
+  $('fixCount').textContent=state.rivets.length?'· '+state.rivets.length:'';
+  $('fitSaved').hidden=!local;
+  $('fitPreset').setAttribute('aria-pressed',profile===2);
+  $('fitDraft').setAttribute('aria-pressed',profile===1);
+  $('fitDraft').textContent=saved||profile===1?'Mes mesures':'Autre cadre';
+  $('fitSummary').textContent=profile?'Fond du cadre · vue arrière · mm':'Fond 300 × 400 mm · sans encoche. Choisissez Personnalisé si une fixation gêne ou si le fond est différent.';
   ruler.replaceChildren();
   const {W,H,X,Y,Gap,rivets}=state;
   const badge=document.querySelector('.brand span');
-  if(badge)badge.textContent=Number.isFinite(W+H)?W+' × '+H+' mm':'mm';
+  if(badge&&!view.hidden)badge.textContent=Number.isFinite(W+H)?W+' × '+H+' mm':'mm';
   setExport(null,'Vérifie les mesures et les conflits avant de télécharger.');valid=false;clear();render3d?.clear();$('fitNote').hidden=true;$('fitKey').textContent='';
   $('fitPick').hidden=$('fitDel').hidden=!rivets.length;
   $('fitAdd').disabled=rivets.some(r=>['A','B','C','D'].some(k=>!Number.isFinite(r[k]))||rectangular(r)&&!Number.isFinite(r.E));
@@ -278,14 +311,15 @@ function fitSimulator(){
    rivets.some(r=>!range(r.A,0,W)||!range(r.B,0,H)||!range(r.C,1,W)||!range(r.D,.01,100)||rectangular(r)&&!range(r.E,1,H))){
     return report('bad','Mesures à vérifier','Le socle doit tenir sur le fond. Vérifie les cotes, la position des rivets et la marge de 0 à 10 mm.')
   }
-  if(profile.selectedIndex){
+  try{localStorage.setItem(key+".choice",profile)}catch{}
+  if(profile===1){
    saved=structuredClone(state);
    try{localStorage.setItem(key,JSON.stringify(state))}catch{}
   }
   choices.forEach(b=>b.hidden=!rivets.length||coverView.visible);
   ui.querySelector('[data-fit=lid3]').textContent=colorCover?'02 · Capot AMS + glissière':'02 · Capot gravé + glissière';
-  ui.querySelector('[data-fit=zip]').textContent=profile.selectedIndex?'Télécharger le kit personnalisé · ZIP':'Télécharger le kit standard · ZIP';
-  ui.querySelector('[data-fit=pdf]').textContent=profile.selectedIndex?'Gabarit personnalisé · PDF A4':'Gabarit standard · PDF A4';
+  ui.querySelector('[data-fit=zip]').textContent=profile?'Télécharger le kit personnalisé · ZIP':'Télécharger le kit standard · ZIP';
+  ui.querySelector('[data-fit=pdf]').textContent=profile?'Gabarit personnalisé · PDF A4':'Gabarit standard · PDF A4';
   const M=solids.Manifold,refs=[],keep=o=>{refs.push(o);return o};
   function shape(k){
    const [v,t]=parts[k];return keep(new M(new solids.Mesh({numProp:3,vertProperties:new Float32Array(v),triVerts:new Uint32Array(t)})))
@@ -350,10 +384,19 @@ function fitSimulator(){
     if(issue)blocked.push([j,issue]);
     markers.push({real,cut,issue,near,clash})
    }
+   // The approved pocket also clears a backing slot shifted 4 mm to the right.
+   if(profile===2&&fixes.length===1)result=shape('base290');
    const underside=mode===3;
    for(const m of markers){
     if(m.near&&!m.issue&&hit(result,m.cut))throw Error('Residual overlap');
    }
+   if(!adapt)setExport(null,'Sélectionne Adapté pour télécharger le kit.');
+   else if(!blocked.length){
+    const base=result.getMesh();
+    setExport({base:{vertProperties:base.vertProperties.slice(),triVerts:base.triVerts.slice()},depths:fixes.map(j=>rivets[j].D-.1),settings:structuredClone(state)},
+     fixes.length?'X1C · PETG · supports localisés sous les évidements du 3MF.':'Aucun évidement nécessaire pour les cotes saisies.')
+   }
+   if(view.hidden){valid=!blocked.length;return}
    if(!underside){
     show(panel,0xcda879);
     show(wide,0xf09122);show(tip,0xf09122);show(antenna,0x1e2935);
@@ -405,19 +448,13 @@ function fitSimulator(){
    });
    const idx=state.selected,r=current(),which=markers[idx];
    const status=blocked.length?'bad':!adapt&&collisions.length?'bad':!adapt&&fixes.length?'warn':'ok';
-   const title=blocked.length?'Conflit à résoudre':!r?'Socle sans évidement de fixation':fixes.length?(adapt?fixes.length+' évidement'+(fixes.length>1?'s':'')+' en aperçu':collisions.length?'Collision détectée':'Marge insuffisante'):'Aucun contact détecté';
+   const title=blocked.length?'Conflit à résoudre':!r?'Socle sans encoche':fixes.length?(adapt?fixes.length+' encoche'+(fixes.length>1?'s':'')+' en aperçu':collisions.length?'Collision détectée':'Marge insuffisante'):'Aucun contact détecté';
    const detail=blocked.length?label(rivets[blocked[0][0]],blocked[0][0])+' · '+blocked[0][1]:!r?'Aucune fixation renseignée. Contrôle le contour sur le fond avant de découper.':!which.near?label(r,idx)+' · hors du socle et de sa marge.':adapt?label(r,idx)+' · retrait de '+(Math.max(0,r.D-.1)).toFixed(2).replace('.',',')+' mm sous le socle. Jeu vertical de 0,4 mm.'+(r.D>1.9?' Renfort intérieur pour garder 1,2 mm de matière.':''):which.clash?'L’obstacle touche le socle. Compare avec la vue adaptée.':'L’obstacle empiète sur la marge latérale.';
    report(status,title,detail);
    $('fitKey').textContent=coverView.visible?(colorCover?'Logo 4 couleurs · AMS':'Logo gravé · PETG bleu marine'):underside?'Dessous · métal masqué':blocked.length?'Rouge · conflit':fixes.length?(adapt?'Turquoise · évidement':'Zone de recouvrement'):r?'Vue arrière · repères des obstacles':'Vue arrière · socle standard';
    $('fitNote').hidden=!(W!==300||H!==400);
    $('fitNote').textContent='Fente à '+String(X).replace('.',',')+' mm de gauche et '+String(Y).replace('.',',')+' mm du bas. Vérifie ton tracé avant de découper.';
    valid=true;draw();
-   if(!adapt)setExport(null,'Sélectionne Adapté pour télécharger le kit.');
-   else if(!blocked.length){
-    const base=result.getMesh();
-    setExport({base:{vertProperties:base.vertProperties.slice(),triVerts:base.triVerts.slice()},depths:fixes.map(j=>rivets[j].D-.1),settings:structuredClone(state)},
-     fixes.length?'X1C · PETG · supports localisés sous les évidements du 3MF.':'Aucun évidement nécessaire pour les cotes saisies.')
-   }
   }catch(e){console.error(e);report('bad','Calcul interrompu','Vérifie les dimensions avant de poursuivre.')}
   finally{for(const o of refs.reverse())o.delete()}
  }
@@ -443,14 +480,14 @@ function fitSimulator(){
   }
  });
  $('fitPick').onchange=e=>choose(e.target.selectedIndex);
- $('fitEdge').onchange=e=>{current().edge=e.target.selectedIndex;update()};
+ $('fitEdge').onchange=e=>{personalize();current().edge=e.target.selectedIndex;update()};
  $('fitCenter').onclick=()=>{personalize();autoCenter=true;state.X=state.W/2-77;state.Y=45;sync();update()};
  $('fitAdd').onclick=()=>{
   personalize();
   state.rivets.push({kind:$('fitKind').value,A:null,B:null,C:null,D:null,E:null,edge:0});
   choose(state.rivets.length-1);focus(0);update();$('fitA').focus()
  };
- $('fitDel').onclick=()=>{state.rivets.splice(state.selected,1);focus(1);choose(0);compare(true)};
+ $('fitDel').onclick=()=>{personalize();state.rivets.splice(state.selected,1);focus(1);choose(0);compare(true)};
  function compare(on){adapt=on;choices.forEach((b,j)=>b.setAttribute('aria-pressed',j===Number(on)));update()}
  choices.forEach((b,j)=>b.onclick=()=>compare(!!j));
  modes.forEach((b,j)=>b.onclick=()=>{if(j<4){focus(j);update()}else{factor=Math.min(6,Math.max(.35,factor*(j===4?.8:1.25)));draw()}});
@@ -476,6 +513,7 @@ function fitSimulator(){
   const pt=pointer(e);
   if(!pt||!drag.start)return;
   const r=current();
+  personalize();
   r.A=Math.max(0,Math.min(state.W,Math.round((drag.A+drag.start.x-pt.x)*10)/10));
   r.B=Math.max(0,Math.min(state.H,Math.round((drag.B-drag.start.y+pt.y)*10)/10));
   $('fitA').value=r.A;$('fitB').value=r.B;update()
@@ -484,9 +522,12 @@ function fitSimulator(){
  canvas.onwheel=e=>{e.preventDefault();factor=Math.min(6,Math.max(.35,factor*Math.exp(-e.deltaY*.001)));draw()};
  new ResizeObserver(draw).observe(view);
  function toggle(){
-  view.hidden=ui.hidden;
+  ui.classList.toggle('batteryMode',battery);
+  $('batteryInfo').hidden=!battery;
+  view.hidden=ui.hidden||battery;
+  if(!ui.hidden&&battery)select(11);
   const badge=document.querySelector('.brand span');
-  if(badge)badge.textContent=ui.hidden?'30 × 40 cm':state.W+' × '+state.H+' mm';
+  if(badge)badge.textContent=view.hidden?'30 × 40 cm':state.W+' × '+state.H+' mm';
   if(view.hidden)return;
   if(!render3d){
    try{render3d=new T.WebGLRenderer({canvas,antialias:true,alpha:true});render3d.setPixelRatio(Math.min(2,devicePixelRatio))}
@@ -495,6 +536,16 @@ function fitSimulator(){
   sync();focus(mode);compare(adapt)
  }
  new MutationObserver(toggle).observe(ui,{attributes:true,attributeFilter:['hidden']});
- toggle()
+ toggle();
+ if(view.hidden)update();
+ return ()=>({
+  ready:!!prepared&&valid&&adapt,
+  custom:profile!==0,
+  size:state.W+' × '+state.H+' mm',
+  label:profile===2?'Encoche rivet droit':prepared?.depths.length?prepared.depths.length+' encoche'+(prepared.depths.length>1?'s':''):'Sans encoche',
+  geometry:()=>indexed(prepared.base.vertProperties,Array.from(prepared.base.triVerts)),
+  file:(kind,preview)=>exportFit(kind,true,preview)
+ })
 }
-fitSimulator()
+frameSelection=fitSimulator();
+listFiles();

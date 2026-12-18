@@ -53,13 +53,14 @@ L’interface et le flux audio doivent rester sur ton réseau de confiance. N’
 
 Le modèle 3D est prévu pour un cadre 30 × 40 cm en portrait, une dalle Seeed Spectra 6 de 13,3 pouces et une carte XIAO EE02. Commence en USB-C. La batterie et les fixations murales sont optionnelles et restent à tester sur ton montage.
 
-1. **Réglages.** Choisis l’alimentation et le pied. Pour les quatre cales PETG gravées, mesure le logement intérieur et la dalle. L’épaisseur par défaut est de 0,80 mm.
-2. **[Mon cadre](https://birdygo.app/atlas/cadre/#mon-cadre).** Mesure le fond arrière séparément. Positionne les fixations, vérifie les conflits et télécharge ici le kit USB-C personnalisé avec son gabarit A4.
-3. **Matériel.** Coche les éléments. Prévois du PETG pour le support et les cales, et du PETG transparent pour le guide LED.
-4. **Gabarits.** Imprime le [passe-partout](birdygo-atlas/cadres/cadre/Passe-partout-A4.pdf) et ton patron à 100 %. Vérifie le témoin de 100 mm, puis essaie le passage de la nappe sur un carton.
-5. **Impression.** Essaie une cale sur une dalle factice. Place la gravure vers le haut et contrôle la fermeture sans forcer.
-6. **[Fichiers](https://birdygo.app/atlas/cadre/#fichiers).** Les téléchargements standard sont regroupés par famille. Pour le capot USB-C, choisis le logo AMS quatre couleurs ou la gravure bleu marine. Les STL sont monochromes.
-7. **Montage.** Suis les [vues du montage](https://birdygo.app/atlas/cadre/#montage). Place les cales longues en haut, nappe en bas. Raccorde hors tension et sans effort sur le verre.
+1. **Configuration.** Choisis l’alimentation, le capot et le pied. Les boutons de vue 3D sont sous les couleurs.
+2. **[Cales](https://birdygo.app/atlas/cadre/#cales).** Mesure le logement intérieur et la dalle. Les quatre cales PETG ont une épaisseur par défaut de 0,80 mm.
+3. **[Mon cadre](https://birdygo.app/atlas/cadre/#mon-cadre).** Mesure le fond arrière séparément. Pour adapter le socle USB-C, sélectionne **Personnalisé** et vérifie les obstacles en 3D.
+4. **[Matériel](https://birdygo.app/atlas/cadre/#materiel).** Coche les éléments réunis. Le fond devient opaque une fois le cadre, la dalle et les cales cochés.
+5. **[Gabarits](https://birdygo.app/atlas/cadre/#gabarits).** Imprime le patron à 100 %. Vérifie le témoin de 100 mm, puis essaie le passage de la nappe sur un carton.
+6. **[Fichiers 3D](https://birdygo.app/atlas/cadre/#fichiers).** Vérifie la variante du socle avant le téléchargement. Pour le logo en couleur, ouvre le 3MF dans Bambu Studio. Le STL reste gravé.
+7. **[Impression](https://birdygo.app/atlas/cadre/#impression).** Essaie une cale sur une dalle factice. Place la gravure vers le haut et contrôle la fermeture sans forcer.
+8. **[Montage](https://birdygo.app/atlas/cadre/#montage).** Place les cales longues en haut, nappe en bas. Raccorde hors tension et sans effort sur le verre.
 
 ### Afficher la planche sur la dalle
 

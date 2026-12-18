@@ -239,3 +239,43 @@ footer { font-size: 14px; font-weight: 650; color: #405354 }
   #patterns .tiled button:not([hidden]) { gap:7px; padding:6px; font-size:13px }
   #patterns .tiled span span { font-size:11px }
 }
+
+#downloads.illustrated > :is(#pack,label[for="scope"],#totals) { display:none }
+.catalogue > .formats:first-child {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px;
+}
+.catalogue > .formats:first-child button { min-height:44px; margin:0; line-height:1.2 }
+.pieces h3, #tips h3 { margin:18px 0 4px; color:var(--teal); font-size:17px }
+.piece.paper::after { content:'→' }
+
+#downloads.guided > :is(.coverSelect,.hint,details) {display:none}
+.frameSummary,.frameFamilies {display:flex;align-items:center;gap:10px}
+.frameSummary {justify-content:space-between;margin-bottom:14px}
+.frameSummary span {display:block;color:#43605d;font-size:14px;margin-top:3px}
+.guided .catalogue :is(.editFrame,.backParts) {background:transparent;color:var(--teal);border:0;padding:5px 0;min-height:40px;width:auto;font-size:15px}
+.guided .frameKit {width:100%;background:#096e73;color:white;padding:13px 10px;border:0;border-radius:22px;font-size:15px}
+.partArea {margin-top:20px;border-top:1px solid #14294122;padding-top:12px}
+.partArea h3 {font-size:17px;margin:6px 0 12px}
+.frameFamilies button {flex:1;min-width:0;background:#fffefa;border:1px solid #15325724;border-radius:15px;padding:6px 6px 12px;font-size:15px;color:#142941}
+.frameFamilies .miniature {width:100%;height:78px;margin:0 0 8px}
+.frameFamilies button:hover {border-color:var(--teal)}
+.partArea .loose {margin-top:14px}
+.partArea summary {padding:12px 0;cursor:pointer;color:var(--teal)}
+.partArea .miniature {height:60px}
+.partArea .piece {min-height:0}
+
+.stationFile {display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:4px}
+.stationFile .piece {grid-template-columns:29% minmax(0,1fr)}
+.stationFile .piece::after {display:none}
+.stationFile .piece.showing {border-color:var(--teal);background:#e2eeeb}
+.stationFile > button:last-child {margin:0;border-radius:14px;font-size:22px;color:var(--teal)}
+.stationFile .miniature::after {content:'3D';position:absolute;bottom:2px;right:3px;font-size:10px;color:var(--teal);background:#fffefa;border-radius:5px;padding:1px 3px}
+
+#patterns .leaves[hidden],.paperNav[hidden],#patterns [hidden],#fitPanel details[hidden]{display:none}
+#patterns .tiled button:first-child{grid-column:1/-1}
+#tips :is(#sealProject,#single,#clipTest,#plate,#hoodOnly),#downloads.illustrated > details{display:none}
+
+#patterns details,#downloads .catalogue details{margin-top:16px}
+#patterns summary,#downloads .catalogue summary{cursor:pointer;color:var(--teal);font-weight:750}
+#patterns details button{min-height:44px}
+#downloads .catalogue > .formats:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}

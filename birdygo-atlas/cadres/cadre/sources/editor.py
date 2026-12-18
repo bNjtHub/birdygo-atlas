@@ -112,6 +112,7 @@ values = {
     "COVER_PLATES": json.dumps(
         [encode(covers / name) for name in ("02-Capot-et-glissiere.3mf", "Capot-Atlas-AMS.3mf")]
     ),
+    "PRINT_TIPS": read(here.parents[2] / "projet/impression-cadre.html"),
     "FIT_PANEL": read(here / "fit.html"),
     "FIT_JS": read(here / "fit-pdf.js") + chr(10) + read(here / "fit.js"),
     "PLAIN": encode(badge / "Pied-central-B-sans-logo.stl"),

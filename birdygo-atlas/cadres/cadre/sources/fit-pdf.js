@@ -1,14 +1,30 @@
 // A4 landscape in millimetres. Keep the 1:1 slot on paper even for off-centre layouts.
-function fitTemplate({W,H,X,Y,Gap,rivets,selected},outline,footprint){
+function fitTemplate({W,H,X,Y,Gap,rivets,selected},outline,footprint,preview){
  const num=n=>String(+n.toFixed(4)),mm=n=>num(n).replace('.',',');
  const originX=Math.min(95-X,Math.max(25-X,148.5-W/2));
  const ox=originX+X,oy=Math.min(20,70-Y),bottom=oy+Y;
  const ink='0.07 0.16 0.25',blue='0.01 0.41 0.44',orange='0.76 0.24 0.07',grey='0.43 0.51 0.52';
  const commands=['2.83464567 0 0 2.83464567 0 0 cm'];
+ // Draw the preview from the same millimetre coordinates as the PDF.
+ const ctx=preview?.getContext('2d');
+ if(ctx){
+  preview.width=1782;preview.height=1260;
+  ctx.fillStyle='white';ctx.fillRect(0,0,1782,1260);
+  ctx.setTransform(6,0,0,-6,0,1260)
+ }
+ const rgb=col=>'rgb('+col.split(' ').map(v=>Math.round(v*255)).join(',')+')';
  function line(x,y,u,v,col=ink,w=.22){
+  if(ctx){
+   ctx.strokeStyle=rgb(col);ctx.lineWidth=w;
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
+  }
   commands.push(col+' RG '+num(w)+' w '+[x,y].map(num).join(' ')+' m '+[u,v].map(num).join(' ')+' l S')
  }
  function text(x,y,msg,size=3.7,col=ink,bold=false){
+  if(ctx){
+   ctx.save();ctx.scale(1,-1);ctx.font=(bold?'bold ':'')+size+'px Arial';
+   ctx.fillStyle=rgb(col);ctx.fillText(msg,x,-y);ctx.restore()
+  }
   const hex=Array.from(msg,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
   commands.push(col+' rg BT /'+(bold?'B':'R')+' '+num(size)+' Tf '+num(x)+' '+num(y)+' Td <'+hex+'> Tj ET')
  }
@@ -38,32 +54,39 @@ function fitTemplate({W,H,X,Y,Gap,rivets,selected},outline,footprint){
  }
  text(200,169,r?'Marge latérale · '+mm(Gap)+' mm':'Positionnement',3.8,blue,true);
  line(200,164,211,164,ink,.5);text(214,163,'Socle · ne pas découper',3.4);
- commands.push('[2 1] 0 d');line(200,158,211,158,blue,.35);commands.push('[] 0 d');
+ ctx?.setLineDash([2,1]);commands.push('[2 1] 0 d');line(200,158,211,158,blue,.35);ctx?.setLineDash([]);commands.push('[] 0 d');
  text(214,157,r?'Appui sous le socle':'Milieu du fond',3.4);
  text(14,150,'Ouvrir uniquement la fente orange dans le papier. Tester à blanc, hors tension, avant de découper le fond.',3.5,orange,true);
  line(14,146,283,146,grey);
  // The direct base uses slot corner (-77, -155) and a 0.5 mm adhesive layer.
  function contour(paths,col,width){
   for(const loop of paths){
+   if(ctx){
+    ctx.strokeStyle=rgb(col);ctx.lineWidth=width;ctx.beginPath();
+    for(const [x,y] of loop)ctx.lineTo(ox+77+x,bottom+155+y);
+    ctx.closePath();ctx.stroke()
+   }
    commands.push(col+' RG '+width+' w');
    loop.forEach(([x,y],i)=>commands.push(num(ox+77+x)+' '+num(bottom+155+y)+(i?' l':' m')));
    commands.push('h S')
   }
  }
- commands.push('q [1.5 1] 0 d');
+ ctx?.setLineDash([1.5,1]);commands.push('q [1.5 1] 0 d');
  if(r)contour(footprint,blue,.32);
  commands.push('Q');
- contour(outline,ink,.42);
- commands.push('[2 1] 0 d');
+ ctx?.setLineDash([]);contour(outline,ink,.42);
+ ctx?.setLineDash([2,1]);commands.push('[2 1] 0 d');
  line(anchor,Math.max(oy,12),anchor,bottom,blue,.17);
- commands.push('[] 0 d');
+ ctx?.setLineDash([]);commands.push('[] 0 d');
  text(anchor>220?anchor-45:anchor+2,Math.max(oy,12)+3,centerVisible?'Milieu du fond':mm(X+72.5)+' mm de gauche',3.2,blue,true);
  if(oy<12)text(14,13,'Reporter les distances depuis les bords du fond. Le bas du fond est hors du gabarit.',3.3,blue,true);
  for(const [j,item] of rivets.entries()){
   const x=originX+W-item.A,y=oy+item.B;
   const radius=item.C/2;
+  if(ctx){ctx.save();ctx.beginPath();ctx.rect(9,10,279,134);ctx.clip()}
   commands.push('q 9 10 279 134 re W n');
   if(item.E){
+   if(ctx){ctx.lineWidth=.3;ctx.strokeStyle=rgb(blue);ctx.strokeRect(x-radius,y-item.E/2,item.C,item.E)}
    commands.push(blue+' RG .3 w '+[x-radius,y-item.E/2,item.C,item.E].map(num).join(' ')+' re S')
   }else{
   const [dx,dy]=[[1,0],[-1,0],[0,-1],[0,1]][item.edge];
@@ -76,12 +99,16 @@ function fitTemplate({W,H,X,Y,Gap,rivets,selected},outline,footprint){
    line(x+radius*Math.cos(a),y+radius*Math.sin(a),x+radius*Math.cos(b),y+radius*Math.sin(b),blue,.23)
   }
   }
-  commands.push('Q');
+  ctx?.restore();commands.push('Q');
   if(x<10||x>287||y<10||y>142)continue;
   line(x-3,y,x+3,y,blue,.3);line(x,y-3,x,y+3,blue,.3);
   text(x>257?x-29:x+4,y-1,name(item,j),3.1,blue,true)
  }
  // Keep the rectangular paper cut distinct from the rounded slot in the base.
+ if(ctx){
+  ctx.strokeStyle='white';ctx.lineWidth=.85;ctx.strokeRect(ox,bottom,145,10);
+  ctx.strokeStyle=rgb(orange);ctx.lineWidth=.4;ctx.strokeRect(ox,bottom,145,10)
+ }
  const slot=num(ox)+' '+num(bottom)+' 145 10 re S';
  commands.push('1 1 1 RG .85 w '+slot,orange+' RG .4 w '+slot);
  text(ox+7,bottom+3.6,'PASSAGE DE NAPPE     145 × 10 mm',3.65,orange,true);
@@ -97,7 +124,7 @@ function fitTemplate({W,H,X,Y,Gap,rivets,selected},outline,footprint){
   const x=ox-18;
   line(x,oy,x,bottom,grey);line(x-3,bottom,x+3,bottom,grey);
   text(Math.max(10,x-8),oy+Y/2,mm(Y)+' mm',3.5,ink,true);
-  commands.push('[3 1.5] 0 d');line(0,oy,297,oy,blue,.35);commands.push('[] 0 d');
+  ctx?.setLineDash([3,1.5]);commands.push('[3 1.5] 0 d');line(0,oy,297,oy,blue,.35);ctx?.setLineDash([]);commands.push('[] 0 d');
   text(26,oy+3,'BAS DU FOND',3.2,blue,true);
   if(W<297&&centered===148.5)text(182,oy+3,'Laisser dépasser '+mm((297-W)/2)+' mm de chaque côté.',3.2,blue,true);
   for(const sign of [-1,1]){

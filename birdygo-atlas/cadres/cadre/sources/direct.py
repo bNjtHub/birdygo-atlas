@@ -128,21 +128,54 @@ cable = M.batch_boolean(
 )
 clip = block(-5, -195, 0.5, 5, -153, 2.5) + block(-2.5, -163.5, 2.1, 2.5, -158.5, 3.1)
 
+# EE02 V1.0, KiCad Edge.Cuts, board rotated to put the FPC at the bottom.
+X, Y = dx + 11.95, dy + 30.90
+holes = [
+    (X + u, Y - v) for u, v in [(0, 36.205367), (0, 0), (74.903331, 0), (74.903331, 36.205367)]
+]
+x, y = holes[-1]
+post = M.cylinder(2.7, 3.8, 2.65, 48).translate([x, y, 3.3]) + rounded(
+    x - 1, y, 3.3, x + 1, y + 9, 4.3, 0.85
+)
+pilot = pin(x, y, 1.55, 6.1, 0.8) + M.cylinder(0.45, 0.8, 1.15, 44).translate([x, y, 5.7])
+b = (b + post) - pilot
+
+
+# Enclose both slot positions, including any intermediate offset.
+def tabvol(x, r, z, Z):
+    return pin(x, -82, z, Z, r) + block(x, -82 - r, z, 150, -82 + r, Z)
+
+
+pocket = tabvol(103, 8, -0.2, 2.77)
+reinforce = ((b ^ block(-100, -180, 1, 125, -75, 3.5)) ^ tabvol(103, 9, 0, 4)).translate(
+    [0, 0, 0.47]
+)
+fitted = (b + reinforce) - pocket
+assert fitted.status() == m.Error.NoError and len(fitted.decompose()) == 1
+
+# Four blind pilot holes and a reinforced recess for the 290 x 390 backing.
+for u, v in holes:
+    assert (fitted ^ pin(u, v, 1.56, 6.01, 0.78)).volume() < 0.0001
+    assert (fitted ^ pin(u, v, 5.8, 6, 2.55)).volume() > 3
+assert (fitted ^ pocket).volume() < 0.0001
+
 assert abs((block(69, -169.5, 3.3, 109, -149.5, 3.5) ^ b).volume() - 160) < 0.001
-for shell in (b, lid, panel):
+for shell in (b, fitted, lid, panel):
     assert len(shell.decompose()) == 1
     for obstacle in (wide, tip, ant, cable, clip):
         assert abs((shell ^ obstacle).volume()) < 0.0001
+assert abs((fitted ^ lid).volume()) < 0.0001
 assert abs((b ^ lid).volume()) < 0.0001
 for key in ("key0", "key1", "key2", "key3", "slider", "lens"):
     control = obj(key).translate([dx, dy, 0.5])
-    assert all(abs((control ^ shell).volume()) < 0.0001 for shell in (b, lid))
+    assert all(abs((control ^ shell).volume()) < 0.0001 for shell in (b, fitted, lid))
 for x, y in [(-83.5, -143), (dx + 90.8, dy - 14.5), (dx - 0.5, dy + 38.8), (dx + 90.8, dy + 38.8)]:
-    for shell in (b, lid):
+    for shell in (b, fitted, lid):
         assert (shell ^ pin(x, y, 6, 17, 1.04)).volume() < 0.0001
         assert (shell ^ pin(x, y, 6, 17, 2.4)).volume() > 12
 meshes = {
     "directBase": b,
+    "base290": fitted,
     "directCover": lid,
     "flexWide": wide,
     "flexTip": tip,

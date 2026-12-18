@@ -31,19 +31,23 @@ Sur Windows, **Démo hors ligne** fait défiler douze scènes simulées, sans mi
 | [![Cadre sur pied](birdygo-atlas/projet/cadre.png)](https://birdygo.app/atlas/cadre/) | [![Station complète avec casquette, micro et bonnette](birdygo-atlas/projet/station-audio.png)](https://birdygo.app/atlas/station-audio/) |
 | [Notice](birdygo-atlas/cadres/cadre/) · [Passe-partout A4](birdygo-atlas/cadres/cadre/Passe-partout-A4.pdf) · [Pièces](birdygo-atlas/cadres/cadre/impression/) | [Notice](birdygo-atlas/micros/station-audio/) · [Joint TPU](birdygo-atlas/micros/station-audio/impression/Joint-TPU-X1C.3mf) · [Joint EPDM](birdygo-atlas/micros/station-audio/Joint-EPDM-A4.pdf) · [Firmware](birdygo-atlas/micros/esp32-s3/) |
 
+### Préparer le matériel
+
+Dans les éditeurs [Cadre](https://birdygo.app/atlas/cadre/#materiel) et [Station audio](https://birdygo.app/atlas/station-audio/#materiel), coche ce que tu as déjà. Les pièces passent du gris translucide à leur couleur et les cases restent enregistrées dans ton navigateur. Pour examiner un détail, retrouve les **Vues 3D** dans **Configuration**.
+
 ### Adapter le cadre à son fond
 
 | [Dos du cadre et pied ovale](https://birdygo.app/atlas/cadre/) | [Boîtier USB-C et logo quatre couleurs](https://birdygo.app/atlas/cadre/#materiel) |
 | --- | --- |
 | ![Pied central ajouré et câble USB-C](birdygo-atlas/projet/cadre-dos.png) | ![Capot bleu marine, quatre poussoirs, interrupteur et guide LED](birdygo-atlas/projet/boitier-ee02.png) |
 
-Dans [Mon cadre](https://birdygo.app/atlas/cadre/#mon-cadre), saisis les dimensions du fond et place les rivets ou les crochets. Vérifie les conflits en 3D, puis télécharge le socle adapté et son gabarit A4. Imprime le patron à 100 % et contrôle le trait de 100 mm avant toute découpe.
+Dans [Mon cadre](https://birdygo.app/atlas/cadre/#mon-cadre), garde **Standard** si le socle passe sous les fixations. Sinon, choisis **Personnalisé**, mesure le fond et place les rivets ou les crochets. Vérifie les conflits en 3D, puis imprime le [gabarit A4](https://birdygo.app/atlas/cadre/#gabarits) à 100 %. Contrôle le trait de 100 mm avant toute découpe.
 
-Les [quatre cales PETG](birdygo-atlas/cadres/cadre/impression/Cales-PETG/) se posent sans adhésif. Pour les ajuster, mesure le logement intérieur et la dalle dans **Réglages → Cales et mesures**. Le [kit USB-C standard](birdygo-atlas/cadres/cadre/impression/Boitier-USB-C-direct.zip) comprend le boîtier et ses commandes. Ouvre le 3MF pour le logo en couleur ou choisis le STL pour la gravure.
+Les [quatre cales PETG](birdygo-atlas/cadres/cadre/impression/Cales-PETG/) se posent sans adhésif. Dans [Cales](https://birdygo.app/atlas/cadre/#cales), saisis les dimensions du logement intérieur et de la dalle. Télécharge les [fichiers 3D de ta configuration](https://birdygo.app/atlas/cadre/#fichiers) par ensemble ou par pièce. Le [socle 290 × 390 mm à quatre plots](birdygo-atlas/cadres/cadre/impression/Boitier-EE02/Personnalise-290x390/) comporte une encoche pour le rivet droit à 38 mm du bord droit et 118 mm du bas. Vérifie ces deux mesures avant de l’utiliser.
 
 ### Fixer le micro sous la casquette
 
-La pince du micro s’accroche à la languette intégrée à la casquette. Dans [l’éditeur de la station](https://birdygo.app/atlas/station-audio/), choisis **Pince** pour masquer la bonnette ou **Butée** pour voir les dents de profil.
+La pince du micro s’accroche à la languette intégrée à la casquette. Dans [l’éditeur de la station](https://birdygo.app/atlas/station-audio/), choisis **Pince** pour masquer la bonnette ou **Butée** pour voir les dents de profil. Vérifie la pince, la carte et le joint dans [Essais](https://birdygo.app/atlas/station-audio/#gabarits) avant de télécharger les [plateaux de la station](https://birdygo.app/atlas/station-audio/#fichiers).
 
 [![Dents de la pince dans les rainures et butée sous les mâchoires](birdygo-atlas/micros/station-audio/vues/Retenue.png)](https://birdygo.app/atlas/station-audio/#montage)
 

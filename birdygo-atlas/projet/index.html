@@ -14,12 +14,12 @@
   <meta property="og:image:alt" content="Martin-pêcheur illustré, cadre à encre électronique et station audio BirdyGo Atlas">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#f2ede2">
-  <link rel="icon" href="/assets/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg?v=atlas-2">
   <link rel="preload" href="/assets/fonts/Fraunces-Variable-latin2.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     // Keep links to individual frame views from earlier versions of the workshop.
     function openFrameView() {
-      if (/^#(materiel|gabarits|montage|fichiers|pied|mesures|logo|impression|arche|appui)$/.test(location.hash))
+      if (/^#(cales|mon-cadre|materiel|gabarits|montage|fichiers|pied|mesures|logo|impression|arche|appui)$/.test(location.hash))
         location.replace('/atlas/cadre/' + location.search + location.hash);
     }
     openFrameView();
@@ -43,7 +43,8 @@
     <nav id="nav" aria-label="Navigation principale">
       <a href="#projet" aria-current="location">Le projet</a>
       <a href="#fabrication">Matériel</a>
-      <a href="cadre/">Atelier 3D</a>
+      <a href="cadre/">Cadre</a>
+      <a href="station-audio/">Station audio</a>
       <a href="#windows">Windows</a>
       <!-- repository --><a class="source" href="https://github.com/bNjtHub/birdygo-atlas">
         <svg viewBox="0 0 24 24" aria-hidden="true" class="solid"><path d="M12 .7a11.6 11.6 0 0 0-3.66 22.6c.58.1.8-.25.8-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.29-1.71-1.29-1.71-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.3-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.19-3.12-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.19 1.19a11.1 11.1 0 0 1 5.81 0c2.21-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.78.12 3.07.74.82 1.18 1.85 1.18 3.12 0 4.45-2.72 5.42-5.31 5.71.42.37.79 1.07.79 2.16v3.21c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
@@ -57,8 +58,10 @@
         <p class="label">Projet open source</p>
         <h1 id="titre">Du chant<br><em>à l’image<span class="dot">.</span></em></h1>
         <p class="lead">BirdyGo Atlas réunit les oiseaux entendus dans votre jardin sur une planche naturaliste. Dans un cadre ou sur votre PC, elle évolue au fil de la journée.</p>
-        <div class="actions">
-          <a class="primary" href="#fabrication">Fabriquer Atlas <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <div class="actions routes">
+          <a class="primary" href="cadre/">Fabriquer le cadre <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="primary" href="station-audio/">Fabriquer la station audio <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="docs" href="#windows">Installer sur Windows <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
           <a class="docs" href="guide/"><svg aria-hidden="true"><use href="#book"/></svg> Documentation</a>
         </div>
       </div>

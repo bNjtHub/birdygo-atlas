@@ -28,23 +28,29 @@ LOADER = (
 
 
 def tutorial(html, frame):
+    html = html.replace(
+        "</title>",
+        '</title><link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg?v=atlas-2">',
+        1,
+    )
     model = "cadre" if frame else "station-audio"
     title = "Préparer le cadre" if frame else "Préparer la station"
     advice = (
         "Choisissez l’alimentation et le pied, puis ajustez les mesures. Les couleurs servent à l’aperçu."
         if frame
-        else "Choisissez la finition et mesurez les gaines des deux câbles au pied à coulisse. Ces diamètres déterminent la taille des inserts."
+        else "Choisissez la finition et le diamètre des câbles."
     )
     steps = [
-        ("settings", "Réglages", ""),
+        ("settings", "Configuration", ""),
         ("materials", "Matériel", "materiel"),
-        ("patterns", "Gabarits", "gabarits"),
+        ("patterns", "Gabarits" if frame else "Essais", "gabarits"),
+        ("downloads", "Fichiers 3D", "fichiers"),
         ("tips", "Impression", "impression"),
-        ("downloads", "Fichiers", "fichiers"),
         ("assembly", "Montage", "montage"),
     ]
     if frame:
-        steps.insert(1, ("fitPanel", "Mon cadre", "mon-cadre"))
+        steps.insert(1, ("groupSize", "Cales", "cales"))
+        steps.insert(2, ("fitPanel", "Mon cadre", "mon-cadre"))
     buttons = "".join(
         f'<button aria-controls="{key}" data-hash="{slug}" data-step="{n}">{label}</button>'
         for n, (key, label, slug) in enumerate(steps, 1)
@@ -71,6 +77,27 @@ def tutorial(html, frame):
         '<div id="downloads" hidden><h2>Récupérer les pièces<span>.</span></h2>',
         1,
     )
+    if frame:
+        html = html.replace("FAÇADE DU PIED B", "LOGO DU PIED").replace(
+            "Façade du pied B", "Logo du pied"
+        )
+        html = html.replace("Impression du pied B", "Impression du pied")
+        html = html.replace("Pied B ·", "Pied central ·")
+        html = html.replace(
+            "Pied en PETG · 5 parois · Gyroid 20 % · sans supports.",
+            "Conservez les supports prévus dans les ovales du pied central.",
+        )
+    else:
+        tips = (here / "impression-station-audio.html").read_text(encoding="utf-8")
+        html = html.replace('<p id="layers">', tips + '<p id="layers">')
+        html = html.replace("Cuve rainurée", "Boîtier arrière").replace(
+            "Cuve seule", "Boîtier arrière seul"
+        )
+        html = html.replace("Monochrome", "Une seule couleur").replace(
+            "En monochrome", "Avec une seule couleur"
+        )
+        html = html.replace("Vérifier la butée</dd>", "Selon le plateau · voir ci-dessous</dd>")
+        html = html.replace("Test-pince en", "Gabarit de fixation du micro en")
     html = html.replace("sous le bouton jaune", "sous le bouton de téléchargement")
     html = html.replace(
         "</aside>",
@@ -82,7 +109,7 @@ def tutorial(html, frame):
     parts = (
         "{kit, spacer:spacerLabel(), badgeParts, sheets, twin, battery, colorCover, amsLid, plate, logoProject, download, zipSync}"
         if frame
-        else "{fromSTL, inlays, visorParts, settings, insertMesh, ams, items, makeFile, download, zipSync}"
+        else "{inspectPart, previewPart, tpuSeal, fromSTL, inlays, visorParts, settings, insertMesh, ams, items, makeFile, save, download, zipSync}"
     )
     return html[:end] + f";startWorkshop(() => ({parts}));\n" + html[end:]
 
@@ -115,18 +142,11 @@ def editor(source, target, *, frame):
     )
     html = html.replace("</style>", '</style><link rel="stylesheet" href="/atlas/atelier.css">', 1)
     html = html.replace("⛶ Menu", "Agrandir")
-    # A link to the checklist should devote the whole phone screen to it.
-    # Return to the split view when opening a cutting pattern to show its preview.
     html = html.replace(
-        "setLayout('');\nexpandView.onclick",
-        """const smallScreen = matchMedia('(max-width:750px),(max-height:520px)');
-setLayout(location.hash === '#materiel' && smallScreen.matches ? 'panel' : '');
-expandView.onclick""",
-    ).replace(
         "paper.hidden=id!=='patterns';",
         "paper.hidden=id!=='patterns';\n if(!paper.hidden)setLayout('');",
     )
-    if "const smallScreen =" not in html or 'id="cadre" href="/atlas/cadre/"' not in html:
+    if "const materialHint=" not in html or 'id="cadre" href="/atlas/cadre/"' not in html:
         raise ValueError(f"Check navigation in {source}")
     target.mkdir(exist_ok=True)
     (target / "index.html").write_text(tutorial(html, frame), encoding="utf-8")
@@ -150,6 +170,46 @@ def save_webp(source, target, *, width=None, quality):
     image.save(target, format="WEBP", quality=quality, method=6)
 
 
+def error_page(site):
+    shutil.copyfile(here / "404.html", site / "atlas/404.html")
+    config = site / "netlify.toml"
+    if not config.exists():
+        return
+    rules = config.read_text(encoding="utf-8")
+    if 'from = "/atlas/*"' in rules:
+        return
+    rule = """[[redirects]]
+  from = "/atlas/*"
+  to = "/atlas/404.html"
+  status = 404
+
+"""
+    if 'from = "/atlas/micverse"' not in rules:
+        rule = (
+            """[[redirects]]
+  from = "/atlas/micverse"
+  to = "/atlas/station-audio/"
+  status = 301
+
+[[redirects]]
+  from = "/atlas/micverse/*"
+  to = "/atlas/station-audio/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/atlas/Guide-Apollon-A4.pdf"
+  to = "/atlas/Guide-cadre-A4.pdf"
+  status = 301
+
+"""
+            + rule
+        )
+    # Keep the existing bookmarks ahead of the fallback and the English 404 last.
+    end = rules.find("# A missing English path")
+    index = end if end >= 0 else len(rules)
+    config.write_text(rules[:index].rstrip() + "\n\n" + rule + rules[index:], encoding="utf-8")
+
+
 def build(site, windows, *, public_repo=False):
     if not (site / "assets/fonts/Fraunces-Variable-latin2.woff2").is_file():
         raise ValueError("Expected the BirdyGo site with its shared fonts and bird calls")
@@ -158,6 +218,7 @@ def build(site, windows, *, public_repo=False):
     if (output / "birdygo-atlas.zip").exists():
         raise ValueError("Use a fresh staging directory without a source archive")
     windows_release(output, windows)
+    error_page(site)
     guide = output / "guide"
     guide.mkdir(exist_ok=True)
     shutil.copyfile(here / "guide/guide.css", guide / "guide.css")
