@@ -176,3 +176,66 @@ footer { font-size: 14px; font-weight: 650; color: #405354 }
   .toolbar, .fullPanel .toolbar { position: static }
   aside { scroll-padding-top: 8px }
 }
+
+/* The standalone buttons remain the source of the downloads. */
+#downloads.illustrated > :is(#files,#combos,#x1c,hr,.field,#tip-pack,p) { display:none }
+#downloads #pack { margin: 10px 0 0; width:100% }
+#downloads #totals { line-height:1.45; font-size:14px }
+.catalogue { margin: 18px 0 }
+.formats { display:flex; background:#e9eee6; border-radius:14px; padding:4px }
+.formats button { flex:1; padding:8px 2px; min-height:40px; font-size:14px; border:0; color:#405852; background:transparent; border-radius:11px }
+.formats button[aria-pressed=true] { background:white; color:var(--teal); box-shadow:0 1px 5px #18342c1c }
+.catalogue p { margin:10px 2px 12px; font-size:14px }
+.pieces { display:grid; gap:9px }
+.pieces .piece {
+  width:100%; display:grid; grid-template-columns:26% minmax(0,1fr) 24px; gap:12px; align-items:center;
+  text-align:left; padding:7px 12px 7px 7px; border-radius:16px; margin:0; font-size:16px; line-height:1.25;
+}
+.piece::after { content:'↓'; font: bold 21px/1 Nunito; color:var(--teal); text-align:center }
+.piece > span + span span { display:block; font-size:13px; font-weight:550; color:#526460; margin-top:4px }
+.miniature {
+  display:flex; align-items:center; justify-content:center; height:76px; background:linear-gradient(140deg,#f0f3eb,#e0e9e3);
+  border-radius:10px; color:var(--teal); position:relative;
+}
+.miniature img { width:95%; max-height:96%; object-fit:contain; filter:drop-shadow(1px 3px 2px #17324533) }
+.miniature:has(img + img) img { position:absolute; width:68%; left:0; top:0; height:59% }
+.miniature img + img:last-child { left:auto; top:auto; bottom:0; right:0 }
+@media(max-width:420px) {
+  .pieces .piece { gap:8px; font-size:15px; grid-template-columns:27% minmax(0,1fr) 18px }
+  .formats button { font-size:13px }
+}
+
+/* A4 guide and tiled cutting pattern */
+#patterns.cutting .formats { background:#193f4610; border-radius:24px; margin:16px 0 12px }
+#patterns.cutting .formats button { margin:0; border-radius:22px; min-height:38px }
+.leaves { display:grid; gap:7px }
+.leaves.tiled { grid-template-columns:repeat(2,minmax(0,1fr)) }
+#patterns .leaves button:not([hidden]) {
+  display:flex; text-align:left; align-items:center; gap:14px; padding:7px 12px;
+  margin:0; border-radius:14px; font-size:16px; line-height:1.2;
+}
+.leaves img { width:38px; box-shadow:0 1px 5px #14294022; border-radius:2px }
+.leaves span span { display:block; font-size:13px; font-weight:550; color:#435454; margin-top:4px }
+#patterns .leaves [aria-pressed=true] { border-color:var(--teal); color:var(--teal); background:#e1eee8 }
+.leaves:not(.tiled) [aria-pressed=true]::after { content:'✓'; margin-left:auto; font-size:18px }
+#patterns .tiled button:not([hidden]) { gap:9px; font-size:14px; padding:10px }
+#patterns .tiled span span { font-size:12px }
+#patterns.cutting #sheetNote { border-left:3px solid var(--gold); padding-left:12px; margin:14px 0; font-size:14px }
+#patterns.cutting #sheetLink { font-weight:800; font-size:15px }
+#patterns.cutting #sheetLink:hover { background:#075861 }
+#paper:has(+ .paperNav) { padding:68px 14px 20px; background-color:#e8e4d8 }
+#paper:has(+ .paperNav) img { filter:drop-shadow(0 3px 7px #182f3924) }
+.paperNav { position:absolute; top:12px; right:14px; z-index:5; display:flex; align-items:center;
+  gap:4px; background:#fffefa; border:1px solid var(--rule); border-radius:26px; font-size:14px; font-weight:750 }
+.paperNav button { width:44px; height:42px; font-size:24px; line-height:1; padding:0; border:none; border-radius:50%; color:var(--teal) }
+.paperNav button:disabled { opacity:.3; cursor:default }
+#paper[hidden] + .paperNav { display:none }
+@media(max-width:750px),(max-height:520px) {
+  .paperNav { top:8px; right:8px; font-size:12px }
+  #paper:has(+ .paperNav) { padding:56px 8px 10px }
+  #patterns.cutting .formats { margin:10px 0 }
+  #patterns .leaves button:not([hidden]) { font-size:14px; padding:5px 9px }
+  .leaves img { width:32px }
+  #patterns .tiled button:not([hidden]) { gap:7px; padding:6px; font-size:13px }
+  #patterns .tiled span span { font-size:11px }
+}

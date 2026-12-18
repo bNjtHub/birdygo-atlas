@@ -118,7 +118,7 @@ python sources/marine.py
 
 Si Bambu Studio fonctionne sans affichage 3D, lancer aussi `python sources/thumbnails.py` pour actualiser les miniatures des plateaux avec Chromium avant de reconstruire l’éditeur.
 
-Pour reconstruire uniquement l’éditeur à partir des modèles présents dans le dépôt, installer [fflate](https://github.com/101arrowz/fflate) à côté du générateur Apollon, dont l’éditeur réutilise les fonctions d’export. Depuis ce dossier, lancer les commandes suivantes.
+Pour reconstruire uniquement l’éditeur à partir des modèles présents dans le dépôt, installer [fflate](https://github.com/101arrowz/fflate) à côté du générateur du cadre, dont l’éditeur réutilise les fonctions d’export. Depuis ce dossier, lancer les commandes suivantes.
 
 ```sh
 npm install --prefix ../../cadres/cadre/sources --no-save manifold-3d@4.0.0 fflate@0.8.2

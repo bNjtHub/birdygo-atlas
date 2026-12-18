@@ -26,11 +26,11 @@ Dans **Réglages**, choisir séparément la couleur de la baguette et celle du p
 
 [Notice du cadre Nielsen 30 × 40 cm](cadres/cadre/) · [Guide A4 et gabarit à taille réelle](cadres/cadre/Guide-cadre-A4.pdf) · [Vue 3D hors ligne](cadres/cadre/vues/Montage.html)
 
-[Éditeur hors ligne](cadres/cadre/vues/Editeur-cadre.html) · [Socle carte seule](cadres/cadre/impression/Socle-USB-C.stl) · [Capot commun](cadres/cadre/impression/Capot.stl)
+[Éditeur hors ligne](cadres/cadre/vues/Editeur-cadre.html) · [Kit USB-C direct](cadres/cadre/impression/Boitier-USB-C-direct.zip) · [Socle personnalisé](https://birdygo.app/atlas/cadre/#mon-cadre)
 
 Pour la version avec batterie de la dalle Seeed EE02 de 13,3 pouces, commencer par le [socle](cadres/cadre/impression/01-Socle.3mf), puis le [capot et les deux clips](cadres/cadre/impression/02-Capot-et-clips.3mf). Le [plateau complet X1C](cadres/cadre/impression/Atlas-V1-X1C.3mf) réunit les mêmes pièces. Ces fichiers géométriques demandent de choisir le profil d’impression dans Bambu Studio.
 
-Pour le montage classique hors éditeur, imprimer aussi les [quatre cales e-ink](cadres/cadre/impression/03-Cales-EInk.3mf) et suivre le [plan de pose](cadres/cadre/vues/Cales-EInk.svg). Le kit de l’éditeur contient déjà ses quatre cales monoblocs en TPU 95A.
+Les [quatre cales PETG gravées](cadres/cadre/impression/Cales-PETG/) se posent sans colle. Ajuster le logement et la dalle dans **Cales et mesures** avant de télécharger le plateau 03.
 
 ## Construire la station audio
 

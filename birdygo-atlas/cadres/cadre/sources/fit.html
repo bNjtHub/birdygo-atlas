@@ -1,0 +1,64 @@
+<style id="fitStyle">
+#fitView{position:absolute;inset:0;z-index:3;overflow:hidden;background:radial-gradient(ellipse at 48% 45%,#fffdf7,#e2e4dc);color:#152940}
+#fitView canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#fitView .switches,#fitView .modes{position:absolute;display:flex;gap:4px;padding:4px;background:#fffefaed;box-shadow:0 3px 15px #13294114;border-radius:26px;left:50%;transform:translateX(-50%);white-space:nowrap;max-width:99%}
+#fitView .switches{top:48px}#fitView .modes{bottom:20px}
+#fitView button,#fitPanel button{border:0;background:#e6e9e4;color:#15304a;border-radius:20px;font:bold 13px "Segoe UI",sans-serif;min-height:34px;padding:7px 12px}
+#fitView button{background:transparent}
+#fitView button[aria-pressed=true],#fitPanel #fitAdd{color:white;background:#096e73}
+#fitPanel{font-size:14px;line-height:1.45}
+#fitPanel h2{margin:12px 0 8px}#fitPanel small{font-size:13px;color:inherit;letter-spacing:normal}
+#fitPanel .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:12px 0}
+#fitPanel label{display:block;color:inherit;font-size:13px;font-weight:650;margin:0}
+#fitPanel input,#fitPanel select{display:block;background:#fffefa;color:#142941;border:1px solid #c8d2cf;border-radius:9px;min-width:0;width:100%;padding:8px;font:bold 16px "Segoe UI";margin:4px 0 0;text-align:left}
+#fitPanel input:invalid{border-color:#ad4318}
+#fitPanel .fitRow{display:flex;gap:6px;align-items:center;margin:10px 0}#fitPanel .fitRow select{margin:0;flex:1}
+#fitPanel details{border-top:1px solid #89999c66;margin-top:12px;padding:10px 0}
+#fitPanel summary{cursor:pointer;font-weight:bold}
+#fitReport,#fitNote{padding:12px 14px;border-radius:12px;background:#d9ede7;color:#105551}
+#fitReport[data-state=warn],#fitNote{background:#ffedc8;color:#70420a}
+#fitReport[data-state=bad]{background:#ffe5de;color:#8e321a}
+#fitReport strong{font-size:17px;display:block;margin-bottom:3px}
+#fitNote{font-size:13px;margin:10px 0}
+#fitPanel [hidden],#fitView[hidden]{display:none}
+#fitPanel .sub{color:inherit;opacity:.85;font-size:13px;margin:8px 0}
+.tabs button[aria-controls=fitPanel]{grid-column:span 2}.tabs:has([data-hash="mon-cadre"]) button[aria-controls=assembly]{grid-column:span 2}
+#fitKey{position:absolute;bottom:79px;left:50%;transform:translateX(-50%);font:600 13px "Segoe UI";text-align:center;pointer-events:none;background:#fffdf1e8;padding:5px 12px;border-radius:8px;white-space:nowrap}
+@media(max-width:750px),(max-height:520px){#fitView button{font-size:11px;padding:4px 7px;min-height:26px}#fitView .switches{top:6px;left:auto;right:4px;transform:none}#fitView .modes{bottom:4px}#fitKey{bottom:40px;font-size:10px;padding:2px 6px}}
+#fitPanel .coverSelect button.active{background:#096e73;color:white}#fitPanel .coverSelect[hidden]{display:none}
+#fitExports{margin:12px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#fitPanel #fitExports button{border:1px solid #bdceca;background:#fffefa;color:#134953}
+#fitPanel #fitExports button:first-child{grid-column:1/-1;background:#096e73;color:white;padding:11px}
+#fitPanel #fitExports button:last-child{grid-column:1/-1}
+#fitPanel #fitExports button:disabled{opacity:.45;cursor:not-allowed}
+</style>
+<div id="fitPanel" hidden>
+<h2>Mon cadre<span>.</span></h2>
+<p class="sub">Socle USB-C direct · vue arrière · cotes en mm</p>
+<label>Configuration<select id="fitProfile"><option>Standard · 30 × 40 cm sans fixation</option><option>Mes mesures · sur cet appareil</option></select></label>
+<p class="sub">Mesure le fond réel. Ajoute les obstacles proches du socle, puis vérifie leur position sur le gabarit papier.</p>
+<div class="fields"><label>Largeur du fond<input id="fitW"></label><label>Hauteur du fond<input id="fitH"></label></div>
+<div id="fitNote" hidden></div>
+<div id="fitReport" role="status"></div>
+<div class="fitRow"><select id="fitKind" aria-label="Type à ajouter"><option value="rivet">Patte rivetée</option><option value="hook">Crochet de suspension</option><option value="rect">Obstacle rectangulaire</option><option value="round">Obstacle rond</option></select><button id="fitAdd">+ Ajouter</button></div>
+<div class="fitRow"><select id="fitPick" aria-label="Fixation"></select><button id="fitDel">Retirer</button></div>
+<div id="fitInputs">
+<div class="fields"><label>A · Depuis la droite<input id="fitA"></label><label>B · Depuis le bas<input id="fitB"></label><label><span id="fitWidth"></span><input id="fitC"></label><label>D · Épaisseur hors fond<input id="fitD"></label>
+<label id="fitLength">E · Hauteur sur le fond<input id="fitE"></label><label id="fitDirection">Patte vers le<select id="fitEdge"><option>bord droit</option><option>bord gauche</option><option>bas</option><option>haut</option></select></label><label>Marge commune<input id="fitGap"></label></div>
+<p class="sub" id="fitHelp"></p>
+</div>
+<details><summary>Passage de nappe · 145 × 10 mm</summary>
+<div class="fields"><label>Bord gauche → fente<input id="fitX"></label><label>Bas → fente<input id="fitY"></label></div>
+<button id="fitCenter">Recentrer le gabarit</button>
+<p class="sub">Cotes jusqu’au coin inférieur gauche. La carte et le socle suivent la fente. Contrôle la sortie de la dalle sur papier.</p></details>
+<div class="coverSelect"><small>CAPOT USB-C</small><div class="choice" role="group" aria-label="Finition du capot"><button>Logo gravé</button><button>Logo 4 couleurs</button></div><p class="hint"></p></div>
+<button id="coverPreview">Voir le capot en 3D</button>
+<div id="fitExports">
+<button data-fit="zip">Télécharger le kit personnalisé · ZIP</button>
+<button data-fit="base3">01 · Socle + 4 poussoirs</button><button data-fit="lid3">02 · Capot + glissière</button>
+<button data-fit="base">Socle · STL</button><button data-fit="lid">Capot gravé · STL</button>
+<button data-fit="led">03 · Guide LED transparent</button><button data-fit="pdf">Gabarit personnalisé · PDF A4</button></div>
+<p class="sub" id="fitDownload" role="status"></p>
+<details><summary>Hypothèses et limites</summary><p>La patte est modélisée à hauteur constante jusqu’au bord, avec un bout arrondi centré sur le rivet. Le calcul prévoit 0,5 mm d’adhésif et 0,4 mm de jeu en hauteur. Il ne simule ni le pivotement ni la résistance mécanique.</p><p>Seules les fixations saisies sont vérifiées. Le boîtier à batterie et les cales ne sont pas recalculés.</p></details>
+<p class="sub">Essai local enregistré dans ce navigateur. Le kit personnalisé contient le socle adapté, son capot, le gabarit et tes cotes. L’onglet Fichiers conserve le modèle standard.</p>
+</div>

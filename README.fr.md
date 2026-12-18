@@ -51,14 +51,15 @@ L’interface et le flux audio doivent rester sur ton réseau de confiance. N’
 
 [Matériel à cocher](https://birdygo.app/atlas/cadre/#materiel) · [Atelier](https://birdygo.app/atlas/cadre/) · [Notice détaillée](birdygo-atlas/cadres/cadre/) · [Écrans compatibles](docs/hardware.md)
 
-Le modèle 3D est prévu pour un cadre Nielsen Apollon 30 × 40 cm en portrait, une dalle Seeed Spectra 6 de 13,3 pouces et une carte XIAO EE02. Commence en USB-C. La batterie et les fixations murales sont optionnelles et restent à tester sur ton montage.
+Le modèle 3D est prévu pour un cadre 30 × 40 cm en portrait, une dalle Seeed Spectra 6 de 13,3 pouces et une carte XIAO EE02. Commence en USB-C. La batterie et les fixations murales sont optionnelles et restent à tester sur ton montage.
 
-1. **Réglages.** Mesure la profondeur de la baguette et le jeu derrière le passe-partout sans dalle. Choisis le pied et l’alimentation. La couleur modifie l’aperçu.
-2. **Matériel.** Coche les éléments. Les quantités suivent tes choix. Prévois du PETG pour le support et du TPU 95A pour les quatre cales.
-3. **Gabarits.** Imprime le [passe-partout](birdygo-atlas/cadres/cadre/Passe-partout-A4.pdf) à 100 % et vérifie la barre de 100 mm. Seule la page 3 du [guide du cadre](birdygo-atlas/cadres/cadre/Guide-cadre-A4.pdf) est un gabarit à taille réelle. Vérifie la fenêtre de 201 × 268 mm et le passage de la nappe sur un carton.
-4. **Impression.** Essaie un coin en TPU sur une dalle factice. N’assemble pas le verre si le fond force. Contrôle les profils de ta machine, les températures et la plaque.
-5. **Fichiers.** Télécharge ton [kit personnalisé](https://birdygo.app/atlas/cadre/#fichiers). Les projets X1C statiques supposent le capot déjà imprimé. Si tu pars de zéro, vérifie que tu as le [capot](birdygo-atlas/cadres/cadre/impression/Capot.stl). Évite de doubler 3MF et STL.
-6. **Montage.** Suis les [vues du montage](https://birdygo.app/atlas/cadre/#montage). Essaie la stabilité hors du mur, puis pose les cales longues en haut, nappe en bas. Raccorde hors tension et sans effort sur le verre.
+1. **Réglages.** Choisis l’alimentation et le pied. Pour les quatre cales PETG gravées, mesure le logement intérieur et la dalle. L’épaisseur par défaut est de 0,80 mm.
+2. **[Mon cadre](https://birdygo.app/atlas/cadre/#mon-cadre).** Mesure le fond arrière séparément. Positionne les fixations, vérifie les conflits et télécharge ici le kit USB-C personnalisé avec son gabarit A4.
+3. **Matériel.** Coche les éléments. Prévois du PETG pour le support et les cales, et du PETG transparent pour le guide LED.
+4. **Gabarits.** Imprime le [passe-partout](birdygo-atlas/cadres/cadre/Passe-partout-A4.pdf) et ton patron à 100 %. Vérifie le témoin de 100 mm, puis essaie le passage de la nappe sur un carton.
+5. **Impression.** Essaie une cale sur une dalle factice. Place la gravure vers le haut et contrôle la fermeture sans forcer.
+6. **[Fichiers](https://birdygo.app/atlas/cadre/#fichiers).** Les téléchargements standard sont regroupés par famille. Pour le capot USB-C, choisis le logo AMS quatre couleurs ou la gravure bleu marine. Les STL sont monochromes.
+7. **Montage.** Suis les [vues du montage](https://birdygo.app/atlas/cadre/#montage). Place les cales longues en haut, nappe en bas. Raccorde hors tension et sans effort sur le verre.
 
 ### Afficher la planche sur la dalle
 

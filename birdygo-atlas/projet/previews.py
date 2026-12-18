@@ -1,6 +1,7 @@
 """Render short loops from the actual workshop meshes after running build.py."""
 
 import base64
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -10,34 +11,40 @@ from playwright.sync_api import sync_playwright
 here = Path(__file__).parent
 model = sys.argv[1]
 pose = {
-    "cadre": "yaw = angle; pitch = .17; zoom = 1.14;",
+    "cadre": "yaw = angle; pitch = .17; zoom = 1.08;",
     "station-audio": "root.rotation.y = -angle; zoom = .94;",
 }[model]
 url = f"http://127.0.0.1:4367/atlas/{model}/"
 with sync_playwright() as pw:
     browser = pw.chromium.launch(
-        executable_path="/usr/bin/chromium",
+        executable_path=os.getenv("CHROMIUM"),
         args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
     )
     page = browser.new_page(viewport={"width": 512, "height": 512})
 
     def prepare(route):
         response = route.fetch()
-        html = response.text().replace(
-            "\n})()\n</script></html>",
-            """
+        html = (
+            response.text()
+            .replace("\r\n", "\n")
+            .replace(
+                "\n})()\n</script></html>",
+                """
 setLayout('view');
+document.getElementById('viewButtons')?.style.setProperty('display','none');
+renderer.setSize(512,512,false);
 renderer.setClearColor(0xffffff,1);
 window.snapshot = phase => {
  const angle = -.94*Math.cos(phase*Math.PI);
  """
-            + pose
-            + """
+                + pose
+                + """
  draw();
  return renderer.domElement.toDataURL().split(',')[1];
 }
 })()
 </script></html>""",
+            )
         )
         route.fulfill(response=response, body=html)
 
@@ -45,9 +52,15 @@ window.snapshot = phase => {
     page.on("pageerror", lambda e: print(e, flush=True))
     page.goto(url)
     page.wait_for_function("typeof window.snapshot==='function'")
+    if model == "cadre":
+        for index, name in [(1, "cadre-dos"), (12, "boitier-ee02")]:
+            page.locator("#viewButtons button").nth(index).evaluate("button => button.click()")
+            data = page.evaluate("document.querySelector('canvas').toDataURL().split(',')[1]")
+            (here / f"{name}.png").write_bytes(base64.b64decode(data))
+        page.locator("#viewButtons button").first.evaluate("button => button.click()")
     with subprocess.Popen(
         [
-            "ffmpeg",
+            os.getenv("FFMPEG", "ffmpeg"),
             "-v",
             "error",
             "-y",

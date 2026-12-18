@@ -31,7 +31,7 @@ def tutorial(html, frame):
     model = "cadre" if frame else "station-audio"
     title = "Préparer le cadre" if frame else "Préparer la station"
     advice = (
-        "Choisissez le pied et l’alimentation. Mesurez la profondeur de la baguette et le jeu sans dalle. Les couleurs servent à l’aperçu."
+        "Choisissez l’alimentation et le pied, puis ajustez les mesures. Les couleurs servent à l’aperçu."
         if frame
         else "Choisissez la finition et mesurez les gaines des deux câbles au pied à coulisse. Ces diamètres déterminent la taille des inserts."
     )
@@ -43,16 +43,18 @@ def tutorial(html, frame):
         ("downloads", "Fichiers", "fichiers"),
         ("assembly", "Montage", "montage"),
     ]
+    if frame:
+        steps.insert(1, ("fitPanel", "Mon cadre", "mon-cadre"))
     buttons = "".join(
         f'<button aria-controls="{key}" data-hash="{slug}" data-step="{n}">{label}</button>'
         for n, (key, label, slug) in enumerate(steps, 1)
     )
     start = html.index('<div class="tabs"')
-    end = html.index('<div id="materials"', start)
+    end = html.index('<style id="fitStyle">' if frame else '<div id="materials"', start)
     assembly = (here / f"montage-{model}.html").read_text(encoding="utf-8")
     html = (
         html[:start]
-        + '<div class="tabs" role="group" aria-label="Les six étapes de fabrication">'
+        + '<div class="tabs" role="group" aria-label="Étapes de fabrication">'
         + buttons
         + '</div></div><div id="assembly" hidden>'
         + assembly
@@ -66,7 +68,7 @@ def tutorial(html, frame):
     )
     html = html.replace(
         '<div id="downloads" hidden>',
-        '<div id="downloads" hidden><h2>Récupérer les pièces<span>.</span></h2><p>Choisissez le kit complet ou une pièce à la fois. Les fichiers reprennent vos réglages.</p>',
+        '<div id="downloads" hidden><h2>Récupérer les pièces<span>.</span></h2>',
         1,
     )
     html = html.replace("sous le bouton jaune", "sous le bouton de téléchargement")
@@ -77,7 +79,12 @@ def tutorial(html, frame):
     )
     html = html.replace("<main>", LOADER + '<script src="/atlas/atelier.js"></script><main>', 1)
     end = html.rindex("})()")
-    return html[:end] + ";startWorkshop();\n" + html[end:]
+    parts = (
+        "{kit, spacer:spacerLabel(), badgeParts, sheets, twin, battery, colorCover, amsLid, plate, logoProject, download, zipSync}"
+        if frame
+        else "{fromSTL, inlays, visorParts, settings, insertMesh, ams, items, makeFile, download, zipSync}"
+    )
+    return html[:end] + f";startWorkshop(() => ({parts}));\n" + html[end:]
 
 
 def editor(source, target, *, frame):
@@ -187,7 +194,12 @@ def build(site, windows, *, public_repo=False):
         save_webp(source, output / f"{bird}-720.webp", width=720, quality=80)
     shutil.copyfile(repo / "docs/assets/frame-collage.jpg", output / "cadre.jpg")
     for n in range(1, 13):
-        save_webp(repo / f"applications/windows/demo/{n}.png", output / f"bureau-{n}.webp", width=960, quality=76)
+        save_webp(
+            repo / f"applications/windows/demo/{n}.png",
+            output / f"bureau-{n}.webp",
+            width=960,
+            quality=76,
+        )
     shutil.copyfile(atelier / "medias/og-atlas.png", output / "og-atlas.png")
     frame = atelier / "cadres/cadre"
     station = atelier / "micros/station-audio"

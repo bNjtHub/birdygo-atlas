@@ -2,11 +2,11 @@
 
 [Éditeur 3D](https://birdygo.app/atlas/cadre/) · [Gabarits](https://birdygo.app/atlas/cadre/#gabarits) · [Atelier](../../) · [STL et 3MF](impression/) · [Sources](sources/)
 
-Prototype du 16 décembre 2026 pour Nielsen Apollon 30 × 40 cm en portrait, Seeed EE02 Spectra 6 de 13,3 pouces et Xiaomi P16ZM. Cette version remplace tous les essais décrits dans le journal.
+Cadre 30 × 40 cm en portrait avec dalle Spectra 6 de 13,3 pouces et carte Seeed EE02. L’éditeur propose une alimentation USB-C directe ou une batterie Xiaomi P16ZM.
 
 [Patron du passe-partout sur 4 feuilles A4](Passe-partout-A4.pdf) · [Guide de découpe et gabarit A4](Guide-cadre-A4.pdf) · [Film vertical · 20 s](vues/BirdyGo-Atlas-9x16.mp4) · [Vue 3D complète](vues/Montage.html)
 
-![Dos du cadre](vues/Dos.png)
+![Dos du cadre avec pied ovale et alimentation USB-C](../../projet/cadre-dos.png)
 
 <a id="pied-b-et-logo-birdygo"></a>
 
@@ -37,26 +37,27 @@ Chaque palette propose sept teintes et une couleur personnalisée avec **+**. Le
 Pour travailler hors ligne, télécharger [l’éditeur autonome](vues/Editeur-cadre.html) et ouvrir le fichier HTML dans un navigateur WebGL. Choisir un pied central ou deux pieds latéraux, puis la batterie Xiaomi ou une alimentation USB-C externe. La vue **Module** montre le montage arrière. La vue **Socle** isole la pièce à imprimer.
 
 - Mesurer la profondeur de la baguette avant de choisir la gorge du pied. La valeur initiale de 30 mm est une hypothèse. La gorge ajoute 0,4 mm de jeu pour le pied central (56 mm en USB-C, 84 mm avec batterie) ou 0,8 mm pour les deux pieds. La vue **Appui du pied** masque les montants pour montrer le contact de l’arche sur le panneau au-dessus du boîtier. Vérifier le retrait du fond de 19 mm et sa rigidité avant montage. Vérifier la stabilité avec le cadre vide, particulièrement sur un pied central.
-- En USB-C seul, le pied ovale reçoit le logo coulissant. Avec la Xiaomi, imprimer aussi la rallonge du plateau 05. La faire coulisser latéralement dans la queue d’aronde avant de poser le cadre, jusqu’à aligner les flancs. Contrôler le maintien de la jonction et le passage du câble. Ne pas utiliser si le panneau fléchit ou si le pied touche un composant.
-- Les vues **Cales** et **Lèvres** montrent les quatre pièces monoblocs en TPU 95A. Le jaune indique les lèvres intégrées. Les petites équerres V1 sont une variante distincte. Ne pas mélanger les deux jeux.
+- En USB-C seul, choisir le pied ovale avec plaque coulissante ou la version lisse. Avec la Xiaomi, imprimer aussi la rallonge du plateau 05. La faire coulisser latéralement dans la queue d’aronde avant de poser le cadre, jusqu’à aligner les flancs. Contrôler le maintien de la jonction et le passage du câble. Ne pas utiliser si le panneau fléchit ou si le pied touche un composant.
+- Les vues **Cales** et **Gravures** montrent les quatre cales PETG plates. Les repères se lisent depuis le dos du cadre.
 - **Fichiers** permet de télécharger les pièces séparément ou en ZIP. Le kit contient quatre ou cinq projets 3MF adaptés aux dimensions choisies, les STL individuels et la liste des quantités. Pour le pied ovale, il inclut aussi le projet AMS du logo.
-- Ouvrir le 3MF **comme projet** dans Bambu Studio pour charger le profil X1 Carbon, buse de 0,4 mm et plaque PEI texturée. Pour le pied, vérifier les 5 parois, les 6 couches supérieures et inférieures, le remplissage Gyroid à 20 % et les supports désactivés. Le plateau **03-Cales** utilise du TPU 95A sur bobine externe, 3 parois et un remplissage rectiligne aligné à 100 %. La première couche mesure 0,20 mm et les suivantes 0,15 mm.
+- Ouvrir le 3MF **comme projet** dans Bambu Studio pour charger le profil X1 Carbon, buse de 0,4 mm et plaque PEI texturée. Pour le pied, vérifier les 5 parois, les 6 couches supérieures et inférieures, le remplissage Gyroid à 20 % et les supports désactivés. Le plateau **03-Cales** utilise du PETG, 3 parois, un remplissage rectiligne aligné à 100 % et des couches de 0,20 mm.
 - **Projets groupés** apparaît pour un pied central en USB-C seul, une baguette de 30 mm et une inclinaison de 9°. Hors ZIP, choisir [Socle + pied](../../impression/Socle-Pied-X1C.3mf) pour réunir les pièces bleu marine et imprimer le logo sur le second plateau, ou [Pied + logo](../../impression/Pied-Logo-X1C.3mf) pour les imprimer ensemble en quatre couleurs.
 - Pour reconstruire l’éditeur après les commandes de génération ci-dessous, installer Poppler (`pdftoppm` dans le PATH) et lancer dans `sources/` les commandes `npm install --no-save manifold-3d@4.0.0 fflate@0.8.2`, `node build.mjs` puis `python editor.py`. Les maillages du cadre et la planche proviennent de la vue de montage. Les calculs et les téléchargements restent locaux.
 
 ### Régler les épaisseurs sans vitre
 
-Dans **Mesures du cadre**, la vitre retirée de 1,55 mm et le passe-partout de 0,92 mm donnent 2,47 mm au départ. Le passe-partout conservé et la dalle de 0,85 mm donnent 1,77 mm. La différence de 0,70 mm suppose que le fond retrouve sa position initiale. La tolérance de la dalle seule (±0,10 mm) fait varier ce jeu entre 0,60 et 0,80 mm.
+Dans **Cales et mesures**, saisir les dimensions intérieures du logement et celles de la dalle. Le modèle par défaut utilise un logement de 302 × 402 mm, une dalle de 208,8 × 284,7 mm et un jeu total de 0,20 mm par axe. Les dimensions du fond arrière se règlent séparément dans **Mon cadre**.
 
-Renseigner **Jeu réel sans dalle** avec la plus petite mesure entre le dos du passe-partout et le fond fermé, sans dalle ni cales. Utiliser des piles de papier aux quatre coins et mesurer sans comprimer. L’éditeur utilise ce jeu pour l’épaisseur totale. Il réserve 0,20 mm derrière la dalle et calcule le reste pour les lèvres (0,50 mm par défaut). Le générateur limite les lèvres à 0,45–0,80 mm. Cette plage de conception reste à tester.
+Les cales de 0,80 mm guident la dalle sur ses côtés. Elles sont plates, sans lèvres et sans adhésif. Le fond assure la retenue arrière. Renseigner **Jeu réel sans dalle** pour vérifier la place disponible avant de fermer sans forcer.
 
-- [Plateau 03 · quatre cales TPU 95A](impression/Cales-cadre/03-Cales.3mf) · [STL individuels](impression/Cales-cadre/) · [Coupe interactive aux dimensions nominales](vues/Cales-TPU-Apercu.html).
-- Les fichiers du dossier utilisent 1,55 mm et une dalle de 0,85 mm. Pour d’autres mesures, télécharger les fichiers depuis l’éditeur. Choisir le profil TPU 95A dans le trancheur. Conserver les lèvres à plat contre le plateau. Contrôler les couches à 0,50 mm et à 1,55 mm. Tester d’abord un angle avec une dalle factice.
-- Pour un intérieur de 300 × 400 mm, placer les deux cales de 90,30 mm en haut, celles de 82,20 mm en bas. Gauche et droite se lisent depuis le dos du cadre. Glisser les coins autour de la dalle avant de refermer, lèvres vers le fond, nappe en bas. Aucun adhésif sur ces cales. Vérifier la fermeture sans forcer et arrêter si le verre est contraint ou si la dalle bouge.
+- [Plateau 03 · quatre cales PETG](impression/Cales-PETG/03-Cales.3mf) · [STL individuels](impression/Cales-PETG/) · [Kit ZIP](impression/Cales-PETG/Cales-PETG-302x402.zip)
+- Imprimer à plat, gravures vers le haut. Placer les deux cales longues en haut, nappe en bas. Tester sur une dalle factice avant montage.
 
 ### Imprimer le boîtier de la carte seule
 
-Utiliser le [socle USB-C](impression/Socle-USB-C.stl) et le [capot commun](impression/Capot.stl). Le corps en L de 169 × 88 × 14,4 mm conserve les trois appuis de la carte, les quatre fixations du capot et les passages de nappe et d’alimentation. Utiliser uniquement les trois bandes sous le boîtier. Laisser de côté le socle Xiaomi et ses clips.
+Pour un fond standard, utiliser le [kit USB-C direct](impression/Boitier-USB-C-direct.zip). Le socle reçoit la nappe sans rallonge et l’antenne à l’intérieur. Associer le socle et le capot du même kit. Le 3MF propose le logo AMS marine, blanc, turquoise et jaune. Le STL est gravé.
+
+Pour adapter le socle aux fixations, ouvrir [Mon cadre](https://birdygo.app/atlas/cadre/#mon-cadre) et renseigner le fond, les obstacles et la fente. Résoudre les conflits avant de télécharger le kit personnalisé dans cet onglet. Tester le gabarit sur papier à taille réelle avant de découper.
 
 ## Ouvrir la vue 3D
 

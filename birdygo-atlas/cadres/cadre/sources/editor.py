@@ -1,4 +1,4 @@
-"""Package the local configurator after running build.mjs."""
+"""Package the local configurator after build.mjs (requires numpy and manifold3d)."""
 
 import base64
 import html
@@ -46,7 +46,7 @@ with zipfile.ZipFile(projects / "Cadre-Renforce-X1C.3mf") as archive:
 profile.update(wipe_tower_x=["15"], wipe_tower_y=["205"])
 
 
-def tpu_profile():
+def spacer_profile():
     speeds = {
         key: ["25", "25"]
         for key in (
@@ -59,7 +59,7 @@ def tpu_profile():
     }
     changes = dict(
         speeds,
-        layer_height="0.15",
+        layer_height="0.20",
         wall_loops="3",
         sparse_infill_pattern="alignedrectilinear",
         sparse_infill_density="100%",
@@ -68,11 +68,22 @@ def tpu_profile():
     # Studio restores system defaults for settings absent from this list.
     flags = profile["different_settings_to_system"].copy()
     flags[0] = ";".join(sorted(set(flags[0].split(";")) | changes.keys()))
+    # Keep one filament on the spacer plate, with one purge matrix entry.
+    count = len(profile["filament_type"])
+    filament = {
+        key: values[:1]
+        for key, values in profile.items()
+        if isinstance(values, list) and len(values) == count
+    }
+    parents = profile["inherits_group"]
     return {
         **profile,
+        **filament,
         **changes,
-        "different_settings_to_system": flags,
-        "print_settings_id": "BirdyGo Atlas TPU 95A X1C",
+        "flush_volumes_matrix": profile["flush_volumes_matrix"][:1],
+        "inherits_group": [parents[0], parents[1], parents[-1]],
+        "different_settings_to_system": [flags[0], flags[1], flags[-1]],
+        "print_settings_id": "BirdyGo Atlas PETG X1C",
     }
 
 
@@ -93,16 +104,27 @@ def badge_project():
     return base64.b64encode(data.getvalue()).decode()
 
 
+subprocess.run([sys.executable, here / "direct.py"], check=True)
+controls = json.loads(subprocess.check_output(["node", "controls.mjs"], cwd=here, text=True))
+closed = {key: controls.pop(key) for key in ("base", "back")}
+covers = here.parent / "impression/Boitier-EE02"
 values = {
+    "COVER_PLATES": json.dumps(
+        [encode(covers / name) for name in ("02-Capot-et-glissiere.3mf", "Capot-Atlas-AMS.3mf")]
+    ),
+    "FIT_PANEL": read(here / "fit.html"),
+    "FIT_JS": read(here / "fit-pdf.js") + chr(10) + read(here / "fit.js"),
+    "PLAIN": encode(badge / "Pied-central-B-sans-logo.stl"),
+    "FOOT_PROJECTS": json.dumps(
+        [encode(badge / f"Pied-central-B{suffix}.3mf") for suffix in ("", "-sans-logo")]
+    ),
     "OVAL": encode(badge / "Pied-central-B.stl"),
     "MANIFOLD_JS": encode(manifold / "manifold.js"),
     "MANIFOLD_WASM": encode(manifold / "manifold.wasm"),
     "MANIFOLD_LICENSE": read(manifold / "LICENSE"),
     "BADGE_PROJECT": badge_project(),
-    "PROFILES": json.dumps([profile, tpu_profile()], separators=(",", ":")),
-    "COMBOS": json.dumps(
-        {name: encode(projects / name) for name in ("Socle-Pied-X1C.3mf", "Pied-Logo-X1C.3mf")}
-    ),
+    "PROFILES": json.dumps([profile, spacer_profile()], separators=(",", ":")),
+    "COMBOS": json.dumps({"Pied-Logo-X1C.3mf": encode(projects / "Pied-Logo-X1C.3mf")}),
     "BADGE": json.dumps(
         [
             [color, base64.b64encode(part.read_bytes()).decode()]
@@ -120,11 +142,13 @@ values = {
             shared / "sheets.py",
             here.parent / "Guide-cadre-A4.pdf",
             here.parent / "Passe-partout-A4.pdf",
+            here.parent / "Gabarit-USB-C-A4.pdf",
         ],
         text=True,
     ).strip(),
     "LOGO": base64.b64encode(logo.encode()).decode(),
-    "CORNERS": subprocess.check_output(["node", "tpu.mjs", "--json"], cwd=here, text=True),
+    "CONTROLS": json.dumps(controls),
+    "CORNERS": subprocess.check_output(["node", "corners.mjs"], cwd=here, text=True),
     "LICENSE": read(shared / "LICENSE-three.txt") + "\n" + read(fflate / "LICENSE"),
     "THREE": read(shared / "three.min.js"),
     "ZIP": read(fflate / "umd/index.js"),
@@ -132,7 +156,11 @@ values = {
     "BIN": extract(r"const bin=Uint8Array.from\(atob\('([^']+)"),
     "BIRD": extract(r'const textures=await Promise.all\(\["(data:image/webp;base64,[^"]+)'),
     "PARTS": json.dumps(
-        {key: json.loads(read(here / f"{key}.json")) for key in ("base", "back", "lid", "catch")}
+        {
+            **closed,
+            **json.loads(read(here / "direct.json")),
+            **{key: json.loads(read(here / f"{key}.json")) for key in ("lid", "catch")},
+        }
     ),
 }
 for name, data in values.items():

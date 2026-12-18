@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 570" width="960" height="855" font-family="Segoe UI, sans-serif" fill="#152e4c">
-<title>Apollon • Position des quatre cales au dos du passe-partout</title>
+<title>BirdyGo Atlas · Cadre · Position des quatre cales au dos du passe-partout</title>
 <defs>
  <path id="guide" fill="#087e82" d="M2 0H28Q30 0 30 2V14H17V12Q17 11 16 11H12Q11 11 11 12V16Q11 17 12 17H14V30H2Q0 30 0 28V2Q0 0 2 0"/>
 </defs>
 <rect width="640" height="570" rx="14" fill="#f7f5ed"/>
-<text x="30" y="37" font-size="21" font-weight="700">Apollon  /  Centrage de la dalle</text>
+<text x="30" y="37" font-size="21" font-weight="700">BirdyGo Atlas · Cadre  /  Centrage de la dalle</text>
 <text x="30" y="61" font-size="13">Dos du passe-partout  ·  Portrait  ·  Cotes en mm</text>
 <g transform="translate(30 88)">
  <rect width="300" height="400" fill="white" stroke="#a4acb5"/>
