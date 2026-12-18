@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import trimesh as tm
 from cord import route, tube
-from manifold3d import CrossSection as C, Manifold as M, Mesh
+from manifold3d import CrossSection as C, Manifold as M, Mesh, OpType
 from seal import LIPS, gasket
 
 HERE = Path(__file__).resolve().parent
@@ -201,41 +201,68 @@ def block(x, y, z, w, h, d, r=1):
     return rect(w, h, r, z, d).translate([x, y, 0])
 
 
-frame = block(-9, -34, 69, 5.4, 46, 6, 2)
-frame += M.batch_hull([box(-9, -12, 68, 17, 2, 8), box(-9, -23, 69, 5.4, 2, 6)])
-for i in [-1, 1]:
-    frame += block(1, cy + i * 8.6, 69, 25, 4.6, 6, 1.3)
-    frame += block(9.8, cy + i * 8.6, 67.1, 10.6, 4.6, 8.1, 1)
-frame += block(-7, cy, 66.5, 5, 10, 1.3) + box(-9, cy, 67, 3, 10, 3)
-# small locating rib in the assumed groove
-frame += box(0, cy - 7.5, 74, 6, 2, 3.5) + box(0, cy - 6.4, 76.5, 6, 1.4, 1)
-# A removable 2 x 8 mm plastic screw passes through the long slot. Fit from
-# the wall side. Clearance in the rear wall, pilot in the front wall only.
-frame -= box(9.8, -47, 69.45, 6.4, 24, 4.1)
-frame -= pin(9.8, -39.65, 66, 1.2, 5) + pin(9.8, -39.65, 71, 0.8, 6)
-# Only the threaded end cuts into the pilot. Check clearance up to the pilot face.
-stop = pin(9.8, -39.65, 67.1, 1, 6.45) + pin(9.8, -39.65, 65.5, 1.95, 1.6)
-add(stop + pin(9.8, -39.65, 73.5, 1, 1.6), 0xABBCCC, 5)
-gate = block(9.8, -48, 69.8, 5.7, 20.9, 3.4, 0.6) + block(10, cy + 12.25, 69.8, 10, 2.7, 5.3, 1.2)
-for x in [7, 9, 11, 13]:
-    gate += block(x, cy + 12.25, 74.9, 0.85, 1.9, 0.7, 0.4)
-gate -= block(9.8, -47.9, 69, 2.9, 19.5, 5, 0.9)
+# Six grooves from the photograph, distributed over the measured bite.
+bite, width, opening = 13.5, 4.4, 12
+pitch_mm = bite / 6
+tab = box(11.2, -37, 56, 2.4, 44, 13)
+tab += M.batch_hull([box(11.2, -12, 54, 10, 2, 17), box(11.2, -20, 56, 2.4, 1, 13)])
+# The flat jaw slides on x=10. Only the toothed side has a lip.
+stop = M.batch_hull([box(11.9, -59.25, 56, 3.8, 0.5, 13), pin(11.9, -60, 56, 1.9, 13)])
+assert 3.8 < opening
+
+
+def link(a, b, r):
+    return M.batch_hull([pin(*pt, 62.5 - width / 2, r, width) for pt in (a, b)])
+
+
+def chain(points, r):
+    return M.batch_boolean([link(a, b, r) for a, b in pairwise(points)], OpType.Add)
+
+
+spring = chain(
+    [
+        (9.55, -41),
+        (9.55, -72),
+        (9.8, -73.3),
+        (10.5, -74),
+        (11.5, -74.2),
+        (12.8, -73.7),
+        (17.9, -66),
+    ],
+    0.45,
+)
+ring = pin(0, cy, 60, 6.85, 5) - pin(0, cy, 59, 4, 7)
+for y in [-46, -52]:
+    ring += box(7.5, y, 60, 4.7, 1.6, 5)
+lever = chain([(14.15, -43), (14.15, -55.5), (18.5, -65), (16, -70)], 1.05)
+for i in range(6):
+    y = -42.5 - (i + 0.5) * pitch_mm
+    # Cut across the entire tab so the clip can be centered by hand.
+    tab -= M.batch_hull([box(13, y, 55, 1.2, 2.1, 15), pin(11.95, y, 55, 0.24, 15)])
+    lever += M.batch_hull(
+        [
+            box(13.65, y, 62.5 - width / 2, 1.2, 1.65, width),
+            pin(12, y, 62.5 - width / 2, 0.13, width),
+        ]
+    )
+jaw = spring + ring + lever + pin(18, -65, 58, 2.5, 8)
+jaw += pin(0, cy, 54, 2.2, 5) + pin(0, cy, 58, 4, 10)
+frame = tab + stop
 hood = roof + frame
-for obj in [frame, hood, gate]:
-    assert mesh(obj).is_volume and len(mesh(obj).split()) == 1
+assert len(hood.decompose()) == 1
+assert (jaw ^ hood).volume() < 0.001
+assert (jaw.translate([0, -3.3, 0]) ^ stop).volume() > 0.001
 add(roof, ink, 5)
-add(frame, 0x10AC9A, 10)
-add(gate, 0xFF9825, 11)
+add(tab - stop, 0x10AC9A, 10)
+add(stop, 0xFFBD25, 11)
 
 # Dimensions other than the diameter are illustrative.
 body = pin(0, cy, 68, mic_radius, 8) + pin(0, cy, 76, 5.5, 2) + pin(0, cy, 78, mic_radius, 5)
 body -= pin(0, cy, 82.5, 4.2, 1)
-jaw = box(0, cy - 15, 59, 6, 36, 2) + box(0, cy - 14, 65, 6, 34, 2) + pin(0, cy, 58, 4, 10)
-jaw += pin(0, cy, 54, 2.2, 5) + box(0, cy - 9, 60, 6, 3, 6)
 add(jaw + body, 0x263645, 3)
 add(pin(0, cy, 82.5, 4.1, 0.2), gold, 3)
 foam = (
-    M.sphere(21, 48).scale((1, 1, 0.85)).translate([0, cy, 90])
+    M.sphere(22, 48).scale((1, 1, 0.85)).translate([0, cy, 90])
     - box(0, cy, 45, 50, 50, 30.5)
     - body
     - box(0, cy, 74, 15, 18, 4)
@@ -337,7 +364,6 @@ solids = [
     body,
     *rails,
     deck,
-    gate,
 ]
 for i, j in combinations(range(len(solids)), 2):
     if (i, j) == (7, 8):
@@ -379,36 +405,11 @@ save(replacement, "reparation/Dos-original-renforce")
 save(lid.translate([0, 0, -38]), "02-Facade")
 angle = -90 - np.degrees(np.arctan(0.1))
 save(hood.rotate([angle, 0, 0]), "03-Casquette")
-save(gate, "07-Tirette")
 save(deck, "08-Plateau-cable")
-coupon = hood ^ box(0, -36, 64, 37, 56, 16)
-save(coupon.rotate([angle, 0, 0]), "gabarits/Test-station-audio-12_1")
+# Same print orientation and root as the visor.
+coupon = hood ^ box(11.2, -36, 51, 18, 60, 23)
+save(coupon.rotate([angle, 0, 0]), "gabarits/Test-pince")
 
-# Restore the first hood to assembly coordinates and keep its existing tabs.
-first = original("03-Visiere-pince").translate([0, 0, 11]).rotate([90, 0, 0])
-first -= box(0, -27, 53, 18, 26.42, 10)
-
-first += frame
-
-micro = body + jaw
-assert (stop ^ (hood + micro + foam)).volume() < 0.001
-assert (gate.translate([0, 17.2, 0]) ^ stop).volume() > 0.001
-for dy in np.linspace(0, 17, 69):
-    assert (gate.translate([0, dy, 0]) ^ stop).volume() < 0.001
-# With the screw out the gate must still be removable.
-for dy in np.linspace(0, 21, 43):
-    assert ((gate.translate([0, dy, 0])) ^ (hood + first + micro)).volume() < 0.001, dy
-for dx in np.linspace(0, 30, 61):
-    assert (
-        micro.translate([dx, 0, 0]) ^ (hood + first + stop + gate.translate([0, 16, 0]))
-    ).volume() < 0.001, dx
-for dx in range(19):
-    assert (loop.translate([dx, 0, 0]) ^ hood).volume() < 0.001
-for d in [[0, 0, 1], [0, 0, -1], [2, 0, 0], [0, -1, 0]]:
-    assert (micro.translate(d) ^ (hood + gate)).volume() > 0.001, d
-
-assert (first ^ (jaw + body + foam + loop)).volume() < 0.001
-save(first.rotate([-90, 0, 0]), "reparation/Visiere-originale-12_1")
 for path in OUT.rglob("*.stl"):
     if "AMS-4" in path.parts:
         continue

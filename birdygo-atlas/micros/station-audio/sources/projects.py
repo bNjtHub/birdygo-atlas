@@ -28,7 +28,6 @@ sources = {
     "Plateau cable": 8,
     "Rail gauche": 6,
     "Rail droit": 6,
-    "Tirette": 7,
     "Casquette": 3,
     "Facade": 2,
 }
@@ -244,6 +243,14 @@ def plate_project(filename, label, template, parts):
     export(files, model, settings, base / filename, 1)
 
 
+def clip_projects():
+    for name, file in [
+        ("Casquette", "03-Casquette.stl"),
+        ("Test-pince", "gabarits/Test-pince.stl"),
+    ]:
+        plate_project(name + "-X1C.3mf", name + " - PETG", "Cuve", [(name, file, 128)])
+
+
 def housing_project():
     plate_project("Cuve-X1C.3mf", "Cuve rainuree - PETG", "Cuve", [("Cuve", "01-Cuve.stl", 128)])
 
@@ -260,11 +267,41 @@ def seal_project():
     )
 
 
+def remove_old_slider(files, model, settings):
+    slider = next((o for o in settings.findall("object") if meta(o, "name") == "Tirette"), None)
+    if slider is None:
+        return
+    idx = slider.get("id")
+    resources = model.find("{*}resources")
+    group = resources.find(f"{{*}}object[@id='{idx}']")
+    path = group.find("./{*}components/{*}component").get(f"{{{prod}}}path")
+    resources.remove(group)
+    settings.remove(slider)
+    build = model.find("{*}build")
+    build.remove(build.find(f"{{*}}item[@objectid='{idx}']"))
+    for plate in settings.findall("plate"):
+        for inst in plate.findall("model_instance"):
+            if meta(inst, "object_id") == idx:
+                plate.remove(inst)
+    assembly = settings.find("assemble")
+    for item in assembly.findall(f"assemble_item[@object_id='{idx}']"):
+        assembly.remove(item)
+    assert all(c.get(f"{{{prod}}}path") != path for c in resources.findall(".//{*}component"))
+    del files[path.lstrip("/")]
+    key = "3D/_rels/3dmodel.model.rels"
+    links = ET.fromstring(files[key])
+    for link in list(links):
+        if link.get("Target").lstrip("/") == path.lstrip("/"):
+            links.remove(link)
+    files[key] = links_xml(links)
+
+
 def refresh(project, count, *, alternative=None, both=False):
     with ZipFile(project) as z:
         files = {k: z.read(k) for k in z.namelist()}
     model = ET.fromstring(files["3D/3dmodel.model"])
     settings = ET.fromstring(files["Metadata/model_settings.config"])
+    remove_old_slider(files, model, settings)
     lookup = sources.copy()
     if both:
         arrange_seals(files, model, settings, count)
@@ -387,3 +424,4 @@ if __name__ == "__main__":
     both_projects()
     seal_project()
     housing_project()
+    clip_projects()

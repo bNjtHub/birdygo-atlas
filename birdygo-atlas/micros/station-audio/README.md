@@ -21,17 +21,17 @@ Dans l’éditeur, choisissez **AMS · 4 couleurs** puis **Façade** pour examin
 
 [![Éditeur 3D de la station audio](vues/Editeur-station-audio.png)](https://birdygo.app/atlas/station-audio/)
 
-1. Choisir la façade AMS à quatre couleurs ou la façade monochrome gravée. Examiner la vue éclatée, les rails, la tirette, le joint et le rangement du câble. La bonnette et l’écartement modifient uniquement la vue.
+1. Choisir la façade AMS à quatre couleurs ou la façade monochrome gravée. Examiner la vue éclatée, les rails, la pince, le joint et le rangement du câble. La bonnette et l’écartement modifient uniquement la vue.
 2. Mesurer les gaines. Régler le micro entre 2,6 et 4,6 mm et l’alimentation entre 3,5 et 6,5 mm. L’éditeur réduit le diamètre de chaque trou de 0,2 mm pour un léger serrage à tester. Seuls les deux alésages des inserts TPU sont paramétriques. Le câble dessiné garde son diamètre nominal.
-3. Imprimer les deux joints ensemble en TPU 95A. Les gabarits pour la carte, le berceau et les câbles restent disponibles séparément dans **Essais d’ajustement**.
+3. Imprimer les deux joints ensemble en TPU 95A. Les gabarits pour la carte, la pince et les câbles restent disponibles séparément dans **Essais d’ajustement**.
 4. Télécharger le kit, le PETG seul ou les pièces TPU seules. Le menu sous le bouton donne accès aux fichiers individuels. Le ZIP contient aussi la notice et le patron du joint. Les diamètres du fichier Lire-moi correspondent aux valeurs choisies dans l’éditeur.
 
-Dans **Réglages → Joint**, les boutons A et B changent la vue 3D. Le ZIP complet contient les deux joints à taille réelle. Dans **Fichiers**, choisis **Station · joints A et B** pour la station seule ou **Cadre + station · A et B** pour le projet complet. Les gaines prévues mesurent 3,6 et 5 mm. Si tu modifies les diamètres, utilise le ZIP personnalisé pour obtenir les bons inserts. Les autres 3MF du ZIP sont des plateaux géométriques de 256 × 256 mm. Sélectionner la machine et la matière, puis vérifier les supports sous le berceau dans Bambu Studio. Imprimer les 3MF ou les STL, sans doubler les pièces.
+Dans **Réglages → Joint**, les boutons A et B changent la vue 3D. Le ZIP complet contient les deux joints à taille réelle. Dans **Fichiers**, choisis **Station · joints A et B** pour la station seule ou **Cadre + station · A et B** pour le projet complet. Les gaines prévues mesurent 3,6 et 5 mm. Si tu modifies les diamètres, utilise le ZIP personnalisé pour obtenir les bons inserts. Les autres 3MF du ZIP sont des plateaux géométriques de 256 × 256 mm. Sélectionner la machine et la matière, puis vérifier les supports autour de la butée dans Bambu Studio. Imprimer les 3MF ou les STL, sans doubler les pièces.
 
 ## Ce qui change pour le Micverve
 
-- La casquette avance de **78 mm** et conserve ses deux fixations. Les angles sont arrondis et une rainure de 1,4 × 0,8 mm sous le bord aide à détacher les gouttes. La bonnette simulée reste 12 mm en retrait. Vérifier sa taille réelle avant impression.
-- Imprimer la **casquette 03 et la tirette 07 ensemble**. La nouvelle vis de butée pour plastique de 2 × 8 mm se pose par l’arrière du bras supérieur, avant de fixer la casquette. Lever de 16 mm pour présenter le micro sans bonnette. La course se termine vers 17 mm.
+- La casquette avance de **78 mm** et conserve ses deux fixations. Les angles sont arrondis et une rainure de 1,4 × 0,8 mm sous le bord aide à détacher les gouttes. Vérifier que la bonnette de 44 mm ne frotte pas contre le toit.
+- Imprimer la [casquette 03 seule](impression/Casquette-X1C.3mf) toit contre le plateau. La pince d’origine se prend sur la languette de 2,4 mm. Les dents viennent au-dessus de la butée de 3,8 mm. Laisser du mou au câble.
 - Les rails dégagent les pastilles de la carte. La sortie du plateau est évasée et trois liens souples maintiennent le câble. Sur le tracé de 1,50 m, 26 cm restent dehors pour former une boucle basse. L’aperçu d’ensemble raccourcit cette boucle. La [vue du câble](vues/Montage-cables.html) montre le trajet complet.
 - La [rainure de la cuve](https://birdygo.app/atlas/station-audio/#rainure) guide la base du joint de façade. Dans la vue 3D, passe de **Rainure** à **Joint levé**, puis à **En place**. Le turquoise signale le fond de la rainure uniquement à l’écran.
 
@@ -69,7 +69,9 @@ Les deux profils ont une base de 4 × 0,50 mm et une hauteur libre de 1,70 mm. L
 ## Vérifier les ajustements
 
 - **Carte** · [Test ESP32](impression/gabarits/Test-ESP32.stl) et deux [rails](impression/06-Rail-ESP32-x2.stl). [Voir les appuis](vues/ESP32.png).
-- **Micro Ø 12,1 mm** · [Berceau d’essai](impression/gabarits/Test-station-audio-12_1.stl) et [tirette 07](impression/07-Tirette.stl). [Voir la fermeture](vues/Retenue.png).
+![Pince de profil et languette crantée sous la casquette](vues/Retenue.png)
+
+- **Pince du micro** · [Essai X1C](impression/Test-pince-X1C.3mf) ou [STL](impression/gabarits/Test-pince.stl) à 100 %. Mâchoire de 4,4 mm, ouverture de 12 mm, bonnette de 44 mm. Vérifier les six rainures estimées sur les 13,5 mm de denture et la retenue au-dessus d’une table.
 - **Câbles** · [Gabarit PETG](impression/gabarits/Test-PETG-passe-cables.stl) et inserts TPU 95A [micro](impression/04-TPU-Micro-3_6.stl) et [alimentation](impression/05-TPU-Alim-5.stl). Les diamètres extérieurs de 3,6 et 5 mm restent à mesurer. Faire la fente à vide selon la notice.
 
 ## Imprimer le coffret
@@ -81,7 +83,7 @@ Ouvrir le [3MF](impression/AMS-4/BirdyGo-Atlas-AMS.3mf) comme projet dans Bambu 
 | Plateau | Contenu | Estimation Bambu Studio |
 |---|---|---|
 | 1 | Façade de 92 × 130 mm, décor contre le plateau | 1 h 47 · 48 g |
-| 2 | Cuve, casquette à bord jaune avec supports, deux rails, tirette et plateau de câble | 7 h 40 · 221 g |
+| 2 | Cuve, casquette à bord jaune avec supports, deux rails et plateau de câble | À recalculer |
 
 Associer les filaments du projet aux bobines de l’AMS dans cet ordre. Le décor de façade mesure 0,6 mm de profondeur, soit trois couches de 0,2 mm.
 

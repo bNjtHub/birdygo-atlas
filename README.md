@@ -28,7 +28,7 @@ Sur Windows, **Démo hors ligne** fait défiler douze scènes simulées, sans mi
 
 | [Le cadre à encre électronique](https://birdygo.app/atlas/cadre/) | [La station audio](https://birdygo.app/atlas/station-audio/) |
 | --- | --- |
-| [![Cadre sur pied](birdygo-atlas/projet/cadre.png)](https://birdygo.app/atlas/cadre/) | [![Boîtier et micro](birdygo-atlas/projet/station-audio.png)](https://birdygo.app/atlas/station-audio/) |
+| [![Cadre sur pied](birdygo-atlas/projet/cadre.png)](https://birdygo.app/atlas/cadre/) | [![Station complète avec casquette, micro et bonnette](birdygo-atlas/projet/station-audio.png)](https://birdygo.app/atlas/station-audio/) |
 | [Notice](birdygo-atlas/cadres/cadre/) · [Passe-partout A4](birdygo-atlas/cadres/cadre/Passe-partout-A4.pdf) · [Pièces](birdygo-atlas/cadres/cadre/impression/) | [Notice](birdygo-atlas/micros/station-audio/) · [Joint TPU](birdygo-atlas/micros/station-audio/impression/Joint-TPU-X1C.3mf) · [Joint EPDM](birdygo-atlas/micros/station-audio/Joint-EPDM-A4.pdf) · [Firmware](birdygo-atlas/micros/esp32-s3/) |
 
 ### Adapter le cadre à son fond
@@ -40,6 +40,14 @@ Sur Windows, **Démo hors ligne** fait défiler douze scènes simulées, sans mi
 Dans [Mon cadre](https://birdygo.app/atlas/cadre/#mon-cadre), saisis les dimensions du fond et place les rivets ou les crochets. Vérifie les conflits en 3D, puis télécharge le socle adapté et son gabarit A4. Imprime le patron à 100 % et contrôle le trait de 100 mm avant toute découpe.
 
 Les [quatre cales PETG](birdygo-atlas/cadres/cadre/impression/Cales-PETG/) se posent sans adhésif. Pour les ajuster, mesure le logement intérieur et la dalle dans **Réglages → Cales et mesures**. Le [kit USB-C standard](birdygo-atlas/cadres/cadre/impression/Boitier-USB-C-direct.zip) comprend le boîtier et ses commandes. Ouvre le 3MF pour le logo en couleur ou choisis le STL pour la gravure.
+
+### Fixer le micro sous la casquette
+
+La pince du micro s’accroche à la languette intégrée à la casquette. Dans [l’éditeur de la station](https://birdygo.app/atlas/station-audio/), choisis **Pince** pour masquer la bonnette ou **Butée** pour voir les dents de profil.
+
+[![Dents de la pince dans les rainures et butée sous les mâchoires](birdygo-atlas/micros/station-audio/vues/Retenue.png)](https://birdygo.app/atlas/station-audio/#montage)
+
+Essaie le [gabarit de pince](birdygo-atlas/micros/station-audio/impression/Test-pince-X1C.3mf) à 100 % avant d’imprimer la [casquette seule](birdygo-atlas/micros/station-audio/impression/Casquette-X1C.3mf). Les six rainures sont estimées d’après la photo de la pince. Vérifie la tenue au-dessus d’une table, câble détendu et bonnette en place.
 
 Les deux prototypes se construisent séparément. Vérifie les cotes et imprime les pièces d’essai avant de lancer un plateau complet. La station est prévue sous abri. Aucun indice d’étanchéité n’a été validé.
 

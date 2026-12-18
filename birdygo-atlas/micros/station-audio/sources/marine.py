@@ -40,11 +40,11 @@ key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0002;key.shadow.normalBias=.
 for(const [id,color,data]""",
     )
     + """
-// Replace the original facade, visor and cradle with their printable AMS parts.
-if(![0,1,2,3,5,6,7,9,11,13].includes(id))continue;
+// Replace the original facade, visor and integrated tab with their printable AMS parts.
+if(![0,1,2,3,5,6,7,9,13].includes(id))continue;
 const screw=(id===1||id===5)&&color===0xabbccc;
 if((id===1||id===5)&&!screw)continue;
-const shade=screw?0x22252b:[0,11].includes(id)?navy:[6,7,13].includes(id)?0x202634:id===9?0x34383d:color;
+const shade=screw?0x22252b:id===0?navy:[6,7,13].includes(id)?0x202634:id===9?0x34383d:color;
 let o=new T.Mesh(geo,new T.MeshStandardMaterial({color:shade,roughness:screw?.32:.66,metalness:screw?.62:0}));
 o.castShadow=o.receiveShadow=true;g[id].add(o);
 if(screw){
@@ -65,9 +65,9 @@ for (const [part,slot,encoded] of __AMS_PARTS__){
 let seed=42;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 let lines=[],colors=[];
 for(let i=0;i<39000;i++){
- let z=rand()*1.7-.7,a=rand()*6.283,h=Math.sqrt(1-z*z),x=h*Math.cos(a),y=h*Math.sin(a),l=21+rand()*2.9;
- lines.push(x*20.8,-49+y*20.8,90+z*17.68,x*l+rand()-.5,-49+y*l-rand()*1.6,90+z*l*.85+rand()-.5);
- let t=.025+.25*rand()**3;colors.push(.015,.02,.025,t,t*1.05,t*1.1)
+ let z=rand()*1.7-.7,a=rand()*6.283,h=Math.sqrt(1-z*z),x=h*Math.cos(a),y=h*Math.sin(a),l=22+rand()*2.9;
+ lines.push(x*21.8,-49+y*21.8,90+z*18.53,x*l+rand()-.5,-49+y*l-rand()*1.6,90+z*l*.85+rand()-.5);
+ let t=.06+.69*rand()**2*(.68+.32*Math.sin(a*7+z*4));colors.push(.015,.02,.025,t,t*1.05,t*1.1)
 }
 let fur=new T.BufferGeometry();fur.setAttribute('position',new T.Float32BufferAttribute(lines,3));fur.setAttribute('color',new T.Float32BufferAttribute(colors,3));g[9].add(new T.LineSegments(fur,new T.LineBasicMaterial({vertexColors:true})));
 let mode,zoom,p;

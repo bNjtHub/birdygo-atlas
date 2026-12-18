@@ -46,7 +46,7 @@ a.save(OUT / "Apercu.png")
 
 panel = Image.new("RGB", (1400, 785), "#eaf1f2")
 d = ImageDraw.Draw(panel)
-for i, (k, title) in enumerate([(8, "01    Tirette levée"), (3, "02    Tirette fermée")]):
+for i, (k, title) in enumerate([(8, "01    Dents et butée"), (3, "02    Pince sur la languette")]):
     panel.paste(shots[k], (700 * i, 80))
     d.text(
         (700 * i + 350, 45),

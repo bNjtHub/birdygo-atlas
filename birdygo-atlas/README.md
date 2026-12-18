@@ -34,7 +34,7 @@ Les [quatre cales PETG gravées](cadres/cadre/impression/Cales-PETG/) se posent 
 
 ## Construire la station audio
 
-La casquette de 78 mm protège le haut du Micverve. Utiliser la nouvelle tirette avec sa vis de butée de 2 × 8 mm. Le [projet X1C de la station](impression/BirdyGo-Atlas-Station-audio-X1C.3mf) réunit les trois plateaux PETG et le joint de façade avec les deux inserts sur un quatrième plateau en TPU hors AMS.
+La casquette de 78 mm protège le haut du Micverve. Fixer la pince du micro sur la languette crantée, au-dessus de la butée. Le [projet X1C de la station](impression/BirdyGo-Atlas-Station-audio-X1C.3mf) réunit les trois plateaux PETG et le joint de façade avec les deux inserts sur un quatrième plateau en TPU hors AMS.
 
 La [finition AMS](micros/station-audio/impression/AMS-4/) associe une façade bleu marine, un liseré turquoise et une casquette à bord jaune. [Voir le logo en détail](micros/station-audio/vues/Atlas-AMS-4-Logo.png).
 

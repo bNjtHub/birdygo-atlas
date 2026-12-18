@@ -34,6 +34,8 @@ def payload():
             root.parents[1] / "impression/BirdyGo-Atlas-Complet-X1C.3mf",
             directory / "Joint-TPU-X1C.3mf",
             directory / "Cuve-X1C.3mf",
+            directory / "Casquette-X1C.3mf",
+            directory / "Test-pince-X1C.3mf",
             root / "Gabarit-joints.svg",
             root / "Montage.txt",
         ):
@@ -57,6 +59,10 @@ header = header.replace(' aria-current="page"', "").replace(
 header = header.replace("<h1>Cadre</h1>", "<h1>Station audio</h1>").replace(
     "30 × 40 cm", "92 × 130 mm"
 )
+header = header.replace('<button aria-controls="fitPanel">Mon cadre</button>', "")
+header = header.replace(
+    '<button id="directView">Voir les cotes sur le socle USB-C en 3D</button>', ""
+)
 header = header.replace(
     "<h2>Gabarits de découpe</h2>",
     "<h2>Joints de façade</h2><p>Les deux joints de 76 × 122 mm partagent le même plateau. "
@@ -74,7 +80,16 @@ logo = logo.replace("@media (prefers-color-scheme: dark)", "@media all")
 assembly = read(views / "Atlas-station-audio.html")
 parts, _ = json.JSONDecoder().raw_decode(assembly.split("for(const [id,color,data] of ")[1])
 # The printable face, visor and TPU inserts replace the simplified assembly meshes.
-parts = [p for p in parts if p[0] not in (7, 10, 13) and (p[0] not in (1, 5) or p[1] == 0xABBCCC)]
+parts = [p for p in parts if p[0] not in (7, 13) and (p[0] not in (1, 5) or p[1] == 0xABBCCC)]
+# Only the frame has a separate USB-C template.
+tabs = fragment("if(location.protocol===", "function printState")
+tabs = tabs[: tabs.index("sheets.unshift(")] + tabs[tabs.index("pageLabels.forEach(") :]
+tabs = (
+    tabs[: tabs.index(" if(doc===usbSheet){")]
+    + tabs[tabs.index(" link.removeAttribute('download');") :]
+)
+tabs = tabs.replace("doc===usbSheet||", "").replace("location.hash==='#mon-cadre'?'fitPanel':", "")
+tabs = tabs.replace("select(0)", "view(0)").replace("select(battery?7:12)", "view(0)")
 values = {
     "POSTER": base64.b64encode((views / "Atlas-AMS-4.png").read_bytes()).decode(),
     "SHEETS": subprocess.check_output(
@@ -82,9 +97,7 @@ values = {
     ).strip(),
     "STYLE": fragment("*{box-sizing", "</style>"),
     "HEADER": header.replace("__LOGO__", base64.b64encode(logo.encode()).decode()),
-    "TABS": fragment("if(location.protocol===", "function printState").replace(
-        "select(4)", "view(2)"
-    ),
+    "TABS": tabs.replace("select(4)", "view(2)"),
     "LICENSE": read(shared / "LICENSE-three.txt") + "\n" + read(fflate / "LICENSE"),
     "THREE": read(shared / "three.min.js"),
     "ZIP": read(fflate / "umd/index.js"),

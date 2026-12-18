@@ -241,7 +241,6 @@ for n, name, x, y in [
     (3, "Casquette", 191, 68),
     (6, "Rail gauche", 48, 217),
     (6, "Rail droit", 74, 217),
-    (7, "Tirette", 104, 216),
     (8, "Plateau cable", 193, 170),
 ]:
     add(1, name, visor if n == 3 else [(1, name, load(n))], x, y, n == 3)

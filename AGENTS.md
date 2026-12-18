@@ -17,6 +17,10 @@ uv run pytest -q                            # ci also runs ruff format/check, my
 
 Run ruff and mypy without paths (`pyproject.toml` sets their scope), and fix a finding rather than adding a per-file ignore.
 
+## Netlify deployments
+
+Always build locally before deploying to Netlify. Publish the prebuilt files without triggering a Netlify build. For Atlas, follow `birdygo-atlas/projet/README.md` and preserve the rest of birdygo.app outside `/atlas/`.
+
 ## Breadcrumbs
 
 Read the area's breadcrumb before changing it. Each records a constraint the code does not show.

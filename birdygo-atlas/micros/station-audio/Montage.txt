@@ -56,40 +56,18 @@ hors tension que les fiches entrent à fond et se retirent dans l’axe.
 Le passage entre les deux butées mesure 26,2 mm. Si une fiche touche,
 ne pas forcer. Tenir le corps de la fiche pour la retirer.
 
-Berceau du Micverve Ø 12,1 mm
+Pince du Micverve · casquette 03 pour façade 92 mm
 
-Imprimer ensemble gabarits/Test-station-audio-12_1.stl et 07-Tirette.stl
-en PETG à 100 %. La tirette 07 est réutilisable.
-Support local sous les deux bras du berceau, sur le test et la visière.
-Garder les logements de la tirette dégagés. Imprimer la tirette à plat,
-stries vers le haut, sans support. Ébavurer et tester à vide.
-
-Associer la nouvelle casquette 03 et la tirette 07 à fente longue.
-Avant de fixer la casquette à la façade, baisser la tirette à fond.
-Depuis l’arrière du bras supérieur (côté mur), passer une vis pour
-plastique de 2 × 8 mm, tête non fraisée de Ø 3,9 × 1,6 mm maximum,
-dans le trou de 2,4 mm et la fente. Visser à la main dans l’avant-trou
-de 1,6 mm sans bloquer la tirette. Contrôler à vide la course utile de
-16 mm et la butée vers 17 mm. Retirer la vis pour sortir la tirette.
-Si le plastique blanchit ou si la vis dépasse, arrêter et revoir l’essai.
-
-Vu de face, présenter le micro sans bonnette à droite du berceau, grille
-vers soi et pince vers le bas. Lever la tirette de 16 mm et la tenir.
-Aligner la gorge avec le petit relief du bas, puis glisser le micro
-vers la gauche. Descendre la tirette dans son logement inférieur.
-Vérifier que sa tête repose sur le bras supérieur. Vérifier la butée.
-Remettre la bonnette et laisser du mou au câble. Au-dessus d’une table,
-vérifier la tenue vers l’avant et vers la droite. Seul le diamètre du
-micro est mesuré. Si la gorge ne correspond pas, si la pince touche ou
-si la bonnette ne tient plus, ne pas forcer et corriger avant impression.
-
-Pour la façade de 76 mm, utiliser reparation/Visiere-originale-12_1.stl.
-Cette pièce conserve les clips de façade d’origine. Vérifier leur tenue.
-Pour la façade Pluie de 92 mm, utiliser 03-Casquette.stl à visser.
-La casquette avance de 78 mm. Dégager les supports et la rainure
-sous le bord jaune. Mesurer la bonnette réelle avant installation.
-La forme dessinée (Ø 42 mm, profondeur 35,7 mm) reste indicative.
-Le berceau est intégré dans les deux cas. Aucun collier à ajouter.
+Imprimer le gabarit Test-pince en PETG à 100 %. Lame lisse côté plat,
+dents côté rainures. Ouvrir la pince vers le haut, franchir la butée
+et relâcher au-dessus du rebord. Vérifier la tenue au-dessus d’une table.
+La pince mesure 4,4 mm de large et s’ouvre à 12 mm. Les six rainures
+sur 13,5 mm sont estimées. Si les dents ne prennent pas, arrêter ici.
+La languette de 2,4 mm et sa butée de 3,8 mm sont intégrées à la casquette.
+Imprimer le toit contre le plateau. Contrôler la butée et dégager la
+rainure sous le bord jaune. Monter le micro, grille vers l’extérieur.
+Vérifier que la bonnette de 44 mm reste libre et le câble sans traction.
+Les pièces du dossier reparation sont réservées aux anciens modèles.
 
 Version Pluie uniquement
 
@@ -116,8 +94,8 @@ grande face sur le plateau, sans support. Essayer 0,2 mm, 3 parois et
 
 Pièces et montage
 
-Imprimer en PETG les pièces 01, 02, 03, 07 et 08 et deux rails 06.
-Réutiliser les inserts TPU et la tirette 07 des essais si le test convient.
+Imprimer en PETG les pièces 01, 02, 03 et 08 et deux rails 06.
+Réutiliser les inserts TPU des essais si le test convient.
 Point de départ avec buse 0,4 mm, couches de 0,2 mm, 5 parois et 6 couches
 pleines dessus et dessous. Vérifier la planéité des surfaces d’appui.
 

@@ -194,6 +194,7 @@ function downloadGallery(parts) {
         family('Boîtier complet',source.ams?'PETG · 2 plateaux AMS':'PETG · 2 plateaux monochromes',
           ['amsProject','BirdyGo-Atlas-AMS','01-Facade-PETG','02-Cuve-accessoires-PETG'],
           ['face','01-Cuve.stl'],'Boitier-station-PETG');
+        groups['3MF'].push(...plates.filter(entry=>['Test-pince-X1C','Casquette-X1C'].includes(entry.key)));
         const joints = find('jointProject') || find('Joint-TPU-X1C');
         if (inserts) family(joints?'Passe-câbles et joints':'Passe-câbles','TPU 95A · bobine externe',
           [inserts.key,joints?.key],['04',joints?'09-Joint-TPU.stl':'05'],'Station-TPU');
@@ -363,6 +364,8 @@ function downloadGallery(parts) {
     const labels = {
       stationProject:row('Station complète','4 plateaux · joints A et B inclus','face','01-Cuve.stl'),
       completeProject:row('Cadre et station','6 plateaux · joints A et B inclus','face'),
+      'Casquette-X1C':row('Casquette seule','PETG monochrome · 1 plateau','03-Casquette.stl'),
+      'Test-pince-X1C':row('Essai de la pince','PETG · taille réelle','Test-pince.stl'),
       caseProject:row('Cuve seule','PETG · 1 plateau','01-Cuve.stl'),
       jointProject:seal, 'Joint-TPU-X1C':seal, amsProject:shell, 'BirdyGo-Atlas-AMS':shell,
       '01-Facade-PETG':row('Façade monochrome','PETG','02-Facade.stl'),
@@ -375,8 +378,8 @@ function downloadGallery(parts) {
     };
     for (const [key,label] of Object.entries({
       '01-Cuve':'Cuve','02-Facade':'Façade','03-Casquette':'Casquette','06-Rail-ESP32-x2':'Rail ESP32',
-      '07-Tirette':'Tirette','08-Plateau-cable':'Plateau du câble','09-Joint-TPU':'Joint A','09-Joint-TPU-B':'Joint B',
-      'Test-ESP32':'Essai de la carte','Test-station-audio-12_1':'Essai du micro','Test-PETG-passe-cables':'Essai des câbles'
+      '08-Plateau-cable':'Plateau du câble','09-Joint-TPU':'Joint A','09-Joint-TPU-B':'Joint B',
+      'Test-ESP32':'Essai de la carte','Test-pince':'Essai du micro','Test-PETG-passe-cables':'Essai des câbles'
     })) labels[key] = row(label,key.startsWith('09')?'TPU 95A':key.startsWith('06')?'PETG · imprimer deux fois':'PETG',key+'.stl');
     for (const name of [...inlays,...visorParts]) {
       const [part,,color] = name.slice(0,-4).split('-');
