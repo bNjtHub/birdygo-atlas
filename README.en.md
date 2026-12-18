@@ -1,6 +1,15 @@
-# BirdyGo Atlas
+<h1 align="center">
+  <img src="src/fugleramme/web/static/birdygo-atlas.svg" width="270" alt="BirdyGo Atlas">
+</h1>
+<p align="center"><a href="README.md">Français</a> · <strong>English</strong></p>
+<p align="center"><strong>From song to illustration.</strong></p>
 
-[Lire en français](README.fr.md) · [Hardware and print files](birdygo-atlas/README.md) · [Contributing](CONTRIBUTING.md)
+<p align="center">
+  <a href="https://birdygo.app/atlas/">Explore the project</a> ·
+  <a href="README.fr.md">Guide en français</a> ·
+  <a href="birdygo-atlas/README.md">Hardware and print files</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
 
 BirdyGo Atlas turns the birds heard in your garden into an illustrated field guide that changes throughout the day. [BirdNET-Go](https://github.com/tphakala/birdnet-go) identifies calls. Atlas matches each species to a historical illustration and arranges the birds on a single page for a browser, a TV or a Raspberry Pi with an Inky Impression display.
 

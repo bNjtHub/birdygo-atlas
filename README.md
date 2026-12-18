@@ -1,12 +1,12 @@
 <h1 align="center">
   <img src="src/fugleramme/web/static/birdygo-atlas.svg" width="270" alt="BirdyGo Atlas">
 </h1>
+<p align="center"><strong>Français</strong> · <a href="README.en.md">English</a></p>
 <p align="center"><strong>Du chant à l’image.</strong></p>
 <p align="center">
   <a href="https://birdygo.app/atlas/">Découvrir le projet</a> ·
   <a href="README.fr.md">Guide pas à pas</a> ·
-  <a href="birdygo-atlas/">Atelier 3D</a> ·
-  <a href="README.en.md">English</a>
+  <a href="birdygo-atlas/">Atelier 3D</a>
 </p>
 
 Un merle chante, puis une mésange lui répond. BirdNET-Go reconnaît leurs chants. BirdyGo Atlas réunit les oiseaux entendus dans le jardin sur une planche illustrée qui évolue au fil de la journée.
