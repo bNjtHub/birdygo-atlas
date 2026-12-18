@@ -233,7 +233,7 @@ def build(site, windows, *, public_repo=False, test_installer=None):
     for page in ("index.html", "guide/index.html"):
         html = (here / page).read_text(encoding="utf-8")
         if not test_installer:
-            html = re.sub(r"<!-- installer -->.*?<!-- /installer -->", "", html, flags=re.S)
+            html = re.sub(r"<!-- installer -->.*?<!-- /installer -->", "", html, flags=re.DOTALL)
         if not public_repo:
             before, rest = html.split("<!-- repository -->")
             _, after = rest.split("<!-- /repository -->")
@@ -290,6 +290,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--public-repo", action="store_true", help="Link to the public birdygo-atlas repository"
     )
-    parser.add_argument("--test-installer", type=Path, help="Local MSI preview folder with checksums")
+    parser.add_argument(
+        "--test-installer", type=Path, help="Local MSI preview folder with checksums"
+    )
     args = parser.parse_args()
     build(args.site, args.windows, public_repo=args.public_repo, test_installer=args.test_installer)
