@@ -4,7 +4,7 @@
 
 ## Station audio
 
-[Éditeur 3D](https://birdygo.app/atlas/station-audio/) · [Gabarits](https://birdygo.app/atlas/station-audio/#gabarits)
+[Éditeur 3D](https://birdygo.app/atlas/station-audio/) · [Essais](https://birdygo.app/atlas/station-audio/#gabarits)
 
 | Besoin | Ouvrir |
 |---|---|

@@ -54,11 +54,11 @@ L’interface et le flux audio doivent rester sur ton réseau de confiance. N’
 Le modèle 3D est prévu pour un cadre 30 × 40 cm en portrait, une dalle Seeed Spectra 6 de 13,3 pouces et une carte XIAO EE02. Commence en USB-C. La batterie et les fixations murales sont optionnelles et restent à tester sur ton montage.
 
 1. **Configuration.** Choisis l’alimentation, le capot et le pied. Les boutons de vue 3D sont sous les couleurs.
-2. **[Cales](https://birdygo.app/atlas/cadre/#cales).** Mesure le logement intérieur et la dalle. Les quatre cales PETG ont une épaisseur par défaut de 0,80 mm.
+2. **[Cales](https://birdygo.app/atlas/cadre/#cales).** Mesure le logement intérieur et la dalle. Les quatre cales PETG gravées ont une épaisseur fixe de 0,80 mm. Vérifie les appuis avant d’imprimer les quatre coins.
 3. **[Mon cadre](https://birdygo.app/atlas/cadre/#mon-cadre).** Mesure le fond arrière séparément. Pour adapter le socle USB-C, sélectionne **Personnalisé** et vérifie les obstacles en 3D.
 4. **[Matériel](https://birdygo.app/atlas/cadre/#materiel).** Coche les éléments réunis. Le fond devient opaque une fois le cadre, la dalle et les cales cochés.
 5. **[Gabarits](https://birdygo.app/atlas/cadre/#gabarits).** Imprime le patron à 100 %. Vérifie le témoin de 100 mm, puis essaie le passage de la nappe sur un carton.
-6. **[Fichiers 3D](https://birdygo.app/atlas/cadre/#fichiers).** Vérifie la variante du socle avant le téléchargement. Pour le logo en couleur, ouvre le 3MF dans Bambu Studio. Le STL reste gravé.
+6. **[Fichiers 3D](https://birdygo.app/atlas/cadre/#fichiers).** Dans **Boîtier**, choisis le socle standard ou celui avec encoche selon ton fond. Les deux plateaux avec capot AMS ont des dimensions fixes. Pour d’autres mesures, vérifie le socle personnalisé en 3D avant de télécharger la pièce seule. Pour le logo en couleur, ouvre le 3MF dans Bambu Studio. Le STL reste gravé.
 7. **[Impression](https://birdygo.app/atlas/cadre/#impression).** Essaie une cale sur une dalle factice. Place la gravure vers le haut et contrôle la fermeture sans forcer.
 8. **[Montage](https://birdygo.app/atlas/cadre/#montage).** Place les cales longues en haut, nappe en bas. Raccorde hors tension et sans effort sur le verre.
 
@@ -74,7 +74,7 @@ Dans l’administration d’Atlas, active l’écran externe dans les réglages 
 2. **Prépare le son.** Sauvegarde la carte avant de la programmer. Suis les [instructions PlatformIO](birdygo-atlas/micros/esp32-s3/#build) puis vérifie la capture de 15 secondes sur le port série. Le firmware par défaut fonctionne en série.
 3. **Active le Wi-Fi et le direct.** Suis la [configuration Wi-Fi](birdygo-atlas/micros/esp32-s3/#wi-fi-test) et ajoute l’adresse du récepteur BirdNET-Go dans `ATLAS_RTSP_CLIENT` avant la compilation. Garde le mot de passe, la clé, les sauvegardes et `wifi_local.h` privés. Réserve une adresse pour la station dans ta box.
 4. **Teste la réception.** Dans BirdNET-Go, ajoute une source RTSP en TCP avec `rtsp://ADRESSE_STATION:8554/stream`. Remplace `ADRESSE_STATION` par l’adresse de la carte. Vérifie le débit d’environ 96 ko/s et une première détection. Le son circule en clair. [Guide du flux](birdygo-atlas/micros/esp32-s3/#birdnet-go-live-audio).
-5. **Imprime le boîtier.** Mesure les deux gaines, choisis la finition et essaie les rails, le berceau et les inserts avant la cuve complète. Imprime le TPU sur bobine externe. Imprime les [deux joints en TPU 95A](birdygo-atlas/micros/station-audio/impression/Joint-TPU-X1C.3mf) ensemble puis [monte un seul profil dans la cuve](https://birdygo.app/atlas/station-audio/#joints), ou découpe le [joint EPDM de 2 mm](birdygo-atlas/micros/station-audio/Joint-EPDM-A4.pdf) à 100 %.
+5. **Imprime le boîtier.** Mesure les deux gaines, choisis la finition et essaie les rails, la pince du micro sur la languette crantée et les inserts avant la cuve complète. Imprime le TPU sur bobine externe. Imprime les [deux joints en TPU 95A](birdygo-atlas/micros/station-audio/impression/Joint-TPU-X1C.3mf) ensemble puis [monte un seul profil dans la cuve](https://birdygo.app/atlas/station-audio/#joints), ou découpe le [joint EPDM de 2 mm](birdygo-atlas/micros/station-audio/Joint-EPDM-A4.pdf) à 100 %.
 6. **Assemble sous abri.** [Vérifie la fermeture sans électronique](https://birdygo.app/atlas/station-audio/#montage). Monte la carte après séchage complet. Le prototype n’a aucun indice IP validé. Préserve l’accès au boîtier pour les contrôles d’humidité.
 
 ## En cas de problème

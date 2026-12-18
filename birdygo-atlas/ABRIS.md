@@ -29,7 +29,7 @@ La pièce mesure 104 × 80 × 78 mm. Le STL est orienté dos au plateau. Les deu
 
 Le Pi 3 sous Raspberry Pi OS Lite 64 bits utilise la carte son USB MOSWAG et le micro AGPTEK en TRRS. Installer [BirdNET-Go Remote Mic](https://github.com/tphakala/birdnet-go-remote-mic) sur le Pi, lancer son service, puis ouvrir son interface HTTPS sur le port 8443. Activer la carte USB en mono, 48 kHz, et copier son URL RTSP dans les sources audio de BirdNET-Go.
 
-Sur un serveur Docker, [l’exemple Compose](deploiement/compose.yaml) utilise l’image privée `ghcr.io/bnjthub/birdygo-atlas-oss:latest` et lance BirdNET-Go. Pour la télécharger, se connecter d’abord avec `docker login ghcr.io`, puis exécuter `docker compose -f birdygo-atlas/deploiement/compose.yaml up -d` à la racine du dépôt. Pour construire Atlas en local à la place, ajouter `--build` à cette commande. Atlas écoute sur le port 8185 et le détecteur sur le port 8186. L’exemple crée ses propres volumes. Pour migrer une installation existante, réutiliser ses volumes de données.
+Sur un serveur Docker, [l’exemple Compose](deploiement/compose.yaml) lance Atlas et BirdNET-Go. Pour construire Atlas depuis les sources, exécuter `docker compose -f birdygo-atlas/deploiement/compose.yaml up -d --build` à la racine du dépôt. Atlas écoute sur le port 8185 et le détecteur sur le port 8186. L’exemple crée ses propres volumes. Pour migrer une installation existante, réutiliser ses volumes de données.
 
 ## Modifier les sources
 

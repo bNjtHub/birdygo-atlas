@@ -11,22 +11,22 @@ Prototype sous avancée de toit, alimenté en USB 5 V. Le micro et la bonnette r
   </tr>
 </table>
 
-Dans **Réglages → Couleur du boîtier**, choisissez une des sept teintes ou utilisez **+** pour personnaliser la cuve, la façade et la casquette. Le navigateur mémorise la teinte pour les finitions AMS et monochrome. Pour reproduire cet aperçu à l’impression, sélectionnez la bobine correspondante dans Bambu Studio. Le projet AMS conserve le bleu marine par défaut.
+Dans **Configuration → Couleur du boîtier**, choisissez une des sept teintes ou utilisez **+** pour personnaliser la cuve, la façade et la casquette. Le navigateur mémorise la teinte pour les finitions AMS et monochrome. Pour reproduire cet aperçu à l’impression, sélectionnez la bobine correspondante dans Bambu Studio. Le projet AMS conserve le bleu marine par défaut.
 
 Dans l’éditeur, choisissez **AMS · 4 couleurs** puis **Façade** pour examiner le logo. La vue **Ensemble** montre le bord jaune de la casquette et la bonnette du micro.
 
 ## Éditeur 3D et téléchargements
 
-[Télécharger l’éditeur hors ligne](vues/Editeur-station-audio.html) depuis GitHub avec la flèche de téléchargement, puis ouvrir le fichier HTML dans un navigateur WebGL. L’éditeur fonctionne hors connexion, y compris pour les exports.
+[Télécharger l’éditeur hors ligne](vues/Editeur-station-audio.html) depuis GitHub avec la flèche de téléchargement, puis ouvrir le fichier HTML dans un navigateur WebGL. L’éditeur fonctionne hors connexion, y compris pour les exports. Les étapes **Configuration**, **Essais** et **Fichiers 3D** du site s’y appellent **Réglages**, **Gabarits** et **Fichiers**.
 
 [![Éditeur 3D de la station audio](vues/Editeur-station-audio.png)](https://birdygo.app/atlas/station-audio/)
 
 1. Choisir la façade AMS à quatre couleurs ou la façade monochrome gravée. Examiner la vue éclatée, les rails, la pince, le joint et le rangement du câble. La bonnette et l’écartement modifient uniquement la vue.
 2. Mesurer les gaines. Régler le micro entre 2,6 et 4,6 mm et l’alimentation entre 3,5 et 6,5 mm. L’éditeur réduit le diamètre de chaque trou de 0,2 mm pour un léger serrage à tester. Seuls les deux alésages des inserts TPU sont paramétriques. Le câble dessiné garde son diamètre nominal.
-3. Imprimer les deux joints ensemble en TPU 95A. Les gabarits pour la carte, la pince et les câbles restent disponibles séparément dans **Essais d’ajustement**.
-4. Télécharger le kit, le PETG seul ou les pièces TPU seules. Le menu sous le bouton donne accès aux fichiers individuels. Le ZIP contient aussi la notice et le patron du joint. Les diamètres du fichier Lire-moi correspondent aux valeurs choisies dans l’éditeur.
+3. Imprimer les deux joints ensemble en TPU 95A. Les gabarits pour la carte, la pince et les câbles restent disponibles séparément dans **Essais**.
+4. Dans [Fichiers 3D](https://birdygo.app/atlas/station-audio/#fichiers), choisir **Tout imprimer** pour le kit ZIP, **Par ensemble** pour les plateaux ou **STL et notice** pour les pièces individuelles.
 
-Dans **Réglages → Joint**, les boutons A et B changent la vue 3D. Le ZIP complet contient les deux joints à taille réelle. Dans **Fichiers**, choisis **Station · joints A et B** pour la station seule ou **Cadre + station · A et B** pour le projet complet. Les gaines prévues mesurent 3,6 et 5 mm. Si tu modifies les diamètres, utilise le ZIP personnalisé pour obtenir les bons inserts. Les autres 3MF du ZIP sont des plateaux géométriques de 256 × 256 mm. Sélectionner la machine et la matière, puis vérifier les supports autour de la butée dans Bambu Studio. Imprimer les 3MF ou les STL, sans doubler les pièces.
+Dans **Configuration → Joint**, les boutons A et B changent la vue 3D. Le ZIP complet contient les deux joints à taille réelle. Dans **Fichiers 3D**, choisir **Station complète** pour la station seule ou ouvrir **Projet combiné** pour le cadre et la station. Les gaines prévues mesurent 3,6 et 5 mm. Si tu modifies les diamètres, utilise le ZIP personnalisé pour obtenir les bons inserts. Les autres 3MF du ZIP sont des plateaux géométriques de 256 × 256 mm. Sélectionner la machine et la matière, puis vérifier les supports autour de la butée dans Bambu Studio. Imprimer les 3MF ou les STL, sans doubler les pièces.
 
 ## Ce qui change pour le Micverve
 

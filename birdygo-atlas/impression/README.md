@@ -12,7 +12,10 @@ Choisir une seule variante selon les pièces à imprimer. Les trois projets util
 | [Pied + logo](Pied-Logo-X1C.3mf) | Pied et plaque logo AMS · 245 g, environ 8 h 26 | Aucun |
 | [Cadre renforcé](Cadre-Renforce-X1C.3mf) | Socle USB-C | 2 · Pied, 3 · Plaque logo AMS, 4 · Quatre cales PETG |
 
-Avant de trancher le pied, vérifier dans **Strength** les 5 parois, les 6 couches supérieures et inférieures et le remplissage Gyroid à 20 %. Conserver les couches de 0,20 mm, le générateur Arachne et la première couche à 15 mm/s. Imprimer le pied sur le flanc sans supports et la plaque avec le logo contre le plateau. Pour le logo, associer les PETG dans l’ordre **bleu marine, blanc, turquoise, jaune**.
+- **Socle + pied** et **Pied + logo** utilisent quatre parois et un remplissage gyroïde à 15 %. Garder les supports localisés dans les ovales.
+- **Cadre renforcé** utilise cinq parois et un remplissage gyroïde à 20 %. Son pied s’imprime sans supports.
+
+Les trois projets prévoient six couches supérieures et inférieures. Garder le pied sur le flanc et le décor de la plaque contre le plateau. Pour le logo, associer les PETG dans l’ordre **bleu marine, blanc, turquoise, jaune**.
 
 ## Projets standard
 

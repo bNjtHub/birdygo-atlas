@@ -12,7 +12,7 @@ Dans les deux ateliers, **Matériel** propose les liens vers les articles identi
 | Station audio | [Liste du matériel](https://birdygo.app/atlas/station-audio/#materiel) | [Tutoriel 3D](https://birdygo.app/atlas/station-audio/) | [Relier le micro](../README.fr.md#station) |
 | Fond d’écran | PC Windows 10 ou 11 x64 | [Version portable ou installeur de test](https://birdygo.app/atlas/#windows) | [Brancher son Atlas](../applications/windows/#mon-atlas) |
 
-Les étapes en ligne vont des réglages au montage. Les éditeurs hors ligne permettent aussi de préparer les pièces et de les télécharger. Pour les premières versions de la casquette et du réflecteur, consulte le [guide des abris](ABRIS.md).
+Le cadre se prépare en huit étapes et la station audio en six, de la configuration au montage. Hors ligne, **Configuration** s’appelle **Réglages** et **Fichiers 3D** s’appelle **Fichiers**. Les essais de la station sont dans **Gabarits**. Pour les premières versions de la casquette et du réflecteur, consulte le [guide des abris](ABRIS.md).
 
 ## Projets Bambu Studio
 
@@ -22,7 +22,7 @@ Les étapes en ligne vont des réglages au montage. Les éditeurs hors ligne per
 
 [![Cadre noir mat et palette de couleurs dans l’éditeur 3D](cadres/cadre/vues/Editeur-cadre.png)](https://birdygo.app/atlas/cadre/)
 
-Dans **Réglages**, choisir séparément la couleur de la baguette et celle du pied. La plaque du logo reprend la teinte du pied.
+Dans **Configuration**, choisir séparément la couleur de la baguette et celle du pied. La plaque du logo reprend la teinte du pied.
 
 [Éditeur 3D](https://birdygo.app/atlas/cadre/) · [Gabarits](https://birdygo.app/atlas/cadre/#gabarits) · [Patron du passe-partout](cadres/cadre/Passe-partout-A4.pdf)
 

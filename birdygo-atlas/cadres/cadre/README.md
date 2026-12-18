@@ -16,9 +16,9 @@ Cadre 30 × 40 cm en portrait avec dalle Spectra 6 de 13,3 pouces et carte Seeed
 
 [![Les deux ouvertures ovales et les nervures du pied central](vues/Pied-ovale.png)](https://birdygo.app/atlas/cadre/#pied)
 
-Dans **Réglages**, sélectionner **1 pied central**, **USB-C seul** et **Pied seul**. La profondeur et l’inclinaison modifient le modèle téléchargé. Conserver le flanc posé sur le plateau pour imprimer la nervure en pente sans supports.
+Dans **Configuration**, sélectionner **1 pied central**, **USB-C seul** et **Pied seul**. La profondeur et l’inclinaison modifient le modèle téléchargé. Conserver le pied sur le flanc avec les supports localisés dans les ovales.
 
-Pour la version 30 mm à 9°, Bambu Studio estime **236,7 g de PETG en 7 h 54** hors logo sur X1C, buse de 0,4 mm, couches de 0,2 mm, cinq parois et remplissage gyroïde à 20 %. Vérifier le tranchage après toute modification des cotes. La rigidité sous charge reste à tester sur la pièce imprimée.
+Pour le pied central USB-C, avec ou sans logo, le 3MF individuel utilise quatre parois, six couches supérieures et inférieures et un remplissage gyroïde à 15 %. Vérifier les supports et la durée dans Bambu Studio après toute modification des cotes. La rigidité sous charge reste à tester sur la pièce imprimée.
 
 [Projet X1C du cadre sans capot](../../impression/BirdyGo-Atlas-Cadre-X1C.3mf) · [Pied ovale et logo séparés](impression/Pied-B/) · [Voir la façade en 3D](https://birdygo.app/atlas/cadre/#logo)
 
@@ -28,9 +28,11 @@ Le pied central USB-C fait 56 mm de large. La version fournie correspond à une 
 
 ## Configurer et télécharger les pièces
 
+Les étapes ci-dessous suivent l’atelier en ligne. Dans l’éditeur hors ligne, utiliser **Réglages** pour la configuration et **Fichiers** pour les téléchargements.
+
 [![Cadre noir mat sur pied ovale et réglages de couleur](vues/Editeur-cadre.png)](https://birdygo.app/atlas/cadre/)
 
-Dans **Réglages**, ajuster indépendamment **Couleur du cadre** et **Couleur du pied**. Par défaut, la baguette est noir mat et le pied bleu marine. La teinte du pied s’applique aussi au fond du logo et aux deux pieds latéraux si cette option est sélectionnée.
+Dans **Configuration**, ajuster indépendamment **Couleur du cadre** et **Couleur du pied**. Par défaut, la baguette est noir mat et le pied bleu marine. La teinte du pied s’applique aussi au fond du logo et aux deux pieds latéraux si cette option est sélectionnée.
 
 Chaque palette propose sept teintes et une couleur personnalisée avec **+**. Le navigateur mémorise les choix. Les STL et les 3MF restent identiques. Dans Bambu Studio, associer le pied et le fond du logo à la même bobine.
 
@@ -38,11 +40,11 @@ Pour travailler hors ligne, télécharger [l’éditeur autonome](vues/Editeur-c
 
 - Mesurer la profondeur de la baguette avant de choisir la gorge du pied. La valeur initiale de 30 mm est une hypothèse. La gorge ajoute 0,4 mm de jeu pour le pied central (56 mm en USB-C, 84 mm avec batterie) ou 0,8 mm pour les deux pieds. La vue **Appui du pied** masque les montants pour montrer le contact de l’arche sur le panneau au-dessus du boîtier. Vérifier le retrait du fond de 19 mm et sa rigidité avant montage. Vérifier la stabilité avec le cadre vide, particulièrement sur un pied central.
 - En USB-C seul, choisir le pied ovale avec plaque coulissante ou la version lisse. Avec la Xiaomi, imprimer aussi la rallonge du plateau 05. La faire coulisser latéralement dans la queue d’aronde avant de poser le cadre, jusqu’à aligner les flancs. Contrôler le maintien de la jonction et le passage du câble. Ne pas utiliser si le panneau fléchit ou si le pied touche un composant.
-- Les vues **Cales** et **Gravures** montrent les quatre cales PETG plates. Les repères se lisent depuis le dos du cadre.
+- Dans **Cales**, les vues **Les 4 cales** et **Voir la gravure** montrent les quatre cales PETG plates. Les repères se lisent depuis le dos du cadre.
 - Dans **Fichiers 3D**, choisir Boîtier, Pied ou Cales, puis télécharger un plateau 3MF ou un STL individuel.
-- Ouvrir le 3MF **comme projet** dans Bambu Studio pour charger le profil X1 Carbon, buse de 0,4 mm et plaque PEI texturée. Pour le pied, vérifier les 5 parois, les 6 couches supérieures et inférieures, le remplissage Gyroid à 20 % et les supports désactivés. Le plateau **03-Cales** utilise du PETG, 3 parois, un remplissage rectiligne aligné à 100 % et des couches de 0,20 mm.
+- Ouvrir le 3MF **comme projet** dans Bambu Studio pour charger le profil X1 Carbon, buse de 0,4 mm et plaque PEI texturée. Les [projets groupés](../../impression/README.md) utilisent des profils différents selon le plateau. Le plateau **03-Cales** utilise du PETG, 3 parois, un remplissage rectiligne aligné à 100 % et des couches de 0,20 mm.
 
-### Régler les épaisseurs sans vitre
+### Vérifier le calage sans vitre
 
 Appuis latéraux de 45,90 mm, appui haut de 62,10 mm et appui bas de 53,80 mm. Les dimensions du fond dans **Mon cadre** concernent le socle.
 

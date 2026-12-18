@@ -12,12 +12,12 @@ The portable folder contains the Windows release files `birdygo-atlas.exe` and `
 
 To include the test MSI alongside the portable EXE, add `--test-installer applications/windows/target/installer-test`. The build checks the MSI against its own SHA-256 manifest. Keep the published MSI and its exact digest together. See [Windows packaging](../../applications/windows/README.md) for the build instructions.
 
-Serve the staging directory at the root of a web server. Check the four sound samples, both hardware lists, the 3D views and the three PDFs. The old links such as `/atlas/#materiel` and `/atlas/#gabarits` should open the corresponding frame panel. Check the links to the five sections of `/atlas/guide/` and the Windows download and checksum.
+Serve the staging directory at the root of a web server. Check the four sound samples, both hardware lists, the 3D views and the three PDFs. The old links such as `/atlas/#materiel` and `/atlas/#gabarits` should open the corresponding frame panel. Check the links in `/atlas/guide/` and compare the SHA-256 digest of each Windows download with its release manifest.
 
 The two silent previews and their posters are rendered from the 3D editors. To refresh after a model change, serve staging on localhost port 4367 and run `python3 previews.py cadre` and `python3 previews.py station-audio` here with Playwright, Chromium and FFmpeg installed. Run build.py again to copy the new assets.
 
 ## Workshop checks
 
-On a small screen and a desktop, open each editor at its root and at `#materiel`, `#gabarits`, `#impression`, `#fichiers` and `#montage`. Check the 3D shortcuts during assembly and the next and previous buttons. Adjust a dimension, download a kit and inspect its contents. Reload a checklist to check that the browser remembers the selected items.
+On a small screen and a desktop, open each editor at its root and at `#materiel`, `#gabarits`, `#impression`, `#fichiers` and `#montage`. Check the 3D shortcuts during assembly and the next and previous buttons. Open the frame’s Cales view, check each part preview and download the standard and notched USB-C plates individually. For the audio station, adjust a cable diameter and inspect the custom ZIP. Reload a checklist to check that the browser remembers the selected items.
 
 The desktop app embeds the static cover from `applications/windows/welcome.png`. To regenerate it, render `applications/windows/welcome.html` against the staging site at 330 × 530 CSS pixels with 2× pixel density. The logo, paper, bird and fonts are the ones used on the project page.
