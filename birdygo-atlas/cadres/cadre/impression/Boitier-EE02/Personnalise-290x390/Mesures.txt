@@ -1,0 +1,12 @@
+BirdyGo Atlas · montage USB-C direct
+4 plots de carte EE02. Utiliser 4 vis pour plastique Ø 2 mm. Pénétration inférieure à 4,45 mm.
+Encoche à droite de profondeur 2,27 mm. Tracé de référence à 68 mm de gauche. Le dégagement couvre les tracés de 68 à 72 mm. Ne pas déplacer une fente existante sans essai de la nappe.
+Fond 290 × 390 mm, vue arrière.
+Fente 145 × 10 mm à 68 mm de gauche et 45 mm du bas. Marge latérale 2 mm.
+Rivet 1 · depuis la droite 38 mm, depuis le bas 118 mm, largeur 12 mm, saillie 2.37 mm, vers la droite.
+01 · Socle et quatre poussoirs marine. 03 · Guide LED en PETG transparent.
+02 · Capot AMS et glissière. PETG marine, blanc, turquoise et jaune dans cet ordre. Le STL seul est gravé.
+Imprimer le PDF en A4 paysage à 100 %. Vérifier le témoin et tester sur carton avant toute découpe.
+Ouvrir les 3MF comme projets X1C. PETG, buse 0,4 mm. Les STL contiennent seulement la géométrie.
+Retirer les supports sous les évidements. Vérifier le jeu avant collage.
+Adhésif prévu de 0,5 mm hors des évidements. Tester la rotation des pattes et le passage de la nappe hors tension.

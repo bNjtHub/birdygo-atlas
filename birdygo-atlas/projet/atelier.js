@@ -207,7 +207,6 @@ function downloadGallery(parts) {
     const groups = {all:[], family:[], test:[], STL:[], Plateaux:[], Guides:[]};
     const invalidSpacers = !station && document.getElementById('warning').textContent;
     const kit = station ? source.items() : invalidSpacers ? {} : source.kit();
-    const rivet = kit.rivet;
     const labels = station ? stationLabels(source) : invalidSpacers ? {} : frameLabels(source,kit.selection);
     const buttons = [...files.querySelectorAll('button')];
     if (!extra.hidden) buttons.unshift(...extra.querySelectorAll('button:not([hidden])'));
@@ -246,24 +245,13 @@ function downloadGallery(parts) {
       if (!members.length) return;
       const single = members.length === 1;
       const button = single ? members[0].button : document.createElement('button');
-      if (!single) button.onclick = () => {
+      if (station && !single) button.onclick = () => {
         const bundle = {};
         for (const {key,button} of members) {
           const name = button.id === 'jointProject' ? 'Joint-TPU-X1C.3mf' : button.textContent;
-          if (rivet && key==='01-Socle') {
-            for (const kind of ['solo','pdf']) {
-              const [filename,data]=rivet(kind);
-              bundle[filename]=data;
-            }
-          } else if (station) bundle[name] = source.makeFile(name,kit);
-          else if (key === 'Logo-BirdyGo-AMS') bundle[name] = source.logoProject;
-          else bundle[name] = source.plate(kit.plates[key],frame,key);
+          bundle[name] = source.makeFile(name,kit);
         }
-        if(filename==='Boitier-cadre'&&!source.battery&&!rivet){
-          const pdf=source.sheets[0].doc;
-          bundle[pdf.name]=Uint8Array.from(atob(pdf.data),c=>c.charCodeAt(0));
-        }
-        source.download(filename+(filename==='Boitier-cadre'&&rivet?'-'+kit.selection.size.replaceAll(' ','')+'-'+kit.selection.label.replaceAll(' ','-'):'')+'.zip',source.zipSync(bundle));
+        source.download(filename+'.zip',source.zipSync(bundle));
       };
       const format = single ? '3MF' : 'ZIP · '+members.length+' projets 3MF';
       groups.family.push({button,item:row(title,detail+' · '+format,...images)});
@@ -309,7 +297,7 @@ function downloadGallery(parts) {
     }
     if(kit.objects){
       panel.classList.add('illustrated','guided');
-      frameDownloads(gallery,kit,groups,pack,picture,source);
+      frameDownloads(gallery,kit,groups,picture);
       return;
     }
     const separate = plates.filter(({key,button})=>!groups.family.some(entry=>entry.button===button) && !['stationProject','completeProject','Test-pince-X1C','Pied-Logo-X1C'].includes(key));
@@ -326,7 +314,7 @@ function downloadGallery(parts) {
     const legacy=find('completeProject');
     if(legacy){
       const archive=document.createElement('details');
-      archive.innerHTML='<summary>Ancien projet combiné</summary><p>Cadre fixe avec cales TPU. Ce projet ne reprend pas vos mesures.</p>';
+      archive.innerHTML='<summary>Projet combiné</summary><p>Cadre fixe avec cales PETG. Ce projet ne reprend pas vos mesures.</p>';
       archive.append(legacy.button.cloneNode(true));
       archive.lastChild.removeAttribute('id');
       archive.lastChild.onclick=()=>legacy.button.click();
@@ -456,6 +444,8 @@ function downloadGallery(parts) {
     const labels = {
       'Socle-Pied-X1C':row('Socle et pied','Ensemble en bleu marine · logo à part',base,foot),
       'Pied-Logo-X1C':row('Pied et logo','IEMAI marine · plaque AMS · supports localisés',foot,'logo'),
+      'Atlas-Socle-Standard-et-Capot-AMS':row('Socle standard + capot AMS','Sans encoche',base,'CapotAMS'),
+      'Atlas-Socle-Encoche-rivet-droit-290x390-et-Capot-AMS':row('Socle avec encoche + capot AMS','Rivet droit · 290 × 390 mm',base,'CapotAMS'),
       '01-Socle':row(baseTitle,baseDetail,base),
       '02-Capot':row(battery?'Capot et deux clips':colorCover?'Capot · logo 4 couleurs':'Capot gravé',battery?'PETG · face gravée dessous':colorCover?'AMS · marine, blanc, turquoise et jaune':'PETG bleu marine',!battery&&colorCover?'CapotAMS':'Capot'),
       '06-Commandes-AMS':row('Commandes EE02','4 poussoirs et glissière · AMS','Reset','Touche-1','Glissiere'),
@@ -486,7 +476,7 @@ function downloadGallery(parts) {
     const shell = row('Boîtier et accessoires','PETG · 2 plateaux AMS','face','roof');
     const labels = {
       stationProject:row('Station complète','4 plateaux · joints A et B inclus','face','01-Cuve.stl'),
-      completeProject:row('Cadre et station · version fixe','6 plateaux · joints A et B inclus','face'),
+      completeProject:row('Cadre et station · version fixe','7 plateaux · joints A et B inclus','face'),
       'Casquette-X1C':row('Casquette seule','PETG une couleur · 1 plateau','03-Casquette.stl'),
       'Test-pince-X1C':row('Gabarit de fixation du micro','PETG · 1 pièce · 3MF X1C','Test-pince.stl'),
       caseProject:row('Boîtier arrière seul','PETG · 1 plateau','01-Cuve.stl'),
@@ -553,7 +543,7 @@ function thumbnail(renderer,layers,name) {
 }
 
 // The selected frame provides a single source for the kit, grouped plates and loose parts.
-function frameDownloads(gallery,kit,groups,pack,picture,source){
+function frameDownloads(gallery,kit,groups,picture){
   const selection=kit.selection;
   const make=(tag,cls,text)=>{
     const el=document.createElement(tag);
@@ -579,19 +569,19 @@ function frameDownloads(gallery,kit,groups,pack,picture,source){
   summary.append(current,button('editFrame','Modifier',()=>{
     document.querySelector('.tabs [aria-controls='+(selection?'fitPanel':'settings')+']').click();
   }));
-  const main=button('frameKit','Télécharger le cadre complet · ZIP',()=>pack.click());
+  const main=make('h3','','Choisissez les pièces à imprimer');
   const area=make('div','partArea');
   gallery.replaceChildren(summary,main,area);
   const plate=key=>groups.Plateaux.find(p=>p.key===key);
   const [foot,box,corners]=groups.family;
   const choices=[
-    ['Boîtier',box,[box,plate('01-Socle'),plate('02-Capot'),plate('06-Commandes-AMS'),plate('07-Guide-LED-transparent')],/^(Socle|Capot|Reset|Touche|Glissiere|Guide|Clip)/],
-    ['Pied',foot,[foot,plate('04-Pied'),plate('05-Rallonge'),plate('Logo-BirdyGo-AMS')],/^(Pied|Rallonge)/],
-    ['Cales',corners,[corners,groups.test[0]],/^Cale-/]
+    ['Boîtier',box,[plate('Atlas-Socle-Standard-et-Capot-AMS'),plate('Atlas-Socle-Encoche-rivet-droit-290x390-et-Capot-AMS'),plate('01-Socle'),plate('02-Capot'),plate('06-Commandes-AMS'),plate('07-Guide-LED-transparent')],/^(Socle|Capot|Reset|Touche|Glissiere|Guide|Clip)/],
+    ['Pied',foot,[plate('04-Pied'),plate('05-Rallonge'),plate('Logo-BirdyGo-AMS')],/^(Pied|Rallonge)/],
+    ['Cales',corners,[corners],/^Cale-/]
   ];
   function home(){
     main.hidden=false;
-    area.replaceChildren(make('h3','','Une partie seulement ?'));
+    area.replaceChildren();
     const grid=make('div','frameFamilies');
     for(const choice of choices){
       const el=button('','',()=>open(choice));
@@ -612,15 +602,14 @@ function frameDownloads(gallery,kit,groups,pack,picture,source){
       const {item,button:original,key}=entry;
       const link=button('piece','',()=>original.click());
       const label=make('span','',item.title);
-      const detail=key==='01-Socle'||key?.startsWith('Socle-')?selection?.label:
+      const detail=key?.startsWith('Atlas-Socle-')?item.detail:key==='01-Socle'||key?.startsWith('Socle-')?selection?.label:
         key==='02-Capot'&&format==='3MF'?'':entry===group&&name==='Pied'&&plate('Pied-Logo-X1C')?'Pied et logo':'';
       label.append(make('span','',[format,detail].filter(Boolean).join(' · ')));
       link.append(art(item.images),label);
       parent.append(link);
     }
     for(const entry of options){
-      const format=entry===groups.test[0]?'STL':entry===group&&entry.item.detail.includes('ZIP')?'ZIP':'3MF';
-      add(entry,format,list);
+      add(entry,'3MF',list);
     }
     area.append(list);
     const stls=make('details','loose');

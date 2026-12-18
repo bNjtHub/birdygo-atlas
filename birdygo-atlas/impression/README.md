@@ -10,7 +10,7 @@ Choisir une seule variante selon les pièces à imprimer. Les trois projets util
 |---|---|---|
 | [Socle + pied](Socle-Pied-X1C.3mf) | Socle USB-C et pied en PETG bleu marine · 276 g, environ 8 h 30 | 2 · Plaque logo AMS |
 | [Pied + logo](Pied-Logo-X1C.3mf) | Pied et plaque logo AMS · 245 g, environ 8 h 26 | Aucun |
-| [Cadre renforcé](Cadre-Renforce-X1C.3mf) | Socle USB-C | 2 · Pied, 3 · Plaque logo AMS, 4 · Quatre cales TPU 95A sur bobine externe |
+| [Cadre renforcé](Cadre-Renforce-X1C.3mf) | Socle USB-C | 2 · Pied, 3 · Plaque logo AMS, 4 · Quatre cales PETG |
 
 Avant de trancher le pied, vérifier dans **Strength** les 5 parois, les 6 couches supérieures et inférieures et le remplissage Gyroid à 20 %. Conserver les couches de 0,20 mm, le générateur Arachne et la première couche à 15 mm/s. Imprimer le pied sur le flanc sans supports et la plaque avec le logo contre le plateau. Pour le logo, associer les PETG dans l’ordre **bleu marine, blanc, turquoise, jaune**.
 
@@ -31,11 +31,12 @@ Avant de trancher le pied, vérifier dans **Strength** les 5 parois, les 6 couch
 | 1 | Cuve, plateau câble, deux rails | Socle USB-C | Cuve, plateau câble, deux rails |
 | 2 | Façade de la station et logo du pied | Pied ovale | Façade de la station |
 | 3 | Casquette avec supports | Logo du pied | Casquette avec supports |
-| 4 | Socle USB-C | Quatre cales TPU | Joints A et B et deux passe-câbles TPU (version AB) |
+| 4 | Socle USB-C | Quatre cales PETG | Joints A et B et deux passe-câbles TPU (version AB) |
 | 5 | Pied ovale | | |
-| 6 | Quatre cales, joints A et B et deux passe-câbles TPU | | |
+| 6 | Joints A et B et deux passe-câbles TPU | | |
+| 7 | Quatre cales PETG | | |
 
-Associer les PETG dans l’ordre **bleu marine, blanc, turquoise, jaune**. Vérifier les profils et les purges selon les bobines. Pour le dernier plateau de chaque projet, sélectionner **TPU 95A sur bobine externe**, hors AMS. Trancher et vérifier chaque plateau avant envoi.
+Associer les PETG dans l’ordre **bleu marine, blanc, turquoise, jaune**. Vérifier les profils et les purges selon les bobines. Pour les joints et passe-câbles uniquement, sélectionner **TPU 95A sur bobine externe**, hors AMS. Trancher et vérifier chaque plateau avant envoi.
 
 ### Cuve rainurée en PETG
 
@@ -50,5 +51,5 @@ Pour imprimer uniquement les deux joints, ouvre le [plateau X1C des joints](../m
 ## Avant impression
 
 - **Cadre** · Réutiliser le capot arrière gravé. Si nécessaire, [imprimer le capot à part](../cadres/cadre/impression/Capot.stl). Le [pied ovale de 56 mm](https://birdygo.app/atlas/cadre/#pied) est prévu pour une baguette de 30 mm, un fond en retrait de 19 mm et une inclinaison de 9°. Conserver son orientation sur le flanc, sans supports. Tester la stabilité à vide et le coulissement du [logo encastré](../cadres/cadre/README.md#pied-ovale-et-logo-birdygo).
-- **Cales** · Les quatre cales de 1,55 mm ont des lèvres de 0,50 mm pour une dalle supposée de 0,85 mm. Vérifier le jeu réel. Adapter les cotes dans [l’éditeur du cadre](https://birdygo.app/atlas/cadre/#mesures) si nécessaire.
+- **Cales** · PETG de 0,80 mm, quatre couches de 0,20 mm, gravures vers le haut. Si le fond laisse du jeu, ajouter une feuille de papier à plat derrière les cales en laissant la nappe libre. Retirer la feuille si la fermeture force.
 - **Station** · Vérifier la pince sur le [gabarit X1C](../micros/station-audio/impression/Test-pince-X1C.3mf). Prévoir trois liens souples pour le cordon. Vérifier le Micverve de 12,1 mm et les gaines de 3,6 et 5 mm. Les [gabarits d’essai](../micros/station-audio/impression/gabarits/) et le [joint EPDM](../micros/station-audio/Joint-EPDM-A4.pdf) sont séparés. Suivre la [notice de montage](../micros/station-audio/Montage.txt).

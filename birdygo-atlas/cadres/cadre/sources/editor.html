@@ -1,12 +1,12 @@
 <!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BirdyGo Atlas · Cadre</title>
 <link rel="canonical" href="https://birdygo.app/atlas/">
-<meta name="description" content="Configurez votre cadre à encre électronique, ajustez les cales et téléchargez les pièces STL, les plateaux 3MF et les gabarits A4.">
+<meta name="description" content="Configurez votre cadre à encre électronique, repérez les cales et téléchargez les pièces STL, les plateaux 3MF et les gabarits A4.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="BirdyGo Atlas">
 <meta property="og:title" content="BirdyGo Atlas · Cadre">
-<meta property="og:description" content="Configurez votre cadre à encre électronique, ajustez les cales et téléchargez les pièces STL, les plateaux 3MF et les gabarits A4.">
+<meta property="og:description" content="Configurez votre cadre à encre électronique, repérez les cales et téléchargez les pièces STL, les plateaux 3MF et les gabarits A4.">
 <meta property="og:url" content="https://birdygo.app/atlas/">
 <meta property="og:image" content="https://birdygo.app/atlas/og-atlas.png">
 <meta property="og:image:width" content="1200">
@@ -173,12 +173,9 @@ main.fullView{grid-template-columns:1fr;grid-template-rows:1fr}
 }
 @media(max-width:350px){.brand h1{display:none}}
 
-#petgSize .fields,#cornerFiles:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
-#petgSize .fields label{display:block;font-size:13px;font-weight:650;min-width:0}
-#petgSize .fields input{display:block;width:100%;min-width:0;box-sizing:border-box;font:600 16px "Segoe UI",sans-serif;color:#142941;padding:8px;margin-top:4px;background:#fffefa;border:1px solid #97adae;border-radius:9px}
-#seatResult{padding:10px;background:#d9ede7;color:#105551;border-radius:10px}
+#cornerFiles:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 #cornerFiles button{padding:10px;border-radius:10px;font-weight:700}
-#cornerFiles #cornerPlate{background:#096e73;color:white}
+#cornerFiles #cornerPlate{grid-column:1/-1;background:#096e73;color:white}
 section{display:flex;flex-direction:column;min-height:0}
 section>canvas{position:relative;flex:1;min-height:0;height:0}
 section .zoom{top:50%;bottom:auto;transform:translateY(-65%);right:10px}
@@ -260,29 +257,13 @@ __FIT_PANEL__
 <div id="groupSize" hidden>
 <h2>Cales de la dalle<span>.</span></h2>
 <div class="choice" id="cornerViews"><button>Les 4 cales</button><button>Voir la gravure</button></div>
-<div id="petgSize">
-<small>LOGEMENT INTÉRIEUR · MM</small>
-<p class="hint">Mesurez entre les parois où reposent les cales. Les dimensions du fond arrière se règlent dans Mon cadre.</p>
-<div class="fields">
-<label>Largeur intérieure<input id="seatW" type="number" min="1" step=".01" required value="302"></label>
-<label>Hauteur intérieure<input id="seatH" type="number" min="1" step=".01" required value="402"></label>
-<label>Largeur dalle<input id="glassW" type="number" min="1" step=".01" required value="208.8"></label>
-<label>Hauteur dalle<input id="glassH" type="number" min="1" step=".01" required value="284.7"></label>
-</div>
-<details open id="seatAdvanced"><summary>Réglages avancés</summary>
-<div class="fields">
-<label>Jeu de la dalle (mm)<input id="playXY" type="number" min="0.1" max="3" step=".01" required value="0.2"></label>
-<label>Décalage vertical (mm)<input id="shiftY" type="number" min="-10" max="10" step=".01" required value="4.15"></label>
-</div>
-<p class="hint">Le jeu est réparti entre les deux côtés. Une valeur positive du décalage descend la dalle.</p>
-<p class="hint" id="seatResult"></p></details>
-<div class="field"><label for="baseSize">Épaisseur des cales PETG</label><strong id="baseVal"></strong></div>
-<input type="range" id="baseSize" min="0.60" max="2.00" step="0.05" value="0.80">
-</div>
+<p class="hint">PETG · 0,80 mm · sans lèvres ni adhésif. Placez les deux grandes cales en haut, gravures vers le dos.</p>
+<p class="hint">Appuis de 45,90 mm sur les côtés, 62,10 mm en haut et 53,80 mm en bas.</p>
+<p class="hint">Si le fond laisse du jeu, ajoutez une feuille de papier à plat entre les cales et le fond, sans couvrir la sortie de nappe. Retirez-la si la fermeture force.</p>
 <div id="spacerNote" class="hint" aria-live="polite"></div>
 <h3>Imprimer les cales</h3>
 <p class="hint">PETG à plat, gravures vers le haut, sans supports. Vérifiez l’épaisseur après tranchage. Testez un coin avec une dalle factice de même épaisseur, sans adhésif et sans forcer.</p>
-<div id="cornerFiles"><button id="cornerPlate">4 cales PETG · 3MF</button> <button id="cornerZip">STL + 3MF · ZIP</button></div>
+<div id="cornerFiles"><button id="cornerPlate">4 cales PETG · 3MF</button></div>
 <button id="single">Essayer un coin · STL bas droit</button>
 <details open id="measure"><summary>Vérifier l’espace derrière la dalle</summary>
 <p>Vitre retirée, même passe-partout avant et après. Le fond est supposé revenir à sa position initiale.</p>
@@ -300,10 +281,10 @@ __PRINT_TIPS__
 <div id="downloads" hidden>
 <div class="coverSelect"><small>CAPOT USB-C</small><div class="choice" role="group" aria-label="Finition du capot"><button>Logo gravé</button><button>Logo 4 couleurs</button></div><p class="hint"></p></div><p class="hint"><span id="baseChoice"></span></p>
 <div class="hint">Boîtier EE02 · Prototype à essayer à vide. Le guide LED se prépare séparément en PETG transparent. USB-C sans rallonge · utiliser le nouveau capot avec le socle correspondant.</div>
-<hr><div class="field"><small>FICHIERS D’IMPRESSION</small><button class="help" aria-label="Aide · Fichiers d’impression" aria-expanded="false" aria-controls="tip-pack">i</button></div><div class="tip" id="tip-pack" hidden>Le ZIP regroupe les STL et les plateaux 3MF selon vos réglages. Choisissez l’imprimante et le filament dans Bambu Studio. Les couleurs de la vue sont indicatives. Pour une seule pièce, ouvrez la liste sous le bouton jaune.</div><div id="totals"></div>
+<hr><div class="field"><small>FICHIERS D’IMPRESSION</small><button class="help" aria-label="Aide · Fichiers d’impression" aria-expanded="false" aria-controls="tip-pack">i</button></div><div class="tip" id="tip-pack" hidden>Choisissez le plateau adapté à votre socle ou téléchargez chaque pièce séparément.</div><div id="totals"></div>
 <p>Ouvrez chaque 3MF comme projet dans Bambu Studio. X1C · buse 0,4 mm · PEI texturé. Pied en PETG · 5 parois · Gyroid 20 % · sans supports.</p>
 
-<button id="pack">Télécharger le kit · ZIP</button><div id="status" role="status"></div>
+<div id="status" role="status"></div>
 <div id="combos"></div>
 <div id="files"></div>
 <details><summary>Mesures et précautions</summary><p>Mesurer la baguette de face à dos. Le réglage change la gorge du pied et la face avant simulée, en conservant les 19 mm arrière. Si le cadre diffère, vérifier le passage réel du module. Les couleurs servent de repères. Plateaux géométriques de 256 mm sans profil.</p>
@@ -562,7 +543,7 @@ function colorPicker(id,key,initial,apply){
 }
 function printState(error){
  $('warning').textContent=error;
- for(const id of ['pack','single','cornerPlate','cornerZip'])$(id).disabled=!!error;
+ for(const button of document.querySelectorAll('#single,#cornerFiles button'))button.disabled=!!error;
 }
 const parts=__PARTS__;
 const logoFile='Logo-BirdyGo-AMS.3mf';
@@ -665,17 +646,30 @@ function ovalFoot(shape){
   g.computeVertexNormals();return g
  }finally{for(const obj of owned)obj.delete()}
 }
-const corners=[],shapes=__CORNERS__;
+const corners=[],casePlates=__PAIRS__;
+const cornerFiles=Object.fromEntries(Object.entries(__CORNERS__).map(([name,data])=>[name,Uint8Array.from(atob(data),c=>c.charCodeAt(0))]));
+function cornerGeometry(name){
+ const data=cornerFiles[name+'.stl'];
+ const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+ const count=view.getUint32(80,true),coords=new Float32Array(count*9);
+ for(let i=0;i<count;i++)for(let j=0;j<9;j++)coords[i*9+j]=view.getFloat32(96+i*50+j*4,true);
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.BufferAttribute(coords,3));
+ g.computeBoundingBox();
+ return g
+}
 function indexed(v,f){
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(f);
  return g.toNonIndexed()
 }
 for(const sx of [-1,1])for(const sy of [-1,1]){
- const [rv,rf]=shapes[Number(sy>0)][Number(sx>0)];
- const hard=mesh(guides,indexed(rv,rf),0x246ca0);
- hard.geometry.computeVertexNormals();
- hard.userData.reference=hard.geometry.attributes.position.array.slice();
+ const name='Cale-'+(sy>0?'haut':'bas')+(sx>0?'-gauche':'-droite');
+ const g=cornerGeometry(name),bounds=g.boundingBox;
+ const hard=mesh(guides,g,0x246ca0);
+ hard.position.set(sx*151-(sx>0?bounds.max.x:bounds.min.x),sy*201-(sy>0?bounds.max.y:bounds.min.y),0);
+ hard.userData.file=name;
+ g.computeVertexNormals();
  const positions=hard.geometry.attributes.position;
  const colors=new Float32Array(positions.count*3);
  const ink=new T.Color(0x102640);
@@ -683,7 +677,7 @@ for(const sx of [-1,1])for(const sy of [-1,1]){
  for(let k=0;k<positions.count;k+=3){
   const heights=[0,1,2].map(j=>positions.getZ(k+j));
 
-  const engraved=heights.some(z=>z>0&&z<1);
+  const engraved=heights.some(z=>z>0&&z<.7);
   for(let j=k;j<k+3;j++)(engraved?ink:hard.material.color).toArray(colors,3*j)
  }
  hard.geometry.setAttribute('color',new T.BufferAttribute(colors,3));
@@ -691,42 +685,7 @@ for(const sx of [-1,1])for(const sy of [-1,1]){
  hard.userData.detail.vertexColors=true;
  hard.userData.detail.color.set(0xffffff);
  hard.userData.base=hard.material;
- hard.scale.set(-sx,-sy,1);
- hard.userData.levels=Array.from({length:positions.count},(_,k)=>Math.round(positions.getZ(k)*100));
  corners.push(hard);
-}
-const seatInputs=[...document.querySelectorAll('#petgSize input')];
-const seatKey='atlas.flat-corners.v1';
-try{
- const values=JSON.parse(localStorage.getItem(seatKey));
- if(values)for(const el of seatInputs)if(values[el.id]!=null)el.value=values[el.id]
-}catch{}
-function seatDimensions(){
- const [w,h,pw,ph,play,offset]=seatInputs.map(el=>readSize(el.id)/100);
- const side=(w-pw-play)/2,top=(h-ph-play)/2+offset,low=top-2*offset;
- const invalid=pw/2-27.5*side/46.5<72||seatInputs.some(el=>!el.validity.valid)||side<38||side>58||Math.min(top,low)<40||Math.max(top,low)>74||pw<200||ph<255;
- const label=n=>n.toLocaleString('fr',{maximumFractionDigits:3});
- const summary='Appuis en mm · gauche et droite '+label(side)+' · haut '+label(top)+' · bas '+label(low)+'.';
- return {w,h,pw,ph,side,top,low,offset,play,invalid,summary}
-}
-function resizeCorners(base,seat){
- display.scale.x=seat.pw/208.8;
- display.position.y=-seat.offset;
- ribbon.position.y=-seat.offset-seat.ph/2-8.5;
- art.position.y=4.15-seat.offset;
- for(const part of corners){
-  const g=part.geometry,p=g.attributes.position;
-  const upper=part.scale.y<0,ref=part.userData.reference;
-  part.position.set(-part.scale.x*seat.w/2,-part.scale.y*seat.h/2,0);
-  // Resize from the reference, preserving the 0.20 mm engraving depth.
-  const sx=seat.side/46.5,sy=upper?seat.top/62.7:seat.low/54.4;
-  for(let j=0;j<p.count;j++)p.setXY(j,ref[j*3]*sx,ref[j*3+1]*sy)
-  part.userData.levels.forEach((z,k)=>{
-   const height=base+z-100;
-   p.setZ(k,z===0?0:height/100)
-  });
-  p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()
- }
 }
 function original(key){return indexed(...parts[key])}
 const bases=['directBase','base'].map(key=>{
@@ -885,18 +844,13 @@ function measure(){
  const source=auto?'estimé':'mesuré';
  const summary='Vitre retirée '+mm(glass)+' · passe-partout conservé '+mm(mount)+' · dalle '+mm(panel)+' · sans colle';
  const formula='Ensemble initial '+mm(glass+mount)+'. Avec dalle '+mm(mount+panel)+'. Jeu '+source+' derrière la dalle = '+mm(gap)+' − '+mm(panel)+' = '+mm(free)+'.';
- const base=readSize('baseSize');
- $('baseVal').textContent=mm(base);
- const seat=seatDimensions();
- if(seat.invalid)$('seatAdvanced').open=true;
- $('seatResult').textContent=seat.invalid?'Vérifiez les dimensions. Appuis latéraux de 38 à 58 mm, haut et bas de 40 à 74 mm. Dalle de 200 × 255 mm minimum. Préservez le passage de la nappe.':seat.summary;
- const error=seat.invalid?'Dimensions des cales hors plage.':base>gap?'La base dépasse l’espace disponible.':free<0?'La dalle dépasse l’espace disponible.':'';
- const result=error?'Cales hors plage.':'Jeu total par axe '+mm(readSize('playXY'))+' · espace théorique derrière la dalle '+mm(free);
-
+ const base=80;
+ const error=base>gap?'La base dépasse l’espace disponible.':free<0?'La dalle dépasse l’espace disponible.':'';
+ const result='Espace théorique derrière la dalle '+mm(free);
  const alignment=base===panel?'Base à fleur de dalle.':base>panel?'La base dépasse la dalle de '+mm(base-panel)+'.':'La dalle dépasse la base de '+mm(panel-base)+'.';
  $('spacerNote').hidden=!error&&base===panel;
  $('spacerNote').textContent=error||alignment;
- $('formula').textContent=formula+' Base réglée à '+mm(base)+'. '+seat.summary;
+ $('formula').textContent=formula+' Cales PETG de 0,80 mm.';
  $('result').textContent=result+' ('+source+'). '+error;
  $('result').classList.toggle('warn',!!error);
  printState(error);
@@ -906,8 +860,7 @@ function measure(){
  guides.position.z=mat.position.z+.08;
  display.scale.z=panel/100;display.position.z=panel/200;
  ribbon.position.z=panel/100-.20;
- guides.visible=!error;if(!error)resizeCorners(base,seat)
- if(!error)try{localStorage.setItem(seatKey,JSON.stringify(Object.fromEntries(seatInputs.map(el=>[el.id,el.value]))))}catch{}
+ guides.visible=!error;
  return {gap,summary,formula,result,error}
 }
 if(checkedItems.delete('Pied à coulisse, règle, cutter et tournevis'))checkedItems.add('Pied à coulisse, cutter, règle et tournevis');
@@ -1018,7 +971,7 @@ function configure(){
     [L,...at(28,170)],...key(.25).reverse(),[L,...at(56,170)]]);
   addPart(upper,84,0)
  }
- $('totals').textContent=(twin?'2 pieds latéraux':'1 pied central')+(!twin?(battery?' + rallonge':plain?' ovale · 56 mm sans logo':' ovale · 56 mm + logo'):'')+(' · 4 cales PETG '+mm(readSize('baseSize'))+' · socle ')+(battery?'avec berceau · 2 clips':'USB-C')+' · capot';
+ $('totals').textContent=(twin?'2 pieds latéraux':'1 pied central')+(!twin?(battery?' + rallonge':plain?' ovale · 56 mm sans logo':' ovale · 56 mm + logo'):'')+(' · 4 cales PETG '+mm(80)+' · socle ')+(battery?'avec berceau · 2 clips':'USB-C')+' · capot';
  $('summaryBox').textContent=battery?'Batterie':colorCover?'USB-C · 4 couleurs':'USB-C · gravé';
  $('summaryFoot').textContent=twin?'2 latéraux':battery?'Central':plain?'Central · lisse':'Central · logo';
 
@@ -1189,7 +1142,7 @@ function printable(g){
  return g
 }
 function spacerLabel(){
- return 'PETG plat · '+$('seatW').value+' × '+$('seatH').value+' · '+mm(readSize('baseSize'))
+ return 'PETG · 0,80 mm · sans lèvres'
 }
 function selectedBase(){return frameSelection&&!battery?frameSelection():null}
 function kit(){
@@ -1211,17 +1164,8 @@ function kit(){
  }
  const blocks=[];
  for(const m of corners){
-  const upper=m.scale.y<0,left=m.scale.x>0;
-  const name='Cale-'+(upper?'haut':'bas')+(left?'-gauche':'-droite');
-  const g=m.geometry.clone().scale(m.scale.x,m.scale.y,1);
-  if(m.scale.x!==m.scale.y){
-   const p=g.attributes.position;
-   for(let k=0;k<p.count;k+=3){
-    const a=new T.Vector3().fromBufferAttribute(p,k);
-    p.setXYZ(k,p.getX(k+1),p.getY(k+1),p.getZ(k+1));
-    p.setXYZ(k+1,a.x,a.y,a.z)
-   }
-  }
+  const name=m.userData.file,upper=name.includes('haut'),left=name.endsWith('gauche');
+  const g=m.geometry.clone();
   objects[name]=g;blocks.push([name,left?80:176,upper?185:71])
  }
  for(const g of Object.values(objects))printable(g);
@@ -1245,7 +1189,7 @@ function stl(g){
  return bytes
 }
 const {strToU8,zipSync}=fflate;
-const profiles=__PROFILES__,combos=__COMBOS__;
+const printProfile=__PROFILES__,combos=__COMBOS__;
 // Only paint the downward faces at the crown of the two rear openings.
 function crown(p,k){
  const a=new T.Vector3().fromBufferAttribute(p,k);
@@ -1282,8 +1226,8 @@ function plate(items,objects,key,pocket=null){
   return zipSync(files)
  }
  const oval=key==='04-Pied'&&!twin&&!battery;
- const cales=key==='03-Cales';
- let profile=profiles[cales?1:0];
+ if(key==='03-Cales')return cornerFiles['03-Cales.3mf'];
+ let profile=printProfile;
  if(oval){
   const project=Uint8Array.from(atob(footProjects[Number(plain)]),c=>c.charCodeAt(0));
   if(standardFoot())return project;
@@ -1331,62 +1275,37 @@ function download(name,data){
 }
 function exportFiles(file){
  if(fit.error)return;
- const {objects,plates,rivet,selection}=kit(),files={};
- if(selection&&!selection.ready&&!file)return;
- if(rivet&&['01-Socle.3mf','Socle-USB-C.stl'].includes(file)){
-  download(...rivet(file==='01-Socle.3mf'?'solo':'base'));
-  return
- }
- if(rivet&&!file){
-  for(const kind of ['pdf','notes']){const [name,data]=rivet(kind);files[name]=data}
- }else if(!battery&&!file)files[usbSheet.name]=Uint8Array.from(atob(usbSheet.data),c=>c.charCodeAt(0));
- if(!plain&&!twin&&!battery&&(!file||file===logoFile))files['3MF/'+logoFile]=logoProject;
- const label='cadre-'+(twin?'2p':'1p')+(battery?'-Xiaomi':'-USB-direct')+(!twin&&!battery?(plain?'-sans-logo':'-avec-logo'):'')+'-'+depth+'mm-'+$('angle').value+'deg-'+('PETG-'+Number($('baseSize').value).toFixed(2))+'mm-dalle'+readSize('panel')/100;
- for(const [key,g] of Object.entries(objects)){
-  const name=key+'.stl';
-  if(rivet&&!file&&key==='Socle-USB-C'){
-   const [filename,data]=rivet('base');files['STL/'+filename]=data
-  }else if(!file||file===name)files['STL/'+name]=stl(g)
- }
- for(const [key,items] of Object.entries(plates)){
-  const name=key+'.3mf';
-  if(rivet&&!file&&key==='01-Socle'){
-   const [filename,data]=rivet('solo');files['3MF/'+filename]=data
-  }else if(!file||file===name)files['3MF/'+name]=plate(items,objects,key)
- }
- if(file)download(label+'-'+(file==='02-Capot.3mf'&&!battery&&colorCover?'02-Capot-AMS.3mf':file),Object.values(files)[0]);
- else {
-  const counts=Object.values(plates).flat().map(x=>x[0]);
-  const list=Object.keys(objects).map(k=>counts.filter(x=>x===k).length+' × '+k+'.stl').join('\r\n');
-  files['Lire-moi.txt']=strToU8(['BirdyGo Atlas · Cadre · prototype',label,
-   'Baguette '+depth+' mm, gorge +'+clearance().toLocaleString('fr')+' mm, angle '+$('angle').value+'°, cales '+mm(readSize('baseSize'))+'.',
-   fit.summary,fit.formula,fit.result,
-   'Plateau 03 en PETG, base à plat, gravures vers le haut.',
-   battery?'Capot batterie et deux clips.':colorCover?'Capot 02 avec logo AMS · marine, blanc, turquoise et jaune. Le STL est gravé.':'Capot 02 gravé · PETG bleu marine.',
-   'EE02 · Poussoirs face extérieure sur le plateau. Reset turquoise, touches blanches, glissière jaune. Guide LED en PETG transparent sur un plateau séparé.',
-   'Installer les six pièces depuis l’intérieur avant la carte. Vérifier la course et le retour des touches sans forcer. Utiliser le capot correspondant à la version choisie.',
-   'Tester une cale sur une dalle factice avant montage. Vérifier les hauteurs imprimées. Ne pas forcer sur le verre.',
-   'Ouvrir les 3MF comme projets Bambu Studio. X1C, buse 0,4 mm, PEI texturé. Vérifier les bobines.',
-   'Contrôler le tranchage, le passage de la nappe et tester le cadre vide avant la dalle.',
-   ...(!twin&&!battery?['Pied B · Ouvrir le 3MF comme projet. PETG IEMAI marine, supports manuels dans les deux ovales. Retirer les supports après refroidissement.']:[]),
-   ...(!plain&&!twin&&!battery?['Pied ovale : conserver le flanc posé sur le plateau. Imprimer le logo AMS à plat et le glisser latéralement en façade.']:[]),
-   'Pieds sur le flanc. Cales vues du dos du passe-partout, sans adhésif, nappe en bas.',
-   twin?'Entraxe des pieds 302 mm.':'Centrer sous la traverse basse. Vérifier le retrait du fond (19 mm), le contact haut et la stabilité latérale.',
-   ...(!twin&&battery?['Glisser la rallonge par le côté à fleur des flancs. Vérifier la tenue et dégager le câble.']:[]),
-   battery?'Batterie Xiaomi P16ZM à gauche.':'USB-C sans rallonge. Coller l’antenne à plat dans le socle en bas à droite. Tester le gabarit sur papier à 100 % et vérifier la nappe avant découpe.', '',list].join('\r\n'));
-  download(label+(rivet?'-'+selection.size.replaceAll(' ','')+'-'+selection.label.replaceAll(' ','-'):'')+'.zip',zipSync(files))
- }
- $('status').textContent=file||'Kit préparé · '+Object.keys(plates).length+' plateaux et '+Object.keys(objects).length+' STL distincts'
+ const {objects,plates,rivet}=kit();
+ try{
+  if(rivet&&['01-Socle.3mf','Socle-USB-C.stl'].includes(file)){
+   download(...rivet(file==='01-Socle.3mf'?'solo':'base'));
+   return
+  }
+  const key=file.slice(0,-4),label='Atlas-Cadre-';
+  if(cornerFiles[file])return download(label+'PETG-0.80mm-'+(file==='03-Cales.3mf'?'4-Cales.3mf':file),cornerFiles[file]);
+  if(file===logoFile)return download(logoFile,logoProject);
+  const title=key==='02-Capot'?battery?'Capot-batterie-et-clips':colorCover?'Capot-AMS-4-couleurs':'Capot-grave':
+   key==='04-Pied'?(twin?'Pieds-lateraux':plain?'Pied-central-lisse':'Pied-central-logo')+'-'+depth+'mm-'+$('angle').value+'deg':
+   key==='01-Socle'&&battery?'Socle-batterie':key==='Capot'?'Capot-grave':key;
+  download(label+title+file.slice(-4),file.endsWith('.stl')?stl(objects[key]):plate(plates[key],objects,key))
+ }finally{Object.values(objects).forEach(g=>g.dispose())}
 }
 function listFiles(){
  const selected=selectedBase();
  $('baseChoice').textContent=selected?(selected.ready?selected.size+' · '+selected.label:'Vérifiez les mesures dans Mon cadre.'):'Socle batterie';
- $('pack').disabled=!!fit.error||!!selected&&!selected.ready;
+
  if(fit.error||selected&&!selected.ready){$('files').replaceChildren();$('combos').replaceChildren();return}
  const {objects,plates}=kit();$('files').replaceChildren();
  const group=$('combos');group.replaceChildren();
+ if(!battery)for(const [name,data] of Object.entries(casePlates)){
+  const b=document.createElement('button');
+  b.dataset.file=name;
+  b.textContent='Socle + capot AMS · '+(name.includes('Encoche')?'Encoche rivet droit 290 × 390':'Standard sans encoche');
+  b.onclick=()=>download(name,Uint8Array.from(atob(data),c=>c.charCodeAt(0)));
+  group.append(b)
+ }
  if(!plain&&!twin&&!battery&&standardFoot()){
-  const title=document.createElement('small');title.textContent='PROJETS GROUPÉS · HORS ZIP';group.append(title);
+  const title=document.createElement('small');title.textContent='PIED ET LOGO';group.append(title);
   for(const [name,data] of Object.entries(combos)){
    const button=document.createElement('button');button.textContent=name;
    button.onclick=()=>download(name,Uint8Array.from(atob(data),c=>c.charCodeAt(0)));group.append(button)
@@ -1404,21 +1323,17 @@ function listFiles(){
  }
 }
 $('cornerPlate').onclick=()=>exportFiles('03-Cales.3mf');
-$('cornerZip').onclick=()=>{
- if(fit.error)return;
- const {objects,plates}=kit(),items=plates['03-Cales'],d=seatDimensions();
- const files={'03-Cales.3mf':plate(items,objects,'03-Cales')};
- for(const [name] of items)files[name+'.stl']=stl(objects[name]);
- files['Mesures.txt']=strToU8(['Logement '+d.w+' × '+d.h+' mm, dalle '+d.pw+' × '+d.ph+' mm.',d.summary,'Épaisseur '+mm(readSize('baseSize'))+' · jeu total '+d.play+' mm par axe.','Gravures vers le dos, nappe en bas. Tester à blanc, sans forcer.'].join('\r\n'));
- download('Cales-PETG-'+d.w+'x'+d.h+'.zip',zipSync(files));
- Object.values(objects).forEach(g=>g.dispose())
-};
+for(const y of ['haut','bas'])for(const x of ['gauche','droite']){
+ const button=document.createElement('button');
+ button.textContent=(y==='haut'?'Haut':'Bas')+' '+x+' · STL';
+ button.onclick=()=>exportFiles('Cale-'+y+'-'+x+'.stl');
+ $('cornerFiles').append(button)
+}
 $('single').onclick=()=>exportFiles('Cale-bas-droite.stl');
 $('directView').onclick=()=>{
  document.querySelector('[aria-controls=settings]').click();
  select(11,true)
 };
-$('pack').onclick=()=>exportFiles();
 function scale(f){zoom=Math.min(6,Math.max(.5,zoom*f));draw()}
 document.querySelectorAll('.zoom button').forEach((b,k)=>b.onclick=()=>k===1?select(i):scale(k?1.25:.8));
 let pointers=new Map;

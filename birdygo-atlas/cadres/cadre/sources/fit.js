@@ -279,8 +279,7 @@ function fitSimulator(){
   for(const k of ['base','base3','solo'])files[k][0]=prefix+files[k][0];
   try{
    if(asFile)return [files[kind][0],files[kind][1]()];
-   if(kind==='zip')download(tag+'.zip',zipSync(Object.fromEntries(Object.values(files).map(([name,make])=>[name,make()]))));
-   else download((files[kind][0].startsWith(prefix)?'':tag+'-')+files[kind][0],files[kind][1]());
+   download((files[kind][0].startsWith(prefix)?'':tag+'-')+files[kind][0],files[kind][1]());
    $('fitDownload').textContent='Fichier préparé pour le fond de '+W+' × '+H+' mm.'
   }finally{Object.values(objects).forEach(g=>g.dispose())}
  }
@@ -318,7 +317,6 @@ function fitSimulator(){
   }
   choices.forEach(b=>b.hidden=!rivets.length||coverView.visible);
   ui.querySelector('[data-fit=lid3]').textContent=colorCover?'02 · Capot AMS + glissière':'02 · Capot gravé + glissière';
-  ui.querySelector('[data-fit=zip]').textContent=profile?'Télécharger le kit personnalisé · ZIP':'Télécharger le kit standard · ZIP';
   ui.querySelector('[data-fit=pdf]').textContent=profile?'Gabarit personnalisé · PDF A4':'Gabarit standard · PDF A4';
   const M=solids.Manifold,refs=[],keep=o=>{refs.push(o);return o};
   function shape(k){

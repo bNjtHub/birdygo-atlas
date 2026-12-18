@@ -1,0 +1,2 @@
+USB-C sans rallonge, sans batterie. Imprimer le socle 01 et le capot 02 assortis. Les plateaux 06 et 07 sont les commandes et le guide LED. Utiliser les 3MF ou les STL. Tester le tracé sur papier à 100 % et vérifier le témoin de 100 mm. Vérifier la languette, le câble et la nappe hors tension avant de découper le fond. Antenne au fond du socle en bas à droite, sur la surface plane de 40 × 20 mm. Vérifier la réception avant collage définitif.
+Capot 02 avec logo AMS · marine, blanc, turquoise et jaune. Le STL est gravé.

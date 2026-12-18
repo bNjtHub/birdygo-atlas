@@ -43,7 +43,7 @@ Dans les éditeurs [Cadre](https://birdygo.app/atlas/cadre/#materiel) et [Statio
 
 Dans [Mon cadre](https://birdygo.app/atlas/cadre/#mon-cadre), garde **Standard** si le socle passe sous les fixations. Sinon, choisis **Personnalisé**, mesure le fond et place les rivets ou les crochets. Vérifie les conflits en 3D, puis imprime le [gabarit A4](https://birdygo.app/atlas/cadre/#gabarits) à 100 %. Contrôle le trait de 100 mm avant toute découpe.
 
-Les [quatre cales PETG](birdygo-atlas/cadres/cadre/impression/Cales-PETG/) se posent sans adhésif. Dans [Cales](https://birdygo.app/atlas/cadre/#cales), saisis les dimensions du logement intérieur et de la dalle. Télécharge les [fichiers 3D de ta configuration](https://birdygo.app/atlas/cadre/#fichiers) par ensemble ou par pièce. Le [socle 290 × 390 mm à quatre plots](birdygo-atlas/cadres/cadre/impression/Boitier-EE02/Personnalise-290x390/) comporte une encoche pour le rivet droit à 38 mm du bord droit et 118 mm du bas. Vérifie ces deux mesures avant de l’utiliser.
+Les [quatre cales PETG](birdygo-atlas/cadres/cadre/impression/Cales-PETG/) se posent sans adhésif. Dans [Cales](https://birdygo.app/atlas/cadre/#cales), télécharge le plateau PETG de 0,80 mm. Si le fond laisse du jeu, ajouter une feuille de papier à plat derrière les cales en laissant la nappe libre. Retirer la feuille si la fermeture force. Le [socle 290 × 390 mm à quatre plots](birdygo-atlas/cadres/cadre/impression/Boitier-EE02/Personnalise-290x390/) comporte une encoche pour le rivet droit à 38 mm du bord droit et 118 mm du bas. Vérifie ces deux mesures avant de l’utiliser.
 
 ### Fixer le micro sous la casquette
 

@@ -39,25 +39,25 @@ Pour travailler hors ligne, télécharger [l’éditeur autonome](vues/Editeur-c
 - Mesurer la profondeur de la baguette avant de choisir la gorge du pied. La valeur initiale de 30 mm est une hypothèse. La gorge ajoute 0,4 mm de jeu pour le pied central (56 mm en USB-C, 84 mm avec batterie) ou 0,8 mm pour les deux pieds. La vue **Appui du pied** masque les montants pour montrer le contact de l’arche sur le panneau au-dessus du boîtier. Vérifier le retrait du fond de 19 mm et sa rigidité avant montage. Vérifier la stabilité avec le cadre vide, particulièrement sur un pied central.
 - En USB-C seul, choisir le pied ovale avec plaque coulissante ou la version lisse. Avec la Xiaomi, imprimer aussi la rallonge du plateau 05. La faire coulisser latéralement dans la queue d’aronde avant de poser le cadre, jusqu’à aligner les flancs. Contrôler le maintien de la jonction et le passage du câble. Ne pas utiliser si le panneau fléchit ou si le pied touche un composant.
 - Les vues **Cales** et **Gravures** montrent les quatre cales PETG plates. Les repères se lisent depuis le dos du cadre.
-- **Fichiers** permet de télécharger les pièces séparément ou en ZIP. Le kit contient quatre ou cinq projets 3MF adaptés aux dimensions choisies, les STL individuels et la liste des quantités. Pour le pied ovale, il inclut aussi le projet AMS du logo.
+- Dans **Fichiers 3D**, choisir Boîtier, Pied ou Cales, puis télécharger un plateau 3MF ou un STL individuel.
 - Ouvrir le 3MF **comme projet** dans Bambu Studio pour charger le profil X1 Carbon, buse de 0,4 mm et plaque PEI texturée. Pour le pied, vérifier les 5 parois, les 6 couches supérieures et inférieures, le remplissage Gyroid à 20 % et les supports désactivés. Le plateau **03-Cales** utilise du PETG, 3 parois, un remplissage rectiligne aligné à 100 % et des couches de 0,20 mm.
-- **Projets groupés** apparaît pour un pied central en USB-C seul, une baguette de 30 mm et une inclinaison de 9°. Hors ZIP, choisir [Socle + pied](../../impression/Socle-Pied-X1C.3mf) pour réunir les pièces bleu marine et imprimer le logo sur le second plateau, ou [Pied + logo](../../impression/Pied-Logo-X1C.3mf) pour les imprimer ensemble en quatre couleurs.
-- Pour reconstruire l’éditeur après les commandes de génération ci-dessous, installer Poppler (`pdftoppm` dans le PATH) et lancer dans `sources/` les commandes `npm install --no-save manifold-3d@4.0.0 fflate@0.8.2`, `node build.mjs` puis `python editor.py`. Les maillages du cadre et la planche proviennent de la vue de montage. Les calculs et les téléchargements restent locaux.
 
 ### Régler les épaisseurs sans vitre
 
-Dans **Cales et mesures**, saisir les dimensions intérieures du logement et celles de la dalle. Le modèle par défaut utilise un logement de 302 × 402 mm, une dalle de 208,8 × 284,7 mm et un jeu total de 0,20 mm par axe. Les dimensions du fond arrière se règlent séparément dans **Mon cadre**.
+Appuis latéraux de 45,90 mm, appui haut de 62,10 mm et appui bas de 53,80 mm. Les dimensions du fond dans **Mon cadre** concernent le socle.
 
 Les cales de 0,80 mm guident la dalle sur ses côtés. Elles sont plates, sans lèvres et sans adhésif. Le fond assure la retenue arrière. Renseigner **Jeu réel sans dalle** pour vérifier la place disponible avant de fermer sans forcer.
 
-- [Plateau 03 · quatre cales PETG](impression/Cales-PETG/03-Cales.3mf) · [STL individuels](impression/Cales-PETG/) · [Kit ZIP](impression/Cales-PETG/Cales-PETG-302x402.zip)
+- [Plateau 03 · quatre cales PETG](impression/Cales-PETG/03-Cales.3mf) · [STL individuels](impression/Cales-PETG/)
 - Imprimer à plat, gravures vers le haut. Placer les deux cales longues en haut, nappe en bas. Tester sur une dalle factice avant montage.
 
 ### Imprimer le boîtier de la carte seule
 
-Pour un fond standard, utiliser le [kit USB-C direct](impression/Boitier-USB-C-direct.zip). Le socle reçoit la nappe sans rallonge et l’antenne à l’intérieur. Associer le socle et le capot du même kit. Le 3MF propose le logo AMS marine, blanc, turquoise et jaune. Le STL est gravé.
+[Socle standard + capot AMS](impression/Boitier-EE02/Atlas-Socle-Standard-et-Capot-AMS.3mf) · [Socle avec encoche et capot AMS](impression/Boitier-EE02/Atlas-Socle-Encoche-rivet-droit-290x390-et-Capot-AMS.3mf)
 
-Pour adapter le socle aux fixations, ouvrir [Mon cadre](https://birdygo.app/atlas/cadre/#mon-cadre) et renseigner le fond, les obstacles et la fente. Résoudre les conflits avant de télécharger le kit personnalisé dans cet onglet. Tester le gabarit sur papier à taille réelle avant de découper.
+Chaque plateau contient deux pièces. Le socle à quatre plots se trouve à gauche, le capot à droite, logo quatre couleurs contre le plateau. Sur le fond de 290 × 390 mm, vérifier le rivet à 38 mm du bord droit et 118 mm du bas. Retirer les supports sous l’encoche avant le montage.
+
+Pour adapter le socle aux fixations, ouvrir [Mon cadre](https://birdygo.app/atlas/cadre/#mon-cadre) et renseigner le fond, les obstacles et la fente. Résoudre les conflits avant de télécharger le socle personnalisé dans cet onglet. Tester le gabarit sur papier à taille réelle avant de découper.
 
 ## Ouvrir la vue 3D
 
@@ -75,21 +75,7 @@ Télécharger [Montage.html](vues/Montage.html) puis ouvrir ce fichier dans un n
 3. Pour un premier essai, commencer par un clip en PETG sur le côté comme exporté. Point de départ proposé pour les pièces, buse de 0,4 mm, couches de 0,2 mm, trois parois. Examiner les petits surplombs des crochets et les trous avant de lancer. Capot face gravée vers le plateau.
 4. Essayer à sec sans écran fragile. Mesurer les trois entraxes de la carte, le câble, les clips et la position des languettes. Aucune découpe du fond ne doit être déduite des anciennes images ou des anciens gabarits.
 
-## Variante V1 · équerres de centrage de la dalle
-
-[Plateau 03 avec les quatre cales](impression/03-Cales-EInk.3mf) · [STL d’une cale à imprimer quatre fois](impression/Cale-EInk-x4.stl) · [Plan de pose](vues/Cales-EInk.svg)
-
-Imprimer ce plateau en complément du socle et du capot, même avec le plateau combiné X1C. Les quatre équerres sont identiques. PETG à plat, sans supports, première couche et suivantes de 0,20 mm pour cinq couches. Vérifier la planéité et retirer les bavures.
-
-![Pose des quatre cales au dos du passe-partout](vues/Cales-EInk.svg)
-
-Le [plan Seeed T133A01, page 5](https://files.seeedstudio.com/wiki/Other_Display/1330-E6-epaper/13.3_E6_eInk_Display_module_Datasheet.pdf#page=5) indique une dalle de 208,8 × 284,7 mm. La zone active commence à 3 mm du haut. Nappe vers le bas, le centre du verre doit donc être **4,15 mm sous le centre de la fenêtre**.
-
-1. Poser le passe-partout de 300 × 400 face contre la table, haut du cadre en haut. Essayer avec un carton de 208,8 × 284,7. Le bord supérieur du carton doit être à 61,8 mm du haut, son bord gauche à 45,6 mm de la gauche.
-2. Placer les deux cales basses avec leur surface d’appui à 53,5 mm du bas. Régler les butées latérales à 45,2 mm de chaque côté et les butées hautes à 61 mm du haut. Le logement de 209,6 × 285,5 laisse 0,4 mm de chaque côté et 0,8 mm en haut quand la dalle repose sur les deux appuis bas.
-3. Vérifier l’alignement réel et le passage de la nappe avant de fixer les cales au carton avec un adhésif mince compatible. Ne rien coller sur la dalle. Les cales guident les chants, le fond assure la retenue arrière. Vérifier l’épaisseur disponible avec les cales de 1 mm et leur adhésif. Si le fond force ou si la dalle bouge en profondeur, arrêter et ajuster le montage avant de suspendre le cadre.
-
-La vue 3D générale et le guide A4 ne montrent pas ces pièces. Utiliser le plan ci-dessus pour leur position.
+Si le fond laisse du jeu, ajouter une feuille de papier à plat derrière les cales en laissant la nappe libre. Retirer la feuille si la fermeture force.
 
 ## Découpe et fixation au dos
 

@@ -65,9 +65,14 @@ def set_value(obj, key, value):
     field.set("value", str(value))
 
 
+def seal_plate(settings):
+    plates = settings.findall("plate")
+    return plates[-2] if len(plates) == 7 else plates[-1]
+
+
 def add_second_seal(files, model, settings):
     # Clone A's TPU preset once. The B mesh is loaded by refresh below.
-    plate = settings.findall("plate")[-1]
+    plate = seal_plate(settings)
     name = "09 Joint TPU 95A - B"
     existing = next((x for x in settings.findall("object") if meta(x, "name") == name), None)
     if existing is not None:
@@ -124,27 +129,23 @@ def add_second_seal(files, model, settings):
 
 def arrange_seals(files, model, settings, count):
     # Local bed coordinates in mm, seen from the front of the printer.
-    # On the six-plate project each insert fits inside its own gasket.
-    plate = settings.findall("plate")[-1]
+    # On the seven-plate project each insert fits inside its own gasket.
+    plate = seal_plate(settings)
     set_value(
         plate,
         "plater_name",
-        "TPU 95A - A gauche, B droite et inserts" + (" et cales" if count == 6 else ""),
+        "TPU 95A - A gauche, B droite et inserts",
     )
     positions = {
         "09 Joint TPU 95A - A": (64, 128),
         "09 Joint TPU 95A - B": (192, 128),
     }
-    if count == 6:
+    if count == 7:
         positions = {
             "09 Joint TPU 95A - A": (44, 92),
             "09 Joint TPU 95A - B": (128, 92),
             "Micro 3.6 mm": (44, 92),
             "Alim 5 mm": (128, 92),
-            "Cale-bas-droite": (212, 92),
-            "Cale-bas-gauche": (44, 203),
-            "Cale-haut-gauche": (128, 203),
-            "Cale-haut-droite": (212, 203),
         }
     for obj in settings.findall("object"):
         if meta(obj, "name") == "09 Joint TPU 95A":
@@ -161,7 +162,7 @@ def arrange_seals(files, model, settings, count):
             f"./assemble/assemble_item[@object_id='{idx}']"
         ):
             v = item.get("transform").split()
-            v[-3:-1] = [str(x + (614.4 if count == 6 else 307.2)), str(y - 307.2)]
+            v[-3:-1] = [str(x + (614.4 if count == 7 else 307.2)), str(y - 307.2)]
             item.set("transform", " ".join(v))
     assert not positions
 
@@ -415,7 +416,7 @@ def both_projects():
         alternative=projects / "BirdyGo-Atlas-Station-audio-AB-X1C.3mf",
         both=True,
     )
-    refresh(projects / "BirdyGo-Atlas-Complet-X1C.3mf", 6, both=True)
+    refresh(projects / "BirdyGo-Atlas-Complet-X1C.3mf", 7, both=True)
 
 
 if __name__ == "__main__":

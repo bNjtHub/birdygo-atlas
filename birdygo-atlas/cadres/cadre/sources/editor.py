@@ -46,47 +46,6 @@ with zipfile.ZipFile(projects / "Cadre-Renforce-X1C.3mf") as archive:
 profile.update(wipe_tower_x=["15"], wipe_tower_y=["205"])
 
 
-def spacer_profile():
-    speeds = {
-        key: ["25", "25"]
-        for key in (
-            "inner_wall_speed",
-            "outer_wall_speed",
-            "internal_solid_infill_speed",
-            "sparse_infill_speed",
-            "top_surface_speed",
-        )
-    }
-    changes = dict(
-        speeds,
-        layer_height="0.20",
-        wall_loops="3",
-        sparse_infill_pattern="alignedrectilinear",
-        sparse_infill_density="100%",
-        brim_type="no_brim",
-    )
-    # Studio restores system defaults for settings absent from this list.
-    flags = profile["different_settings_to_system"].copy()
-    flags[0] = ";".join(sorted(set(flags[0].split(";")) | changes.keys()))
-    # Keep one filament on the spacer plate, with one purge matrix entry.
-    count = len(profile["filament_type"])
-    filament = {
-        key: values[:1]
-        for key, values in profile.items()
-        if isinstance(values, list) and len(values) == count
-    }
-    parents = profile["inherits_group"]
-    return {
-        **profile,
-        **filament,
-        **changes,
-        "flush_volumes_matrix": profile["flush_volumes_matrix"][:1],
-        "inherits_group": [parents[0], parents[1], parents[-1]],
-        "different_settings_to_system": [flags[0], flags[1], flags[-1]],
-        "print_settings_id": "BirdyGo Atlas PETG X1C",
-    }
-
-
 def badge_project():
     data = BytesIO()
     with (
@@ -124,7 +83,7 @@ values = {
     "MANIFOLD_WASM": encode(manifold / "manifold.wasm"),
     "MANIFOLD_LICENSE": read(manifold / "LICENSE"),
     "BADGE_PROJECT": badge_project(),
-    "PROFILES": json.dumps([profile, spacer_profile()], separators=(",", ":")),
+    "PROFILES": json.dumps(profile, separators=(",", ":")),
     "COMBOS": json.dumps({"Pied-Logo-X1C.3mf": encode(projects / "Pied-Logo-X1C.3mf")}),
     "BADGE": json.dumps(
         [
@@ -149,7 +108,16 @@ values = {
     ).strip(),
     "LOGO": base64.b64encode(logo.encode()).decode(),
     "CONTROLS": json.dumps(controls),
-    "CORNERS": subprocess.check_output(["node", "corners.mjs"], cwd=here, text=True),
+    "CORNERS": json.dumps(
+        {
+            path.name: encode(path)
+            for path in sorted((here.parent / "impression/Cales-PETG").iterdir())
+            if path.suffix in {".stl", ".3mf"}
+        }
+    ),
+    "PAIRS": json.dumps(
+        {path.name: encode(path) for path in sorted(covers.glob("Atlas-Socle-*-et-Capot-AMS.3mf"))}
+    ),
     "LICENSE": read(shared / "LICENSE-three.txt") + "\n" + read(fflate / "LICENSE"),
     "THREE": read(shared / "three.min.js"),
     "ZIP": read(fflate / "umd/index.js"),
