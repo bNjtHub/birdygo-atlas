@@ -64,7 +64,7 @@ Le modèle 3D est prévu pour un cadre 30 × 40 cm en portrait, une dalle Seeed 
 
 ### Afficher la planche sur la dalle
 
-Dans l’administration d’Atlas, active l’écran externe dans les réglages du cadre. Choisis 13,3 pouces, le sens et le rythme de rafraîchissement. Vérifie `/frame.png` dans le navigateur et la disponibilité de `/frame.e6` sur ton serveur. Sur la carte EE02, utilise le [client compatible](https://github.com/fugleramme/clients) selon les instructions de ta révision de carte. Renseigne le serveur du réseau local. Le micrologiciel du micro ci-dessous est destiné à une autre carte. [Formats et réglages](docs/screens.md#on-an-external-e-ink-panel).
+Dans l’administration d’Atlas, active l’écran externe dans les réglages du cadre. Pour le client EE02 qui lit `/frame.e6`, garde **13,3 pouces (1600 × 1200)**. Le flux envoyé à la carte fait déjà 1200 × 1600 pixels. Le choix **1200 × 1600** concerne uniquement la sortie `/frame.png`. Règle l’orientation du cadre avec **Rotation**, puis choisis le rythme de rafraîchissement. Vérifie `/frame.png` dans le navigateur et la disponibilité de `/frame.e6` sur ton serveur. Sur la carte EE02, utilise le [client compatible](https://github.com/fugleramme/clients) selon les instructions de ta révision de carte. Renseigne le serveur du réseau local. Le micrologiciel du micro ci-dessous est destiné à une autre carte. [Formats et réglages](docs/screens.md#on-an-external-e-ink-panel).
 
 ## Station
 

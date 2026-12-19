@@ -64,7 +64,7 @@ The 3D model fits a 30 × 40 cm portrait frame, a 13.3-inch Seeed Spectra 6 disp
 
 ### Show the illustrated page on the display
 
-In the Atlas admin interface, enable the external display in the frame settings. Select 13.3 inches, the orientation and the refresh interval. Open `/frame.png` in your browser and check that your server provides `/frame.e6`. Install the [compatible client](https://github.com/fugleramme/clients) on the EE02 following the instructions for your board revision. Enter the local server address. The microphone firmware below is for a different board. [Formats and settings](docs/screens.md#on-an-external-e-ink-panel).
+In the Atlas admin interface, enable the external display in the frame settings. For the EE02 client that reads `/frame.e6`, keep **13.3 inches (1600 × 1200)**. The stream sent to the board is already 1200 × 1600 pixels. The **1200 × 1600** option only affects `/frame.png`. Set the frame orientation with **Rotation**, then choose the refresh interval. Open `/frame.png` in your browser and check that your server provides `/frame.e6`. Install the [compatible client](https://github.com/fugleramme/clients) on the EE02 following the instructions for your board revision. Enter the local server address. The microphone firmware below is for a different board. [Formats and settings](docs/screens.md#on-an-external-e-ink-panel).
 
 ## Audio station
 

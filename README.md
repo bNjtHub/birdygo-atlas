@@ -33,7 +33,7 @@ Sur [Windows](https://birdygo.app/atlas/#windows), **Démo hors ligne** fait dé
 | --- | --- |
 | ![Un petit groupe d’oiseaux illustrés](docs/assets/few.png) | ![Une planche avec de nombreux oiseaux du jardin](docs/assets/many.png) |
 
-Ces deux exemples viennent de [Fugleramme](https://github.com/arnegiacomo/fugleramme), le projet d’Arne Giacomo Munthe-Kaas dont BirdyGo Atlas est adapté. [bNjtHub](https://github.com/bNjtHub) maintient cette édition. Le code public reprend Fugleramme jusqu’au commit [69cefd5](https://github.com/arnegiacomo/fugleramme/commit/69cefd5b457136771545f75d56337d3e0a589591). Les commandes et les variables d’environnement gardent leurs noms d’origine.
+Ces deux exemples viennent de [Fugleramme](https://github.com/arnegiacomo/fugleramme), le projet d’Arne Giacomo Munthe-Kaas dont BirdyGo Atlas est adapté. [bNjtHub](https://github.com/bNjtHub) maintient cette édition. Le code public reprend Fugleramme jusqu’au commit [cc03d82](https://github.com/arnegiacomo/fugleramme/commit/cc03d82a226db721022f9777ca3ffcd45e644d77). Les commandes et les variables d’environnement gardent leurs noms d’origine.
 
 - **Composition et saisons.** Les oiseaux en vol se placent plutôt en haut de la planche, les oiseaux perchés au milieu et les oiseaux aquatiques en bas. Les décors facultatifs suivent la saison et l’hémisphère. [Guide de composition](docs/birdygo-render.md)
 - **Galerie locale.** Conserve la première planche de chaque jour et parcours les 30 derniers jours. Définis `FUGLERAMME_GALLERY=1` avant de lancer le cadre. [Guide de la galerie](docs/birdygo-gallery.md)

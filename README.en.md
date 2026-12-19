@@ -33,7 +33,7 @@ On [Windows](https://birdygo.app/atlas/#windows), **Démo hors ligne** cycles th
 | --- | --- |
 | ![A small group of illustrated birds](docs/assets/few.png) | ![A collage of many garden birds](docs/assets/many.png) |
 
-These two examples come from [Fugleramme](https://github.com/arnegiacomo/fugleramme), the project by Arne Giacomo Munthe-Kaas that Atlas builds on. [bNjtHub](https://github.com/bNjtHub) maintains this edition. The public source snapshot includes Fugleramme through [69cefd5](https://github.com/arnegiacomo/fugleramme/commit/69cefd5b457136771545f75d56337d3e0a589591). Commands and environment variables keep their original names.
+These two examples come from [Fugleramme](https://github.com/arnegiacomo/fugleramme), the project by Arne Giacomo Munthe-Kaas that Atlas builds on. [bNjtHub](https://github.com/bNjtHub) maintains this edition. The public source snapshot includes Fugleramme through [cc03d82](https://github.com/arnegiacomo/fugleramme/commit/cc03d82a226db721022f9777ca3ffcd45e644d77). Commands and environment variables keep their original names.
 
 - **Natural layout and seasons.** Flying birds tend to the top of the page, perched birds to the middle and waterbirds to the bottom. Optional decorations follow the local season and hemisphere. [Layout guide in French](docs/birdygo-render.md)
 - **Local gallery.** Save the first illustrated page of each day and browse the previous 30 days. Set `FUGLERAMME_GALLERY=1` before starting the frame. [Gallery guide in French](docs/birdygo-gallery.md)
