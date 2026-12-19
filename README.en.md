@@ -1,7 +1,10 @@
 <h1 align="center">
   <img src="src/fugleramme/web/static/birdygo-atlas.svg" width="270" alt="BirdyGo Atlas">
 </h1>
-<p align="center"><a href="README.md">Français</a> · <strong>English</strong></p>
+<p align="center">
+  <a href="README.md"><img src="docs/assets/flag-fr.svg" width="18" height="12" alt=""> Français</a> ·
+  <strong><img src="docs/assets/flag-gb.svg" width="18" height="12" alt=""> English</strong>
+</p>
 <p align="center"><strong>From song to illustration.</strong></p>
 
 <p align="center">
