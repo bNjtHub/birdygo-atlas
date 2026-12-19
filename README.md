@@ -7,14 +7,14 @@
 </p>
 <p align="center"><strong>Du chant à l’image.</strong></p>
 <p align="center">
-  <a href="https://birdygo.app/atlas/">Découvrir le projet</a> ·
+  <a href="https://birdygo.app/atlas/?lang=fr">Découvrir le projet</a> ·
   <a href="README.fr.md">Guide pas à pas</a> ·
   <a href="birdygo-atlas/">Atelier 3D</a>
 </p>
 
 Un merle chante, puis une mésange lui répond. [BirdNET-Go](https://github.com/tphakala/birdnet-go) reconnaît leurs chants. BirdyGo Atlas réunit les oiseaux entendus dans le jardin sur une planche illustrée qui évolue au fil de la journée. Chaque espèce est représentée par une illustration ancienne. La planche s’affiche dans un navigateur, sur un téléviseur ou sur un Raspberry Pi avec un écran Inky Impression.
 
-[![Exemple de planche naturaliste avec une mésange, un rougegorge et une sittelle](applications/windows/demo/1.png)](https://birdygo.app/atlas/)
+[![Exemple de planche naturaliste avec une mésange, un rougegorge et une sittelle](applications/windows/demo/1.png)](https://birdygo.app/atlas/?lang=fr)
 
 ## Par où commencer ?
 
@@ -22,10 +22,10 @@ Un merle chante, puis une mésange lui répond. [BirdNET-Go](https://github.com/
 | --- | --- | --- |
 | Essayer sur PC | Windows 10 ou 11 x64 | [Portable 0.5.1 (.exe)](https://birdygo.app/atlas/windows/birdygo-atlas.exe) · [Installeur de test (.msi)](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.5.1-x64-Test.msi) · [Guide Windows](README.fr.md#essayer-sur-windows) |
 | Afficher les oiseaux du jardin | Une machine avec Docker et une source audio pour BirdNET-Go | [Installer Atlas](README.fr.md#démarrage-rapide-avec-docker) |
-| Fabriquer un cadre | Une dalle Seeed de 13,3 pouces, une carte EE02 et un cadre 30 × 40 cm | [Vérifier le matériel](https://birdygo.app/atlas/cadre/#materiel) · [Monter le cadre](README.fr.md#cadre) |
-| Construire une station audio | Un ESP32-S3 compatible USB hôte et un micro Micverve | [Vérifier le matériel](https://birdygo.app/atlas/station-audio/#materiel) · [Configurer le son](README.fr.md#station) |
+| Fabriquer un cadre | Une dalle Seeed de 13,3 pouces, une carte EE02 et un cadre 30 × 40 cm | [Vérifier le matériel](https://birdygo.app/atlas/cadre/?lang=fr#materiel) · [Monter le cadre](README.fr.md#cadre) |
+| Construire une station audio | Un ESP32-S3 compatible USB hôte et un micro Micverve | [Vérifier le matériel](https://birdygo.app/atlas/station-audio/?lang=fr#materiel) · [Configurer le son](README.fr.md#station) |
 
-Sur [Windows](https://birdygo.app/atlas/#windows), **Démo hors ligne** fait défiler douze scènes simulées, sans micro ni serveur. Choisis ensuite **Mon Atlas** pour utiliser ton installation. L’installeur de test ajoute Atlas au menu Démarrer. Son certificat autosigné peut déclencher un avertissement Windows. La version portable est non signée. [Vérifier l’empreinte SHA-256](https://birdygo.app/atlas/guide/#verification).
+Sur [Windows](https://birdygo.app/atlas/?lang=fr#windows), **Démo hors ligne** fait défiler douze scènes simulées, sans micro ni serveur. Choisis ensuite **Mon Atlas** pour utiliser ton installation. L’installeur de test ajoute Atlas au menu Démarrer. Son certificat autosigné peut déclencher un avertissement Windows. La version portable est non signée. [Vérifier l’empreinte SHA-256](https://birdygo.app/atlas/guide/?lang=fr#verification).
 
 ## Les fonctions d’Atlas
 
@@ -37,34 +37,34 @@ Ces deux exemples viennent de [Fugleramme](https://github.com/arnegiacomo/fugler
 
 - **Composition et saisons.** Les oiseaux en vol se placent plutôt en haut de la planche, les oiseaux perchés au milieu et les oiseaux aquatiques en bas. Les décors facultatifs suivent la saison et l’hémisphère. [Guide de composition](docs/birdygo-render.md)
 - **Galerie locale.** Conserve la première planche de chaque jour et parcours les 30 derniers jours. Définis `FUGLERAMME_GALLERY=1` avant de lancer le cadre. [Guide de la galerie](docs/birdygo-gallery.md)
-- **Interface en français et pièces imprimables.** Les notices de montage sont en français. Explore les [abris pour micro, les supports et la parabole de 250 mm](birdygo-atlas/README.md) ou regarde [la vidéo de montage sans son](birdygo-atlas/outputs/BirdyGo-Atlas-teaser-silencieux.mp4).
+- **Atelier 3D bilingue.** Les aperçus et les gabarits suivent la langue choisie sur le site. Explore les [abris pour micro, les supports et la parabole de 250 mm](birdygo-atlas/README.md) ou regarde [la vidéo de montage sans son](birdygo-atlas/outputs/BirdyGo-Atlas-teaser-silencieux.mp4).
 
 ## Dans l’atelier
 
-| [Le cadre à encre électronique](https://birdygo.app/atlas/cadre/) | [La station audio](https://birdygo.app/atlas/station-audio/) |
+| [Le cadre à encre électronique](https://birdygo.app/atlas/cadre/?lang=fr) | [La station audio](https://birdygo.app/atlas/station-audio/?lang=fr) |
 | --- | --- |
-| [![Cadre sur pied](birdygo-atlas/projet/cadre.png)](https://birdygo.app/atlas/cadre/) | [![Station complète avec casquette, micro et bonnette](birdygo-atlas/projet/station-audio.png)](https://birdygo.app/atlas/station-audio/) |
-| [Notice](birdygo-atlas/cadres/cadre/) · [Passe-partout A4](birdygo-atlas/cadres/cadre/Passe-partout-A4.pdf) · [Pièces](birdygo-atlas/cadres/cadre/impression/) | [Notice](birdygo-atlas/micros/station-audio/) · [Joint TPU](birdygo-atlas/micros/station-audio/impression/Joint-TPU-X1C.3mf) · [Joint EPDM](birdygo-atlas/micros/station-audio/Joint-EPDM-A4.pdf) · [Firmware](birdygo-atlas/micros/esp32-s3/) |
+| [![Cadre sur pied](birdygo-atlas/projet/cadre.png)](https://birdygo.app/atlas/cadre/?lang=fr) | [![Station complète avec casquette, micro et bonnette](birdygo-atlas/projet/station-audio.png)](https://birdygo.app/atlas/station-audio/?lang=fr) |
+| [Notice](birdygo-atlas/cadres/cadre/) · [Guide du cadre (PDF)](https://birdygo.app/atlas/Guide-cadre-A4.pdf) · [Passe-partout A4](https://birdygo.app/atlas/Passe-partout-A4.pdf) · [Pièces](birdygo-atlas/cadres/cadre/impression/) | [Notice](birdygo-atlas/micros/station-audio/) · [Joint TPU](birdygo-atlas/micros/station-audio/impression/Joint-TPU-X1C.3mf) · [Joint EPDM (PDF)](https://birdygo.app/atlas/station-audio/Joint-EPDM-A4.pdf) · [Firmware](birdygo-atlas/micros/esp32-s3/) |
 
 ### Préparer le matériel
 
-Dans les éditeurs [Cadre](https://birdygo.app/atlas/cadre/#materiel) et [Station audio](https://birdygo.app/atlas/station-audio/#materiel), coche ce que tu as déjà. Les pièces passent du gris translucide à leur couleur et les cases restent enregistrées dans ton navigateur. Pour examiner un détail, retrouve les **Vues 3D** dans **Configuration**.
+Dans les éditeurs [Cadre](https://birdygo.app/atlas/cadre/?lang=fr#materiel) et [Station audio](https://birdygo.app/atlas/station-audio/?lang=fr#materiel), coche ce que tu as déjà. Les pièces passent du gris translucide à leur couleur et les cases restent enregistrées dans ton navigateur. Pour examiner un détail, retrouve les **Vues 3D** dans **Configuration**.
 
 ### Adapter le cadre à son fond
 
-| [Dos du cadre et pied ovale](https://birdygo.app/atlas/cadre/) | [Boîtier USB-C et logo quatre couleurs](https://birdygo.app/atlas/cadre/#materiel) |
+| [Dos du cadre et pied ovale](https://birdygo.app/atlas/cadre/?lang=fr) | [Boîtier USB-C et logo quatre couleurs](https://birdygo.app/atlas/cadre/?lang=fr#materiel) |
 | --- | --- |
 | ![Pied central ajouré et câble USB-C](birdygo-atlas/projet/cadre-dos.png) | ![Capot bleu marine, quatre poussoirs, interrupteur et guide LED](birdygo-atlas/projet/boitier-ee02.png) |
 
-Dans [Mon cadre](https://birdygo.app/atlas/cadre/#mon-cadre), garde **Standard** si le socle passe sous les fixations. Sinon, choisis **Personnalisé**, mesure le fond et place les rivets ou les crochets. Vérifie les conflits en 3D, puis imprime le [gabarit A4](https://birdygo.app/atlas/cadre/#gabarits) à 100 %. Contrôle le trait de 100 mm avant toute découpe.
+Dans [Mon cadre](https://birdygo.app/atlas/cadre/?lang=fr#mon-cadre), garde **Standard** si le socle passe sous les fixations. Sinon, choisis **Personnalisé**, mesure le fond et place les rivets ou les crochets. Vérifie les conflits en 3D, puis imprime le [gabarit A4](https://birdygo.app/atlas/cadre/?lang=fr#gabarits) à 100 %. Contrôle le trait de 100 mm avant toute découpe.
 
-Les [quatre cales PETG](birdygo-atlas/cadres/cadre/impression/Cales-PETG/) se posent sans adhésif. Dans [Cales](https://birdygo.app/atlas/cadre/#cales), télécharge le plateau PETG de 0,80 mm. Si le fond laisse du jeu, ajoute une feuille de papier à plat derrière les cales en laissant la nappe libre. Retire la feuille si la fermeture force. Le [socle pour fond de 290 × 390 mm à quatre plots](birdygo-atlas/cadres/cadre/impression/Boitier-EE02/Personnalise-290x390/) comporte une encoche pour le rivet droit à 38 mm du bord droit et 118 mm du bas. Vérifie ces deux mesures avant de l’utiliser.
+Les [quatre cales PETG](birdygo-atlas/cadres/cadre/impression/Cales-PETG/) se posent sans adhésif. Dans [Cales](https://birdygo.app/atlas/cadre/?lang=fr#cales), télécharge le plateau PETG de 0,80 mm. Si le fond laisse du jeu, ajoute une feuille de papier à plat derrière les cales en laissant la nappe libre. Retire la feuille si la fermeture force. Le [socle pour fond de 290 × 390 mm à quatre plots](birdygo-atlas/cadres/cadre/impression/Boitier-EE02/Personnalise-290x390/) comporte une encoche pour le rivet droit à 38 mm du bord droit et 118 mm du bas. Vérifie ces deux mesures avant de l’utiliser.
 
 ### Fixer le micro sous la casquette
 
-La pince du micro s’accroche à la languette intégrée à la casquette. Dans [l’éditeur de la station](https://birdygo.app/atlas/station-audio/), choisis **Pince** pour masquer la bonnette ou **Butée** pour voir les dents de profil. Vérifie la pince, la carte et le joint dans [Essais](https://birdygo.app/atlas/station-audio/#gabarits) avant de télécharger les [plateaux de la station](https://birdygo.app/atlas/station-audio/#fichiers).
+La pince du micro s’accroche à la languette intégrée à la casquette. Dans [l’éditeur de la station](https://birdygo.app/atlas/station-audio/?lang=fr), choisis **Pince** pour masquer la bonnette ou **Butée** pour voir les dents de profil. Vérifie la pince, la carte et le joint dans [Essais](https://birdygo.app/atlas/station-audio/?lang=fr#gabarits) avant de télécharger les [plateaux de la station](https://birdygo.app/atlas/station-audio/?lang=fr#fichiers).
 
-[![Dents de la pince dans les rainures et butée sous les mâchoires](birdygo-atlas/micros/station-audio/vues/Retenue.png)](https://birdygo.app/atlas/station-audio/#montage)
+[![Dents de la pince dans les rainures et butée sous les mâchoires](birdygo-atlas/micros/station-audio/vues/Retenue.png)](https://birdygo.app/atlas/station-audio/?lang=fr#montage)
 
 Essaie le [gabarit de pince](birdygo-atlas/micros/station-audio/impression/Test-pince-X1C.3mf) à 100 % avant d’imprimer la [casquette seule](birdygo-atlas/micros/station-audio/impression/Casquette-X1C.3mf). Les six rainures sont estimées d’après la photo de la pince. Vérifie la tenue au-dessus d’une table, câble détendu et bonnette en place.
 
