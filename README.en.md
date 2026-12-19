@@ -6,32 +6,69 @@
   <strong><img src="docs/assets/flag-gb.svg" width="18" height="12" alt=""> English</strong>
 </p>
 <p align="center"><strong>From song to illustration.</strong></p>
-
 <p align="center">
   <a href="https://birdygo.app/atlas/">Explore the project</a> ·
-  <a href="README.fr.md">Guide en français</a> ·
-  <a href="birdygo-atlas/README.md">Hardware and print files</a> ·
-  <a href="CONTRIBUTING.md">Contributing</a>
+  <a href="README.fr.md">Step-by-step guide (French)</a> ·
+  <a href="birdygo-atlas/">3D workshop</a>
 </p>
 
-BirdyGo Atlas turns the birds heard in your garden into an illustrated field guide that changes throughout the day. [BirdNET-Go](https://github.com/tphakala/birdnet-go) identifies calls. Atlas matches each species to a historical illustration and arranges the birds on a single page for a browser, a TV or a Raspberry Pi with an Inky Impression display.
+A blackbird sings and a tit answers. [BirdNET-Go](https://github.com/tphakala/birdnet-go) identifies their calls. BirdyGo Atlas brings the birds heard in your garden together on an illustrated page that changes throughout the day. Each species appears as a historical illustration. View the page in a browser, on a TV or on a Raspberry Pi with an Inky Impression display.
+
+[![An illustrated page featuring a tit, a robin and a nuthatch](applications/windows/demo/1.png)](https://birdygo.app/atlas/)
+
+## Where to start
+
+| Your project | What you need | First step |
+| --- | --- | --- |
+| Try Atlas on a PC | Windows 10 or 11 x64 | [Portable 0.5.1 (.exe)](https://birdygo.app/atlas/windows/birdygo-atlas.exe) · [Test installer (.msi)](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.5.1-x64-Test.msi) · [Windows guide](applications/windows/) |
+| Display your garden birds | A computer running Docker and an audio source for BirdNET-Go | [Install Atlas](README.fr.md#démarrage-rapide-avec-docker) |
+| Build a frame | A 13.3-inch Seeed display, an EE02 board and a 30 × 40 cm frame | [Check the parts](https://birdygo.app/atlas/cadre/#materiel) · [Assemble the frame](README.fr.md#cadre) |
+| Build an audio station | An ESP32-S3 with USB host support and a Micverve microphone | [Check the parts](https://birdygo.app/atlas/station-audio/#materiel) · [Set up audio](README.fr.md#station) |
+
+On [Windows](https://birdygo.app/atlas/#windows), **Démo hors ligne** cycles through twelve simulated scenes without a microphone or server. Choose **Mon Atlas** to connect to your own installation. The test installer adds Atlas to the Start menu. Its self-signed certificate may trigger a Windows warning. The portable EXE is unsigned. [Verify the SHA-256 checksum](https://birdygo.app/atlas/guide/#verification).
+
+## What Atlas adds
 
 | A few visitors | A busy garden |
 | --- | --- |
 | ![A small group of illustrated birds](docs/assets/few.png) | ![A collage of many garden birds](docs/assets/many.png) |
 
-These examples come from [Fugleramme](https://github.com/arnegiacomo/fugleramme), the project by Arne Giacomo that Atlas builds on. [bNjtHub](https://github.com/bNjtHub) maintains this edition. The public source snapshot includes Fugleramme through [69cefd5](https://github.com/arnegiacomo/fugleramme/commit/69cefd5b457136771545f75d56337d3e0a589591). Commands and environment variables keep their original names.
-
-## Try the wallpaper or build the hardware
-
-- [Windows 10 and 11 x64 downloads](https://birdygo.app/atlas/#windows) include an unsigned portable EXE and a test MSI with a self-signed certificate. Windows may show a warning. [Check the files](applications/windows/) before opening them. Start with twelve offline bird scenes or connect your own server.
-- [Frame workshop](https://birdygo.app/atlas/cadre/) and [audio station workshop](https://birdygo.app/atlas/station-audio/) with checklists, 3D views, templates and print files. [Assembly notes](birdygo-atlas/README.md) are in French.
-
-## What Atlas adds
+These two examples come from [Fugleramme](https://github.com/arnegiacomo/fugleramme), the project by Arne Giacomo Munthe-Kaas that Atlas builds on. [bNjtHub](https://github.com/bNjtHub) maintains this edition. The public source snapshot includes Fugleramme through [69cefd5](https://github.com/arnegiacomo/fugleramme/commit/69cefd5b457136771545f75d56337d3e0a589591). Commands and environment variables keep their original names.
 
 - **Natural layout and seasons.** Flying birds tend to the top of the page, perched birds to the middle and waterbirds to the bottom. Optional decorations follow the local season and hemisphere. [Layout guide in French](docs/birdygo-render.md)
 - **Local gallery.** Save the first illustrated page of each day and browse the previous 30 days. Set `FUGLERAMME_GALLERY=1` before starting the frame. [Gallery guide in French](docs/birdygo-gallery.md)
-- **French interface and printable hardware.** Explore the [microphone shelters, mounts and 250 mm reflector](birdygo-atlas/README.md) or [watch the silent assembly preview](birdygo-atlas/outputs/BirdyGo-Atlas-teaser-silencieux.mp4).
+- **French interface and printable hardware.** The assembly notes are in French. Explore the [microphone shelters, mounts and 250 mm reflector](birdygo-atlas/README.md) or [watch the silent assembly preview](birdygo-atlas/outputs/BirdyGo-Atlas-teaser-silencieux.mp4).
+
+## In the workshop
+
+| [E-ink frame](https://birdygo.app/atlas/cadre/) | [Audio station](https://birdygo.app/atlas/station-audio/) |
+| --- | --- |
+| [![Frame on its stand](birdygo-atlas/projet/cadre.png)](https://birdygo.app/atlas/cadre/) | [![Complete station with visor, microphone and windscreen](birdygo-atlas/projet/station-audio.png)](https://birdygo.app/atlas/station-audio/) |
+| [Instructions](birdygo-atlas/cadres/cadre/) · [A4 mat template](birdygo-atlas/cadres/cadre/Passe-partout-A4.pdf) · [Parts](birdygo-atlas/cadres/cadre/impression/) | [Instructions](birdygo-atlas/micros/station-audio/) · [TPU gasket](birdygo-atlas/micros/station-audio/impression/Joint-TPU-X1C.3mf) · [EPDM gasket](birdygo-atlas/micros/station-audio/Joint-EPDM-A4.pdf) · [Firmware](birdygo-atlas/micros/esp32-s3/) |
+
+### Gather your parts
+
+In the [frame](https://birdygo.app/atlas/cadre/#materiel) and [audio station](https://birdygo.app/atlas/station-audio/#materiel) editors, check off the parts you already have. Each part changes from translucent grey to its actual colour. Your browser saves the checklist. To inspect a detail, open **Vues 3D** under **Configuration**.
+
+### Fit the enclosure to the frame backing
+
+| [Back of the frame and oval stand](https://birdygo.app/atlas/cadre/) | [USB-C enclosure with a four-colour logo](https://birdygo.app/atlas/cadre/#materiel) |
+| --- | --- |
+| ![Central stand with oval cutouts and USB-C cable](birdygo-atlas/projet/cadre-dos.png) | ![Navy cover, four push buttons, switch and LED light pipe](birdygo-atlas/projet/boitier-ee02.png) |
+
+In [Mon cadre](https://birdygo.app/atlas/cadre/#mon-cadre), keep **Standard** if the base clears the fasteners. Otherwise, choose **Personnalisé**, measure the backing board and mark the rivets or hooks. Check for collisions in 3D, then print the [A4 template](https://birdygo.app/atlas/cadre/#gabarits) at 100% scale. Check the 100 mm line before cutting.
+
+The [four PETG spacers](birdygo-atlas/cadres/cadre/impression/Cales-PETG/) fit without adhesive. Under [Cales](https://birdygo.app/atlas/cadre/#cales), download the print plate for the 0.80 mm spacers. If the backing leaves a gap, lay a sheet of paper flat behind the spacers, keeping the ribbon cable clear. Remove the paper if the frame resists closing. The [four-post base for a 290 × 390 mm backing board](birdygo-atlas/cadres/cadre/impression/Boitier-EE02/Personnalise-290x390/) has a notch for a rivet 38 mm from the right edge and 118 mm from the bottom. Check both measurements before using it.
+
+### Clip the microphone under the visor
+
+Attach the microphone clip to the tab built into the visor. In the [station editor](https://birdygo.app/atlas/station-audio/), choose **Pince** to hide the windscreen or **Butée** to see the teeth from the side. Check the clip, board and gasket under [Essais](https://birdygo.app/atlas/station-audio/#gabarits) before downloading the [station print plates](https://birdygo.app/atlas/station-audio/#fichiers).
+
+[![Clip teeth in the grooves with the stop below the jaws](birdygo-atlas/micros/station-audio/vues/Retenue.png)](https://birdygo.app/atlas/station-audio/#montage)
+
+Try the [clip test piece](birdygo-atlas/micros/station-audio/impression/Test-pince-X1C.3mf) at 100% scale before printing the [visor on its own](birdygo-atlas/micros/station-audio/impression/Casquette-X1C.3mf). The six grooves are based on estimates from a photo of the clip. Test the grip over a table with the cable slack and the windscreen fitted.
+
+You can build the two prototypes independently. Check the dimensions and print the test pieces before printing a full plate. Install the station under shelter. It has no verified water resistance rating.
 
 ## Try it without a microphone
 
@@ -58,6 +95,12 @@ docker compose -f birdygo-atlas/deploiement/compose.yaml up -d --build
 
 Open [Atlas](http://localhost:8185/) and set up an audio source in [BirdNET-Go](http://localhost:8186/). This example uses French labels and Paris time. For a USB microphone on Linux, use the [container guide](docs/container.md). Keep both services on a trusted network.
 
+## Further reading
+
+- [Getting started and troubleshooting](README.fr.md) · [Displays, TV and macOS](docs/screens.md) · [Raspberry Pi installation](docs/install.md)
+- [Bambu Studio files](birdygo-atlas/impression/) · [Other audio builds](birdygo-atlas/micros/) · [Local gallery](docs/birdygo-gallery.md)
+- [Server](src/fugleramme/) · [Windows app](applications/windows/) · [Documentation](docs/index.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 ## Contribute
 
 [Report an issue](https://github.com/bNjtHub/birdygo-atlas/issues/new/choose) with your hardware, operating system and steps to reproduce it. Please remove credentials and precise locations from logs. See [Contributing](CONTRIBUTING.md) for the development setup and tests.
@@ -66,28 +109,13 @@ Open [Atlas](http://localhost:8185/) and set up an audio source in [BirdNET-Go](
 
 - BirdyGo name, logo and brand visuals: all rights reserved by [BirdyGo](https://birdygo.app/mentions-legales).
 - Code: MIT - see [`LICENSE`](LICENSE).
-- Detection ([BirdNET-Go](https://github.com/tphakala/birdnet-go), installed
-  separately as a container): CC BY-NC-SA 4.0, non-commercial only. BirdNET model
-  by the Cornell Lab of Ornithology and Chemnitz University of Technology,
-  taxonomy data powered by eBird.org.
-- Bird images: each style folder carries its own terms and sources, and its
-  manifest links the plate every file was cut from. `classic` is
-  CC BY-SA 4.0 - see
-  [`assets/artwork/classic/ATTRIBUTION.md`](assets/artwork/classic/ATTRIBUTION.md).
-- Label fonts (`assets/fonts/`): SIL OFL 1.1 - see
-  [`assets/fonts/ATTRIBUTION.md`](assets/fonts/ATTRIBUTION.md).
-- Bird sizes (`assets/bird_sizes.csv`): body mass from AVONET (Tobias et al.
-  2022, Ecology Letters, [doi:10.1111/ele.13898](https://doi.org/10.1111/ele.13898)),
-  and from BIRDBASE (Şekercioğlu et al. 2025, Scientific Data,
-  [doi:10.1038/s41597-025-05615-3](https://doi.org/10.1038/s41597-025-05615-3))
-  for the species AVONET has no row for. Both CC BY 4.0; each row names its source.
-- BirdNET scientific-name aliases (`assets/birdnet_aliases.json`):
-  [OpenFauna](https://github.com/tphakala/openfauna)'s compiled taxonomic alias
-  map, CC BY-SA 4.0 - see [`assets/ATTRIBUTION.md`](assets/ATTRIBUTION.md).
-- Bird labels (`assets/bird_labels.txt`): the birds among the labels of
-  BirdNET v2.4, BirdNET+ v3.0 and Perch v2, the newer two Apache 2.0 - see
-  [`assets/ATTRIBUTION.md`](assets/ATTRIBUTION.md#bird-labels).
-- Kiosk icons (`src/fugleramme/web/static/`): cut from a von Wright plate,
-  CC BY-SA 4.0 - see [`assets/ATTRIBUTION.md`](assets/ATTRIBUTION.md#kiosk-icons).
-- Docs search (`docs/assets/fuse.min.js`): [Fuse.js](https://www.fusejs.io/) by
-  Kiro Risk, Apache 2.0.
+- Detection ([BirdNET-Go](https://github.com/tphakala/birdnet-go), installed separately as a container): CC BY-NC-SA 4.0, non-commercial only. BirdNET model by the Cornell Lab of Ornithology and Chemnitz University of Technology, taxonomy data powered by eBird.org.
+- Bird images: each style folder carries its own terms and sources, and its manifest links the plate every file was cut from. `classic` is CC BY-SA 4.0, as are the demo pages - see [`assets/artwork/classic/ATTRIBUTION.md`](assets/artwork/classic/ATTRIBUTION.md).
+- Label fonts (`assets/fonts/`): SIL OFL 1.1 - see [`assets/fonts/ATTRIBUTION.md`](assets/fonts/ATTRIBUTION.md).
+- Bird sizes (`assets/bird_sizes.csv`): body mass from AVONET (Tobias et al. 2022, Ecology Letters, [doi:10.1111/ele.13898](https://doi.org/10.1111/ele.13898)), and from BIRDBASE (Şekercioğlu et al. 2025, Scientific Data, [doi:10.1038/s41597-025-05615-3](https://doi.org/10.1038/s41597-025-05615-3)) for the species AVONET has no row for. Both use CC BY 4.0. Each row names its source.
+- BirdNET scientific-name aliases (`assets/birdnet_aliases.json`): [OpenFauna](https://github.com/tphakala/openfauna)'s compiled taxonomic alias map, CC BY-SA 4.0 - see [`assets/ATTRIBUTION.md`](assets/ATTRIBUTION.md).
+- Bird labels (`assets/bird_labels.txt`): the birds among the labels of BirdNET v2.4, BirdNET+ v3.0 and Perch v2, the newer two Apache 2.0 - see [`assets/ATTRIBUTION.md`](assets/ATTRIBUTION.md#bird-labels).
+- Kiosk icons (`src/fugleramme/web/static/`): cut from a von Wright plate, CC BY-SA 4.0 - see [`assets/ATTRIBUTION.md`](assets/ATTRIBUTION.md#kiosk-icons).
+- Docs search (`docs/assets/fuse.min.js`): [Fuse.js](https://www.fusejs.io/) by Kiro Risk, Apache 2.0.
+
+[Data and fonts](assets/ATTRIBUTION.md) · [App icons](applications/windows/icons/)

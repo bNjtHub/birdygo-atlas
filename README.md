@@ -12,7 +12,7 @@
   <a href="birdygo-atlas/">Atelier 3D</a>
 </p>
 
-Un merle chante, puis une mésange lui répond. BirdNET-Go reconnaît leurs chants. BirdyGo Atlas réunit les oiseaux entendus dans le jardin sur une planche illustrée qui évolue au fil de la journée.
+Un merle chante, puis une mésange lui répond. [BirdNET-Go](https://github.com/tphakala/birdnet-go) reconnaît leurs chants. BirdyGo Atlas réunit les oiseaux entendus dans le jardin sur une planche illustrée qui évolue au fil de la journée. Chaque espèce est représentée par une illustration ancienne. La planche s’affiche dans un navigateur, sur un téléviseur ou sur un Raspberry Pi avec un écran Inky Impression.
 
 [![Exemple de planche naturaliste avec une mésange, un rougegorge et une sittelle](applications/windows/demo/1.png)](https://birdygo.app/atlas/)
 
@@ -25,7 +25,19 @@ Un merle chante, puis une mésange lui répond. BirdNET-Go reconnaît leurs chan
 | Fabriquer un cadre | Une dalle Seeed de 13,3 pouces, une carte EE02 et un cadre 30 × 40 cm | [Vérifier le matériel](https://birdygo.app/atlas/cadre/#materiel) · [Monter le cadre](README.fr.md#cadre) |
 | Construire une station audio | Un ESP32-S3 compatible USB hôte et un micro Micverve | [Vérifier le matériel](https://birdygo.app/atlas/station-audio/#materiel) · [Configurer le son](README.fr.md#station) |
 
-Sur Windows, **Démo hors ligne** fait défiler douze scènes simulées, sans micro ni serveur. Choisis ensuite **Mon Atlas** pour utiliser ton installation. L’installeur de test ajoute Atlas au menu Démarrer. Sa signature locale peut déclencher un avertissement Windows. La version portable est non signée. [Vérifier l’empreinte SHA-256](https://birdygo.app/atlas/guide/#verification).
+Sur [Windows](https://birdygo.app/atlas/#windows), **Démo hors ligne** fait défiler douze scènes simulées, sans micro ni serveur. Choisis ensuite **Mon Atlas** pour utiliser ton installation. L’installeur de test ajoute Atlas au menu Démarrer. Son certificat autosigné peut déclencher un avertissement Windows. La version portable est non signée. [Vérifier l’empreinte SHA-256](https://birdygo.app/atlas/guide/#verification).
+
+## Les fonctions d’Atlas
+
+| Quelques visiteurs | Un jardin animé |
+| --- | --- |
+| ![Un petit groupe d’oiseaux illustrés](docs/assets/few.png) | ![Une planche avec de nombreux oiseaux du jardin](docs/assets/many.png) |
+
+Ces deux exemples viennent de [Fugleramme](https://github.com/arnegiacomo/fugleramme), le projet d’Arne Giacomo Munthe-Kaas dont BirdyGo Atlas est adapté. [bNjtHub](https://github.com/bNjtHub) maintient cette édition. Le code public reprend Fugleramme jusqu’au commit [69cefd5](https://github.com/arnegiacomo/fugleramme/commit/69cefd5b457136771545f75d56337d3e0a589591). Les commandes et les variables d’environnement gardent leurs noms d’origine.
+
+- **Composition et saisons.** Les oiseaux en vol se placent plutôt en haut de la planche, les oiseaux perchés au milieu et les oiseaux aquatiques en bas. Les décors facultatifs suivent la saison et l’hémisphère. [Guide de composition](docs/birdygo-render.md)
+- **Galerie locale.** Conserve la première planche de chaque jour et parcours les 30 derniers jours. Définis `FUGLERAMME_GALLERY=1` avant de lancer le cadre. [Guide de la galerie](docs/birdygo-gallery.md)
+- **Interface en français et pièces imprimables.** Les notices de montage sont en français. Explore les [abris pour micro, les supports et la parabole de 250 mm](birdygo-atlas/README.md) ou regarde [la vidéo de montage sans son](birdygo-atlas/outputs/BirdyGo-Atlas-teaser-silencieux.mp4).
 
 ## Dans l’atelier
 
@@ -46,7 +58,7 @@ Dans les éditeurs [Cadre](https://birdygo.app/atlas/cadre/#materiel) et [Statio
 
 Dans [Mon cadre](https://birdygo.app/atlas/cadre/#mon-cadre), garde **Standard** si le socle passe sous les fixations. Sinon, choisis **Personnalisé**, mesure le fond et place les rivets ou les crochets. Vérifie les conflits en 3D, puis imprime le [gabarit A4](https://birdygo.app/atlas/cadre/#gabarits) à 100 %. Contrôle le trait de 100 mm avant toute découpe.
 
-Les [quatre cales PETG](birdygo-atlas/cadres/cadre/impression/Cales-PETG/) se posent sans adhésif. Dans [Cales](https://birdygo.app/atlas/cadre/#cales), télécharge le plateau PETG de 0,80 mm. Si le fond laisse du jeu, ajouter une feuille de papier à plat derrière les cales en laissant la nappe libre. Retirer la feuille si la fermeture force. Le [socle 290 × 390 mm à quatre plots](birdygo-atlas/cadres/cadre/impression/Boitier-EE02/Personnalise-290x390/) comporte une encoche pour le rivet droit à 38 mm du bord droit et 118 mm du bas. Vérifie ces deux mesures avant de l’utiliser.
+Les [quatre cales PETG](birdygo-atlas/cadres/cadre/impression/Cales-PETG/) se posent sans adhésif. Dans [Cales](https://birdygo.app/atlas/cadre/#cales), télécharge le plateau PETG de 0,80 mm. Si le fond laisse du jeu, ajoute une feuille de papier à plat derrière les cales en laissant la nappe libre. Retire la feuille si la fermeture force. Le [socle pour fond de 290 × 390 mm à quatre plots](birdygo-atlas/cadres/cadre/impression/Boitier-EE02/Personnalise-290x390/) comporte une encoche pour le rivet droit à 38 mm du bord droit et 118 mm du bas. Vérifie ces deux mesures avant de l’utiliser.
 
 ### Fixer le micro sous la casquette
 
@@ -58,14 +70,52 @@ Essaie le [gabarit de pince](birdygo-atlas/micros/station-audio/impression/Test-
 
 Les deux prototypes se construisent séparément. Vérifie les cotes et imprime les pièces d’essai avant de lancer un plateau complet. La station est prévue sous abri. Aucun indice d’étanchéité n’a été validé.
 
+## Essayer sans microphone
+
+Pour la démo locale, utilise Linux ou WSL. L’interface d’administration dépend des permissions de fichiers et du formatage des dates propres à Unix.
+
+Une fois [uv](https://docs.astral.sh/uv/) installé, lance le détecteur simulé dans un terminal.
+
+```sh
+git clone https://github.com/bNjtHub/birdygo-atlas.git
+cd birdygo-atlas
+uv sync --locked
+uv run fugleramme-fake-detector
+```
+
+Dans un second terminal, depuis le même dossier, lance `uv run fugleramme-dev`. Ouvre [le cadre](http://localhost:8080/) ou [les réglages](http://localhost:8080/admin). Pour arrêter la démo, appuie sur Ctrl+C dans chaque terminal.
+
+## Démarrer avec BirdNET-Go
+
+Depuis la racine du dépôt, lance la compilation et le démarrage avec Docker Compose.
+
+```sh
+docker compose -f birdygo-atlas/deploiement/compose.yaml up -d --build
+```
+
+Ouvre [Atlas](http://localhost:8185/) et configure une source audio dans [BirdNET-Go](http://localhost:8186/). Cet exemple utilise les noms français et l’heure de Paris. Pour un micro USB sous Linux, consulte le [guide des conteneurs](docs/container.md). Garde les deux services sur un réseau de confiance.
+
 ## Pour aller plus loin
 
 - [Guide de démarrage et dépannage](README.fr.md) · [Écrans, téléviseur et macOS](docs/screens.md) · [Installation sur Raspberry Pi](docs/install.md)
 - [Fichiers Bambu Studio](birdygo-atlas/impression/) · [Autres montages audio](birdygo-atlas/micros/) · [Galerie locale](docs/birdygo-gallery.md)
 - [Serveur](src/fugleramme/) · [Appli Windows](applications/windows/) · [Documentation](docs/index.md) · [Contribuer](CONTRIBUTING.md) · [Sécurité](SECURITY.md)
 
+## Contribuer
+
+[Signale un problème](https://github.com/bNjtHub/birdygo-atlas/issues/new/choose) en précisant ton matériel, ton système et les étapes pour le reproduire. Retire les identifiants et les lieux précis des journaux. Le [guide de contribution](CONTRIBUTING.md) explique comment préparer l’environnement de développement et lancer les tests.
+
 ## Crédits et licences
 
-BirdyGo Atlas est adapté de [Fugleramme](https://github.com/arnegiacomo/fugleramme) d’Arne Giacomo Munthe-Kaas. Les commandes et les variables conservent le nom Fugleramme. Le code est sous [licence MIT](LICENSE). Les [illustrations Classic](assets/artwork/classic/ATTRIBUTION.md) et les planches de démonstration sont sous CC BY-SA 4.0. BirdNET-Go s’installe séparément et son modèle est réservé aux usages non commerciaux. La marque et le logo BirdyGo restent la propriété de BirdyGo.
+- [BirdyGo](https://birdygo.app/mentions-legales) conserve tous les droits sur son nom, son logo et son identité visuelle.
+- Le code est sous [licence MIT](LICENSE).
+- [BirdNET-Go](https://github.com/tphakala/birdnet-go) s’installe dans un conteneur séparé. Le modèle BirdNET du Cornell Lab of Ornithology et de l’université technique de Chemnitz est réservé aux usages non commerciaux sous CC BY-NC-SA 4.0. Les données taxonomiques proviennent d’eBird.org.
+- Chaque dossier d’illustrations indique ses sources et ses conditions d’utilisation. Son manifeste renvoie à la planche d’origine de chaque oiseau. Les [illustrations Classic](assets/artwork/classic/ATTRIBUTION.md) et les planches de démonstration sont sous CC BY-SA 4.0.
+- Les [polices des légendes](assets/fonts/ATTRIBUTION.md) (`assets/fonts/`) sont sous SIL OFL 1.1.
+- Les masses des oiseaux (`assets/bird_sizes.csv`) viennent d’AVONET (Tobias et al. 2022, Ecology Letters, [doi:10.1111/ele.13898](https://doi.org/10.1111/ele.13898)) et, pour les espèces absentes, de BIRDBASE (Şekercioğlu et al. 2025, Scientific Data, [doi:10.1038/s41597-025-05615-3](https://doi.org/10.1038/s41597-025-05615-3)). Ces deux bases sont sous CC BY 4.0. Chaque ligne indique sa source.
+- Les synonymes des noms scientifiques de BirdNET (`assets/birdnet_aliases.json`) viennent de la table taxonomique d’[OpenFauna](https://github.com/tphakala/openfauna), sous CC BY-SA 4.0. [Sources](assets/ATTRIBUTION.md)
+- Les [noms d’oiseaux](assets/ATTRIBUTION.md#bird-labels) (`assets/bird_labels.txt`) proviennent des listes de BirdNET v2.4, BirdNET+ v3.0 et Perch v2. Les deux dernières sont sous licence Apache 2.0.
+- Les [icônes du kiosque](assets/ATTRIBUTION.md#kiosk-icons) (`src/fugleramme/web/static/`) sont extraites d’une planche de von Wright sous CC BY-SA 4.0.
+- La recherche documentaire (`docs/assets/fuse.min.js`) utilise [Fuse.js](https://www.fusejs.io/) de Kiro Risk sous licence Apache 2.0.
 
-[Licences détaillées et sources](README.en.md#license) · [Données et polices](assets/ATTRIBUTION.md) · [Icônes de l’application](applications/windows/icons/)
+[Données et polices](assets/ATTRIBUTION.md) · [Icônes de l’application](applications/windows/icons/)
