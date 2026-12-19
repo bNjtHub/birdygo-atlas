@@ -8,6 +8,7 @@ function startWorkshop(parts) {
   hideLoader();
   const panel = document.querySelector('aside');
   const steps = [...panel.querySelectorAll('.tabs button')];
+  const stepNames = steps.map(step => step.dataset.originalLabel || step.textContent);
   const paging = document.querySelector('.paging');
   const preview = document.querySelector('#expandPanel');
   const views = document.querySelectorAll('nav button');
@@ -50,7 +51,7 @@ function startWorkshop(parts) {
     back.hidden = !index;
     next.hidden = index === steps.length - 1;
     paging.querySelector('a').hidden = !next.hidden;
-    next.textContent = next.hidden ? '' : steps[index + 1].textContent + ' →';
+    next.textContent = next.hidden ? '' : stepNames[index + 1] + ' →';
     panel.scrollTop = 0;
   }
   function change(index) {

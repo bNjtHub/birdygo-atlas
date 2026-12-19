@@ -1,0 +1,34 @@
+.atlas-language {
+  display: inline-flex; gap: 2px; padding: 3px; flex: none; align-items: center;
+  background: #1526380d; border-radius: 24px; margin-left: clamp(12px,2vw,28px);
+}
+.atlas-language button {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 36px; width: auto; margin: 0; padding: 0 11px; border: 0; border-radius: 22px;
+  color: #344c53; background: transparent; font: 800 13px/1 Nunito, sans-serif; cursor: pointer;
+}
+.atlas-language button:hover { color: #006f78; background: #ffffff9e }
+.atlas-language button[aria-pressed=true] { background: #14253b; color: white }
+.atlas-language button:focus-visible { outline: 2px solid #00757a; outline-offset: 2px }
+.atlas-language button img { width: 18px; height: 12px; border-radius: 2px }
+header.wrap .brand + a { margin-left: auto; font-weight: 750; color: var(--teal) }
+aside .brand .atlas-language { margin-left: auto }
+aside .brand .atlas-language button { padding: 0 8px; min-height: 32px }
+@media (max-width: 940px) {
+  header.wrap .atlas-language { margin-left: auto }
+  header.wrap .menu { order: 1; margin-left: 8px }
+}
+@media (max-width: 520px) {
+  header.wrap .brand + a { font-size: 13px }
+  .atlas-language button { padding: 0 7px; gap: 4px; font-size: 12px }
+}
+@media (max-width: 380px) {
+  .atlas-language button { font-size: 0; gap: 0; min-width: 38px }
+}
+/* The model name already appears in the two workshop tabs. */
+aside .brand > h1 { display: none }
+aside .brand > span { display: none }
+aside .brand .atlas-language button img { width: 18px; height: 12px }
+@media (max-width: 460px) {
+  aside .brand .atlas-language button { font-size: 0; gap: 0; min-width: 38px }
+}

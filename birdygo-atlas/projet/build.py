@@ -153,6 +153,32 @@ def editor(source, target, *, frame):
     (target / "index.html").write_text(tutorial(html, frame), encoding="utf-8")
 
 
+def languages(output):
+    for flag in ("flag-fr.svg", "flag-gb.svg"):
+        shutil.copyfile(repo / "docs/assets" / flag, output / flag)
+    shutil.copyfile(here / "language.css", output / "language.css")
+    script = (here / "language.js").read_text(encoding="utf-8")
+    labels = (here / "en.json").read_text(encoding="utf-8")
+    (output / "language.js").write_text(
+        script.replace("/* translations */ {}", labels.strip()), encoding="utf-8"
+    )
+    tags = (
+        '<link rel="stylesheet" href="/atlas/language.css">'
+        '<script defer src="/atlas/language.js"></script>'
+    )
+    for page in (
+        "index.html",
+        "404.html",
+        "guide/index.html",
+        "cadre/index.html",
+        "station-audio/index.html",
+    ):
+        path = output / page
+        html = path.read_text(encoding="utf-8")
+        # The standalone editors omit the optional closing head tag.
+        path.write_text(html.replace("</title>", "</title>" + tags, 1), encoding="utf-8")
+
+
 def windows_release(output, windows):
     name = "birdygo-atlas.exe"
     checksum = "SHA256SUMS.txt"
@@ -279,6 +305,7 @@ def build(site, windows, *, public_repo=False, test_installer=None):
     for name in ("Guide-cadre-A4.pdf", "Passe-partout-A4.pdf"):
         shutil.copyfile(frame / name, output / name)
     shutil.copyfile(station / "Joint-EPDM-A4.pdf", output / "station-audio/Joint-EPDM-A4.pdf")
+    languages(output)
 
 
 if __name__ == "__main__":
