@@ -1,0 +1,53 @@
+diff --git a/xiao-arduino/xiao-arduino.ino b/xiao-arduino/xiao-arduino.ino
+index 059b2d1..62f1545 100644
+--- a/xiao-arduino/xiao-arduino.ino
++++ b/xiao-arduino/xiao-arduino.ino
+@@ -209,4 +209,5 @@ bool getFrame(String oldEtag, float battery, uint8_t &poll) {
+   }
+
++  if (Serial) Serial.printf("Atlas HTTP %d rotation %u\n", httpResponseCode, rotation);
+   switch(httpResponseCode) {
+     case 304:
+@@ -257,5 +258,4 @@ bool getFrame(String oldEtag, float battery, uint8_t &poll) {
+   int width = epaper.width();
+   int height = epaper.height();
+-  epaper.setRotation(currentRotation);
+
+   // 13.3 header swaps its width/height
+@@ -264,4 +264,5 @@ bool getFrame(String oldEtag, float battery, uint8_t &poll) {
+     height = epaper.width();
+   }
++  epaper.setRotation(currentRotation);
+
+   if(readFully(sock, (uint8_t*)&header, sizeof(Header))) {
+@@ -269,4 +270,5 @@ bool getFrame(String oldEtag, float battery, uint8_t &poll) {
+       DEBUG_PRINTF("Valid page received, length %d\n", header.length);
+       DEBUG_PRINTF("Page size is %d x %d.\n", header.width, header.height);
++      if (Serial) Serial.printf("Atlas received %ux%u expected %dx%d\n", header.width, header.height, width, height);
+       if(header.width == width && header.height == height && header.width * header.height / 2 == header.length) {
+         DEBUG_PRINTLN("Page is the correct size");
+@@ -284,4 +286,5 @@ bool getFrame(String oldEtag, float battery, uint8_t &poll) {
+           if (newEtag.length() < sizeof(Etag)) strlcpy(Etag, newEtag.c_str(), sizeof(Etag));
+           else Etag[0] = 0;   // too long to store: never send a truncated ETag
++          if (Serial) Serial.println("Atlas frame validated");
+           lastErrorHash = 0;
+           epaper.setRotation(0);
+@@ -584,5 +587,5 @@ String htmlEscape(const String &in) {
+
+ void setup() {
+-  DEBUG_BEGIN(115200);
++  Serial.begin(115200);
+   #ifdef DEBUG
+     while (!Serial) {
+@@ -722,4 +725,5 @@ void setup() {
+     if(need_refresh) {
+       epaper.update();
++      if (Serial) Serial.println("Atlas panel update returned");
+       epaper.sleep();
+     }
+@@ -734,4 +738,5 @@ void setup() {
+     sleepTime = max(sleepMin,MIN_SLEEP_MINUTES);
+
++  if (Serial) { Serial.printf("Atlas sleep %u min\n", sleepTime); delay(50); }
+   goToSleep(sleepTime);
+ }

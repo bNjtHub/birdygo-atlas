@@ -22,7 +22,7 @@ La pièce mesure 104 × 80 × 78 mm. Le STL est orienté dos au plateau. Les deu
 
 ## Vidéos verticales
 
-- [Teaser final silencieux](outputs/BirdyGo-Atlas-teaser-silencieux.mp4) · 9,6 s · 1080 × 1920. La première image montre la casquette. Le logo apparaît, puis le micro se clipse. Le mouvement de caméra accompagne les trois étapes.
+- [Teaser final silencieux](outputs/BirdyGo-Atlas-teaser-silencieux.mp4) · 17,2 s · 1080 × 1920. De la station sous abri au cadre terminé, en passant par les cales et la carte EE02.
 - [Première version avec voix française](outputs/BirdyGo-Atlas-teaser-vertical.mp4) · 8 s · 1080 × 1920.
 
 ## Montage réseau

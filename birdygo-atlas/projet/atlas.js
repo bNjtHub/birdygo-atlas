@@ -83,7 +83,17 @@ function restartSlideshow() {
 restartSlideshow();
 document.querySelector('#prev').onclick = () => { showBird(-1); restartSlideshow(); };
 document.querySelector('#next').onclick = () => { showBird(1); restartSlideshow(); };
-document.querySelector('#credits').onclick = () => document.querySelector('dialog').showModal();
+document.querySelector('#credits').onclick = () => document.querySelector('[aria-labelledby="sources"]').showModal();
+const film = document.querySelector('#film');
+const clip = film.querySelector('video');
+for (const button of document.querySelectorAll('[data-film]')) {
+  button.onclick = () => {
+    clip.src = button.dataset.film;
+    film.showModal();
+    clip.play().catch(() => {}); // Native controls remain available.
+  };
+}
+film.onclose = () => clip.pause();
 
 const menu = document.querySelector('.menu');
 const nav = document.querySelector('nav');

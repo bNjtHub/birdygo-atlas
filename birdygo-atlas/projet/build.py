@@ -303,6 +303,17 @@ def build(site, windows, *, public_repo=False, installer=None):
             f"{digest}  {name}\n", encoding="ascii"
         )
     error_page(site)
+    shutil.copyfile(atelier / "outputs/BirdyGo-Atlas-teaser-silencieux.mp4", output / "atlas.mp4")
+    shutil.copyfile(atelier / "outputs/BirdyGo-Atlas-3D.mp4", output / "atlas-3d.mp4")
+    firmware = atelier / "firmware/ee02"
+    target = output / "ee02"
+    target.mkdir(exist_ok=True)
+    name = "Atlas-EE02-portrait.bin"
+    digest = hashlib.sha256((firmware / name).read_bytes()).hexdigest()
+    if (firmware / "SHA256SUMS.txt").read_text().strip() != f"{digest}  {name}":
+        raise ValueError("EE02 firmware checksum mismatch")
+    for item in (name, "SHA256SUMS.txt", "LICENSE"):
+        shutil.copyfile(firmware / item, target / item)
     shutil.copytree(here / "photos", output / "photos", dirs_exist_ok=True)
     shutil.copytree(here / "essais", output / "essais", dirs_exist_ok=True)
     guide = output / "guide"

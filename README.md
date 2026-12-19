@@ -37,7 +37,9 @@ Ces deux exemples viennent de [Fugleramme](https://github.com/arnegiacomo/fugler
 
 - **Composition et saisons.** Les oiseaux en vol se placent plutôt en haut de la planche, les oiseaux perchés au milieu et les oiseaux aquatiques en bas. Les décors facultatifs suivent la saison et l’hémisphère. [Guide de composition](docs/birdygo-render.md)
 - **Galerie locale.** Conserve la première planche de chaque jour et parcours les 30 derniers jours. Définis `FUGLERAMME_GALLERY=1` avant de lancer le cadre. [Guide de la galerie](docs/birdygo-gallery.md)
-- **Atelier 3D bilingue.** Les aperçus et les gabarits suivent la langue choisie sur le site. Explore les [abris pour micro, les supports et la parabole de 250 mm](birdygo-atlas/README.md) ou regarde [la vidéo de montage sans son](birdygo-atlas/outputs/BirdyGo-Atlas-teaser-silencieux.mp4).
+- **Atelier 3D bilingue.** Vérifie [les quatre cales et le passage de la nappe](https://birdygo.app/atlas/cadre/?lang=fr#cales) au dos du cadre. Explore les [abris pour micro, les supports et la parabole de 250 mm](birdygo-atlas/README.md).
+- **Deux vidéos sans son.** [Le cadre et la station en 3D · 15 s](https://birdygo.app/atlas/atlas-3d.mp4) · [Le montage en photos · 17 s](https://birdygo.app/atlas/atlas.mp4)
+- **Écran EE02 de 13,3 pouces.** Si le cadre sous Fugleramme affiche « wrong size » en portrait, consulte le [guide de mise à jour par USB-C](https://birdygo.app/atlas/guide/?lang=fr#ee02) avant d’utiliser le [firmware et son correctif](birdygo-atlas/firmware/ee02/). Pour une carte neuve, commence par la [première installation](https://birdygo.app/atlas/guide/?lang=fr#cadre).
 
 ## Dans l’atelier
 

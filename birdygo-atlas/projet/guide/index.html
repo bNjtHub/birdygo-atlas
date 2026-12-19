@@ -33,6 +33,7 @@
         <a href="#pc">Fond d’écran Windows</a>
         <a href="#installation">Serveur Atlas</a>
         <a href="#cadre">Cadre à encre électronique</a>
+        <a href="#ee02">Firmware EE02</a>
         <a href="#station">Station audio</a>
         <a href="#sources">Code source et fichiers</a>
       </nav>
@@ -95,6 +96,16 @@ docker compose -f birdygo-atlas/deploiement/compose.yaml ps</code></pre>
           <li>Branchez la carte du cadre en USB-C. Dans Chrome, ouvrez l’<a href="https://fugleramme.github.io/clients/">outil d’installation</a> et choisissez « Seeed Xiao EE02 ». Après le redémarrage, suivez les indications de la dalle pour saisir le Wi-Fi, le nom du serveur Atlas et son port.</li>
           <li>Faites un premier essai en USB-C. Vérifiez plusieurs rafraîchissements avant de fermer le cadre.</li>
         </ol>
+        <h3 id="ee02">Firmware EE02 · correction du mode portrait</h3>
+        <p>Si « wrong size » apparaît après un rafraîchissement, cette mise à jour corrige le contrôle des dimensions en portrait.</p>
+        <p><a download href="../ee02/Atlas-EE02-portrait.bin">Télécharger le firmware EE02</a> · <a href="../ee02/SHA256SUMS.txt">SHA-256</a> · <a href="../ee02/LICENSE">MIT</a></p>
+        <details>
+          <summary>Installer la mise à jour par USB-C</summary>
+          <p>Uniquement pour la XIAO ESP32-S3 Plus EE02 de 13,3 pouces déjà sous Fugleramme avec la partition active à 0x10000. Pour une carte neuve, commencez par l’installation ci-dessus.</p>
+          <p>Sauvegardez la mémoire flash. Dans le dossier du fichier, vérifiez son empreinte puis utilisez esptool 5 avec le port de la carte à la place de COM5.</p>
+          <pre><code>python -m esptool --chip esp32s3 --port COM5 write-flash 0x10000 Atlas-EE02-portrait.bin</code></pre>
+          <p>Après le redémarrage, vérifiez deux changements de planche. Si le cadre fonctionne déjà, aucune mise à jour n’est nécessaire.</p>
+        </details>
         <div class="detail-photo">
           <a href="../photos/quatre-cales.webp"><img width="960" height="1200" loading="lazy" src="../photos/quatre-cales.webp" alt="Dalle maintenue par quatre cales jaunes, nappe en bas"><span>Les quatre cales maintiennent la dalle.</span></a>
           <a href="../photos/cale-et-nappe.webp"><img width="960" height="1200" loading="lazy" src="../photos/cale-et-nappe.webp" alt="Coin inférieur gauche de la dalle et passage de la nappe"><span>La cale laisse la nappe libre.</span></a>

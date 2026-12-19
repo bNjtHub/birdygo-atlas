@@ -79,3 +79,11 @@ Le script [levels.py](levels.py) nécessite NumPy. Il retire la moyenne, appliqu
 Le dos reçoit la carte et les deux guides de cordons. La visière s’enclenche dans la façade. La pince du micro prend appui sur la languette de 2 mm. Pour déposer la visière, ouvrir le capot et pincer les deux crochets vers le centre. La station est prévue pour un mur sous avancée de toit, à l’abri des projections et de la condensation.
 
 Le premier tirage complet est lancé. Les réglages proposés pour une buse de 0,4 mm sont le PETG, des couches de 0,20 mm, quatre parois, cinq couches pleines en haut et en bas et 20 % de remplissage gyroïde. Conserver l’orientation des STL et vérifier les ponts dans l’aperçu du trancheur. Après refroidissement, contrôler les clips, la fermeture sans pincement des câbles et le dégagement de la bonnette. Les contrôles numériques ne valident ni la tenue mécanique réelle ni l’étanchéité.
+
+## 20 décembre 2026 - Sifflement à 6 501,9 Hz, essais en pause
+
+La tonalité est présente dans le signal USB brut et après filtrage à 50 Hz. Sur secteur avec la masse branchée, elle atteint environ −88 dBFS. Son origine reste à déterminer.
+
+Sur 135 essais hors ligne avec neuf chants et le modèle BirdNET v2.4, la suppression ciblée a conservé le premier choix du modèle, mais le meilleur score a franchi le seuil de 50 % dans sept cas. Garder le flux de détection inchangé.
+
+À la reprise, comparer deux prises brutes de 15 secondes sur secteur puis sur batterie USB, avec le même micro, la même masse et le même emplacement. Si le pic persiste, tester le micro directement sur PC. Réserver la correction aux copies d’écoute en attendant.

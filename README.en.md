@@ -37,7 +37,9 @@ These two examples come from [Fugleramme](https://github.com/arnegiacomo/fuglera
 
 - **Natural layout and seasons.** Flying birds tend to the top of the page, perched birds to the middle and waterbirds to the bottom. Optional decorations follow the local season and hemisphere. [Layout guide in French](docs/birdygo-render.md)
 - **Local gallery.** Save the first illustrated page of each day and browse the previous 30 days. Set `FUGLERAMME_GALLERY=1` before starting the frame. [Gallery guide in French](docs/birdygo-gallery.md)
-- **Bilingual 3D workshop.** Previews and templates follow the language you select on the site. Explore the [microphone shelters, mounts and 250 mm reflector](birdygo-atlas/README.md) or [watch the silent assembly preview](birdygo-atlas/outputs/BirdyGo-Atlas-teaser-silencieux.mp4).
+- **Bilingual 3D workshop.** Check [the four spacers and ribbon cable clearance](https://birdygo.app/atlas/cadre/?lang=en#cales) on the back of the frame. Explore the [microphone shelters, mounts and 250 mm reflector](birdygo-atlas/README.md).
+- **Two silent videos.** [Frame and audio station in 3D · 15 s](https://birdygo.app/atlas/atlas-3d.mp4) · [Build photos · 17 s](https://birdygo.app/atlas/atlas.mp4)
+- **13.3-inch EE02 display.** If your frame runs Fugleramme and shows “wrong size” in portrait mode, read the [USB-C update guide](https://birdygo.app/atlas/guide/?lang=en#ee02) before using the [firmware and patch](birdygo-atlas/firmware/ee02/). For a new board, start with [initial setup](https://birdygo.app/atlas/guide/?lang=en#cadre).
 
 ## In the workshop
 

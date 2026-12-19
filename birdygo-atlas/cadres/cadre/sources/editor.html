@@ -684,7 +684,7 @@ function indexed(v,f){
  return g.toNonIndexed()
 }
 for(const sx of [-1,1])for(const sy of [-1,1]){
- const name='Cale-'+(sy>0?'haut':'bas')+(sx>0?'-gauche':'-droite');
+ const name='Cale-'+(sy>0?'haut':'bas')+(sx<0?'-gauche':'-droite');
  const g=cornerGeometry(name),bounds=g.boundingBox;
  const hard=mesh(guides,g,0x246ca0);
  hard.position.set(sx*151-(sx>0?bounds.max.x:bounds.min.x),sy*201-(sy>0?bounds.max.y:bounds.min.y),0);
@@ -1014,7 +1014,7 @@ for(let [x,y,z,k] of [[-300,620,-450,2.1],[350,450,500,1.35]]){
 }
 const modes=[
  ['Ensemble',-.63,.17,530],['Dos',2.39,.22,540],['Profil',1.57,.025,540],
- ['Cales',Math.PI,.025,475],['Gravures',2.83,-.16,99],['Pied seul',.88,.23,242],
+ ['Cales',Math.PI,0,475],['Gravures',2.83,-.16,99],['Pied seul',.88,.23,242],
  ['Socle',2.86,.42,275],['Module',2.83,.29,300],['Appui du pied',Math.PI/2,0,72],['Logo',.23,.29,75],
  ['Commandes',2.92,1.11,104],['Intérieur',3.04,.55,101],['Boîtier',2.72,.72,208]
 ];
@@ -1075,7 +1075,7 @@ function select(j,showDims=false){
  }
  usbLid.visible=!colorCover&&(assembled||preview&&i!==11);
  amsLid.visible=colorCover&&(assembled||preview&&i!==11);
- ribbon.visible=battery;
+ ribbon.visible=battery||i===3||i===4;
  controls.position.set(battery?0:16.21,battery?-114:-128.8,.5);
  for(const m of back.children){
   if(['EE02','Vis'].includes(m.name)){
