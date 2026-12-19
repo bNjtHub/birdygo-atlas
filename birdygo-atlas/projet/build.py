@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import json
 import re
 import shutil
 import sys
@@ -115,6 +116,50 @@ def tutorial(html, frame):
     return html[:end] + f";startWorkshop(() => ({parts}));\n" + html[end:]
 
 
+def printable_sheets(html, frame):
+    # The standalone editors embed French pages. Keep them intact for offline use.
+    def replace(source, target):
+        nonlocal html
+        if html.count(source) != 1:
+            raise ValueError(f"Check printable sheet integration for {source}")
+        html = html.replace(source, target)
+
+    replace("pageImage.src='data:image/png;base64,'+png;", "pageImage.src=sheetImage(doc,i,png);")
+    reset = "link.removeAttribute('download');"
+    replace(
+        reset,
+        reset
+        + """
+ if(englishSheets()){
+  link.href=englishSheet(doc)+'.pdf#page='+(i+1);
+  return
+ }""",
+    )
+    if frame:
+        text = "function text(x,y,msg,size=3.7,col=ink,bold=false){"
+        replace(text, text + "if(englishSheets())msg=englishDrawing(msg);")
+        replace("'Gabarit-USB-C-'", "(englishSheets()?'USB-C-template-':'Gabarit-USB-C-')")
+        replace("'Gabarit-A4.pdf'", "englishSheets()?'Template-A4.pdf':'Gabarit-A4.pdf'")
+    else:
+        svg = (here / "print-en/EPDM-gasket.svg").read_text(encoding="utf-8")
+        replace(
+            "if(name)download(name,makeFile(name,kit));",
+            """
+  if(name==='Gabarit-joints.svg' && englishSheets())download('EPDM-gasket.svg',gasketSVG());
+  else if(name)download(name,makeFile(name,kit));""",
+        )
+        replace(
+            "'Gabarit-joints.svg':files['Gabarit-joints.svg']",
+            "[englishSheets()?'EPDM-gasket.svg':'Gabarit-joints.svg']:gasketSVG()",
+        )
+        replace(
+            "function makeFile(name,kit){",
+            f"function gasketSVG(){{return englishSheets()?strToU8({json.dumps(svg)}):files['Gabarit-joints.svg']}}\n"
+            "function makeFile(name,kit){",
+        )
+    return html
+
+
 def editor(source, target, *, frame):
     # The offline editors are standalone. Only adapt web navigation here.
     html = source.read_text(encoding="utf-8")
@@ -150,7 +195,9 @@ def editor(source, target, *, frame):
     if "const materialHint=" not in html or 'id="cadre" href="/atlas/cadre/"' not in html:
         raise ValueError(f"Check navigation in {source}")
     target.mkdir(exist_ok=True)
-    (target / "index.html").write_text(tutorial(html, frame), encoding="utf-8")
+    (target / "index.html").write_text(
+        tutorial(printable_sheets(html, frame), frame), encoding="utf-8"
+    )
 
 
 def languages(output):
@@ -305,6 +352,7 @@ def build(site, windows, *, public_repo=False, test_installer=None):
     for name in ("Guide-cadre-A4.pdf", "Passe-partout-A4.pdf"):
         shutil.copyfile(frame / name, output / name)
     shutil.copyfile(station / "Joint-EPDM-A4.pdf", output / "station-audio/Joint-EPDM-A4.pdf")
+    shutil.copytree(here / "print-en", output / "print-en", dirs_exist_ok=True)
     languages(output)
 
 

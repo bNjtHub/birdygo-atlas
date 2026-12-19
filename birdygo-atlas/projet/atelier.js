@@ -16,6 +16,13 @@ function startWorkshop(parts) {
   let current = 0;
   let expandedFiles = false;
   const frame = !!parts().sheets;
+  document.addEventListener('atlas-language', () => {
+    if (frame) document.querySelectorAll('#patterns .leaves img').forEach((img,index) => {
+      const {doc,i,png} = parts().sheets[index];
+      img.src = sheetImage(doc,i,png);
+    });
+    if (hashes[current] === 'gabarits') refreshGuide(true);
+  });
   const refreshGuide = frame ? cuttingGuide(parts) : stationGuide(parts);
   if(frame){
     document.getElementById('fitExports').closest('details').hidden=true;
@@ -79,6 +86,52 @@ function startWorkshop(parts) {
   downloadGallery(parts);
 }
 
+function englishSheets() {
+  return document.documentElement.lang === 'en';
+}
+
+function englishSheet(doc) {
+  const names = {
+    'Guide-cadre-A4.pdf':'Frame-guide-A4',
+    'Passe-partout-A4.pdf':'Window-mount-A4',
+    'Gabarit-USB-C-A4.pdf':'USB-C-template-A4',
+    'Joint-EPDM-A4.pdf':'EPDM-gasket-A4'
+  };
+  return '/atlas/print-en/' + names[doc.name];
+}
+
+function sheetImage(doc,i,png) {
+  return englishSheets() ? englishSheet(doc)+'-'+(i+1)+'.png' : 'data:image/png;base64,'+png;
+}
+
+// Both the canvas and the PDF use this text before drawing at the original coordinates.
+function englishDrawing(text) {
+  const labels = {
+    'BIRDYGO ATLAS     /     USB-C DIRECT     /     VUE ARRIÈRE':'BIRDYGO ATLAS     /     DIRECT USB-C     /     REAR VIEW',
+    'A4 paysage à 100 % sans ajustement. Vérifier le témoin de 100 mm.':'A4 landscape at 100%, no scaling. Check the 100 mm scale bar.',
+    'Fente · 145 × 10 mm':'Slot · 145 × 10 mm',
+    'Socle standard':'Standard base',
+    'Contrôler les obstacles sur le fond.':'Check the board for obstacles.',
+    'Aucune fixation modélisée.':'No fasteners modelled.',
+    'Positionnement':'Alignment',
+    'Socle · ne pas découper':'Base · do not cut',
+    'Appui sous le socle':'Support under base',
+    'Milieu du fond':'Board centre',
+    'Ouvrir uniquement la fente orange dans le papier. Tester à blanc, hors tension, avant de découper le fond.':'Cut only the orange slot in the paper. Test the fit with power off before cutting the board.',
+    'Reporter les distances depuis les bords du fond. Le bas du fond est hors du gabarit.':'Measure from the board edges. The bottom edge is outside the template.',
+    'PASSAGE DE NAPPE     145 × 10 mm':'RIBBON SLOT     145 × 10 mm',
+    'BAS DU FOND':'BOARD BOTTOM',
+    'BANDE À RETIRER SUR LE PAPIER':'REMOVE THIS PAPER STRIP'
+  };
+  return labels[text] ?? text.replace(/(\d),(?=\d)/g,'$1.')
+    .replace('Fond ','Board ').replace('Socle ','Base ')
+    .replace('Gauche ','Left ').replace('Droite ','Right ')
+    .replace('Bas ','Bottom ').replace('Haut à ','Top at ')
+    .replace('Crochet ','Hook ').replace('Disque ','Disc ')
+    .replace('Marge latérale','Side clearance').replace(' de gauche',' from left')
+    .replace('Bord à ','Edge at ').replace('Laisser dépasser ','Overhang ').replace(' de chaque côté.',' each side.');
+}
+
 // The original sheet selector still synchronizes the preview, instructions and PDF.
 function cuttingGuide(parts) {
   const sheets=parts().sheets;
@@ -104,11 +157,11 @@ function cuttingGuide(parts) {
   note.setAttribute('aria-live','polite');
   const tabs = picker.querySelectorAll('.formats button');
   const list = picker.querySelector('.leaves');
-  const pages = sheets.map(({png,i},index) => {
+  const pages = sheets.map(({doc,png,i},index) => {
     const button = document.createElement('button');
     const scale = (index===1 || index===2) ? 'Plan réduit' : 'Taille réelle';
     button.innerHTML = `<img alt=""><span>${names[index]}<span>Feuille ${i+1} · ${scale}</span></span>`;
-    button.firstChild.src = 'data:image/png;base64,'+png;
+    button.firstChild.src = sheetImage(doc,i,png);
     button.onclick = () => choose(index);
     list.append(button);
     return button;
@@ -148,7 +201,8 @@ function cuttingGuide(parts) {
     else if (index===3) note.textContent = 'Imprimez à 100 %, sans ajustement. Vérifiez la barre de 100 mm. Les croix servent à aligner le socle, sans perçage.';
     link.textContent = tiled?'Ouvrir le patron PDF · 4 pages':'Ouvrir le guide PDF · 3 pages';
   }
-  return ()=>{
+  return (keepPage=false)=>{
+    if (keepPage) return choose(select.selectedIndex);
     document.getElementById('directView').hidden=parts().battery;
     last[0]=parts().battery?2:0;
     last[1]=1;
@@ -185,6 +239,7 @@ function stationGuide(parts){
     joint.hidden=!state.tpuSeal;
     foam.hidden=paper.hidden=state.tpuSeal;
     if(state.tpuSeal)state.previewPart(8);
+    else document.getElementById('sheetPage').dispatchEvent(new Event('change'));
   };
 }
 

@@ -32,6 +32,12 @@
       const title = text.slice(0, -2);
       if (Object.hasOwn(labels, title)) return labels[title] + ' →';
     }
+    const note = '. Imprimez à 100 % et vérifiez le trait de 100 mm. Testez sur papier avant de découper le fond.';
+    if (text.endsWith(note)) {
+      const type = text.slice(0,-note.length).replace('Encoche rivet droit','Right rivet notch')
+        .replace('Sans encoche','No notch').replace(/(\d+) encoches?$/, (_,n) => n+' notch'+(n==='1'?'':'es'));
+      return type+'. Print at 100% and check the 100 mm line. Test on paper before cutting the board.';
+    }
     return text.replace(/^(\d+) sur (\d+) réunis?$/, '$1 of $2 collected')
       .replace(/^(\d+) \/ (\d+) éléments réunis$/, '$1 of $2 collected')
       .replace(/^(\d+) encoches? en aperçu$/, '$1 notches in preview')
@@ -90,6 +96,7 @@
     }
     picker.setAttribute('aria-label', code === 'fr' ? 'Langue' : 'Language');
     for (const button of picker.children) button.setAttribute('aria-pressed', String(button.lang === code));
+    document.dispatchEvent(new Event('atlas-language'));
     render(document.documentElement);
     if (code === 'en') observer.observe(document.documentElement, {
       childList: true, subtree: true, characterData: true, attributeFilter: attrs

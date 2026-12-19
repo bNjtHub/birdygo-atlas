@@ -369,7 +369,7 @@
   "Nappe USB-C directe": "Direct USB-C ribbon",
   "Feuille 1 · Taille réelle": "Sheet 1 · Actual size",
   "Feuille 1 · Plan réduit": "Sheet 1 · Scale drawing",
-  "Nappe avec batterie": "Battery ribbon",
+  "Nappe avec batterie": "Ribbon cable with battery",
   "Feuille 2 · Plan réduit": "Sheet 2 · Scale drawing",
   "Socle avec batterie": "Battery base",
   "Feuille 3 · Taille réelle": "Sheet 3 · Actual size",
@@ -807,5 +807,15 @@
   "Toutes les pièces": "All parts",
   "Assemblage": "Assembly",
   "sans supports": "no supports",
-  "2 pièces": "2 parts"
+  "2 pièces": "2 parts",
+  "Ouvrir le patron PDF · 4 pages": "Open mount template PDF · 4 pages",
+  "Ouvrir le guide PDF · 3 pages": "Open frame guide PDF · 3 pages",
+  "Imprimez les 4 feuilles A4 à 100 %, sans ajustement. Vérifiez les barres de 100 mm, puis alignez les croix avec 20 mm de recouvrement. Fenêtre de 201 × 268 mm.": "Print all 4 A4 sheets at 100% without scaling. Check the 100 mm bars, then align the crosses with a 20 mm overlap. Window size 201 × 268 mm.",
+  "Reportez les cotes sur le carton. Pour découper à taille réelle, utilisez le patron en 4 feuilles A4.": "Mark the dimensions on the mount board. Use the four A4 sheets for a full-size template.",
+  "Imprimez à 100 %, sans ajustement. Vérifiez la barre de 100 mm. Les croix servent à aligner le socle, sans perçage.": "Print at 100% without scaling. Check the 100 mm bar. Align the base using the crosses. Do not drill.",
+  "Plan réduit. Validez la fente sur un carton d’essai avec votre nappe. Ne découpez pas le passage de 152 × 17,5 mm.": "Scale drawing. Test the slot on spare cardboard with your ribbon cable. Do not cut the 152 × 17.5 mm opening.",
+  "Patron du joint": "Gasket template",
+  "Découpe · SVG": "Cutting template · SVG",
+  "Vérifiez les mesures dans « Mon cadre » avant de découper.": "Check your measurements in My frame before cutting.",
+  "USB-C sans rallonge · A4 paysage à 100 %, sans ajustement. Vérifiez le trait de 100 mm. Coupez la bande hachurée du bas sur le papier. Gardez les côtés et alignez le milieu et le bas du fond. Testez sur papier avant la découpe de 145 × 10 mm.": "Direct USB-C · A4 landscape at 100% without scaling. Check the 100 mm line. Trim the hatched bottom strip only. Align the centre and bottom edge with the board. Test on paper before cutting the 145 × 10 mm slot."
 }

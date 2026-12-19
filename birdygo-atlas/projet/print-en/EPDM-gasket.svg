@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+ <g font-family="Arial,sans-serif" fill="#163550" font-size="4">
+ <text x="20" y="22" font-size="7" font-weight="bold">BirdyGo Atlas / Audio station</text>
+ <text x="20" y="33">Print on A4 at 100%. Check the scale before cutting.</text>
+ <text x="20" y="49">Front panel · 2 mm EPDM foam</text>
+ <g stroke="black" stroke-width=".15" fill="none">
+ <rect x="20" y="56" width="76" height="122" rx="11"/>
+ <rect x="24" y="60" width="68" height="114" rx="7"/>
+ <path d="M20 212h50m-50 -3v6m50 -6v6"/>
+ </g>
+ <text x="20" y="189">76 × 122 mm · gasket width 4 mm</text>
+ <text x="20" y="201">Fit in the groove · 8 mm from each side, 4 mm from top and bottom</text>
+ <text x="20" y="222">50 mm scale check</text>
+ </g>
+</svg>
