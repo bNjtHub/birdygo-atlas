@@ -3,7 +3,8 @@
   <Product Id="*" Name="BirdyGo Atlas" Language="1036" Version="$(var.Version)"
            Manufacturer="BirdyGo" UpgradeCode="81BA7B66-A23C-4EEE-A933-EA447F9DF07D">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" Platform="x64" />
-    <MajorUpgrade DowngradeErrorMessage="Une version plus récente de BirdyGo Atlas est déjà installée." />
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="Une version plus récente de BirdyGo Atlas est déjà installée." />
     <MediaTemplate EmbedCab="yes" />
     <Icon Id="Atlas.ico" SourceFile="birdygo.ico" />
     <Property Id="ARPPRODUCTICON" Value="Atlas.ico" />
@@ -16,7 +17,7 @@
             <RegistryValue Root="HKCU" Key="Software\BirdyGo\Atlas" Name="Version"
                            Type="string" Value="[ProductVersion]" KeyPath="yes" />
             <File Id="App" Source="$(var.Output)\birdygo-atlas.exe" />
-            <File Source="..\..\LICENSE" Name="LICENSE.txt" />
+            <File Source="$(var.Output)\LICENSE.txt" />
             <File Source="icons\LICENSE" Name="Lucide-LICENSE.txt" />
             <File Source="README.md" />
             <Shortcut Id="LaunchAtlas" Directory="ProgramMenuFolder" Name="BirdyGo Atlas"
@@ -28,6 +29,15 @@
     </Directory>
     <Feature Id="Main" Title="BirdyGo Atlas" Level="1"><ComponentRef Id="Atlas" /></Feature>
     <UIRef Id="WixUI_Minimal" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Lancer BirdyGo Atlas" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#App]" />
+    <CustomAction Id="OpenAtlas" BinaryKey="WixCA" DllEntry="WixShellExec" Impersonate="yes" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="OpenAtlas" Order="1">
+        WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed AND NOT REMOVE
+      </Publish>
+    </UI>
     <WixVariable Id="WixUILicenseRtf" Value="$(var.Output)\license.rtf" />
   </Product>
 </Wix>

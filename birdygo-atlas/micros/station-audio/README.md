@@ -22,11 +22,11 @@ Dans l’éditeur, choisissez **AMS · 4 couleurs** puis **Façade** pour examin
 [![Éditeur 3D de la station audio](vues/Editeur-station-audio.png)](https://birdygo.app/atlas/station-audio/)
 
 1. Choisir la façade AMS à quatre couleurs ou la façade monochrome gravée. Examiner la vue éclatée, les rails, la pince, le joint et le rangement du câble. La bonnette et l’écartement modifient uniquement la vue.
-2. Mesurer les gaines. Régler le micro entre 2,6 et 4,6 mm et l’alimentation entre 3,5 et 6,5 mm. L’éditeur réduit le diamètre de chaque trou de 0,2 mm pour un léger serrage à tester. Seuls les deux alésages des inserts TPU sont paramétriques. Le câble dessiné garde son diamètre nominal.
+2. Vérifier les câbles V2, micro de 2,3 mm à gauche, USB-C de 3,6 mm et masse de 2,5 mm à droite.
 3. Imprimer les deux joints ensemble en TPU 95A. Les gabarits pour la carte, la pince et les câbles restent disponibles séparément dans **Essais**.
 4. Dans [Fichiers 3D](https://birdygo.app/atlas/station-audio/#fichiers), choisir **Tout imprimer** pour le kit ZIP, **Par ensemble** pour les plateaux ou **STL et notice** pour les pièces individuelles.
 
-Dans **Configuration → Joint**, les boutons A et B changent la vue 3D. Le ZIP complet contient les deux joints à taille réelle. Dans **Fichiers 3D**, choisir **Station complète** pour la station seule ou ouvrir **Projet combiné** pour le cadre et la station. Les gaines prévues mesurent 3,6 et 5 mm. Si tu modifies les diamètres, utilise le ZIP personnalisé pour obtenir les bons inserts. Les autres 3MF du ZIP sont des plateaux géométriques de 256 × 256 mm. Sélectionner la machine et la matière, puis vérifier les supports autour de la butée dans Bambu Studio. Imprimer les 3MF ou les STL, sans doubler les pièces.
+Dans **Configuration → Joint**, les boutons A et B changent la vue 3D. Le ZIP complet contient les deux joints à taille réelle. Dans **Fichiers 3D**, choisir **Station complète** pour la station seule ou ouvrir **Projet combiné** pour le cadre et la station. Les inserts V2 sont fournis sans fente. Les autres 3MF du ZIP sont des plateaux géométriques de 256 × 256 mm. Sélectionner la machine et la matière, puis vérifier les supports autour de la butée dans Bambu Studio. Imprimer les 3MF ou les STL, sans doubler les pièces.
 
 ## Ce qui change pour le Micverve
 
@@ -72,7 +72,7 @@ Les deux profils ont une base de 4 × 0,50 mm et une hauteur libre de 1,70 mm. L
 ![Pince de profil et languette crantée sous la casquette](vues/Retenue.png)
 
 - **Pince du micro** · [Essai X1C](impression/Test-pince-X1C.3mf) ou [STL](impression/gabarits/Test-pince.stl) à 100 %. Mâchoire de 4,4 mm, ouverture de 12 mm, bonnette de 44 mm. Vérifier les six rainures estimées sur les 13,5 mm de denture et la retenue au-dessus d’une table.
-- **Câbles** · [Gabarit PETG](impression/gabarits/Test-PETG-passe-cables.stl) et inserts TPU 95A [micro](impression/04-TPU-Micro-3_6.stl) et [alimentation](impression/05-TPU-Alim-5.stl). Les diamètres extérieurs de 3,6 et 5 mm restent à mesurer. Faire la fente à vide selon la notice.
+- **Câbles** · [Gabarit PETG](impression/gabarits/Test-PETG-passe-cables.stl), [micro](impression/04-TPU-V2-Micro-2_3.stl) et [USB-C avec masse](impression/05-TPU-V2-USB-C-3_6-Masse-2_5.stl) en TPU 95A. [Plateau des deux inserts V2](impression/Inserts-TPU-V2-USB-C-Masse.3mf).
 
 ## Imprimer le coffret
 

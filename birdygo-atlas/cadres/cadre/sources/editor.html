@@ -226,7 +226,7 @@ __FIT_PANEL__
 <div class="coverSelect"><small>CAPOT USB-C</small><div class="choice" role="group" aria-label="Finition du capot"><button>Logo gravé</button><button>Logo 4 couleurs</button></div><p class="hint"></p></div>
 <div id="caseDetails" hidden>
 <div class="hint" id="caseLegend"></div>
-<p class="hint">Guide LED en PETG transparent Ø 2 mm. Positions à vérifier sur la carte. Téléchargez les plateaux dans Fichiers.</p>
+<p class="hint">Guide LED · Coupez un morceau de filament PETG transparent à la longueur voulue.</p>
 </div>
 </details>
 <details open class="options" id="groupFoot"><summary>Pied<span id="summaryFoot"></span></summary>
@@ -283,7 +283,7 @@ __PRINT_TIPS__
 </div>
 <div id="downloads" hidden>
 <div class="coverSelect"><small>CAPOT USB-C</small><div class="choice" role="group" aria-label="Finition du capot"><button>Logo gravé</button><button>Logo 4 couleurs</button></div><p class="hint"></p></div><p class="hint"><span id="baseChoice"></span></p>
-<div class="hint">Boîtier EE02 · Prototype à essayer à vide. Le guide LED se prépare séparément en PETG transparent. USB-C sans rallonge · utiliser le nouveau capot avec le socle correspondant.</div>
+<div class="hint">Boîtier EE02 · Testez les commandes à vide. Pour la LED, coupez du filament PETG transparent.</div>
 <hr><div class="field"><small>FICHIERS D’IMPRESSION</small><button class="help" aria-label="Aide · Fichiers d’impression" aria-expanded="false" aria-controls="tip-pack">i</button></div><div class="tip" id="tip-pack" hidden>Choisissez le plateau adapté à votre socle ou téléchargez chaque pièce séparément.</div><div id="totals"></div>
 <p>Ouvrez chaque 3MF comme projet dans Bambu Studio. X1C · buse 0,4 mm · PEI texturé. Conservez les supports prévus dans les ovales du pied central.</p>
 
@@ -450,7 +450,7 @@ function renderMaterials(camera,parts,translucent=[]){
 }
 const productLinks=new Map([
  ['Cadre 30 × 40 cm avec fond',['Exemple IKEA · vérifier les cotes','https://www.ikea.com/fr/fr/p/roedalm-cadre-motif-chene-00566395/']],
- ['Dalle Spectra 6 de 13,3″ + carte EE02',['Kit complet Seeed Studio','https://www.seeedstudio.com/XIAO-ePaper-DIY-Kit-EE02-for-13-3-Spectratm-6-E-Ink.html']],
+ ['Dalle Spectra 6 de 13,3″ + carte EE02',['Kit complet Seeed Studio (lien affilié)','https://www.seeedstudio.com/XIAO-ePaper-DIY-Kit-EE02-for-13-3-Spectratm-6-E-Ink.html?sensecap_affiliate=wDRQgtG&referring_service=link']],
  ['Batterie Xiaomi P16ZM + câble',['Batterie Xiaomi P16ZM','https://www.mi.com/fr/product/xiaomi-power-bank-10000mah-22w-lite/specs/']],
  ['Carte ESP32-S3 N16R8',['ESP32-S3 N16R8 sur Amazon','https://www.amazon.fr/dp/B0CJY4HNGL']],
  ['Micro USB-C Micverve Ø 12,1 mm',['Micverve SJ227 · Primo EM272Z1','https://micverve.com/collections/handcrafted-microphone/products/sj227-primo-em272z1-lavalier-microphone-with-type-c-connector']]
@@ -502,7 +502,7 @@ function checklist({equipment,fasteners,printed,printer}){
    row.className='linkedItem';
    link.href=product[1];
    link.target='_blank';
-   link.rel='noopener noreferrer';
+   link.rel=new URL(link.href).searchParams.has('sensecap_affiliate')?'sponsored noopener noreferrer':'noopener noreferrer';
    link.textContent=product[0]+' ↗';
    row.append(label,link);
    items.append(row)
@@ -839,16 +839,16 @@ controls.position.set(0,-114,.5);
 const controlParts={};
 for(const [name,data] of Object.entries(__CONTROLS__)){
  const g=indexed(...data);g.computeVertexNormals();
- const colors={slider:0xffbd30,key0:0x13babc,key1:0xe9eff5,key2:0xe9eff5,key3:0xe9eff5,lens:0xbaf8ed};
+ const colors={slider:0xf4c542,grip:0xf4c542,key0:0x13babc,key1:0xe9eff5,key2:0xe9eff5,key3:0xe9eff5,lens:0xbaf8ed};
  controlParts[name]=mesh(controls,g,colors[name]??0x1e425c)
 }
 Object.assign(controlParts.lens.material,{transparent:true,opacity:.77,roughness:.12});
 for(const x of [29.9,39.3,48.5,57.9]){
  box(controls,4.7,3.8,3,x,31.9,9.05,0x3f454b);
- box(controls,2.1,1.8,1.65,x,34.65,9.3,0x151d27)
+ box(controls,2.1,1.8,1.65,x,33.9,9.3,0x151d27)
 }
-box(controls,8.5,3.9,3,19.8,32,9.05,0x889097);
-box(controls,1.65,2.7,1.8,20.7,34.9,9.3,0x151d27);
+box(controls,8,3.4,3.6,19.8,30.36,9.3,0x889097);
+box(controls,1.5,2.94,3.05,19.8,33.53,9.3,0x151d27);
 box(controls,1.7,1,1,63.3,33.35,8.35,0xd3fbbb);
 const bottom=-new T.Box3().setFromObject(wood).min.y;
 const clearance=()=>twin?.8:.4;
@@ -903,7 +903,7 @@ function configure(){
   printed:[
    battery?'1 socle Xiaomi et 2 clips':'1 socle USB-C sans rallonge',
    battery?'1 capot batterie':colorCover?supply('Capot USB-C','Logo 4 couleurs · AMS','1 capot USB-C avec logo AMS · marine, blanc, turquoise et jaune'):'1 capot USB-C gravé en PETG bleu marine',
-   '4 poussoirs, 1 glissière et 1 guide LED en PETG transparent',
+   '4 poussoirs de 10,5 mm et une glissière en deux pièces',
    twin?'2 pieds latéraux en PETG':battery?'1 pied central en PETG et sa rallonge':plain?'1 pied ovale lisse en PETG':'1 pied ovale en PETG et son logo',
    '4 cales en PETG gravées'
   ],
@@ -1170,12 +1170,12 @@ function kit(){
  const selection=selectedBase();
  const objects={[base]:selection?.ready?selection.geometry():original(battery?'base':'directBase'),Capot:battery?original('lid').rotateX(Math.PI):original('directCover'),[stem]:foot.clone()};
  if(!twin&&battery)objects.Rallonge=stand.children[1].geometry.clone();
- // The outer face points along +Y. Print it on the bed with the stems up.
- const switches=[['Reset', 'key0',3],['Touche-1','key1',2],['Touche-2','key2',2],['Touche-3','key3',2],['Glissiere','slider',4]];
- for(const [name,id] of [...switches,['Guide-LED','lens']]){
-  objects[name]=controlParts[id].geometry.clone().rotateX(-Math.PI/2)
+ // Lay the fork flat on its +Z face. All other controls print face down (+Y).
+ const switches=[['Reset', 'key0',3],['Touche-1','key1',2],['Touche-2','key2',2],['Touche-3','key3',2],['Glissiere-Fourche-V7','slider',4],['Glissiere-Capuchon-V9B-3-stries','grip',4]];
+ for(const [name,id] of switches){
+  objects[name]=controlParts[id].geometry.clone().rotateX(id==='slider'?Math.PI:-Math.PI/2)
  }
- const positions=[[43,43],[213,43],[128,128],[43,213],[213,213]];
+ const positions=[[43,43],[128,43],[213,43],[43,213],[128,213],[213,213]];
  const buttons=switches.map(([name,,slot],k)=>[name,...positions[k],slot]);
  const cap=[['Capot',128,battery?172:128]];
  if(battery){
@@ -1191,7 +1191,8 @@ function kit(){
  for(const g of Object.values(objects))printable(g);
  return {objects,selection,rivet:selection?.ready?selection.file:null,plates:{
   '01-Socle':[[base,128,128]],'02-Capot':cap,'03-Cales':blocks,
-  '06-Commandes-AMS':buttons,'07-Guide-LED-transparent':[['Guide-LED',128,128]],
+  '06-Commandes-AMS':buttons,
+  'Glissiere-ON-OFF-V7-V9B':buttons.slice(4).map(([name,,,slot],i)=>[name,116+24*i,128,slot]),
   '04-Pied':twin?[[stem,128,68],[stem,128,188]]:[[stem,128,128]],
   ...(!twin&&battery?{'05-Rallonge':[['Rallonge',128,128]]}:{})
  }}
@@ -1241,8 +1242,8 @@ function plate(items,objects,key,pocket=null){
    doc.querySelectorAll(selectors).forEach(n=>n.remove());
    files[name]=strToU8(new XMLSerializer().serializeToString(doc))
   };
-  remove('3D/3dmodel.model','object[id="2"],item[objectid="2"]');
-  remove('Metadata/model_settings.config','object[id="2"],model_instance:last-child');
+  remove('3D/3dmodel.model','object[id="2"],object[id="3"],item[objectid="2"],item[objectid="3"]');
+  remove('Metadata/model_settings.config','object[id="2"],object[id="3"],model_instance ~ model_instance');
   return zipSync(files)
  }
  const oval=key==='04-Pied'&&!twin&&!battery;
@@ -1255,19 +1256,20 @@ function plate(items,objects,key,pocket=null){
   profile=JSON.parse(fflate.strFromU8(settings))
  }
  const extruder=1;
- const buttons=key==='06-Commandes-AMS',lens=key==='07-Guide-LED-transparent';
- if(buttons||lens){
+ const sliderOnly=key==='Glissiere-ON-OFF-V7-V9B';
+ const buttons=key==='06-Commandes-AMS'||sliderOnly;
+ if(buttons){
   const flags=profile.different_settings_to_system.slice();
   const changes={layer_height:'0.15',initial_layer_print_height:'0.2',wall_loops:'3',
    brim_type:'outer_only',brim_width:'3',brim_object_gap:'0.1',enable_support:'0',
-   print_sequence:buttons?'by object':'by layer',enable_prime_tower:'0',
+   print_sequence:sliderOnly?'by layer':'by object',enable_prime_tower:'0',
    sparse_infill_pattern:'alignedrectilinear',sparse_infill_density:'100%',
    outer_wall_speed:['25','25'],inner_wall_speed:['30','30'],top_surface_speed:['25','25']};
   flags[0]=[...new Set([...flags[0].split(';'),...Object.keys(changes)])].sort().join(';');
-  profile={...profile,...changes,different_settings_to_system:flags,print_settings_id:buttons?'Atlas EE02 AMS':'Atlas LED PETG transparent'}
+  profile={...profile,...changes,different_settings_to_system:flags,print_settings_id:'Atlas EE02 AMS'}
  }
- if(lens||key==='02-Capot'){
-  profile={...profile,filament_colour:[lens?'#DDF9F5':'#B78C5F',...profile.filament_colour.slice(1)]}
+ if(key==='02-Capot'){
+  profile={...profile,filament_colour:['#B78C5F',...profile.filament_colour.slice(1)]}
  }
  const pushers=key==='01-Socle'&&items.length===5;
  const trim=pushers?Object.entries({brim_type:'outer_only',brim_width:3,brim_object_gap:0.1,outer_wall_speed:25,inner_wall_speed:30,top_surface_speed:25,sparse_infill_density:'100%',sparse_infill_pattern:'alignedrectilinear',enable_support:0}).map(([k,v])=>'<metadata key="'+k+'" value="'+v+'"/>').join(''):'';

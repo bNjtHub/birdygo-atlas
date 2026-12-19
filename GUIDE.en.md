@@ -8,7 +8,7 @@ Start with the Windows demo to try the wallpaper. To see the birds heard in your
 
 ![Windows screen for choosing between the offline demo and Mon Atlas](docs/assets/atlas-windows.png)
 
-Download [BirdyGo Atlas for Windows 10 or 11 x64](https://birdygo.app/atlas/windows/birdygo-atlas.exe). The portable app is unsigned. [Verify its checksum](https://birdygo.app/atlas/guide/#verification), then move it to a folder where you can save files. To add a Start menu shortcut, use the [test installer](applications/windows/#installation-avec-le-msi).
+Download [BirdyGo Atlas for Windows 10 or 11 x64](https://birdygo.app/atlas/windows/birdygo-atlas.exe). The portable app is unsigned. [Verify its checksum](https://birdygo.app/atlas/guide/#verification), then move it to a folder where you can save files. To add a Start menu shortcut, use the [installer](applications/windows/#installation-avec-le-msi).
 
 1. Launch the app and choose **Démo hors ligne** (offline demo). It includes twelve simulated bird scenes.
 2. Select **Appliquer au bureau** (apply to desktop). A bird icon appears next to the clock. Select **Actualiser maintenant** (refresh now) to advance to the next scene.
@@ -51,7 +51,7 @@ Keep the interface and audio stream on your trusted network. Do not expose these
 
 [Parts checklist](https://birdygo.app/atlas/cadre/#materiel) · [Workshop](https://birdygo.app/atlas/cadre/) · [Detailed instructions](birdygo-atlas/cadres/cadre/) · [Compatible displays](docs/hardware.md)
 
-The 3D model fits a 30 × 40 cm portrait frame, a 13.3-inch Seeed Spectra 6 display and a XIAO EE02 board. Start with USB-C power. The battery and wall mounts are optional. Test them with your own setup before use.
+The 3D model fits a 30 × 40 cm portrait frame, the [13.3-inch Seeed Spectra 6 kit with XIAO EE02 board](https://www.seeedstudio.com/XIAO-ePaper-DIY-Kit-EE02-for-13-3-Spectratm-6-E-Ink.html?sensecap_affiliate=wDRQgtG&referring_service=link) (affiliate link). Start with USB-C power. The battery and wall mounts are optional. Test them with your own setup before use.
 
 1. **Configuration.** Choose the power source, cover and stand. The 3D view buttons are below the colour options.
 2. **[Cales](https://birdygo.app/atlas/cadre/#cales) (spacers).** Measure the inside recess of the frame and the display itself. The four engraved PETG spacers have a fixed thickness of 0.80 mm. Check the fit before printing all four corners.

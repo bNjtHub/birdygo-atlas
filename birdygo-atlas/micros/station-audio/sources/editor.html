@@ -40,8 +40,20 @@ input[type=checkbox]{width:18px;height:18px}
 #files button{overflow-wrap:anywhere;text-align:left;gap:8px}
 #palette{display:flex;align-items:center;gap:4px;font-size:12px;color:#dce7f0;margin:10px 0}
 #palette i{display:inline-block;width:13px;height:13px;border:1px solid #ffffff70;border-radius:50%;margin-left:5px}
+#portLabels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#portLabels svg{position:absolute;inset:0;width:100%;height:100%}
+#portLabels g{color:#08747c}
+#portLabels g+g{color:#ad6100}
+#portLabels line{stroke:currentColor;stroke-width:2}
+#portLabels circle{fill:currentColor;stroke:white;stroke-width:2}
+#portLabels div{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:6px 10px;border-radius:12px;background:#08747c;color:white;font:800 clamp(12px,1.3vw,16px)/1.3 Nunito,sans-serif;box-shadow:0 2px 6px #0002}
+#portLabels div+div{background:#ffcb49;color:#13233a}
 </style>
 <main><section><canvas aria-label="Vue 3D du boîtier de la station audio"></canvas>
+<div id="portLabels" hidden>
+<svg aria-hidden="true"><g><line/><circle r="5"/></g><g><line/><circle r="5"/></g></svg>
+<div>USB · Micro</div><div>COM · Alimentation</div>
+</div>
 <footer>Glisser pour tourner · Molette pour zoomer</footer>
 <div id="seatControls" role="group" aria-label="Pose du joint dans la rainure" hidden>
 <button>Rainure</button><button>Joint levé</button><button>En place</button></div>
@@ -83,12 +95,8 @@ __HEADER__
 <hr><div class="field"><small>JOINT DE FAÇADE</small></div>
 <div class="choice" id="sealChoice"><button>TPU 95A · imprimé</button><button>EPDM · découpé</button></div>
 <p class="hint" id="sealNote"></p>
-<hr><div class="field"><small>PASSE-CÂBLES · TPU 95A</small><button class="help" aria-label="Aide · Passe-câbles" aria-expanded="false" aria-controls="holesTip">i</button></div>
-<div id="holesTip" class="tip" hidden>Mesurez la gaine de chaque câble, hors connecteur. Les inserts sont générés avec un trou de 0,2 mm de moins que la gaine. Vérifiez le serrage sur le gabarit avant montage. Si le câble est plus épais ou rigide, réduisez le nombre de tours.</div>
-<label for="mic">Gaine du micro <strong id="micVal"></strong></label>
-<input id="mic" type="range" min="2.6" max="4.6" step=".1" value="3.6">
-<label for="power">Gaine d’alimentation <strong id="powerVal"></strong></label>
-<input id="power" type="range" min="3.5" max="6.5" step=".1" value="5">
+<hr><div class="field"><small>PASSE-CÂBLES · TPU 95A</small></div>
+<p id="v2Sizes">Micro 2,3 mm à gauche. USB-C 3,6 mm et masse 2,5 mm à droite.</p>
 <div class="hint" id="holes"></div>
 <p class="hint">Prototype sous abri sec · aucun indice IP validé.</p>
 </div>
@@ -124,11 +132,11 @@ __HEADER__
 <button id="jointProject">Les deux joints seuls<span>1 plateau ↓</span></button>
 <button id="caseProject">Cuve seule<span>1 plateau ↓</span></button>
 <button id="amsProject">Boîtier PETG seul<span>2 plateaux ↓</span></button>
-<p id="nominalGauge">Gaines de 3,6 et 5 mm · les deux joints sont sur le dernier plateau.</p>
+<p id="nominalGauge"></p>
 </div>
 <div id="files"></div>
 <details><summary>Montage et précautions</summary>
-<p>Mesurer les deux gaines au pied à coulisse. Seuls les alésages des inserts changent. Le corps du Micverve mesure 12,1 mm. Vérifiez les rainures, la pince et la bonnette sur votre exemplaire. Tester les inserts, la languette et les rails avant d’imprimer la cuve.</p>
+<p>Vérifiez les diamètres des câbles avant impression.</p>
 <p>Le projet AMS du ZIP contient deux plateaux X1C. Le projet Joint-TPU-X1C réunit les deux joints de 76 × 122 mm sur un plateau. Ils sont déjà inclus sur le dernier plateau de la station et du projet cadre + station. Montez un seul joint à la fois. Les autres 3MF du ZIP sont sans profil. Vérifier le tranchage de la butée et imprimer le TPU séparément. Brancher le micro sur USB et le 5 V sur COM.</p>
 <p>Prototype sous abri sec, sans indice IP validé. Lire la notice incluse avant de monter la carte.</p>Three.js et fflate · MIT</details></div></aside></main>
 <script>/* __LICENSE__ */
@@ -259,6 +267,11 @@ const visor=visorParts.map((name,i)=>visorMesh(name,i?0xf4c542:navy));
 const monoVisor=visorMesh(by('03'),navy);
 const mono=add(1,fromSTL(by('02')).translate(0,0,38),0xe6edf2);
 const inserts=[add(13,new T.BufferGeometry(),0x168e92),add(7,new T.BufferGeometry(),0x364e70)];
+// The ground wire exits the second bore, 6 mm behind the USB-C cable.
+const wirePath = new T.CatmullRomCurve3([
+ [15,-54,20.6],[15,-65,20.6],[15,-70,20.6],[18,-77,20.6],[28,-86,20.6]
+].map(point=>new T.Vector3(...point)));
+const groundWire=add(7,new T.TubeGeometry(wirePath,48,1.25,16,false),0xffc526);
 // Tint the floor of the channel in the close-up only. This is not a printable part.
 function grooveFloor(){
  const ring=[];
@@ -282,36 +295,24 @@ let profile=0;
 const profileName=()=>profile?'B':'A';
 let seatStep=0,tpuSeal=true,ams=true,mode=0,zoom=1;
 caseParts.push(faces[0],visor[0],monoVisor,mono);
-function dim(s){return Number(s).toFixed(1).replace('.',',')}
 const settings=[
- {id:'mic',part:'04',role:'Micro',x:-3,nominal:3.6},
- {id:'power',part:'05',role:'Alim',x:15,nominal:5}
+ {part:'04',file:'04-TPU-V2-Micro-2_3.stl'},
+ {part:'05',file:'05-TPU-V2-USB-C-3_6-Masse-2_5.stl'}
 ];
-function insertName(k){return k.part+'-TPU-'+k.role+'-'+dim($(k.id).value).replace(',','_')+'.stl'}
-function insertMesh(k){
- const g=fromSTL(by(k.part)),a=g.attributes.position;
- const ratio=(+$(k.id).value-.2)/(k.nominal-.2);
- // Only the two circular boundaries of the bore move. The flange and stem stay fixed.
- for(let i=0;i<a.count;i++){
-  const x=a.getX(i)-k.x,y=a.getY(i)-14.6;
-  if(Math.abs(Math.hypot(x,y)-(k.nominal-.2)/2)<.001)a.setXY(i,k.x+x*ratio,14.6+y*ratio)
- }
- g.computeVertexNormals();return g
-}
+function insertName(k){return k.file}
+function insertMesh(k){return fromSTL(k.file)}
 function updateHoles(){
  settings.forEach((k,i)=>{
-  $(k.id+'Val').textContent=dim($(k.id).value)+' mm';
   inserts[i].geometry.dispose();
   inserts[i].geometry=insertMesh(k).rotateX(Math.PI/2).translate(0,-53,0)
  });
- $('holes').textContent='Alésages de '+settings.map(k=>dim(+$(k.id).value-.2)).join(' et ')+' mm. Mesurer puis tester à vide.'
+ $('holes').textContent='Sans fente · trous de 2,43 / 3,80 / 2,80 mm.'
 }
-
 const poses=[
  ['Ensemble','0123456789cd',[0,-12,42],[.22,-.58],101,90,'Micverve sous la casquette de 78 mm. Bonnette Ø 44 mm. Ouvrez la vue Pince pour voir la fixation. Boucle extérieure raccourcie.'],
  ['Façade','1',[0,0,42],[0,0],77,56,'Le décor AMS est incrusté sur 0,6 mm. Importer les quatre STL ensemble ou ouvrir le projet Bambu Studio.'],
  ['Éclaté','0123456789cd',[0,-13,46],[.21,1.05],116,155,'Faites varier l’écartement pour repérer les rails, le plateau, le joint et les fixations.'],
- ['ESP32','024',[8,7,15],[-.18,.25],57,50,'Rails tête-bêche, dégagement vers les pastilles. USB pour le micro, COM pour l’alimentation.'],
+ ['ESP32','024',[8,7,15],[-.18,.25],57,50,'Vérifie les marquages sur ta carte. Branche le micro sur USB et l’alimentation 5 V sur COM.'],
  ['Pince','39ab',[4,-52,71],[-.18,-2.36],54,57,'Pince d’origine de 4,4 mm de large, ouverture maximale 12 mm. Masquez la bonnette pour examiner la fixation.'],
  ['Butée','3ab',[10,-40,62.5],[0,Math.PI],38,37,'La lame plate serre la languette turquoise. Les dents se placent au-dessus de la butée jaune. Six rainures estimées sur 13,5 mm à vérifier sur le gabarit.'],
  ['Inserts','07d',[6,-58,22],[1.08,-.2],36,39,'Le micro passe à gauche et le 5 V à droite. Les deux épaulements se placent dans la cuve.'],
@@ -349,6 +350,30 @@ function inspectPart(layers,name){
  inspection={group,angles,height:size.y*.68,width:size.x*.68};
  draw()
 }
+// Project the sockets from the ESP32 group so each label follows its port during rotation.
+function showPorts(){
+ const labels=$('portLabels');
+ labels.hidden=mode!==3||!groups[2].visible;
+ if(labels.hidden)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ const points=[1,15].map(x=>groups[2].localToWorld(new T.Vector3(x,-14,14.85)).project(camera));
+ points.forEach(({x,y},i)=>{
+  const g=labels.querySelectorAll('g')[i],label=labels.querySelectorAll('div')[i];
+  const outside=Math.abs(x)>1||Math.abs(y)>1;
+  g.style.display=outside?'none':'';
+  label.hidden=outside;
+  if(outside)return;
+  const u=(1+x)*w/2,v=(1-y)*h/2;
+  const left=points[0].x<=points[1].x?i===0:i===1;
+  const a=w/2+(left?-1:1)*Math.min(w*.24,Math.max(92,h*.24));
+  const b=Math.min(h-43,Math.max(75,v+Math.max(42,h*.13)));
+  const line=g.firstElementChild,dot=g.lastElementChild;
+  line.setAttribute('x1',u);line.setAttribute('y1',v);
+  line.setAttribute('x2',a);line.setAttribute('y2',b);
+  dot.setAttribute('cx',u);dot.setAttribute('cy',v);
+  label.style.left=a+'px';label.style.top=b+'px'
+ })
+}
 function draw(){
  if(!renderer||!canvas.clientWidth||!canvas.clientHeight)return;
  const a=canvas.clientWidth/canvas.clientHeight,p=poses[mode],h=Math.max(inspection?.height??p[4],(inspection?.width??p[5])/a)/zoom;
@@ -357,6 +382,7 @@ function draw(){
  const half=h/(1-margin);
  Object.assign(camera,{top:h,bottom:h-2*half,left:-a*half,right:a*half});
  camera.position.z=700;camera.updateProjectionMatrix();renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+ showPorts();
  if(materialHint.hidden)return renderer.render(scene,camera);
  const split=(id,key,on)=>groups[id].children.filter(m=>!!m.userData[key]===on);
  const covers=[...faces,...visor,mono,monoVisor];
@@ -378,6 +404,7 @@ function position(){
   g.position.set(-x,-y,-z+f*(shift-72))
  });
  [...faces,...visor].forEach(m=>m.visible=ams);mono.visible=monoVisor.visible=!ams;
+ groundWire.visible=[0,2,7].includes(mode);
  const fit=mode===8;
  $('bothFile').hidden=!fit||!tpuSeal;
  $('lipSection').setAttribute('d',profile?'M90 89h160V69H217.2l-60-48h-22l58 48H90Z':'M90 89h160V69h-46l-40-48h-22l38 48H90Z');
@@ -464,20 +491,16 @@ function items(scope=$('scope').value){
    seals.forEach(n=>stls.add(n));plates[sealFile]=null
   }
   settings.forEach(k=>stls.add(insertName(k)));
-  const suffix=settings.map(k=>dim($(k.id).value).replace(',','_')).join('-');
-  plates['Inserts-TPU-'+suffix+'.3mf']=settings.map((k,i)=>[insertName(k),109+38*i,128])
+  plates['Inserts-TPU-V2-USB-C-Masse.3mf']=null
  }
  return {plates,stls:[...stls].sort(),test,petg}
 }
 function makeFile(name,kit){
  if(files[name])return files[name];
- const key=settings.find(k=>insertName(k)===name);
- if(key)return stl(insertMesh(key));
  const objects={};
  for(const [id] of kit.plates[name]){
   if(objects[id])continue;
-  const k=settings.find(v=>insertName(v)===id);
-  const g=k?insertMesh(k):fromSTL(id);
+  const g=fromSTL(id);
   g.computeBoundingBox();const c=g.boundingBox.getCenter(new T.Vector3());
   g.translate(-c.x,-c.y,-g.boundingBox.min.z);objects[id]=g
  }
@@ -490,8 +513,8 @@ function instructions(kit,scope){
  if(kit.petg||kit.test)msg.push('En STL, imprimer deux rails 06 et un exemplaire de chaque autre pièce choisie.');
  if(scope!=='petg'){
   if(!kit.test)msg.push(tpuSeal?'Joint-TPU-X1C · 76 × 122 mm, A à gauche et B à droite sur le même plateau. Montez un seul joint à la fois, base plate dans la rainure et lèvre vers la façade.':'Découpez un seul joint EPDM avec le patron A4 à 100 %.');
-  msg.push('TPU 95A sur plateau séparé. Les diamètres ci-dessous remplacent les valeurs nominales de Montage.txt.');
-  for(const k of settings)msg.push(k.role+' · gaine '+dim($(k.id).value)+' mm · trou '+dim(+$(k.id).value-.2)+' mm.');
+  msg.push('TPU 95A sur plateau séparé.');
+  msg.push($('v2Sizes').textContent,$('holes').textContent);
  }else msg.push('Prévoir les deux inserts TPU séparément.');
  msg.push('Hors projets BirdyGo-Atlas-AMS et Joint-TPU-X1C, les 3MF du ZIP sont géométriques, en mm sur plateau 256 × 256, sans profil. Vérifier le tranchage avant impression. Prototype sous abri sans indice IP validé.');
  return msg.join('\r\n')
@@ -504,7 +527,7 @@ function save(name,scope=$('scope').value){
    const bundle={'Lire-moi.txt':strToU8(instructions(kit,scope)),'Montage.txt':files['Montage.txt'],'Gabarit-joints.svg':files['Gabarit-joints.svg']};
    for(const n of [...Object.keys(kit.plates),...kit.stls])bundle[(n.endsWith('.stl')?'STL/':'3MF/')+n]=makeFile(n,kit);
    const id={all:ams?'AMS':'Mono',test:'Essais',petg:ams?'AMS-PETG':'Mono-PETG',tpu:'TPU'}[scope];
-   const diam=scope==='petg'?'':'-'+settings.map(k=>$(k.id).value).join('-');
+   const diam=scope==='petg'?'':'-V2-USB-C-Masse';
    download('station-audio-'+id+diam+'.zip',zipSync(bundle))
   }
   $('status').textContent=name||'Archive préparée avec la notice de montage.'
@@ -542,9 +565,8 @@ function list(){
  $('profiles').hidden=!tpuSeal;
  [...$('profiles').children].forEach((b,i)=>mark(b,i===profile));
  $('jointProject').hidden=$('sealProject').hidden=!tpuSeal;
- const nominal=settings.every(k=>+$(k.id).value===k.nominal);
- $('completeProject').hidden=$('stationProject').hidden=!nominal||!tpuSeal;
- $('nominalGauge').textContent=!tpuSeal?'Pour le joint en mousse, utilisez le patron A4 et les inserts du kit.':nominal?'Gaines de 3,6 et 5 mm. Les deux joints sont inclus sur le dernier plateau TPU de chaque projet complet. A à gauche, B à droite. Montez un seul joint à la fois.':'Diamètres personnalisés · utilisez le ZIP pour obtenir les inserts adaptés à vos gaines.';
+ $('completeProject').hidden=$('stationProject').hidden=!tpuSeal;
+ $('nominalGauge').textContent=$('v2Sizes').textContent;
  $('finishNote').textContent=ams?'Plateau 1 · Façade marine et liseré turquoise. Plateau 2 · Casquette à bord jaune et accessoires. Chargez le PETG marine, blanc, turquoise et jaune dans cet ordre.':'Façade monochrome gravée. Choisissez votre profil PETG pour les deux plateaux géométriques.';
  $('totals').textContent=plates.length+' projet'+(plates.length>1?'s':'')+' 3MF · '+kit.stls.length+' STL · notice et patron du joint';
  $('files').replaceChildren();
@@ -564,10 +586,7 @@ function list(){
 });
 $('scope').onchange=()=>{list();view({all:0,petg:2,tpu:6,test:3}[$('scope').value])};
 $('spread').oninput=$('foam').oninput=position;
-for(const k of settings)$(k.id).oninput=()=>{
- if($('scope').value==='petg')$('scope').value='all';
- updateHoles();list();previewPart(6)
-};
+poses[6][6]='À droite, grand trou pour l’USB-C et petit trou pour la masse.';
 [...$('sealChoice').children].forEach((b,k)=>b.onclick=()=>{
  tpuSeal=k===0;list();previewPart(8);
 });
@@ -605,5 +624,13 @@ function openGroove(){
 }
 window.addEventListener('hashchange',openGroove);
 openGroove();
+if(new URLSearchParams(location.search).get('vue')==='esp32')window.addEventListener('load',()=>previewPart(3),{once:true});
+else if(new URLSearchParams(location.search).get('cable')==='masse'){
+
+ view(0);
+ root.rotation.set(.92,-.42,0,'YXZ');
+ draw();
+ requestAnimationFrame(()=>$('v2Sizes').scrollIntoView({block:'center'}))
+}
 })()
 </script></html>

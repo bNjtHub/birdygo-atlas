@@ -12,10 +12,10 @@ if ($version -notmatch '^\d+\.\d+\.\d+$' -or
     !(Select-String -Path "$PSScriptRoot/Cargo.toml" -SimpleMatch "version = `"$version`"" -Quiet)) {
     throw 'Unexpected application version'
 }
-$out = "$PSScriptRoot\target\installer-test"
+$out = "$PSScriptRoot\target\installer"
 New-Item -ItemType Directory -Force $out | Out-Null
 $app = "$out\birdygo-atlas.exe"
-$msi = "$out\BirdyGo-Atlas-$version-x64-Test.msi"
+$msi = "$out\BirdyGo-Atlas-$version-x64.msi"
 Copy-Item -LiteralPath $source -Destination $app
 $rsa=[System.Security.Cryptography.RSACryptoServiceProvider]::new(3072)
 $rsa.PersistKeyInCsp=$false
@@ -34,12 +34,24 @@ function Add-TestSignature([string] $Path) {
 Push-Location $PSScriptRoot
 try {
     Add-TestSignature $app
-    $license = (Get-Content ../../LICENSE) -join '\par '
-    "{\rtf1\ansi BirdyGo Atlas - Test local\par\par $license\par\par Illustrations Classic - Fugleramme (CC BY-SA 4.0). Voir README.md et Lucide-LICENSE.txt.}" |
+    $notice = 'Copyright (c) 2026 Arne Giacomo Munthe-Kaas'
+    $licenseLines = Get-Content ../../LICENSE
+    if ($notice -notin $licenseLines) { throw 'Check the original MIT copyright notice' }
+    $licenseLines = foreach ($line in $licenseLines) {
+        if ($line -eq $notice) {
+            'Copyright (c) 2026 bNjtHub - BirdyGo Atlas'
+            ''
+            'Fugleramme'
+        }
+        $line
+    }
+    $licenseLines | Set-Content "$out\LICENSE.txt" -Encoding ascii
+    $license = $licenseLines -join '\par '
+    "{\rtf1\ansi BirdyGo Atlas\par\par $license\par\par Illustrations Classic - Fugleramme (CC BY-SA 4.0). Voir README.md et Lucide-LICENSE.txt.}" |
         Set-Content "$out\license.rtf" -Encoding ascii
     & "$tools\candle.exe" -nologo "-dVersion=$version" "-dOutput=$out" -out "$out\installer.wixobj" installer.wxs
     if ($LASTEXITCODE) { throw 'WiX compilation failed' }
-    & "$tools\light.exe" -nologo -ext WixUIExtension -cultures:fr-fr -out $msi "$out\installer.wixobj"
+    & "$tools\light.exe" -nologo -ext WixUIExtension -ext WixUtilExtension -cultures:fr-fr -out $msi "$out\installer.wixobj"
     if ($LASTEXITCODE) { throw 'WiX linking failed' }
     Add-TestSignature $msi
     Get-FileHash $app,$msi | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } |

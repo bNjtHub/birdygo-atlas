@@ -20,12 +20,12 @@ Un merle chante, puis une mésange lui répond. [BirdNET-Go](https://github.com/
 
 | Ton projet | Ce qu’il te faut | Première étape |
 | --- | --- | --- |
-| Essayer sur PC | Windows 10 ou 11 x64 | [Portable 0.5.1 (.exe)](https://birdygo.app/atlas/windows/birdygo-atlas.exe) · [Installeur de test (.msi)](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.5.1-x64-Test.msi) · [Guide Windows](README.fr.md#essayer-sur-windows) |
+| Essayer sur PC | Windows 10 ou 11 x64 | [Portable 0.5.1 (.exe)](https://birdygo.app/atlas/windows/birdygo-atlas.exe) · [Installeur (.msi)](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.5.1-x64.msi) · [Guide Windows](README.fr.md#essayer-sur-windows) |
 | Afficher les oiseaux du jardin | Une machine avec Docker et une source audio pour BirdNET-Go | [Installer Atlas](README.fr.md#démarrage-rapide-avec-docker) |
-| Fabriquer un cadre | Une dalle Seeed de 13,3 pouces, une carte EE02 et un cadre 30 × 40 cm | [Vérifier le matériel](https://birdygo.app/atlas/cadre/?lang=fr#materiel) · [Monter le cadre](README.fr.md#cadre) |
+| Fabriquer un cadre | [Kit Seeed 13,3 pouces avec carte EE02](https://www.seeedstudio.com/XIAO-ePaper-DIY-Kit-EE02-for-13-3-Spectratm-6-E-Ink.html?sensecap_affiliate=wDRQgtG&referring_service=link) (lien affilié) et un cadre 30 × 40 cm | [Vérifier le matériel](https://birdygo.app/atlas/cadre/?lang=fr#materiel) · [Monter le cadre](README.fr.md#cadre) |
 | Construire une station audio | Un ESP32-S3 compatible USB hôte et un micro Micverve | [Vérifier le matériel](https://birdygo.app/atlas/station-audio/?lang=fr#materiel) · [Configurer le son](README.fr.md#station) |
 
-Sur [Windows](https://birdygo.app/atlas/?lang=fr#windows), **Démo hors ligne** fait défiler douze scènes simulées, sans micro ni serveur. Choisis ensuite **Mon Atlas** pour utiliser ton installation. L’installeur de test ajoute Atlas au menu Démarrer. Son certificat autosigné peut déclencher un avertissement Windows. La version portable est non signée. [Vérifier l’empreinte SHA-256](https://birdygo.app/atlas/guide/?lang=fr#verification).
+Sur [Windows](https://birdygo.app/atlas/?lang=fr#windows), **Démo hors ligne** fait défiler douze scènes simulées, sans micro ni serveur. Choisis ensuite **Mon Atlas** pour utiliser ton installation. L’installeur ajoute Atlas au menu Démarrer et lance l’application par défaut à la fin de l’installation. Son certificat autosigné peut déclencher un avertissement Windows. La version portable est non signée. [Vérifier l’empreinte SHA-256](https://birdygo.app/atlas/guide/?lang=fr#verification).
 
 ## Les fonctions d’Atlas
 
@@ -45,6 +45,10 @@ Ces deux exemples viennent de [Fugleramme](https://github.com/arnegiacomo/fugler
 | --- | --- |
 | [![Cadre sur pied](birdygo-atlas/projet/cadre.png)](https://birdygo.app/atlas/cadre/?lang=fr) | [![Station complète avec casquette, micro et bonnette](birdygo-atlas/projet/station-audio.png)](https://birdygo.app/atlas/station-audio/?lang=fr) |
 | [Notice](birdygo-atlas/cadres/cadre/) · [Guide du cadre (PDF)](https://birdygo.app/atlas/Guide-cadre-A4.pdf) · [Passe-partout A4](https://birdygo.app/atlas/Passe-partout-A4.pdf) · [Pièces](birdygo-atlas/cadres/cadre/impression/) | [Notice](birdygo-atlas/micros/station-audio/) · [Joint TPU](birdygo-atlas/micros/station-audio/impression/Joint-TPU-X1C.3mf) · [Joint EPDM (PDF)](https://birdygo.app/atlas/station-audio/Joint-EPDM-A4.pdf) · [Firmware](birdygo-atlas/micros/esp32-s3/) |
+
+| Le cadre et la chouette | Le pied et le boîtier | La station assemblée | La pose sous abri |
+| --- | --- | --- | --- |
+| [![Cadre Atlas affichant une chouette hulotte](birdygo-atlas/projet/photos/cadre-chouette.webp)](birdygo-atlas/projet/photos/cadre-chouette.webp) | [![Pied ajouré et capot de la carte EE02](birdygo-atlas/projet/photos/pied-et-boitier.webp)](birdygo-atlas/projet/photos/pied-et-boitier.webp) | [![Micro et bonnette sous la casquette jaune et bleue](birdygo-atlas/projet/photos/station-audio.webp)](birdygo-atlas/projet/photos/station-audio.webp) | [![Station fixée à un poteau en bois sous une avancée de toit](birdygo-atlas/projet/photos/station-sous-abri.webp)](birdygo-atlas/projet/photos/station-sous-abri.webp) |
 
 ### Préparer le matériel
 
@@ -108,6 +112,7 @@ Ouvre [Atlas](http://localhost:8185/) et configure une source audio dans [BirdNE
 ## Crédits et licences
 
 - [BirdyGo](https://birdygo.app/mentions-legales) conserve tous les droits sur son nom, son logo et son identité visuelle.
+- Le montage de [WALLY](https://makerworld.com/fr/models/3807186-wally-your-daily-epaper-frame#profileId-4390800) par pixelwave a inspiré le passage de la nappe au dos du cadre Atlas.
 - Le code est sous [licence MIT](LICENSE).
 - [BirdNET-Go](https://github.com/tphakala/birdnet-go) s’installe dans un conteneur séparé. Le modèle BirdNET du Cornell Lab of Ornithology et de l’université technique de Chemnitz est réservé aux usages non commerciaux sous CC BY-NC-SA 4.0. Les données taxonomiques proviennent d’eBird.org.
 - Chaque dossier d’illustrations indique ses sources et ses conditions d’utilisation. Son manifeste renvoie à la planche d’origine de chaque oiseau. Les [illustrations Classic](assets/artwork/classic/ATTRIBUTION.md) et les planches de démonstration sont sous CC BY-SA 4.0.

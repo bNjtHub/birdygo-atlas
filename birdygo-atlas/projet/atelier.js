@@ -319,7 +319,10 @@ function downloadGallery(parts) {
           ['face','01-Cuve.stl'],'Boitier-station-PETG');
 
       const joints = find('jointProject') || find('Joint-TPU-X1C');
-      if (inserts) family(joints?'Passe-câbles et joints':'Passe-câbles','TPU 95A · bobine externe',
+      if (inserts && inserts.key.includes('V2-USB-C-Masse')) {
+        family('Micro et USB-C + masse','TPU 95A · V2 sans fente',[inserts.key],['04','05']);
+        if(joints) groups.family.push(joints);
+      } else if (inserts) family(joints?'Passe-câbles et joints':'Passe-câbles','TPU 95A · bobine externe',
           [inserts.key,joints?.key],['04',joints?'09-Joint-TPU.stl':'05'],'Station-TPU');
     } else {
       const foot = source.twin ? 'Pied-lateral' : 'Pied-central';
@@ -328,8 +331,8 @@ function downloadGallery(parts) {
         addition==='logo'?'PETG · pied et plaque AMS · supports dans les ovales':addition?'PETG · pied et rallonge':source.twin?'PETG · sur le flanc':'PETG · sans logo · supports dans les ovales',
         find('Pied-Logo-X1C')?['Pied-Logo-X1C']:['04-Pied','05-Rallonge','Logo-BirdyGo-AMS'],
         [foot,addition].filter(Boolean),'Pied-central');
-      family('Boîtier complet','PETG · '+(source.battery?'Socle batterie et clips':'Socle USB-C direct et gabarit A4')+(!source.battery&&source.colorCover?', capot AMS 4 couleurs':', capot gravé')+', commandes et guide LED',
-        ['01-Socle','02-Capot','06-Commandes-AMS','07-Guide-LED-transparent'],[source.battery?'Socle-Xiaomi':'Socle-USB-C',!source.battery&&source.colorCover?'CapotAMS':'Capot'],'Boitier-cadre');
+      family('Boîtier complet','PETG · '+(source.battery?'Socle batterie et clips':'Socle USB-C direct et gabarit A4')+(!source.battery&&source.colorCover?', capot AMS 4 couleurs':', capot gravé')+', commandes',
+        ['01-Socle','02-Capot','06-Commandes-AMS'],[source.battery?'Socle-Xiaomi':'Socle-USB-C',!source.battery&&source.colorCover?'CapotAMS':'Capot'],'Boitier-cadre');
       family('Quatre cales',source.spacer,['03-Cales'],['Cale-bas-droite','Cale-haut-gauche']);
     }
     const pack = document.getElementById('pack');
@@ -405,7 +408,7 @@ function downloadGallery(parts) {
       if (!cache.has(name)) {
         const layers = name === 'CapotAMS'
           ? source.amsLid.children.map(m => [m.material.color.getHex(),m.geometry])
-          : frame ? (name === 'logo' ? source.badgeParts : [[({Reset:0x19a7b3,Glissiere:0xf4c542,'Guide-LED':0xbaf8ed,CapotBatterie:0xb78c5f,Capot:0x13233a})[name]??(name.startsWith('Touche-')?0xf5f2e7:0x284463),frame[name === 'CapotBatterie'?'Capot':name]]]) : stationLayers(source,name);
+          : frame ? (name === 'logo' ? source.badgeParts : [[({Reset:0x19a7b3,'Glissiere-Fourche-V7':0xf4c542,'Glissiere-Capuchon-V9B-3-stries':0xf4c542,CapotBatterie:0xb78c5f,Capot:0x13233a})[name]??(name.startsWith('Touche-')?0xf5f2e7:0x284463),frame[name === 'CapotBatterie'?'Capot':name]]]) : stationLayers(source,name);
         if (!renderer) renderer = new THREE.WebGLRenderer({antialias:true,alpha:true});
         cache.set(name, thumbnail(renderer,layers,name));
       }
@@ -504,11 +507,11 @@ function downloadGallery(parts) {
       'Atlas-Socle-Encoche-rivet-droit-290x390-et-Capot-AMS':row('Socle avec encoche + capot AMS','Rivet droit · 290 × 390 mm',base,'CapotAMS'),
       '01-Socle':row(baseTitle,baseDetail,base),
       '02-Capot':row(battery?'Capot et deux clips':colorCover?'Capot · logo 4 couleurs':'Capot gravé',battery?'PETG · face gravée dessous':colorCover?'AMS · marine, blanc, turquoise et jaune':'PETG bleu marine',!battery&&colorCover?'CapotAMS':'Capot'),
-      '06-Commandes-AMS':row('Commandes EE02','4 poussoirs et glissière · AMS','Reset','Touche-1','Glissiere'),
-      '07-Guide-LED-transparent':row('Guide LED','PETG transparent','Guide-LED'),
+      '06-Commandes-AMS':row('Commandes EE02','4 poussoirs et glissière · AMS','Reset','Touche-1','Glissiere-Fourche-V7','Glissiere-Capuchon-V9B-3-stries'),
       Reset:row('Reset','PETG turquoise','Reset'),
-      Glissiere:row('Glissière ON/OFF','PETG jaune','Glissiere'),
-      'Guide-LED':row('Guide LED','PETG transparent','Guide-LED'),
+      'Glissiere-ON-OFF-V7-V9B':row('Glissière ON/OFF','PETG jaune','Glissiere-Fourche-V7','Glissiere-Capuchon-V9B-3-stries'),
+      'Glissiere-Fourche-V7':row('Fourche V7','PETG jaune','Glissiere-Fourche-V7'),
+      'Glissiere-Capuchon-V9B-3-stries':row('Capuchon V9 B · 3 stries','PETG jaune','Glissiere-Capuchon-V9B-3-stries'),
       '03-Cales':row('Quatre cales',spacer,'Cale-bas-droite','Cale-haut-gauche'),
       '04-Pied':row(twin?'Deux pieds latéraux':'Pied central',twin||battery?'PETG · sur le flanc':'PETG IEMAI · supports dans les ovales',foot),
       '05-Rallonge':row('Rallonge du pied','PETG · version avec batterie','Rallonge'),
@@ -527,7 +530,7 @@ function downloadGallery(parts) {
   }
 
   function stationLabels({inlays,visorParts,settings}) {
-    const diameter = i => Number(document.getElementById(settings[i].id).value).toLocaleString('fr')+' mm';
+    const diameter = i => ['2,3 mm','3,6 mm + 2,5 mm'][i];
     const seal = row('Joints A et B','TPU 95A · choisir un joint au montage','09-Joint-TPU.stl','09-Joint-TPU-B.stl');
     const shell = row('Boîtier et accessoires','PETG · 2 plateaux AMS','face','roof');
     const labels = {
@@ -543,7 +546,7 @@ function downloadGallery(parts) {
       Inserts:row('Passe-câbles','TPU 95A · '+diameter(0)+' et '+diameter(1),'04','05'),
       'Montage.txt':row('Notice de montage','Texte · TXT'),
       'Gabarit-joints.svg':row('Patron du joint','Découpe · SVG','09-Joint-TPU.stl'),
-      '04':row('Passe-câble micro','TPU 95A · '+diameter(0),'04'), '05':row('Passe-câble alimentation','TPU 95A · '+diameter(1),'05')
+      '04':row('Passe-câble micro','TPU 95A · '+diameter(0),'04'), '05':row('USB-C + masse','TPU 95A · '+diameter(1),'05')
     };
     for (const [key,label] of Object.entries({
       '01-Cuve':'Boîtier arrière','02-Facade':'Façade','03-Casquette':'Casquette','06-Rail-ESP32-x2':'Rail ESP32',
@@ -632,7 +635,7 @@ function frameDownloads(gallery,kit,groups,picture){
   const [foot,box,corners]=groups.family;
   const views=document.querySelectorAll('#viewButtons button');
   const choices=[
-    ['Boîtier',6,box,[plate('Atlas-Socle-Standard-et-Capot-AMS'),plate('Atlas-Socle-Encoche-rivet-droit-290x390-et-Capot-AMS'),plate('01-Socle'),plate('02-Capot'),plate('06-Commandes-AMS'),plate('07-Guide-LED-transparent')],/^(Socle|Capot|Reset|Touche|Glissiere|Guide|Clip)/],
+    ['Boîtier',6,box,[plate('Atlas-Socle-Standard-et-Capot-AMS'),plate('Atlas-Socle-Encoche-rivet-droit-290x390-et-Capot-AMS'),plate('01-Socle'),plate('02-Capot'),plate('06-Commandes-AMS'),plate('Glissiere-ON-OFF-V7-V9B')],/^(Socle|Capot|Reset|Touche|Glissiere|Guide|Clip)/],
     ['Pied',5,foot,[plate('04-Pied'),plate('05-Rallonge'),plate('Logo-BirdyGo-AMS')],/^(Pied|Rallonge)/],
     ['Cales',3,corners,[corners],/^Cale-/]
   ];
@@ -668,6 +671,18 @@ function frameDownloads(gallery,kit,groups,picture){
     }
     for(const entry of options){
       add(entry,'3MF',list);
+      if(selection && entry?.key==='06-Commandes-AMS'){
+        const trial=button('piece','',()=>{
+          const a=document.createElement('a');
+          a.download='BirdyGo-Atlas-EE02-V3-4-poussoirs-captifs-RESET-turquoise-PETG-X1C-AMS.3mf';
+          a.href='/atlas/essais/'+a.download;
+          a.click();
+        });
+        const label=make('span','','Poussoirs captifs V3 · à tester');
+        label.append(make('span','','3MF · 4 poussoirs et 6 clips · RESET et son clip turquoise'));
+        trial.append(make('span','miniature','V3'),label);
+        list.append(trial);
+      }
     }
     area.append(list);
     const stls=make('details','loose');

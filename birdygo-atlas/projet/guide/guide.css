@@ -43,3 +43,7 @@ li::marker { color: var(--teal); font-weight: 850 }
   .actions .primary { padding-inline: 16px }
   pre code { font-size: 13px }
 }
+
+.detail-photo { margin-block: 24px; font-size: 16px }
+#cadre .detail-photo { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px }
+#station .detail-photo img { aspect-ratio: 16/9 }

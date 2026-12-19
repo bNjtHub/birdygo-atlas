@@ -89,7 +89,7 @@ def tube(wire):
         up = np.cross(tangent, right)
         up /= np.linalg.norm(up)
         right = np.cross(up, tangent)
-        rings.append(pos + 1.8 * (np.outer(np.cos(angles), right) + np.outer(np.sin(angles), up)))
+        rings.append(pos + 1.15 * (np.outer(np.cos(angles), right) + np.outer(np.sin(angles), up)))
     a = np.asarray(rings)
     b = np.roll(a, -1, axis=1)
     return np.stack((a[:-1], b[:-1], a[1:], a[1:], b[:-1], b[1:]), axis=2).reshape(-1, 3, 3)

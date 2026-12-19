@@ -284,7 +284,7 @@ def error_page(site):
     config.write_text(rules[:index].rstrip() + "\n\n" + rule + rules[index:], encoding="utf-8")
 
 
-def build(site, windows, *, public_repo=False, test_installer=None):
+def build(site, windows, *, public_repo=False, installer=None):
     if not (site / "assets/fonts/Fraunces-Variable-latin2.woff2").is_file():
         raise ValueError("Expected the BirdyGo site with its shared fonts and bird calls")
     output = site / "atlas"
@@ -292,20 +292,25 @@ def build(site, windows, *, public_repo=False, test_installer=None):
     if (output / "birdygo-atlas.zip").exists():
         raise ValueError("Use a fresh staging directory without a source archive")
     windows_release(output, windows)
-    if test_installer:
-        name = "BirdyGo-Atlas-0.5.1-x64-Test.msi"
-        digest = hashlib.sha256((test_installer / name).read_bytes()).hexdigest()
-        hashes = (test_installer / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines()
+    if installer:
+        name = "BirdyGo-Atlas-0.5.1-x64.msi"
+        digest = hashlib.sha256((installer / name).read_bytes()).hexdigest()
+        hashes = (installer / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines()
         if not any(line.lower().split() == [digest, name.lower()] for line in hashes):
-            raise ValueError("Check the test installer and its SHA-256 checksum")
-        shutil.copyfile(test_installer / name, output / "windows" / name)
+            raise ValueError("Check the installer and its SHA-256 checksum")
+        shutil.copyfile(installer / name, output / "windows" / name)
+        (output / "windows" / (name + ".sha256")).write_text(
+            f"{digest}  {name}\n", encoding="ascii"
+        )
     error_page(site)
+    shutil.copytree(here / "photos", output / "photos", dirs_exist_ok=True)
+    shutil.copytree(here / "essais", output / "essais", dirs_exist_ok=True)
     guide = output / "guide"
     guide.mkdir(exist_ok=True)
     shutil.copyfile(here / "guide/guide.css", guide / "guide.css")
     for page in ("index.html", "guide/index.html"):
         html = (here / page).read_text(encoding="utf-8")
-        if not test_installer:
+        if not installer:
             html = re.sub(r"<!-- installer -->.*?<!-- /installer -->", "", html, flags=re.DOTALL)
         if not public_repo:
             before, rest = html.split("<!-- repository -->")
@@ -365,8 +370,6 @@ if __name__ == "__main__":
     parser.add_argument(
         "--public-repo", action="store_true", help="Link to the public birdygo-atlas repository"
     )
-    parser.add_argument(
-        "--test-installer", type=Path, help="Local MSI preview folder with checksums"
-    )
+    parser.add_argument("--installer", type=Path, help="Local MSI folder with checksums")
     args = parser.parse_args()
-    build(args.site, args.windows, public_repo=args.public_repo, test_installer=args.test_installer)
+    build(args.site, args.windows, public_repo=args.public_repo, installer=args.installer)

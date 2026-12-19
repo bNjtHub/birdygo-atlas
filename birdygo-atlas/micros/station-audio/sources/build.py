@@ -129,22 +129,26 @@ def channel(x, radius, y, length, top):
     )
 
 
-def grommet(x, radius, free=False):
+def grommet(x, free=False):
     # The installed envelope omits the small interference of the printed part.
     top = 36.65 if free else 36.5
     stem = channel(x, 6.05 if free else 6, -55, 10, top)
     flange = channel(x, 7.5, -53, 2, top)
-    return (stem + flange) - bore(x, -52, 14.6, radius - (0.1 if free else 0), 15)
+    insert = (stem + flange) - bore(x, -52, 14.6, 1.215 if x == -3 else 1.9, 15)
+    return insert if x == -3 else insert - bore(x, -52, 20.6, 1.4, 15)
 
 
 cords = M()
 inserts = []
-for x, radius, name, group in [(-3, 1.8, "04-TPU-Micro-3_6", 13), (15, 2.5, "05-TPU-Alim-5", 7)]:
+for x, radius, name, group in [
+    (-3, 1.15, "04-TPU-V2-Micro-2_3", 13),
+    (15, 1.8, "05-TPU-V2-USB-C-3_6-Masse-2_5", 7),
+]:
     back -= channel(x, 6, -54, 12, 40)
-    insert = grommet(x, radius)
+    insert = grommet(x)
     inserts.append(insert)
     add(insert, 0x587AE4 if group == 13 else cyan, group)
-    save(grommet(x, radius, True).rotate([-90, 0, 0]), name)
+    save(grommet(x, True).rotate([-90, 0, 0]), name)
     cords += bore(x, -32, 14.6, radius, 41)
 # The gasket foot sits on the case and both fitted inserts all the way around.
 foot = rect(76, 122, 11, SEAT - 0.15, 0.14) - rect(68, 114, 7, SEAT - 1, 2)
@@ -270,14 +274,14 @@ foam = (
 add(foam, 0x435262, 9)
 # Compact outside loop for the assembly view. See cables.py for the full lead.
 points = [
-    M.sphere(1.8, 16).translate([0, cy - 9 + 9 * np.cos(t), 54 - 9 * np.sin(t)])
+    M.sphere(1.15, 16).translate([0, cy - 9 + 9 * np.cos(t), 54 - 9 * np.sin(t)])
     for t in np.linspace(0, np.pi / 2, 13)
 ]
 points += [
-    M.sphere(1.8, 16).translate([-3 * t / np.pi, -80 - 15.2 * np.sin(t), 29.8 + 15.2 * np.cos(t)])
+    M.sphere(1.15, 16).translate([-3 * t / np.pi, -80 - 15.2 * np.sin(t), 29.8 + 15.2 * np.cos(t)])
     for t in np.linspace(0, np.pi, 25)
 ]
-loop = bore(-3, -65, 14.6, 1.8, 15)
+loop = bore(-3, -65, 14.6, 1.15, 15)
 for a, b in pairwise(points):
     loop += M.batch_hull([a, b])
 add(loop, 0x182634, 3)
@@ -342,10 +346,11 @@ for x in [-4.6, 20.6]:
     for i in range(22):
         add(pin(x, -13.7 + 2.54 * i, ESP_FACE, 0.59, 0.4), gold, 2)
 add(box(15, -24, Z - 0.5, 10, 15, 7), 0x192230, 2)
-add(pin(0, 0, 0, 2.5, 72).rotate([90, 0, 0]).translate([15, -31, 14.6]), 0x192230, 2)
+add(pin(0, 0, 0, 1.8, 72).rotate([90, 0, 0]).translate([15, -31, 14.6]), 0x192230, 2)
 for x in [3, 13]:
     add(box(x, 1, ESP_FACE, 4.4, 4.4, 1), 0x8895A4, 2)
     add(pin(x, 1, ESP_FACE + 1, 1.42, 0.8), 0x242936, 2)
+add(bore(15, -50, 20.6, 1.25, 34), 0xFFC526, 7)
 add(box(1, -24, Z - 0.5, 11, 15, 7), 0x202C38, 2)
 
 

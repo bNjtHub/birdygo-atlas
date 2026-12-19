@@ -84,7 +84,12 @@
     </section>
     <section id="fabrication" aria-labelledby="build">
       <div class="workshop wrap">
-        <img class="photo" src="cadre.jpg" loading="lazy" alt="Sur une table en bois, un cadre à encre électronique affiche les oiseaux entendus dans le jardin." width="800" height="1200">
+        <div id="photos" class="build-photos" role="group" aria-label="Le cadre et la station en photos">
+          <a href="photos/cadre-chouette.webp"><img src="photos/cadre-chouette.webp" loading="lazy" alt="La chouette hulotte au centre du cadre Atlas posé sur son pied imprimé en 3D" width="1264" height="2000"><span>Le cadre sur le meuble</span></a>
+          <a href="photos/pied-et-boitier.webp"><img width="960" height="1200" loading="lazy" src="photos/pied-et-boitier.webp" alt="Pied ajouré et capot de la carte EE02 au dos du cadre"><span>Le pied et le boîtier</span></a>
+          <a href="photos/station-audio.webp"><img width="960" height="1200" loading="lazy" src="photos/station-audio.webp" alt="Micro et bonnette sous la casquette jaune et bleue"><span>La station assemblée</span></a>
+          <a href="photos/station-sous-abri.webp"><img width="960" height="1200" loading="lazy" src="photos/station-sous-abri.webp" alt="Station fixée à un poteau en bois sous une avancée de toit"><span>La pose sous abri</span></a>
+        </div>
         <div>
           <p class="label">Matériel et montage</p>
           <h2 id="build">Fabriquer Atlas</h2>
@@ -125,12 +130,12 @@
         <div class="actions">
           <a class="primary" href="windows/birdygo-atlas.exe" download><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Version portable (.exe)</a>
           <!-- installer -->
-          <a class="primary installer" href="windows/BirdyGo-Atlas-0.5.1-x64-Test.msi" download aria-describedby="msi-note"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Installeur (.msi)</a>
+          <a class="primary installer" href="windows/BirdyGo-Atlas-0.5.1-x64.msi" download aria-describedby="msi-note"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Installeur (.msi)</a>
           <!-- /installer -->
         </div>
         <p class="version">Version 0.5.1 · x64 · EXE non signé · <a href="guide/#pc">Guide Windows</a> · <a href="guide/#verification">Vérifier l’EXE</a></p>
         <!-- installer -->
-        <p class="version" id="msi-note"><strong>MSI de test.</strong> La signature est locale. Windows peut afficher un avertissement.</p>
+        <p class="version" id="msi-note"><strong>Installation Windows.</strong> La signature est locale. Windows peut afficher un avertissement.</p>
         <!-- /installer -->
       </div>
       <div class="monitor">
@@ -157,6 +162,7 @@
     <form method="dialog"><button aria-label="Fermer">×</button></form>
     <h2 id="sources">Crédits</h2>
     <p>BirdyGo Atlas s’appuie sur <a href="https://github.com/arnegiacomo/fugleramme">Fugleramme</a> d’Arne Giacomo Munthe-Kaas, à l’origine de la photo du cadre, de la planche du fond d’écran et des restaurations numériques.</p>
+    <p>Le montage de <a href="https://makerworld.com/fr/models/3807186-wally-your-daily-epaper-frame#profileId-4390800">WALLY</a> par pixelwave a inspiré le passage de la nappe au dos du cadre Atlas.</p>
     <p>Planches anciennes détourées et adaptées pour le projet, sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>.</p>
     <ul>
       <li><a href="https://commons.wikimedia.org/wiki/File:GouldBirdsEuropeIIKingfisher.jpg">Martin-pêcheur</a> et <a href="https://commons.wikimedia.org/wiki/File:GouldBirdsEuropeIIBlackbird.jpg">merles</a> de John Gould</li>

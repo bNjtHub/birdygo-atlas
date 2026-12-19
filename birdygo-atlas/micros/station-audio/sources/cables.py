@@ -35,8 +35,8 @@ for j, color, b in parts:
         tri = tm.Trimesh(vertices(b), np.arange(len(vertices(b))).reshape(-1, 3))
         m = M(Mesh(tri.vertices.astype("float32"), tri.faces.astype("uint32")))
         # Allow for the inscribed 64-sided bore in the fitted TPU model.
-        gap = 1.696 if j == 13 else (2.20 if j == 12 else 1.70)
-        hits = [q for q in wire[::2] if m.min_gap(M.sphere(0.1, 8).translate(q), 3) < gap]
+        gap = 2.20 if j == 12 else 1.15
+        hits = [q for q in wire[::2] if m.min_gap(M.sphere(0.01, 8).translate(q), 3) < gap]
         assert not hits, (j, hits[0])
 
 assert len(bad) == 0
@@ -103,15 +103,15 @@ let geo=new T.TubeGeometry(curve,n,rad,12,false);
 group.add(new T.Mesh(geo,new T.MeshStandardMaterial({color})));return geo}
 for (let [x,radius,col] of [[-3,1.8,0xf16a19],[15,2.5,0x465269]]){
 tube(g[x<0?17:18],new T.LineCurve3(new T.Vector3(x,-18,14.6),new T.Vector3(x,-100,14.6)),4,radius,col)}
-const cord=tube(g[15],path,1500,1.8,0xf16a19);
+const cord=tube(g[15],path,1500,1.15,0xf16a19);
 for(let [x,y] of [[-23.7,3],[23.7,3],[-23.7,13]]){
 let u=new T.Mesh(new T.BoxGeometry(12,2.4,.85),new T.MeshStandardMaterial({color:0x00b7a3}));
 for(let z of [19.9,36.3]){let a=u.clone();a.position.set(x,y,z);g[16].add(a)}
 for(let i of [-5.8,5.8]){let a=u.clone();a.rotation.y=1.5708;a.scale.x=1.42;a.position.set(x+i,y,28);g[16].add(a)}}
 const views=[
-['1 · Préparation','Ouvrir chaque insert à vide','Après impression, fais une coupe droite au milieu du bord arrondi jusqu’au trou, sur toute l’épaisseur. Écarte la fente pour y placer la gaine. Garde le bord plat intact.',[0,13,7],[6,-59,37,42,-.8,-.4]],
+['1 · Préparation','Préparer les inserts à vide','Si une fiche bloque, fends le passage concerné à vide du bord au trou. Écarte la fente pour y placer la gaine. Garde le bord plat intact.',[0,13,7],[6,-59,37,42,-.8,-.4]],
 ['2 · Micro','Glisser le bleu à gauche','Cuve ouverte face à toi, place le rebord large à l’intérieur. Descends l’insert 04 avec le câble du micro dans le U gauche, arrondi vers le fond de la cuve.',[0,13,7],[6,-59,26,34,-.78,-.44]],
-['3 · Alimentation','Installer le turquoise à droite','Place le 05 avec le câble 5 V dans le U droit. Vérifie que les fentes se referment et que les deux bords plats arrivent presque au ras du rebord.',[0,13,7],[6,-59,21,30,-.85,-.35]],
+['3 · Alimentation','Installer le turquoise à droite','Place le 05 dans le U droit, USB-C dans le grand trou et masse dans le petit. Vérifie que les fentes se referment et que les deux bords plats arrivent presque au ras du rebord.',[0,13,7],[6,-59,21,30,-.85,-.35]],
 ['4 · Coupe','Les rebords restent dans la cuve','Vue intérieure de la paroi basse. Les épaulements larges retiennent les inserts vers l’extérieur. Le joint continu de façade passe sur les deux plats.',[14,21,27],[2,-56,19,29,.84,-.58]],
 ['5 · Plateau','Préparer le plateau 08','Passe trois liens souples de 2,4 × 0,85 mm maximum dans les paires de fentes. Oriente la découpe vers les ports USB et les quatre tubes vers le couvercle. Présente le plateau au-dessus des plots.',[0,2,4,7,8,12,13],[0,0,33,81,.35,-.65]],
 ['6 · Enroulement','Former six tours ovales souples','Branche le micro sur USB. Range le surplus en deux rangées de trois tours. Les deux brins ressortent par la découpe du bas. Déplace le curseur pour suivre le fil.',[12,2,4],[0,1,24,55,.16,-.23]],

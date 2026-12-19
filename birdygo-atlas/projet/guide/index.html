@@ -87,12 +87,20 @@ docker compose -f birdygo-atlas/deploiement/compose.yaml ps</code></pre>
       <section id="cadre">
         <p class="label">Écran Seeed de 13,3 pouces</p>
         <h2>Relier le cadre à Atlas</h2>
-        <p>Dans les réglages du cadre, activez l’écran externe. Choisissez la taille de la dalle, son orientation et la fréquence de rafraîchissement.</p>
+        <p><a href="https://www.seeedstudio.com/XIAO-ePaper-DIY-Kit-EE02-for-13-3-Spectratm-6-E-Ink.html?sensecap_affiliate=wDRQgtG&amp;referring_service=link" target="_blank" rel="sponsored noopener noreferrer">Kit Seeed 13,3 pouces avec carte EE02 (lien affilié) ↗</a></p>
+        <p>Dans les réglages du cadre, activez « Écran e-ink externe ». Pour la carte EE02 avec la dalle de 13,3 pouces, sélectionnez 1600 × 1200, même en portrait. Réglez ensuite la rotation et la fréquence de rafraîchissement.</p>
         <ol>
           <li>À l’adresse du serveur Atlas, vérifiez l’aperçu <code>/frame.png</code> et la disponibilité du fichier <code>/frame.e6</code>.</li>
-          <li>Installez le <a href="https://github.com/fugleramme/clients">client adapté à votre carte EE02</a> en suivant les consignes de sa révision. Indiquez l’adresse locale du serveur Atlas.</li>
+          <li>Si la dalle affiche « SenseCraft HMI », elle utilise le logiciel Seeed d’origine. Lisez la <a href="https://github.com/fugleramme/clients/tree/main/xiao-arduino">notice du client EE02</a> avant de le remplacer.</li>
+          <li>Branchez la carte du cadre en USB-C. Dans Chrome, ouvrez l’<a href="https://fugleramme.github.io/clients/">outil d’installation</a> et choisissez « Seeed Xiao EE02 ». Après le redémarrage, suivez les indications de la dalle pour saisir le Wi-Fi, le nom du serveur Atlas et son port.</li>
           <li>Faites un premier essai en USB-C. Vérifiez plusieurs rafraîchissements avant de fermer le cadre.</li>
         </ol>
+        <div class="detail-photo">
+          <a href="../photos/quatre-cales.webp"><img width="960" height="1200" loading="lazy" src="../photos/quatre-cales.webp" alt="Dalle maintenue par quatre cales jaunes, nappe en bas"><span>Les quatre cales maintiennent la dalle.</span></a>
+          <a href="../photos/cale-et-nappe.webp"><img width="960" height="1200" loading="lazy" src="../photos/cale-et-nappe.webp" alt="Coin inférieur gauche de la dalle et passage de la nappe"><span>La cale laisse la nappe libre.</span></a>
+          <a href="../photos/socle-ee02.webp"><img width="960" height="1200" loading="lazy" src="../photos/socle-ee02.webp" alt="Socle ouvert au dos du cadre avec la carte EE02 et son antenne"><span>La nappe rejoint la carte EE02.</span></a>
+          <a href="../photos/pied-et-boitier.webp"><img width="960" height="1200" loading="lazy" src="../photos/pied-et-boitier.webp" alt="Pied ajouré et capot de la carte EE02 au dos du cadre"><span>Le pied et le boîtier au dos du cadre.</span></a>
+        </div>
         <div class="actions"><a class="primary" href="../cadre/">Atelier du cadre →</a><a class="docs" href="../cadre/#materiel">Liste du matériel</a></div>
       </section>
       <section id="station">
@@ -105,6 +113,7 @@ docker compose -f birdygo-atlas/deploiement/compose.yaml ps</code></pre>
           <li>Réservez une adresse pour la station dans votre box. Dans BirdNET-Go, ajoutez une source RTSP en TCP avec <code>rtsp://ADRESSE_STATION:8554/stream</code>. Remplacez <code>ADRESSE_STATION</code> par l’adresse de la carte.</li>
         </ol>
         <p>Vérifiez une détection avant la pose. Le son circule en clair sur le réseau local. Gardez la station à l’abri de la pluie.</p>
+        <div class="detail-photo"><a href="../photos/station-ouverte.webp"><img width="960" height="1200" loading="lazy" src="../photos/station-ouverte.webp" alt="Boîtier ouvert avec les deux prises USB et le câble enroulé"><span>Le câble du micro se range autour de la carte.</span></a></div>
         <div class="actions"><a class="primary" href="../station-audio/">Atelier de la station →</a><a class="docs" href="../station-audio/#materiel">Liste du matériel</a></div>
       </section>
       <section id="sources">

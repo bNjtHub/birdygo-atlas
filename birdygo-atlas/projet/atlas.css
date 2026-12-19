@@ -118,18 +118,26 @@ figure button, dialog button { display: flex; border-radius: 50% }
 .turn button:hover, dialog button:hover { background: #0b6e7710 }
 #prev svg { transform: rotate(180deg) }
 #audioError { position: absolute; width: 100%; text-align: center; font-size: .8rem; color: #914d19 }
+.build-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  font-size: 16px;
+}
+.build-photos a, .detail-photo a { display: block; color: var(--teal); font-weight: 750 }
+.build-photos img, section .detail-photo img {
+  display: block; width: 100%; height: auto; aspect-ratio: 4/5;
+  object-fit: cover; border-radius: 8px; margin: 0 0 8px;
+}
+.build-photos img[src$="station-sous-abri.webp"] { object-position: center 26% }
+.build-photos a:is(:hover, :focus-visible), .detail-photo a:is(:hover, :focus-visible) { text-decoration: underline }
+@media (max-width: 760px) {
+  .build-photos { gap: 18px 12px; font-size: 15px }
+}
 #fabrication { background: rgba(91, 109, 65, .05); border-block: 1px solid var(--rule) }
 .workshop, #windows {
   display: grid; grid-template-columns: 43% 48%; justify-content: space-between;
   align-items: center; padding-block: clamp(64px,7vw,108px);
-}
-.photo {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  max-height: 670px;
-  border-radius: 8px;
-  object-fit: cover;
 }
 h2 { font: 450 clamp(42px,4.35vw,62px)/1.1 var(--serif); letter-spacing: -.05em; margin: 18px 0 }
 .workshop p:not(.label), #windows p:not(.label) { color: #425452; max-width: 32em }
@@ -194,7 +202,6 @@ dialog a { color: var(--teal); text-decoration: underline }
   .lead { margin: auto; max-width: 26em }
   .actions { margin-top: 24px; gap: 24px }
   figure { width: min(100%,480px); margin: auto }
-  .photo { height: auto; aspect-ratio: 5/4; object-position: center 57% }
   .workshop, #windows { padding-block: 48px }
   footer .wrap { gap: 12px 24px; flex-wrap: wrap }
 }

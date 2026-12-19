@@ -28,7 +28,9 @@ with sync_playwright() as pw:
         executable_path=os.getenv("CHROMIUM"),
         args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
     )
-    page = browser.new_page(viewport={"width": 512, "height": 512})
+    page = browser.new_page(
+        viewport={"width": 512, "height": 512}, device_scale_factor=2 if model == "cadre" else 1
+    )
 
     def prepare(route):
         response = route.fetch()
@@ -42,17 +44,27 @@ setLayout('view');
 document.getElementById('viewButtons')?.style.setProperty('display','none');
 renderer.setSize(512,512,false);
 renderer.setClearColor(0xffffff,1);
+const poster = document.createElement('canvas');
+poster.width = poster.height = 512;
+window.capturePreview = () => {
+ poster.getContext('2d').drawImage(renderer.domElement, 0, 0, 512, 512);
+ return poster.toDataURL().split(',')[1];
+};
+window.coverView = () => { yaw = Math.PI - .28; pitch = .58; draw(); };
 window.snapshot = phase => {
  """
                 + pose
                 + """
  draw();
- return renderer.domElement.toDataURL().split(',')[1];
+ return window.capturePreview();
 }
 })()
 </script></html>""",
             )
         )
+        if model == "cadre":
+            # Supersample the frame to avoid blue pinholes along the mat edges.
+            html = html.replace("canvas,antialias:true", "canvas,antialias:false")
         route.fulfill(response=response, body=html)
 
     page.route(url, prepare)
@@ -62,7 +74,9 @@ window.snapshot = phase => {
     if model == "cadre":
         for index, name in [(1, "cadre-dos"), (12, "boitier-ee02")]:
             page.locator("#viewButtons button").nth(index).evaluate("button => button.click()")
-            data = page.evaluate("document.querySelector('canvas').toDataURL().split(',')[1]")
+            if name == "boitier-ee02":
+                page.evaluate("window.coverView()")
+            data = page.evaluate("window.capturePreview()")
             (here / f"{name}.png").write_bytes(base64.b64decode(data))
         page.locator("#viewButtons button").first.evaluate("button => button.click()")
     with subprocess.Popen(
@@ -93,7 +107,7 @@ window.snapshot = phase => {
         for i in range(frames):
             phase = i / (frames if model == "cadre" else frames - 1)
             data = base64.b64decode(page.evaluate("t=>window.snapshot(t)", phase))
-            if i == (0 if model == "cadre" else 30):
+            if i == (0 if model == "cadre" else 70):
                 (here / f"{model}.png").write_bytes(data)
             encoder.stdin.write(data)
     assert encoder.returncode == 0

@@ -24,6 +24,8 @@ ET.register_namespace("BambuStudio", "http://schemas.bambulab.com/package/2021")
 
 sources = {
     "Cuve": 1,
+    "Micro 2.3 mm V2": 4,
+    "USB-C 3.6 mm + Masse 2.5 mm V2": 5,
     "09 Joint TPU 95A": 9,
     "Plateau cable": 8,
     "Rail gauche": 6,
@@ -144,8 +146,8 @@ def arrange_seals(files, model, settings, count):
         positions = {
             "09 Joint TPU 95A - A": (44, 92),
             "09 Joint TPU 95A - B": (128, 92),
-            "Micro 3.6 mm": (44, 92),
-            "Alim 5 mm": (128, 92),
+            "Micro 2.3 mm V2": (44, 92),
+            "USB-C 3.6 mm + Masse 2.5 mm V2": (128, 92),
         }
     for obj in settings.findall("object"):
         if meta(obj, "name") == "09 Joint TPU 95A":

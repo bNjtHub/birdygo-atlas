@@ -48,6 +48,16 @@ Le transfert a passé le contrôle CRC et aucun échantillon n’a atteint la pl
 
 Pour isoler l’effet du lieu, refaire une prise à quelques mètres du point initial avec la même alimentation et les mêmes câbles, puis revenir au premier emplacement. Pour mesurer l’effet du boîtier, enregistrer avant et après montage à position et orientation constantes.
 
+## Station extérieure sur secteur, masse raccordée, 19 décembre 2026
+
+Configuration conservée pour les prochains essais. Prise Wi-Fi brute de 15 secondes à 16 h 58, sans filtre sur la capture, CRC valide et aucun échantillon à pleine échelle. Le réglage du flux BirdNET-Go est resté inchangé.
+
+| 50 Hz | 100 Hz | 150 Hz | 200 Hz |
+|---:|---:|---:|---:|
+| −79,98 dBFS | −95,60 dBFS | −95,65 dBFS | −114,86 dBFS |
+
+Le niveau à 50 Hz est inférieur de 15,06 dB à celui du précédent essai extérieur sur Oukitel. Les conditions diffèrent entre les deux prises. On ne peut pas attribuer cet écart à la seule masse. Sur cette même capture brute, une simulation du filtre du firmware donne −114,09 dBFS à 50 Hz.
+
 ## Refaire une mesure
 
 1. Suivre la [préparation du firmware](README.md). Utiliser un réseau local de confiance. La clé de commande et la clé Wi-Fi sont distinctes.

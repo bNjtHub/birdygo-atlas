@@ -4,8 +4,8 @@ Encoche à droite de profondeur 2,27 mm. Tracé de référence à 68 mm de gauch
 Fond 290 × 390 mm, vue arrière.
 Fente 145 × 10 mm à 68 mm de gauche et 45 mm du bas. Marge latérale 2 mm.
 Rivet 1 · depuis la droite 38 mm, depuis le bas 118 mm, largeur 12 mm, saillie 2.37 mm, vers la droite.
-01 · Socle et quatre poussoirs marine. 03 · Guide LED en PETG transparent.
-02 · Capot AMS et glissière. PETG marine, blanc, turquoise et jaune dans cet ordre. Le STL seul est gravé.
+01 · Socle et quatre poussoirs marine. Guide LED à couper dans du filament PETG transparent.
+02 · Capot AMS et glissière jaune (fourche V7 et capuchon V9 B à trois stries). PETG marine, blanc, turquoise et jaune dans cet ordre. Le STL seul est gravé.
 Imprimer le PDF en A4 paysage à 100 %. Vérifier le témoin et tester sur carton avant toute découpe.
 Ouvrir les 3MF comme projets X1C. PETG, buse 0,4 mm. Les STL contiennent seulement la géométrie.
 Retirer les supports sous les évidements. Vérifier le jeu avant collage.

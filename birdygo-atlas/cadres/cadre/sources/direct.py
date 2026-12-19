@@ -166,7 +166,7 @@ for shell in (b, fitted, lid, panel):
         assert abs((shell ^ obstacle).volume()) < 0.0001
 assert abs((fitted ^ lid).volume()) < 0.0001
 assert abs((b ^ lid).volume()) < 0.0001
-for key in ("key0", "key1", "key2", "key3", "slider", "lens"):
+for key in ("key0", "key1", "key2", "key3", "slider", "grip", "lens"):
     control = obj(key).translate([dx, dy, 0.5])
     assert all(abs((control ^ shell).volume()) < 0.0001 for shell in (b, fitted, lid))
 for x, y in [(-83.5, -143), (dx + 90.8, dy - 14.5), (dx - 0.5, dy + 38.8), (dx + 90.8, dy + 38.8)]:

@@ -6,7 +6,7 @@ Pour les STL AMS, importer séparément les groupes 02 (4 fichiers) et 03 (2 fic
 Chaque groupe forme un objet à plusieurs parties. 1 marine, 2 blanc, 3 turquoise, 4 jaune.
 Imprimer 04, 05 et les deux profils du joint 09 en TPU 95A sur bobine externe, hors AMS.
 Avec le joint EPDM, omettre les deux profils TPU.
-Pour tout ouvrir dans Bambu Studio avec les gaines de 3,6 et 5 mm,
+Pour tout ouvrir dans Bambu Studio avec les passe-câbles V2,
 choisir BirdyGo-Atlas-Station-audio-AB-X1C.3mf. Les plateaux
 sont alors dans cet ordre · cuve et accessoires, façade, casquette, TPU.
 Vérifier les couleurs, les purges et les supports avant de lancer chaque plateau.
@@ -71,9 +71,8 @@ Les pièces du dossier reparation sont réservées aux anciens modèles.
 
 Version Pluie uniquement
 
-Mesurer les gaines au pied à coulisse sans les écraser. Hypothèses à
-confirmer pour le micro Ø 3,6 mm et pour le câble COM Ø 5 mm. Les trous
-du TPU font respectivement 3,4 et 4,8 mm pour un léger serrage à tester.
+04 à gauche · micro 2,3 mm (trou 2,43 mm).
+05 à droite · USB-C 3,6 mm (trou 3,80 mm) et masse 2,5 mm (trou 2,80 mm).
 
 Essai du passe-câble
 
@@ -82,11 +81,8 @@ Imprimer gabarits/Test-PETG-passe-cables.stl en PETG et les pièces 04 et
 grande face sur le plateau, sans support. Essayer 0,2 mm, 3 parois et
 100 % de remplissage pour obtenir une coupe pleine. Adapter au TPU réel.
 
-1. Avant de mettre les câbles, faire une seule coupe nette du milieu de
-   l’arrondi au trou sur les 12 mm d’épaisseur. Garder le plat intact.
-2. Ouvrir la fente et placer la gaine de côté. Introduire chaque insert
-   dans son U, arrondi au fond, face large côté intérieur de la cuve.
-   Vu de face, 04 à gauche et 05 à droite. Les fiches restent libres.
+1. Vu de face, placez le micro à gauche. À droite, passez le câble USB-C dans le grand trou et la masse dans le petit. Si une fiche bloque, fendez uniquement le passage concerné à vide, du bord au trou, en gardant le plat intact. Placez les faces larges côté intérieur.
+2. Introduire chaque insert dans son U, arrondi au fond.
 3. Vérifier la fermeture des fentes, sans forcer ni marquer les gaines.
    Le plat dépasse de 0,15 mm en théorie avant compression. Si le TPU
    se déforme, flotte ou coince, ajuster avant de lancer la grande cuve.

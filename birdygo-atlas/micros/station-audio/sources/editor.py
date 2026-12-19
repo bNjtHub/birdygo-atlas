@@ -32,6 +32,7 @@ def payload():
             directory / "AMS-4/BirdyGo-Atlas-AMS.3mf",
             root.parents[1] / "impression/BirdyGo-Atlas-Station-audio-AB-X1C.3mf",
             root.parents[1] / "impression/BirdyGo-Atlas-Complet-X1C.3mf",
+            directory / "Inserts-TPU-V2-USB-C-Masse.3mf",
             directory / "Joint-TPU-X1C.3mf",
             directory / "Cuve-X1C.3mf",
             directory / "Casquette-X1C.3mf",

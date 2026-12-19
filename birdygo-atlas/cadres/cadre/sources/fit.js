@@ -247,8 +247,8 @@ function fitSimulator(){
   const baseName=personal?prefix+'Socle':'Socle-USB-C';
   const objects={[baseName]:printable(indexed(base.vertProperties,Array.from(base.triVerts))),Capot:printable(original('directCover'))};
   const pushers=['Reset','Touche-1','Touche-2','Touche-3'];
-  [...pushers,'Guide-LED'].forEach((name,k)=>{
-   objects[name]=printable(controlParts[k===4?'lens':'key'+k].geometry.clone().rotateX(-Math.PI/2))
+  pushers.forEach((name,k)=>{
+   objects[name]=printable(controlParts['key'+k].geometry.clone().rotateX(-Math.PI/2))
   });
   const baseItems=[[baseName,128,128],...pushers.map((name,k)=>[name,87.5+27*k,60])];
   // Paint only the horizontal underside of a relief, never the outer walls.
@@ -262,8 +262,8 @@ function fitSimulator(){
    ...(personal?['Encoche à droite de profondeur 2,27 mm. Tracé de référence à 68 mm de gauche. Le dégagement couvre les tracés de 68 à 72 mm. Ne pas déplacer une fente existante sans essai de la nappe.']:[]),'Fond '+W+' × '+H+' mm, vue arrière.',
    'Fente 145 × 10 mm à '+X+' mm de gauche et '+Y+' mm du bas. Marge latérale '+Gap+' mm.',
    ...rivets.map((r,j)=>label(r,j)+' · depuis la droite '+r.A+' mm, depuis le bas '+r.B+' mm, largeur '+r.C+' mm, saillie '+r.D+' mm'+(rectangular(r)?', hauteur '+r.E+' mm':tab(r)?', vers '+['la droite','la gauche','le bas','le haut'][r.edge]:'')+'.'),
-   'Socle et quatre poussoirs. Guide LED en PETG transparent.',
-   colorCover?'Capot AMS et glissière. PETG marine, blanc, turquoise et jaune dans cet ordre. Le STL seul est gravé.':'Capot gravé et glissière en PETG bleu marine.',
+   'Socle et quatre poussoirs. Guide LED à couper dans du filament PETG transparent.',
+   colorCover?'Capot AMS et glissière en deux pièces jaunes. PETG marine, blanc, turquoise et jaune dans cet ordre. Le STL seul est gravé.':'Capot gravé en PETG marine et glissière en deux pièces jaunes.',
    'Imprimer le PDF en A4 paysage à 100 %. Vérifier le témoin et tester sur carton avant toute découpe.',
    'Ouvrir les 3MF comme projets X1C. PETG, buse 0,4 mm. Les STL contiennent seulement la géométrie.',
    depths.length?'Retirer les supports sous les évidements. Vérifier le jeu avant collage.':'Aucun évidement requis.',
@@ -272,7 +272,6 @@ function fitSimulator(){
    solo:['Socle-seul.3mf',()=>plate([[baseName,128,128]],objects,'01-Socle',depths.length?pocket:null)],
    base3:['01-Socle-et-4-poussoirs.3mf',()=>plate(baseItems,objects,'01-Socle',depths.length?pocket:null)],
    lid3:[colorCover?'02-Capot-AMS-et-glissiere.3mf':'02-Capot-grave-et-glissiere.3mf',coverProject],
-   led:['03-Guide-LED-transparent.3mf',()=>plate([['Guide-LED',128,128]],objects,'07-Guide-LED-transparent')],
    base:['Socle.stl',()=>stl(objects[baseName])],lid:['Capot.stl',()=>stl(objects.Capot)],
    pdf:['Gabarit-A4.pdf',template],notes:['Mesures.txt',()=>strToU8(lines.join('\r\n'))]
   };
@@ -407,7 +406,7 @@ function fitSimulator(){
     mesh(model,new T.TubeGeometry(wire,80,.59,12,false),0x111921);
     for(const a of [parts.route[0],parts.route.at(-1)])box(model,2.5,2.5,1.2,...a,0xe2af4c);
     box(model,16,19,1,91,-108,13,0xc3cdd0);
-    for(const o of ['key0','key1','key2','key3','slider','lens']){
+    for(const o of ['key0','key1','key2','key3','slider','grip','lens']){
      const g=controlParts[o].geometry.clone();mesh(model,g,controlParts[o].material.color).position.set(16.21,-128.8,.5)
     }
    }
