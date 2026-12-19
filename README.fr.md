@@ -1,6 +1,6 @@
 # Construire son Atlas
 
-[Accueil](README.md) · [Voir le projet](https://birdygo.app/atlas/) · [Atelier 3D](birdygo-atlas/) · [English](README.en.md)
+[Accueil](README.md) · [Voir le projet](https://birdygo.app/atlas/) · [Atelier 3D](birdygo-atlas/) · [English](GUIDE.en.md)
 
 Pour essayer le fond d’écran, commence par la démo Windows. Pour afficher les oiseaux de ton jardin, commence par le serveur. Tu pourras ensuite ajouter un cadre et une station audio indépendamment.
 
@@ -89,6 +89,6 @@ Dans l’administration d’Atlas, active l’écran externe dans les réglages 
 
 ## Personnaliser le cadre
 
-[Décor et saisons](docs/birdygo-render.md) · [Galerie locale](docs/birdygo-gallery.md) · [Autres écrans](docs/screens.md) · [Autres montages audio](birdygo-atlas/micros/) · [Manuel complet](docs/index.md) · [Licences et crédits](README.en.md#license)
+[Décor et saisons](docs/birdygo-render.md) · [Galerie locale](docs/birdygo-gallery.md) · [Autres écrans](docs/screens.md) · [Autres montages audio](birdygo-atlas/micros/) · [Manuel complet](docs/index.md) · [Licences et crédits](README.md#crédits-et-licences)
 
 Atlas s’appuie sur [Fugleramme](https://github.com/arnegiacomo/fugleramme). Les commandes et les variables d’environnement gardent leur nom d’origine.

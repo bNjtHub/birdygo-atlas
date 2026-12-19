@@ -20,7 +20,7 @@ Un merle chante, puis une mésange lui répond. [BirdNET-Go](https://github.com/
 
 | Ton projet | Ce qu’il te faut | Première étape |
 | --- | --- | --- |
-| Essayer sur PC | Windows 10 ou 11 x64 | [Portable 0.5.1 (.exe)](https://birdygo.app/atlas/windows/birdygo-atlas.exe) · [Installeur de test (.msi)](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.5.1-x64-Test.msi) · [Guide Windows](applications/windows/) |
+| Essayer sur PC | Windows 10 ou 11 x64 | [Portable 0.5.1 (.exe)](https://birdygo.app/atlas/windows/birdygo-atlas.exe) · [Installeur de test (.msi)](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.5.1-x64-Test.msi) · [Guide Windows](README.fr.md#essayer-sur-windows) |
 | Afficher les oiseaux du jardin | Une machine avec Docker et une source audio pour BirdNET-Go | [Installer Atlas](README.fr.md#démarrage-rapide-avec-docker) |
 | Fabriquer un cadre | Une dalle Seeed de 13,3 pouces, une carte EE02 et un cadre 30 × 40 cm | [Vérifier le matériel](https://birdygo.app/atlas/cadre/#materiel) · [Monter le cadre](README.fr.md#cadre) |
 | Construire une station audio | Un ESP32-S3 compatible USB hôte et un micro Micverve | [Vérifier le matériel](https://birdygo.app/atlas/station-audio/#materiel) · [Configurer le son](README.fr.md#station) |

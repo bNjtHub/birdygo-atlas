@@ -8,7 +8,7 @@
 <p align="center"><strong>From song to illustration.</strong></p>
 <p align="center">
   <a href="https://birdygo.app/atlas/">Explore the project</a> ·
-  <a href="README.fr.md">Step-by-step guide (French)</a> ·
+  <a href="GUIDE.en.md">Step-by-step guide</a> ·
   <a href="birdygo-atlas/">3D workshop</a>
 </p>
 
@@ -20,10 +20,10 @@ A blackbird sings and a tit answers. [BirdNET-Go](https://github.com/tphakala/bi
 
 | Your project | What you need | First step |
 | --- | --- | --- |
-| Try Atlas on a PC | Windows 10 or 11 x64 | [Portable 0.5.1 (.exe)](https://birdygo.app/atlas/windows/birdygo-atlas.exe) · [Test installer (.msi)](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.5.1-x64-Test.msi) · [Windows guide](applications/windows/) |
-| Display your garden birds | A computer running Docker and an audio source for BirdNET-Go | [Install Atlas](README.fr.md#démarrage-rapide-avec-docker) |
-| Build a frame | A 13.3-inch Seeed display, an EE02 board and a 30 × 40 cm frame | [Check the parts](https://birdygo.app/atlas/cadre/#materiel) · [Assemble the frame](README.fr.md#cadre) |
-| Build an audio station | An ESP32-S3 with USB host support and a Micverve microphone | [Check the parts](https://birdygo.app/atlas/station-audio/#materiel) · [Set up audio](README.fr.md#station) |
+| Try Atlas on a PC | Windows 10 or 11 x64 | [Portable 0.5.1 (.exe)](https://birdygo.app/atlas/windows/birdygo-atlas.exe) · [Test installer (.msi)](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.5.1-x64-Test.msi) · [Windows guide](GUIDE.en.md#try-atlas-on-windows) |
+| Display your garden birds | A computer running Docker and an audio source for BirdNET-Go | [Install Atlas](GUIDE.en.md#docker-quick-start) |
+| Build a frame | A 13.3-inch Seeed display, an EE02 board and a 30 × 40 cm frame | [Check the parts](https://birdygo.app/atlas/cadre/#materiel) · [Assemble the frame](GUIDE.en.md#frame) |
+| Build an audio station | An ESP32-S3 with USB host support and a Micverve microphone | [Check the parts](https://birdygo.app/atlas/station-audio/#materiel) · [Set up audio](GUIDE.en.md#audio-station) |
 
 On [Windows](https://birdygo.app/atlas/#windows), **Démo hors ligne** cycles through twelve simulated scenes without a microphone or server. Choose **Mon Atlas** to connect to your own installation. The test installer adds Atlas to the Start menu. Its self-signed certificate may trigger a Windows warning. The portable EXE is unsigned. [Verify the SHA-256 checksum](https://birdygo.app/atlas/guide/#verification).
 
@@ -97,7 +97,7 @@ Open [Atlas](http://localhost:8185/) and set up an audio source in [BirdNET-Go](
 
 ## Further reading
 
-- [Getting started and troubleshooting](README.fr.md) · [Displays, TV and macOS](docs/screens.md) · [Raspberry Pi installation](docs/install.md)
+- [Getting started and troubleshooting](GUIDE.en.md) · [Displays, TV and macOS](docs/screens.md) · [Raspberry Pi installation](docs/install.md)
 - [Bambu Studio files](birdygo-atlas/impression/) · [Other audio builds](birdygo-atlas/micros/) · [Local gallery](docs/birdygo-gallery.md)
 - [Server](src/fugleramme/) · [Windows app](applications/windows/) · [Documentation](docs/index.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
