@@ -21,6 +21,12 @@ WEB_HEIGHTS: dict[str, int] = {
 
 DEFAULT_WEB_RESOLUTION = "1080p"
 
+# The most a client may ask /collage.png for with ?w=&h=: 4K's pixels, no side
+# under COLLAGE_MIN_SIDE and no shape longer than COLLAGE_MAX_RATIO to one.
+COLLAGE_MAX_PIXELS = 3840 * 2160
+COLLAGE_MIN_SIDE = 240
+COLLAGE_MAX_RATIO = 4
+
 # The kiosk's own shape once unlocked from the panel, as (width, height).
 WEB_ASPECTS: dict[str, tuple[int, int]] = {
     "16:9": (16, 9),
@@ -64,8 +70,8 @@ DEFAULT_DETECTOR_URL = f"http://127.0.0.1:{BIRDNET_PORT}"
 # Published docs site (mkdocs.yml site_url).
 DOCS_URL = "https://arnegiacomo.dev/fugleramme/"
 
-# Both update requests are pinned to the public BirdyGo Atlas repository.
-GITHUB_REPOSITORY = "bNjtHub/birdygo-atlas-oss"
+# Both update requests are pinned to the private BirdyGo Atlas repository.
+GITHUB_REPOSITORY = "bNjtHub/birdygo-atlas"
 BIRDYGO_REPO_URL = f"https://github.com/{GITHUB_REPOSITORY}"
 RELEASES_API = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/releases/latest"
 

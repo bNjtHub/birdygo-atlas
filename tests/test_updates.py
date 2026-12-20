@@ -121,9 +121,7 @@ def test_release_check_authenticates_only_to_birdygo_atlas():
     ) as get:
         assert updates.check().tag == "v9.9.9"
     request = get.call_args.args[0]
-    assert (
-        request.full_url == "https://api.github.com/repos/bNjtHub/birdygo-atlas-oss/releases/latest"
-    )
+    assert request.full_url == "https://api.github.com/repos/bNjtHub/birdygo-atlas/releases/latest"
     assert request.get_header("Authorization") == "Bearer test_token"
     assert (
         updates._NoRedirect().redirect_request(request, None, 302, "", {}, "https://other.invalid")
@@ -249,7 +247,7 @@ def test_install_rejects_an_unchecked_tag_before_touching_git(_release_checked):
 def test_git_fetch_only_exposes_the_token_in_its_scoped_environment(_release_checked):
     calls = _apply_calls()
     fetch = next(c for c in calls if c.args[0][:2] == ["git", "fetch"])
-    url = "https://github.com/bNjtHub/birdygo-atlas-oss.git"
+    url = "https://github.com/bNjtHub/birdygo-atlas.git"
     assert fetch.args[0][-2:] == [url, "refs/tags/v0.2.0:refs/tags/v0.2.0"]
     assert fetch.kwargs["env"]["GIT_CONFIG_KEY_1"] == f"http.{url}.extraHeader"
     assert fetch.kwargs["env"]["GIT_CONFIG_VALUE_1"].startswith("Authorization: Basic ")

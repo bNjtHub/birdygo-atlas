@@ -35,7 +35,7 @@
     {% endif %}
     {% call checkbox("inky_impression_enable", detected, disabled=true) %}Écran Inky Impression {{ hint(inky) }}{% endcall %}
     {% call checkbox("external_panel", settings.external_panel, declared=true) %}Écran e-ink externe {{ hint("Sert la page à un écran e-ink piloté par un autre appareil.\n\nQuiconque peut joindre le cadre peut la voir. Ses boutons demandent le mot de passe administrateur tant que la connexion est exigée.") }}{% endcall %}
-    <label class="sub" id="panel-size"{{ flags(hidden=not settings.external_panel) }}><small>Taille de l'écran externe {{ hint("Choisis les dimensions attendues par l’écran. Pour une carte EE02 avec /frame.e6, garde 1600 × 1200 et règle le sens dans Rotation. Le choix 1200 × 1600 concerne uniquement les écrans qui attendent un fichier /frame.png vertical. /frame.e6 n'existe qu'en 7,3\", 7,5\" et 13,3\".") }}</small>
+    <label class="sub" id="panel-size"{{ flags(hidden=not settings.external_panel) }}><small>Taille de l'écran externe {{ hint("Choisissez la largeur × hauteur que prend votre écran. Le sens d'accrochage du cadre se règle à part, sous Rotation. Si l'image est refusée, la taille est sans doute fausse. Si elle s'affiche de côté, vérifiez d'abord la taille, puis la rotation.\n\n/frame.e6 n'existe qu'en 7,3\", 7,5\" et 13,3\".") }}</small>
       <select name="external_panel_size"{{ flags(disabled=not settings.external_panel) }}>{{ options(panel_sizes, panel_size) }}</select></label>
     {% call checkbox("web_enable", true, disabled=true) %}Vue web {{ hint("Toujours activée.") }}{% endcall %}
   </div>

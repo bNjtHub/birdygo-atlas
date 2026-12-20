@@ -1,0 +1,93 @@
+name: Fugleramme
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: birdygo-upstream
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      revision: ${{ steps.merge.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      # Never run upstream code in this job. merge-tree leaves the checkout alone.
+      - id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # One open issue per upstream tip, so a weekly retry does not pile them up.
+          notify() {
+            title="Fugleramme ${tip:0:12} : $1"
+            if [ -z "$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[].number')" ]; then
+              gh issue create --title "$title" --body "$2"
+            fi
+          }
+          git remote add upstream https://github.com/arnegiacomo/fugleramme.git
+          git fetch --no-tags upstream main
+          tip=$(git rev-parse upstream/main)
+          if git merge-base --is-ancestor "$tip" HEAD; then
+            echo "BirdyGo intègre déjà Fugleramme ($tip)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="sync/fugleramme-${tip:0:12}-${GITHUB_SHA:0:12}"
+          if git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+            revision=$(git rev-parse "origin/$branch")
+          else
+            if ! tree=$(git merge-tree --write-tree HEAD "$tip"); then
+              echo "::error::Fusion manuelle nécessaire. Aucun changement publié."
+              printf '%s\n' "$tree"
+              notify "fusion manuelle nécessaire" "Une nouvelle version de [Fugleramme](https://github.com/arnegiacomo/fugleramme/commits/$tip) est disponible, mais elle entre en conflit avec BirdyGo. Fichiers en conflit :
+
+          \`\`\`
+          $(git merge-tree --name-only --write-tree HEAD "$tip" | tail -n +2)
+          \`\`\`"
+              exit 1
+            fi
+            if ! git diff --quiet HEAD "$tree" -- .github/workflows; then
+              echo "::error::Examiner manuellement les changements de workflows de Fugleramme."
+              notify "workflows modifiés" "Une nouvelle version de [Fugleramme](https://github.com/arnegiacomo/fugleramme/commits/$tip) modifie des workflows GitHub. La fusion n'est pas automatique, pour que ces changements soient relus à la main."
+              exit 1
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            revision=$(git commit-tree "$tree" -p HEAD -p "$tip" -m "chore: merge Fugleramme ${tip:0:12}")
+            git push origin "$revision:refs/heads/$branch"
+          fi
+          compare="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
+          echo "[Examiner la fusion]($compare)" >> "$GITHUB_STEP_SUMMARY"
+          body="Fusion automatique de [Fugleramme](https://github.com/arnegiacomo/fugleramme/commits/$tip) sans conflit. Après la fusion, publier l'image pour mettre à jour le NAS."
+          if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            # Opening a PR from Actions needs the repo setting that allows it; an issue says the same otherwise.
+            gh pr create --base main --head "$branch" --title "chore: merge Fugleramme ${tip:0:12}" --body "$body" \
+              || notify "fusion prête" "$body [Ouvrir la PR]($compare)"
+          fi
+          git diff --check HEAD "$revision"
+          # A read-only token still leaves the private checkout visible to tests.
+          # Only run automatically when the executable inputs are unchanged.
+          if git diff --quiet HEAD "$revision" -- . ':(exclude)assets/artwork/**' ':(exclude)docs/**' ':(exclude)*.md'; then
+            echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          else
+            echo "Code ou configuration modifiés. Vérifier la branche avant d’ouvrir la PR qui lancera les tests." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  validate:
+    needs: prepare
+    if: needs.prepare.outputs.revision != ''
+    uses: ./.github/workflows/ci.yml
+    with:
+      revision: ${{ needs.prepare.outputs.revision }}

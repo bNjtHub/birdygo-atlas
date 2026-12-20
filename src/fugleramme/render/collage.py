@@ -45,6 +45,7 @@ from .page import (
     NO_MARGIN,
     Edges,
     blank,
+    corners,
     day_ordinal,
     draw_mark,
     draw_perch,
@@ -188,15 +189,25 @@ class _Sprite:
     pose: str | None = None
 
 
-def _center(placed, width: int, height: int, *, vertical: bool = True):
-    """Shift the packed cluster so its bounding box is centred along the chosen axes."""
+def _center(
+    placed, width: int, height: int, taken: np.ndarray | None = None, *, vertical: bool = True
+):
+    """Shift the packed cluster so its bounding box is centred along the chosen axes, or
+    as far towards that as it goes without putting a bird on `taken` paper."""
     xs0 = min(x for _, x, _ in placed)
     ys0 = min(y for _, _, y in placed)
     xs1 = max(x + s.mask.shape[1] for s, x, _ in placed)
     ys1 = max(y + s.mask.shape[0] for s, _, y in placed)
     dx = (width - (xs1 - xs0)) // 2 - xs0
     dy = (height - (ys1 - ys0)) // 2 - ys0 if vertical else 0
-    return [(sprite, x + dx, y + dy) for sprite, x, y in placed]
+    for part in (1.0, 0.75, 0.5, 0.25):
+        moved = [(sprite, x + round(dx * part), y + round(dy * part)) for sprite, x, y in placed]
+        if taken is None or not any(
+            (taken[y : y + s.mask.shape[0], x : x + s.mask.shape[1]] & s.mask).any()
+            for s, x, y in moved
+        ):
+            return moved
+    return placed
 
 
 def _with_label(
@@ -266,6 +277,7 @@ def _layout(
     mask_of: _Mask = text_room,
     pin: _Pin | None = None,
     poses: tuple[str | None, ...] = (),
+    taken: np.ndarray | None = None,
 ):
     """Shrink the set until every bird, name included, fits, then bisect back
     toward the size that failed, for as many steps as the layout affords.
@@ -324,10 +336,10 @@ def _layout(
         if crowded:
             return None
         anchor = _at(held(px).art_at, 1, centre_at) if pin else None
-        placed = chosen.pack(sprites, width, height, anchor)
+        placed = chosen.pack(sprites, width, height, anchor, taken)
         if placed is None:
             return None
-        return (placed if pin else _center(placed, width, height, vertical=vertical)), px
+        return (placed if pin else _center(placed, width, height, taken, vertical=vertical)), px
 
     fit = None
     failed = None  # the smallest size that did not fit, if any did
@@ -386,6 +398,7 @@ def _placements(
     mask_of: _Mask,
     spotlight: str | None = None,
     poses: tuple[str | None, ...] = (),
+    keep_out: Edges = NO_MARGIN,
 ) -> tuple[tuple[_Placed, ...], int]:
     """Pack the page, or return the cached packing. A kiosk locked to the panel
     packs identically to it - only `scale` and the paper differ - so whichever
@@ -431,11 +444,16 @@ def _placements(
             pin = _Pin(index, round(share * min(box)), centre)
             order = [index, *order]
         args = (names, alphas, order, weights, flips, base, *box)
+        taken = corners((width, height), keep_out)[y0:y1, x0:x1] if any(keep_out) else None
 
-        placed, used_px = _layout(*args, font_key, name_px, label_text, layout, mask_of, pin, poses)
+        placed, used_px = _layout(
+            *args, font_key, name_px, label_text, layout, mask_of, pin, poses, taken
+        )
         if placed is None and font_key:  # birds beat blank paper
             log.warning("No layout fits %d species with names at %dx%d", len(names), *box)
-            placed, used_px = _layout(*args, None, name_px, label_text, layout, mask_of, pin, poses)
+            placed, used_px = _layout(
+                *args, None, name_px, label_text, layout, mask_of, pin, poses, taken
+            )
 
         result = (
             tuple(
@@ -473,6 +491,8 @@ def render_collage(
     spotlight: str | None = None,
     glass: int | None = None,
     name_key_first: bool = False,
+    keep_out: Edges = NO_MARGIN,
+    perch_margin: Edges = NO_MARGIN,
     *,
     season: Season | None = None,
     day: int | None = None,
@@ -489,6 +509,9 @@ def render_collage(
     spotlight: the entry drawn large in the middle, the rest packed round it.
     glass: the short side of the screen the page is for, if not this output's.
     name_key_first: the key left of the birds or above them, not right or below.
+    keep_out: how far in from each edge of the page the birds keep off its corners, as
+        fractions of the short side.
+    perch_margin: the paper the empty-page perch keeps inside, where that leaves it less room.
     season: seasonal ink motifs behind the birds and names.
     day: the day used to pick an empty page's perch.
     """
@@ -498,7 +521,9 @@ def render_collage(
 
     kept = [(name, path) for name, path in entries if path is not None]
     if not kept:
-        draw_perch(canvas, perches, day if day is not None else day_ordinal(), textured)
+        draw_perch(
+            canvas, perches, day if day is not None else day_ordinal(), textured, perch_margin
+        )
         return canvas
     glass = glass or min(resolution)
     if show_names and name_key:
@@ -536,6 +561,7 @@ def render_collage(
         _with_second(text_room, _PACK_SHORT, glass),
         spotlight,
         glass,
+        keep_out,
     )
     # Names last: halos feather past the collision mask, so a name drawn inline
     # with the birds would be washed over by the next neighbour.
@@ -570,6 +596,7 @@ def _draw_birds(
     mask_of: _Mask = text_room,
     spotlight: str | None = None,
     glass: int = _PACK_SHORT,
+    keep_out: Edges = NO_MARGIN,
 ) -> tuple[tuple[_Placed, ...], int]:
     """Pack the birds into a `pack` box and draw them at `origin`, `scale`
     times larger, labels reserved but not drawn. Returns the placements and
@@ -592,6 +619,7 @@ def _draw_birds(
         margin,
         spotlight,
         glass,  # how small a second language may get
+        keep_out,  # how far in the birds keep off the corners
     )
     placed, used_px = _placements(
         key,
@@ -607,6 +635,7 @@ def _draw_birds(
         mask_of,
         spotlight,
         poses,
+        keep_out,
     )
 
     for p in placed:
