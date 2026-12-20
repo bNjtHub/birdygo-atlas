@@ -50,7 +50,7 @@ jobs:
           ref: ${{ inputs.revision || github.sha }}
           persist-credentials: false
       # install.sh is curl'able and neither script is reachable from pytest.
-      - run: shellcheck install.sh run.sh examples/inky/install.sh .claude/skills/pi-test/scripts/pi.sh
+      - run: shellcheck install.sh run.sh examples/wallpaper-macos.sh examples/inky/install.sh .claude/skills/pi-test/scripts/pi.sh
       - name: Check Atlas image selection and gallery defaults
         run: |
           cd birdygo-atlas/deploiement
