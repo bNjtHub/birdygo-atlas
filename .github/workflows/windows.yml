@@ -8,6 +8,11 @@ on:
       - applications/windows/**
       - .github/workflows/windows.yml
   workflow_dispatch:
+    inputs:
+      release:
+        description: Publish windows-<Cargo version> from main (creates the tag)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,6 +20,8 @@ permissions:
 jobs:
   portable:
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.prepare.outputs.version }}
     timeout-minutes: 20
     defaults:
       run:
@@ -26,6 +33,7 @@ jobs:
       - run: cargo test --locked --release
       - run: cargo build --locked --release
       - name: Check preview and prepare portable files
+        id: prepare
         shell: pwsh
         run: |
           $app = Resolve-Path target/release/birdygo-atlas.exe
@@ -33,6 +41,7 @@ jobs:
           if ($p.ExitCode -ne 0 -or !(Test-Path target/release/preview.png)) { throw "Preview failed" }
           $version = (cargo metadata --no-deps --format-version 1 --locked | ConvertFrom-Json).packages[0].version
           if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne "windows-$version") { throw "Tag mismatch" }
+          "version=$version" >> $env:GITHUB_OUTPUT
           New-Item -ItemType Directory -Path portable
           Copy-Item $app portable/
           Copy-Item RELEASE.md portable/
@@ -55,7 +64,7 @@ jobs:
           "$hash  $($msi.Name)" | Set-Content -Encoding ascii "portable/$($msi.Name).sha256"
           Write-Host "$hash  $($msi.Name)"
       - uses: actions/upload-artifact@v4
-        if: startsWith(github.ref, 'refs/tags/windows-')
+        if: startsWith(github.ref, 'refs/tags/windows-') || (inputs.release && github.ref == 'refs/heads/main')
         with:
           name: windows-portable
           path: applications/windows/portable/
@@ -63,7 +72,9 @@ jobs:
           retention-days: 7
 
   release:
-    if: github.repository == 'bNjtHub/birdygo-atlas' && startsWith(github.ref, 'refs/tags/windows-')
+    if: >-
+      github.repository == 'bNjtHub/birdygo-atlas' &&
+      (startsWith(github.ref, 'refs/tags/windows-') || (inputs.release && github.ref == 'refs/heads/main'))
     needs: portable
     runs-on: ubuntu-latest
     permissions:
@@ -75,11 +86,14 @@ jobs:
       - name: Verify and publish the Windows executable
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.portable.outputs.version }}
         run: |
           tr -d '\r' < SHA256SUMS.txt > checksums
           sha256sum --check checksums
-          msi="BirdyGo-Atlas-${GITHUB_REF_NAME#windows-}-x64.msi"
+          msi="BirdyGo-Atlas-$VERSION-x64.msi"
           tr -d '\r' < "$msi.sha256" | sha256sum --check
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "BirdyGo Atlas ${GITHUB_REF_NAME#windows-} pour Windows" \
+          # A tag push publishes its own tag; a dispatch from main creates it at this commit.
+          if [ "$GITHUB_REF_TYPE" = tag ]; then target=--verify-tag; else target="--target=$GITHUB_SHA"; fi
+          gh release create "windows-$VERSION" --repo "$GITHUB_REPOSITORY" "$target" \
+            --title "BirdyGo Atlas $VERSION pour Windows" \
             --notes-file RELEASE.md birdygo-atlas.exe SHA256SUMS.txt "$msi" "$msi.sha256"
