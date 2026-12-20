@@ -2,7 +2,7 @@
 
 [Projet Atlas](https://birdygo.app/atlas/#windows) · [Guide de fabrication](../../README.fr.md) · [Code Rust](src/main.rs)
 
-**[Télécharger la version portable 0.5.1 pour Windows x64](https://birdygo.app/atlas/windows/birdygo-atlas.exe)** · [Vérifier l’empreinte SHA-256](https://birdygo.app/atlas/guide/#verification)
+**[Télécharger la version portable 0.6.0 pour Windows x64](https://birdygo.app/atlas/windows/birdygo-atlas.exe)** · [Vérifier l’empreinte SHA-256](https://birdygo.app/atlas/guide/#verification)
 
 L’application met à jour le fond d’écran du PC. Elle ne capte aucun son. Tu peux commencer avec des oiseaux simulés et connecter ton propre serveur plus tard.
 
@@ -10,11 +10,11 @@ L’application met à jour le fond d’écran du PC. Elle ne capte aucun son. T
 
 ## Installation avec le MSI
 
-[Installeur (.msi)](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.5.1-x64.msi) · Windows 10 et 11 x64 · 0.5.1
+[Installeur (.msi)](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.6.0-x64.msi) · Windows 10 et 11 x64 · 0.6.0
 
-Le MSI installe Atlas dans `%LOCALAPPDATA%\BirdyGo Atlas` pour ton compte et ajoute un raccourci au menu Démarrer. Clique sur **Terminer** pour ouvrir Atlas. Décoche **Lancer BirdyGo Atlas** si tu préfères l’ouvrir plus tard depuis le menu Démarrer. Suis ensuite les étapes 3 et 4 ci-dessous. Tu peux désinstaller Atlas dans les paramètres Windows. Les préférences et les images créées restent dans le dossier utilisateur.
+Le MSI installe Atlas dans `%LOCALAPPDATA%\BirdyGo Atlas` pour ton compte et ajoute un raccourci au menu Démarrer. Clique sur **Terminer** pour ouvrir Atlas. Décoche **Lancer BirdyGo Atlas** si tu préfères l’ouvrir plus tard depuis le menu Démarrer. Suis ensuite les étapes 3 et 4 ci-dessous. Tu peux désinstaller Atlas dans les paramètres Windows. Les préférences et les images créées restent dans le dossier utilisateur. Pour mettre à jour, télécharge le nouveau MSI et lance-le : il remplace l’ancienne version au même endroit et garde l’adresse de ton serveur et tes réglages. Ferme Atlas avant, depuis l’oiseau près de l’horloge, si Windows le demande.
 
-Le MSI et l’application qu’il contient utilisent un certificat autosigné. Windows peut afficher un avertissement. Vérifie le fichier téléchargé avec `Get-FileHash .\BirdyGo-Atlas-0.5.1-x64.msi -Algorithm SHA256`. Compare le résultat à [l’empreinte du MSI](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.5.1-x64.msi.sha256).
+Le MSI et l’application qu’il contient utilisent un certificat autosigné. Windows peut afficher un avertissement. Vérifie le fichier téléchargé avec `Get-FileHash .\BirdyGo-Atlas-0.6.0-x64.msi -Algorithm SHA256`. Compare le résultat à [l’empreinte du MSI](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.6.0-x64.msi.sha256).
 
 ## Premier lancement de la version portable
 
@@ -59,7 +59,7 @@ Le fichier est dans `target/release/birdygo-atlas.exe`. Pour régénérer les do
 
 ### Générer un installeur
 
-Depuis `applications/windows`, utilise PowerShell 7 et les outils WiX 3.14.1. Le script signe une copie de l’application et le MSI avec une clé temporaire. Chaque compilation produit une empreinte différente. La version portable reste intacte.
+Depuis `applications/windows`, utilise PowerShell 7 et les outils WiX 3.14.1. La CI construit aussi le MSI pour chaque étiquette `windows-*` et le joint à la release. Le script signe une copie de l’application et le MSI avec une clé temporaire. Chaque compilation produit une empreinte différente. La version portable reste intacte.
 
 ```powershell
 ./installer.ps1 -Portable ./target/release/birdygo-atlas.exe -WixTools C:/Wix/tools -TestSign

@@ -39,6 +39,21 @@ jobs:
           $hash = (Get-FileHash $app -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  birdygo-atlas.exe" | Set-Content -Encoding ascii portable/SHA256SUMS.txt
           Write-Host $hash
+      - name: Build the MSI
+        shell: pwsh
+        env:
+          # WiX 3.14.1 binaries, from the publisher's GitHub release.
+          WIX_URL: https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip
+          WIX_SHA256: 6ac824e1642d6f7277d0ed7ea09411a508f6116ba6fae0aa5f2c7daa2ff43d31
+        run: |
+          Invoke-WebRequest $env:WIX_URL -OutFile "$env:RUNNER_TEMP/wix.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/wix.zip" -Algorithm SHA256).Hash -ne $env:WIX_SHA256) { throw "WiX checksum mismatch" }
+          Expand-Archive "$env:RUNNER_TEMP/wix.zip" "$env:RUNNER_TEMP/wix"
+          $msi = Get-Item (./installer.ps1 -Portable target/release/birdygo-atlas.exe -WixTools "$env:RUNNER_TEMP/wix" -TestSign | Select-Object -Last 1)
+          Copy-Item $msi portable/
+          $hash = (Get-FileHash $msi -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($msi.Name)" | Set-Content -Encoding ascii "portable/$($msi.Name).sha256"
+          Write-Host "$hash  $($msi.Name)"
       - uses: actions/upload-artifact@v4
         if: startsWith(github.ref, 'refs/tags/windows-')
         with:
@@ -63,6 +78,8 @@ jobs:
         run: |
           tr -d '\r' < SHA256SUMS.txt > checksums
           sha256sum --check checksums
+          msi="BirdyGo-Atlas-${GITHUB_REF_NAME#windows-}-x64.msi"
+          tr -d '\r' < "$msi.sha256" | sha256sum --check
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "BirdyGo Atlas ${GITHUB_REF_NAME#windows-} pour Windows" \
-            --notes-file RELEASE.md birdygo-atlas.exe SHA256SUMS.txt
+            --notes-file RELEASE.md birdygo-atlas.exe SHA256SUMS.txt "$msi" "$msi.sha256"
