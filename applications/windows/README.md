@@ -33,7 +33,7 @@ Douze planches simulées sont intégrées. Aucun micro, compte, NAS ou accès à
 2. Dans **Source → Mon Atlas**, saisis l’adresse du serveur, par exemple `http://localhost:8185`. Depuis un autre PC, remplace `localhost` par le nom ou l’adresse de la machine qui héberge Atlas. Les sous-dossiers sont acceptés.
 3. Applique et vérifie que le bureau correspond à la planche du serveur. Si celui-ci est indisponible, l’image en place reste affichée. La démo ne prend jamais le relais automatiquement.
 
-Un autre projet peut servir sa propre image à l’adresse `/collage.png` sous l’URL choisie. Le client accepte un PNG de 32 Mio maximum accessible sans authentification. Utilise uniquement un serveur de confiance. Garde le serveur domestique sur le réseau local et ne place aucun secret dans l’URL.
+Le client demande `/collage.png?w=…&h=…` avec la taille de l’écran sans la barre des tâches. Un serveur Atlas récent dessine alors les oiseaux à ce format, en paysage même si le cadre et la vue web restent en portrait. Un serveur plus ancien ignore la taille : son image est centrée avec des marges. Un autre projet peut servir sa propre image à l’adresse `/collage.png` sous l’URL choisie. Le client accepte un PNG de 32 Mio maximum accessible sans authentification. Utilise uniquement un serveur de confiance. Garde le serveur domestique sur le réseau local et ne place aucun secret dans l’URL.
 
 ## Réglages, aperçu et arrêt
 
