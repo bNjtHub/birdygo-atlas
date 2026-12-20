@@ -220,6 +220,31 @@ def test_the_preview_shows_the_panel_s_page_and_the_kiosk_its_own(tmp_path, sour
         assert _size(_fetch(base + "/preview.png?rotation=90")[2]) == (720, 1200)
 
 
+def test_a_screen_gets_the_web_page_at_the_size_it_sends(tmp_path, source):
+    """The Windows client sends its screen; the kiosk keeps the panel's portrait shape."""
+    store = SettingsStore(tmp_path / SETTINGS, Settings(web_resolution="720p"))
+    panel = SimpleNamespace(resolution=(800, 480))
+    for base in _serve(tmp_path, source(count=40, seed=0), store=store, panel=panel):
+        assert _size(_fetch(base + "/collage.png?w=1920&h=1080")[2]) == (1920, 1080)
+        assert _size(_fetch(base + "/collage.png?w=1080&h=1920")[2]) == (1080, 1920)
+        assert _size(_fetch(base + "/collage.png")[2]) == (1200, 720)
+
+
+@pytest.mark.parametrize(
+    ("query", "size"),
+    [
+        ({"w": ["2560"], "h": ["1392"]}, (2560, 1392)),
+        ({"w": ["7680"], "h": ["4320"]}, (3840, 2160)),  # shrunk to 4K's pixels
+        ({"w": ["1920"]}, None),
+        ({"w": ["wide"], "h": ["1080"]}, None),
+        ({"w": ["100"], "h": ["80"]}, None),
+        ({"w": ["8000"], "h": ["1000"]}, None),
+    ],
+)
+def test_a_screen_s_size_is_bounded(query, size):
+    assert server.asked_size(query) == size
+
+
 def test_with_no_panel_the_preview_is_the_kiosk_s_page(frame):
     assert _size(_fetch(frame + "/preview.png")[2]) == _size(_fetch(frame + "/collage.png")[2])
     assert _size(_fetch(frame + "/preview.png?web_aspect=16:9")[2]) == (1920, 1080)

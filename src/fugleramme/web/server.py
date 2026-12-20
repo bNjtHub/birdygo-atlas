@@ -42,6 +42,7 @@ from typing import ClassVar
 from urllib.parse import parse_qs, urlencode, urlparse
 
 from .. import __version__, buttons, e6, modes, updates, wifi
+from ..config import COLLAGE_MAX_PIXELS, COLLAGE_MAX_RATIO, COLLAGE_MIN_SIDE
 from ..gallery import Gallery
 from ..languages import namer
 from ..panel import Panel, external_turn, resolution_of, to_glass
@@ -88,6 +89,10 @@ TRIES, WINDOW = 5, 15 * 60
 # How many addresses the limiter remembers. Behind a proxy the key is a header a
 # stranger writes, so the table needs a ceiling.
 TRACKED = 1000
+
+# The /collage.png sizes whose last page is held through an outage. The address is
+# a stranger's to write, so the table needs a ceiling.
+_HELD_PAGES = 4
 
 MAX_BODY = 1024 * 1024  # what BirdNET-Go's API takes; a settings form is bytes
 
@@ -165,6 +170,21 @@ def _set_cookie(value: str, seconds: int) -> str:
     return f"{COOKIE}={value}; Max-Age={seconds}; Path={BASE_PATH or '/'}; HttpOnly; SameSite=Lax"
 
 
+def asked_size(query: dict[str, list[str]]) -> tuple[int, int] | None:
+    """The screen size a client sends to /collage.png as ?w=&h=, shrunk to at most
+    4K's pixels, or None when absent or unusable: the web page's own size then."""
+    try:
+        width, height = int(query["w"][0]), int(query["h"][0])
+    except (KeyError, ValueError):
+        return None
+    if min(width, height) < COLLAGE_MIN_SIDE or max(width, height) > COLLAGE_MAX_RATIO * min(
+        width, height
+    ):
+        return None
+    scale = min(1.0, (COLLAGE_MAX_PIXELS / (width * height)) ** 0.5)
+    return round(width * scale), round(height * scale)
+
+
 def _banded_png(ctx: modes.Context) -> bytes:
     """The kiosk's page under a margin test, rendered past the page cache so the band
     never lands in it."""
@@ -193,7 +213,8 @@ def make_handler(
 
     # Held across requests: an outage must not blank every viewer at once. Tied
     # to the detector that drew it, since another station's birds are not ours.
-    last_page: bytes | None = None
+    # One per size a screen asked for, None being the web page's own.
+    last_pages: dict[tuple[int, int] | None, bytes] = {}
     last_from = ""
     # The panel page last packed for /frame.e6, the poll it carried, and the frame
     # it was packed from.
@@ -445,13 +466,16 @@ def make_handler(
         def _query(self) -> dict[str, list[str]]:
             return parse_qs(urlparse(self.path).query, keep_blank_values=True)
 
-        def _context(self, settings: Settings) -> modes.Context:
+        def _context(
+            self, settings: Settings, size: tuple[int, int] | None = None
+        ) -> modes.Context:
             return modes.kiosk_context(
                 source,
                 images_dir,
                 settings,
                 namer(settings.primary_language, settings.secondary_language, store.path.parent),
                 glass(settings),
+                size,
             )
 
         def _edited(self) -> Settings:
@@ -466,29 +490,36 @@ def make_handler(
             return state if state is not None and state.up else None
 
         def _page_png(self):
-            nonlocal last_page, last_from
+            nonlocal last_from
+            size = asked_size(self._query())
             shown = self._setup_shown()
             if shown is not None:
                 settings = store.get()
                 page = modes.setup_screen(
-                    shown, settings, settings.web_size(glass(settings)), False
+                    shown, settings, size or settings.web_size(glass(settings)), False
                 )
                 buffer = io.BytesIO()
                 page.save(buffer, format="PNG")
                 self._send_cached(buffer.getvalue(), "image/png")
                 return
             if source.base_url != last_from:
-                last_page, last_from = None, source.base_url
+                last_pages.clear()
+                last_from = source.base_url
             test = status.testing()
             try:
-                ctx = self._context(under_test(store.get(), test))
-                last_page = modes.png_bytes(ctx) if test is None else _banded_png(ctx)
+                ctx = self._context(under_test(store.get(), test), size)
+                png = modes.png_bytes(ctx) if test is None else _banded_png(ctx)
             except Unavailable as exc:
-                if last_page is None:
+                if size not in last_pages:
                     raise
+                png = last_pages[size]
                 self.degraded = True
                 note(f"Detector unavailable, serving the last kiosk page ({exc})", True)
-            self._send_cached(last_page, "image/png")
+            if size not in last_pages and len(last_pages) >= _HELD_PAGES:
+                # A screen's size goes first: the web page's own is every viewer's.
+                del last_pages[next(k for k in last_pages if k is not None)]
+            last_pages[size] = png
+            self._send_cached(png, "image/png")
 
         def _preview_png(self):
             # The panel's page where there is one, else the kiosk's.

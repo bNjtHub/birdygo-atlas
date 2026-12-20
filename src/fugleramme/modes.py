@@ -195,14 +195,16 @@ def kiosk_context(
     settings: Settings,
     namer: Namer,
     attached: tuple[int, int] | None,
+    size: tuple[int, int] | None = None,
 ) -> Context:
-    locked = settings.web_lock and attached is not None
+    """`size`: a screen's own, which overrides the web page's and its lock to the panel."""
+    locked = settings.web_lock and attached is not None and size is None
     return context(
         source,
         images_dir,
         settings,
         namer,
-        settings.web_size(attached),
+        size or settings.web_size(attached),
         panel=locked,
         glass=min(attached) if locked and attached is not None else None,
     )
