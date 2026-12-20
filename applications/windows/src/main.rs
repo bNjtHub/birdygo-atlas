@@ -227,6 +227,39 @@ fn render(bytes: &[u8], w: u32, h: u32, area: RECT) -> Result<Vec<u8>> {
     Ok(out.into_inner())
 }
 
+// The primary monitor in physical pixels, and the part of it the taskbar leaves free.
+fn screen() -> Result<(u32, u32, RECT)> {
+    let (w, h) = unsafe {
+        (
+            GetSystemMetrics(SM_CXSCREEN) as u32,
+            GetSystemMetrics(SM_CYSCREEN) as u32,
+        )
+    };
+    if w == 0 || h == 0 {
+        return Err("No screen".into());
+    }
+    let mut area = RECT {
+        left: 0,
+        top: 0,
+        right: w as i32,
+        bottom: h as i32,
+    };
+    unsafe {
+        SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut area as *mut _ as _, 0);
+    }
+    Ok((w, h, area))
+}
+
+// Ask the server for the birds at the free area's size and orientation. A server
+// that ignores the query sends its own page, which `render` pads as before.
+fn sized(url: &str, area: RECT) -> String {
+    format!(
+        "{url}?w={}&h={}",
+        area.right - area.left,
+        area.bottom - area.top
+    )
+}
+
 fn update(hwnd: HWND, manual: bool) -> Result<State> {
     let src = if hwnd.is_null() && !std::path::Path::new("atlas.txt").exists() {
         None
@@ -234,9 +267,10 @@ fn update(hwnd: HWND, manual: bool) -> Result<State> {
         source::configured()?
     };
     source::OFFLINE.store(src.is_none(), Ordering::Relaxed);
+    let (w, h, area) = screen()?;
     let started = std::time::Instant::now();
     let raw = if let Some(url) = src {
-        match download(&url, |received, total| {
+        match download(&sized(&url, area), |received, total| {
             if !hwnd.is_null() {
                 unsafe {
                     PostMessageW(hwnd, PROGRESS, received, total as isize);
@@ -266,24 +300,6 @@ fn update(hwnd: HWND, manual: bool) -> Result<State> {
         }
     }
     let prepare_start = std::time::Instant::now();
-    let (w, h) = unsafe {
-        (
-            GetSystemMetrics(SM_CXSCREEN) as u32,
-            GetSystemMetrics(SM_CYSCREEN) as u32,
-        )
-    };
-    if w == 0 || h == 0 {
-        return Err("No screen".into());
-    }
-    let mut area = RECT {
-        left: 0,
-        top: 0,
-        right: w as i32,
-        bottom: h as i32,
-    };
-    unsafe {
-        SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut area as *mut _ as _, 0);
-    }
     let png = render(&raw, w, h, area)?;
     if hwnd.is_null() {
         fs::write("preview.png", png)?;
@@ -646,6 +662,17 @@ mod tests {
         for bad in ["file:///a", "http://user:pass@example.org", "http:///a"] {
             assert!(endpoint(bad).is_err())
         }
+    }
+    #[test]
+    fn asks_for_the_free_area() {
+        let area = RECT {
+            bottom: 1392,
+            ..full(2560, 1440)
+        };
+        assert_eq!(
+            sized("http://atlas.local:8185/collage.png", area),
+            "http://atlas.local:8185/collage.png?w=2560&h=1392"
+        );
     }
     fn full(w: u32, h: u32) -> RECT {
         RECT {

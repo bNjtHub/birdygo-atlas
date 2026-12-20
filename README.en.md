@@ -20,7 +20,7 @@ A blackbird sings and a tit answers. [BirdNET-Go](https://github.com/tphakala/bi
 
 | Your project | What you need | First step |
 | --- | --- | --- |
-| Try Atlas on a PC | Windows 10 or 11 x64 | [Portable 0.5.1 (.exe)](https://birdygo.app/atlas/windows/birdygo-atlas.exe) · [Installer (.msi)](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.5.1-x64.msi) · [Windows guide](GUIDE.en.md#try-atlas-on-windows) |
+| Try Atlas on a PC | Windows 10 or 11 x64 | [Portable 0.6.0 (.exe)](https://birdygo.app/atlas/windows/birdygo-atlas.exe) · [Installer (.msi)](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.6.0-x64.msi) · [Windows guide](GUIDE.en.md#try-atlas-on-windows) |
 | Display your garden birds | A computer running Docker and an audio source for BirdNET-Go | [Install Atlas](GUIDE.en.md#docker-quick-start) |
 | Build a frame | [13.3-inch Seeed kit with EE02 board](https://www.seeedstudio.com/XIAO-ePaper-DIY-Kit-EE02-for-13-3-Spectratm-6-E-Ink.html?sensecap_affiliate=wDRQgtG&referring_service=link) (affiliate link) and a 30 × 40 cm frame | [Check the parts](https://birdygo.app/atlas/cadre/?lang=en#materiel) · [Assemble the frame](GUIDE.en.md#frame) |
 | Build an audio station | An ESP32-S3 with USB host support and a Micverve microphone | [Check the parts](https://birdygo.app/atlas/station-audio/?lang=en#materiel) · [Set up audio](GUIDE.en.md#audio-station) |

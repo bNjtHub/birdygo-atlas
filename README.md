@@ -20,7 +20,7 @@ Un merle chante, puis une mésange lui répond. [BirdNET-Go](https://github.com/
 
 | Ton projet | Ce qu’il te faut | Première étape |
 | --- | --- | --- |
-| Essayer sur PC | Windows 10 ou 11 x64 | [Portable 0.5.1 (.exe)](https://birdygo.app/atlas/windows/birdygo-atlas.exe) · [Installeur (.msi)](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.5.1-x64.msi) · [Guide Windows](README.fr.md#essayer-sur-windows) |
+| Essayer sur PC | Windows 10 ou 11 x64 | [Portable 0.6.0 (.exe)](https://birdygo.app/atlas/windows/birdygo-atlas.exe) · [Installeur (.msi)](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.6.0-x64.msi) · [Guide Windows](README.fr.md#essayer-sur-windows) |
 | Afficher les oiseaux du jardin | Une machine avec Docker et une source audio pour BirdNET-Go | [Installer Atlas](README.fr.md#démarrage-rapide-avec-docker) |
 | Fabriquer un cadre | [Kit Seeed 13,3 pouces avec carte EE02](https://www.seeedstudio.com/XIAO-ePaper-DIY-Kit-EE02-for-13-3-Spectratm-6-E-Ink.html?sensecap_affiliate=wDRQgtG&referring_service=link) (lien affilié) et un cadre 30 × 40 cm | [Vérifier le matériel](https://birdygo.app/atlas/cadre/?lang=fr#materiel) · [Monter le cadre](README.fr.md#cadre) |
 | Construire une station audio | Un ESP32-S3 compatible USB hôte et un micro Micverve | [Vérifier le matériel](https://birdygo.app/atlas/station-audio/?lang=fr#materiel) · [Configurer le son](README.fr.md#station) |
