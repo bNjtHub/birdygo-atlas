@@ -1,0 +1,16 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Du chant à l’image · BirdyGo Atlas</title>
+<style>@font-face{font-family:Nunito;src:url(../sources/nunito-site.woff2)}@font-face{font-family:Book;src:url(Fraunces-Variable-latin2.woff2)}*{box-sizing:border-box}body{margin:0;color:#13233a;background:#f6f3e9 url(paper.png);font:17px Nunito,Arial,sans-serif}
+main{width:min(92%,960px);margin:auto;min-height:100svh;display:flex;align-items:center;justify-content:space-evenly;gap:6vw;padding:26px 0}
+video{width:min(48vw,48dvh);height:auto;aspect-ratio:9/16;border-radius:20px;box-shadow:0 12px 45px #13233a24;background:#f6f3e9;display:block}
+section{width:min(380px,44vw)}h1{font:650 clamp(38px,5.2vw,72px)/1 Book,Georgia;letter-spacing:-.04em;margin:19px 0 34px}em{color:#096e75}span{color:#f4c542}
+button,a{font:800 16px Nunito;color:inherit;cursor:pointer}button{background:none;border:0;text-align:left}nav button{display:flex;gap:24px;width:100%;border-top:1px solid #14263a22;padding:14px 0}nav button:hover,button.active,a{color:#096e75}small{font-size:14px;color:#0b6e77;font-weight:800;letter-spacing:.09em}strong{font-variant-numeric:tabular-nums;font-weight:600;opacity:.72}
+#play{background:#096e75;color:white;border-radius:40px;padding:15px 26px;margin:9px 0 28px}#play:hover{background:#13233a}footer{font-size:14px;opacity:.8;margin-top:24px}footer a{font-size:inherit}
+@media(max-width:680px){main{flex-direction:column;gap:16px;padding:12px 0 30px}section{width:min(93vw,400px)}video{width:min(89vw,36dvh);order:-1}h1{font-size:37px;margin:5px 0 12px}h1 br{display:none}nav button{padding:9px 0}#play{margin:0 0 12px}small{font-size:12px}}
+</style>
+<main><section><small>BIRDYGO ATLAS　/　FILM 3D　·　39 S</small><h1>Du chant <br><em>à l’image</em><span>.</span></h1>
+<button id="play">▶　Voir le film avec le son</button>
+<nav><button data-t="0"><strong>00:00</strong>Qui chante dans le jardin ?</button><button data-t="8.4"><strong>00:08</strong>Le cadre en pièces</button><button data-t="16"><strong>00:16</strong>À l’écoute du jardin</button><button data-t="23.5"><strong>00:23</strong>Du micro au serveur</button><button data-t="31"><strong>00:31</strong>La planche du jour</button></nav>
+<footer>Chants sous licence CC0 sur Xeno-canto<br><a href="https://xeno-canto.org/1059369">Mésange bleue · Lionel Triboulin</a><br><a href="https://xeno-canto.org/996955">Rougegorge familier · Gobi</a></footer>
+</section><video preload="none" playsinline controls src="atlas-face.mp4" poster="affiche.jpg"></video></main>
+<script>const v=document.querySelector('video'), play=document.querySelector('#play'), buttons=[...document.querySelectorAll('nav button')];play.onclick=()=>{if(v.paused){v.muted=false;v.play()}else v.pause()};v.onplay=()=>play.textContent='Ⅱ　Pause';v.onpause=()=>play.textContent=v.ended?'▶　Revoir le film':'▶　Reprendre';buttons.forEach(b=>b.onclick=()=>{v.currentTime=+b.dataset.t;v.play()});v.ontimeupdate=()=>buttons.forEach((b,i)=>b.classList.toggle('active',v.currentTime>=+b.dataset.t && (!buttons[i+1]||v.currentTime<+buttons[i+1].dataset.t)))</script></html>
