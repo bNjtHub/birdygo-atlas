@@ -294,7 +294,9 @@ def build(site, windows, *, public_repo=False, installer=None):
         raise ValueError("Use a fresh staging directory without a source archive")
     windows_release(output, windows)
     if installer:
-        cargo = tomllib.loads((repo / "applications/windows/Cargo.toml").read_text(encoding="utf-8"))
+        cargo = tomllib.loads(
+            (repo / "applications/windows/Cargo.toml").read_text(encoding="utf-8")
+        )
         name = f"BirdyGo-Atlas-{cargo['package']['version']}-x64.msi"
         digest = hashlib.sha256((installer / name).read_bytes()).hexdigest()
         hashes = (installer / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines()
