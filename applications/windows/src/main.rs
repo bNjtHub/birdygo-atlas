@@ -590,6 +590,7 @@ unsafe fn handover(mutex: HANDLE) -> bool {
 unsafe fn run() -> Result<()> {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     std::env::set_current_dir(std::env::current_exe()?.parent().unwrap())?;
+    prefs::load();
     if std::env::args().nth(1).as_deref() == Some("--preview") {
         return update(null_mut(), false).map(|_| ());
     }
@@ -611,7 +612,6 @@ unsafe fn run() -> Result<()> {
             }
         }
     }
-    prefs::load();
     let n = period(&fs::read_to_string("minutes.txt").unwrap_or_default());
     PERIOD.store(n, Ordering::Relaxed);
     RESTART.store(
