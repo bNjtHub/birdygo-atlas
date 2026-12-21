@@ -2,24 +2,35 @@
 
 [Projet Atlas](https://birdygo.app/atlas/#windows) · [Guide de fabrication](../../README.fr.md) · [Code Rust](src/main.rs)
 
-**[Télécharger la version portable 0.6.0 pour Windows x64](https://birdygo.app/atlas/windows/birdygo-atlas.exe)** · [Vérifier l’empreinte SHA-256](https://birdygo.app/atlas/guide/#verification)
+**[Télécharger la version portable 0.7.0 pour Windows x64](https://github.com/bNjtHub/birdygo-atlas/releases/download/windows-0.7.0/birdygo-atlas.exe)** · [Vérifier l’empreinte SHA-256](https://github.com/bNjtHub/birdygo-atlas/releases/tag/windows-0.7.0)
 
 L’application met à jour le fond d’écran du PC. Elle ne capte aucun son. Tu peux commencer avec des oiseaux simulés et connecter ton propre serveur plus tard.
 
 ![Exemple de planche du mode démo](demo/1.png)
 
+## Choisir une disposition
+
+Clique sur l’oiseau près de l’horloge, puis sur **Disposition du fond**. Choisis une vue pour voir son aperçu. **Appliquer** enregistre ton choix sur ce PC. La flèche de retour et Échap permettent de quitter sans modifier le fond.
+
+- **Classique** conserve la vue du serveur ou les illustrations originales de la démo.
+- **Bureau Windows** laisse de la place à gauche pour les icônes et en bas pour la barre des tâches.
+- **Panorama** répartit les oiseaux sans agrandir le dernier visiteur.
+- **Planche ornitho.** numérote les illustrations et regroupe les noms dans une légende.
+
+Les quatre vues fonctionnent en démo hors ligne. Avec **Mon Atlas**, les trois nouvelles vues nécessitent un serveur compatible avec le paramètre `wallpaper` (image `sha-ebabd3f` ou ultérieure). Si ton serveur est plus ancien, choisis **Classique**. **Simuler le fondu** se trouve dans **Préférences**.
+
 ## Installation avec le MSI
 
-[Installeur (.msi)](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.6.0-x64.msi) · Windows 10 et 11 x64 · 0.6.0
+[Installeur (.msi)](https://github.com/bNjtHub/birdygo-atlas/releases/download/windows-0.7.0/BirdyGo-Atlas-0.7.0-x64.msi) · Windows 10 et 11 x64 · 0.7.0
 
 Le MSI installe Atlas dans `%LOCALAPPDATA%\BirdyGo Atlas` pour ton compte et ajoute un raccourci au menu Démarrer. Clique sur **Terminer** pour ouvrir Atlas. Décoche **Lancer BirdyGo Atlas** si tu préfères l’ouvrir plus tard depuis le menu Démarrer. Suis ensuite les étapes 3 et 4 ci-dessous. Tu peux désinstaller Atlas dans les paramètres Windows. Les préférences et les images créées restent dans le dossier utilisateur. Pour mettre à jour, télécharge le nouveau MSI et lance-le : il remplace l’ancienne version au même endroit et garde l’adresse de ton serveur et tes réglages. Ferme Atlas avant, depuis l’oiseau près de l’horloge, si Windows le demande.
 
-Le MSI et l’application qu’il contient utilisent un certificat autosigné. Windows peut afficher un avertissement. Vérifie le fichier téléchargé avec `Get-FileHash .\BirdyGo-Atlas-0.6.0-x64.msi -Algorithm SHA256`. Compare le résultat à [l’empreinte du MSI](https://birdygo.app/atlas/windows/BirdyGo-Atlas-0.6.0-x64.msi.sha256).
+Le MSI et l’application qu’il contient utilisent un certificat autosigné. Windows peut afficher un avertissement. Vérifie le fichier téléchargé avec `Get-FileHash .\BirdyGo-Atlas-0.7.0-x64.msi -Algorithm SHA256`. Compare le résultat à [l’empreinte du MSI](https://github.com/bNjtHub/birdygo-atlas/releases/download/windows-0.7.0/BirdyGo-Atlas-0.7.0-x64.msi.sha256).
 
 ## Premier lancement de la version portable
 
 1. Place `birdygo-atlas.exe` dans un dossier à toi, par exemple `Documents\BirdyGo Atlas`. Le programme y écrit ses réglages et son image.
-2. Le fichier est portable et non signé. Compare son empreinte avec `SHA256SUMS.txt` sur le site avant de l’exécuter. Dans PowerShell, utilise `Get-FileHash .\birdygo-atlas.exe -Algorithm SHA256`.
+2. Le fichier est portable et non signé. Compare son empreinte avec `SHA256SUMS.txt` sur GitHub avant de l’exécuter. Dans PowerShell, utilise `Get-FileHash .\birdygo-atlas.exe -Algorithm SHA256`.
 3. Ouvre l’application, choisis une source et clique sur **Appliquer au bureau**. **Annuler** ferme la première fenêtre sans toucher au fond d’écran.
 4. Clique sur l’oiseau près de l’horloge, parfois rangé dans les icônes masquées, puis sur **Source** pour changer de mode.
 
@@ -37,7 +48,7 @@ Le client demande `/collage.png?w=…&h=…` avec la taille de l’écran sans l
 
 ## Réglages, aperçu et arrêt
 
-Avec **Mon Atlas**, **Actualiser maintenant** laisse le bureau intact si la planche affichée est déjà à jour. Pour voir la miniature et l’effet de transition, choisis **Simuler le fondu**.
+Avec **Mon Atlas**, **Actualiser maintenant** laisse le bureau intact si la planche affichée est déjà à jour. Pour voir la miniature et l’effet de transition, choisis **Préférences → Simuler le fondu**.
 
 Les fichiers restent à côté du programme. `atlas.txt` contient l’adresse ou le mot `demo` suivi, le cas échéant, de la dernière adresse sur une seconde ligne. Garde ce fichier privé. Les anciens fichiers à une ligne restent compatibles. `minutes.txt` et `preferences.txt` conservent les réglages. `BirdyGo.png` est le fond d’écran courant.
 
@@ -55,7 +66,7 @@ cargo test --locked
 cargo build --release --locked
 ```
 
-Le fichier est dans `target/release/birdygo-atlas.exe`. Pour régénérer les douze planches à la racine du dépôt, utilise `uv run python applications/windows/demo/generate.py`. Les fichiers PNG sont embarqués à la compilation.
+Le fichier est dans `target/release/birdygo-atlas.exe`. Pour régénérer les quatre séries de douze planches à la racine du dépôt, utilise `uv run python applications/windows/demo/generate.py`. Les fichiers PNG sont embarqués à la compilation.
 
 ### Générer un installeur
 

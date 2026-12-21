@@ -153,6 +153,26 @@ fn download(url: &str, mut progress: impl FnMut(usize, u32)) -> Result<Vec<u8>> 
         {
             return Err("HTTP error".into());
         }
+        // Older servers ignore unknown parameters. Never pass their default
+        // image off as the selected preview.
+        if let Some((_, expected)) = url.split_once("&wallpaper=") {
+            let mut field = [0u16; 64];
+            let key = wide("X-Atlas-Wallpaper");
+            field[..key.len()].copy_from_slice(&key);
+            let mut bytes = std::mem::size_of_val(&field) as u32;
+            if HttpQueryInfoW(
+                req.0,
+                HTTP_QUERY_CUSTOM,
+                field.as_mut_ptr() as _,
+                &mut bytes,
+                null_mut(),
+            ) == 0
+                || String::from_utf16_lossy(&field[..bytes as usize / 2]).trim_end_matches('\0')
+                    != expected
+            {
+                return Err("Update Atlas server".into());
+            }
+        }
         let mut total = 0u32;
         size = 4;
         if HttpQueryInfoW(
@@ -260,6 +280,27 @@ fn sized(url: &str, area: RECT) -> String {
     )
 }
 
+fn wallpaper_url(url: &str, area: RECT, layout: usize) -> String {
+    let mut url = sized(url, area);
+    if layout != 0 {
+        url.push_str("&wallpaper=");
+        url.push_str(prefs::LAYOUTS[layout]);
+    }
+    url
+}
+
+#[test]
+fn layout_request_keeps_legacy_url_by_default() {
+    let r = RECT {
+        left: 0,
+        top: 0,
+        right: 1920,
+        bottom: 1040,
+    };
+    assert_eq!(wallpaper_url("x", r, 0), "x?w=1920&h=1040");
+    assert_eq!(wallpaper_url("x", r, 3), "x?w=1920&h=1040&wallpaper=plate");
+}
+
 fn update(hwnd: HWND, manual: bool) -> Result<State> {
     let src = if hwnd.is_null() && !std::path::Path::new("atlas.txt").exists() {
         None
@@ -270,13 +311,16 @@ fn update(hwnd: HWND, manual: bool) -> Result<State> {
     let (w, h, area) = screen()?;
     let started = std::time::Instant::now();
     let raw = if let Some(url) = src {
-        match download(&sized(&url, area), |received, total| {
-            if !hwnd.is_null() {
-                unsafe {
-                    PostMessageW(hwnd, PROGRESS, received, total as isize);
+        match download(
+            &wallpaper_url(&url, area, prefs::LAYOUT.load(Ordering::Relaxed) as usize),
+            |received, total| {
+                if !hwnd.is_null() {
+                    unsafe {
+                        PostMessageW(hwnd, PROGRESS, received, total as isize);
+                    }
                 }
-            }
-        }) {
+            },
+        ) {
             Ok(bytes) => bytes,
             Err(_) if !hwnd.is_null() => return Ok(State::Offline),
             Err(e) => return Err(e),
@@ -786,5 +830,37 @@ mod tests {
             .windows(2)
             .all(|e| e[1].0 > e[0].0 && e[1].1 == total));
         println!("{} reads, {n} of {total} bytes", events.len() - 1);
+    }
+}
+
+#[test]
+fn requires_server_confirmation_for_custom_wallpapers() {
+    use std::{
+        io::{Read, Write},
+        net::TcpListener,
+    };
+    for header in [
+        "",
+        "X-Atlas-Wallpaper: plate\r\n",
+        "X-Atlas-Wallpaper: desktop\r\n",
+    ] {
+        let server = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!(
+            "http://{}/collage.png?w=800&h=450&wallpaper=desktop",
+            server.local_addr().unwrap()
+        );
+        let task = thread::spawn(move || {
+            let (mut client, _) = server.accept().unwrap();
+            let mut request = [0; 4096];
+            client.read(&mut request).unwrap();
+            write!(
+                client,
+                "HTTP/1.1 200 OK\r\n{header}Content-Length: 2\r\nConnection: close\r\n\r\nok"
+            )
+            .unwrap();
+        });
+        let result = download(&url, |_, _| {});
+        task.join().unwrap();
+        assert_eq!(result.is_ok(), header.contains("desktop"));
     }
 }

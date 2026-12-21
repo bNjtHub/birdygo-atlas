@@ -60,9 +60,38 @@ const PLATES: [&[u8]; 12] = [
     include_bytes!("../demo/12.png"),
 ];
 
+macro_rules! scenes {
+    ($dir:literal) => {
+        [
+            include_bytes!(concat!("../demo/", $dir, "/1.png")) as &[u8],
+            include_bytes!(concat!("../demo/", $dir, "/2.png")) as &[u8],
+            include_bytes!(concat!("../demo/", $dir, "/3.png")) as &[u8],
+            include_bytes!(concat!("../demo/", $dir, "/4.png")) as &[u8],
+            include_bytes!(concat!("../demo/", $dir, "/5.png")) as &[u8],
+            include_bytes!(concat!("../demo/", $dir, "/6.png")) as &[u8],
+            include_bytes!(concat!("../demo/", $dir, "/7.png")) as &[u8],
+            include_bytes!(concat!("../demo/", $dir, "/8.png")) as &[u8],
+            include_bytes!(concat!("../demo/", $dir, "/9.png")) as &[u8],
+            include_bytes!(concat!("../demo/", $dir, "/10.png")) as &[u8],
+            include_bytes!(concat!("../demo/", $dir, "/11.png")) as &[u8],
+            include_bytes!(concat!("../demo/", $dir, "/12.png")) as &[u8],
+        ]
+    };
+}
+const SETS: [[&[u8]; 12]; 4] = [
+    PLATES,
+    scenes!("desktop"),
+    scenes!("panorama"),
+    scenes!("plate"),
+];
+
+pub fn preview_plate(layout: usize) -> Vec<u8> {
+    SETS[layout][VISIT.load(Ordering::Relaxed) as usize % PLATES.len()].to_vec()
+}
+
 pub fn next_plate() -> Vec<u8> {
     let n = VISIT.fetch_add(1, Ordering::Relaxed) as usize;
-    PLATES[n % PLATES.len()].to_vec()
+    SETS[prefs::LAYOUT.load(Ordering::Relaxed) as usize][n % PLATES.len()].to_vec()
 }
 
 pub fn choosing() -> bool {
@@ -258,7 +287,7 @@ mod tests {
     }
     #[test]
     fn local_illustrations() {
-        for png in PLATES {
+        for png in SETS.into_iter().flatten() {
             let decoded = image::load_from_memory(png).unwrap();
             assert_eq!((decoded.width(), decoded.height()), (1600, 900));
         }

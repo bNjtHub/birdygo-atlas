@@ -3,6 +3,8 @@ use super::*;
 use canvas::*;
 use std::cell::Cell;
 use windows_sys::Win32::Graphics::Gdi::*;
+#[path = "layouts.rs"]
+mod layouts;
 const W: i32 = 354;
 const H: i32 = 407;
 const R: Ordering = Ordering::Relaxed;
@@ -11,6 +13,8 @@ struct Popup {
     hwnd: HWND,
     owner: HWND,
     prefs: bool,
+    gallery: bool,
+    layout: usize,
     hover: i32,
     previous: i32,
     keyboard: bool,
@@ -98,6 +102,7 @@ fn item(p: bool, x: i32, y: i32) -> i32 {
         (true, 75..=203) => 1 + (y - 75) / 43,
         (true, 245..=285) if (22..332).contains(&x) => 4 + (x - 22) * 3 / 310,
         (true, 305..=350) => 7,
+        (true, 351..=395) => 8,
         _ => -1,
     }
 }
@@ -233,10 +238,49 @@ unsafe fn activate(mut ui: Popup, i: i32) {
         return;
     }
     let t = now();
-    let ok = match (ui.prefs, i) {
-        (false, 0 | 1) | (true, 7) => {
+    if ui.gallery || (!ui.prefs && i == 1) {
+        if !ui.gallery {
+            ui.gallery = true;
+            ui.layout = prefs::LAYOUT.load(R) as usize;
+            layouts::request(ui.hwnd, ui.layout);
+        } else if i == 0 {
+            ui.gallery = false;
+        } else if i == 5 {
+            if !layouts::ready() || STATUS.get().busy() {
+                return;
+            }
+            let old = prefs::LAYOUT.swap(ui.layout as u32, R);
+            if prefs::save().is_err() {
+                prefs::LAYOUT.store(old, R);
+                MessageBoxW(
+                    ui.hwnd,
+                    wide(label(
+                        "Cannot save layout",
+                        "Impossible de sauvegarder la disposition",
+                    ))
+                    .as_ptr(),
+                    wide(TITLE).as_ptr(),
+                    MB_ICONERROR,
+                );
+                return;
+            }
             close();
-            begin(ui.owner, i != 7, i == 1);
+            begin(ui.owner, true, false);
+            return;
+        } else if (1..=4).contains(&i) {
+            ui.layout = (i - 1) as usize;
+            layouts::request(ui.hwnd, ui.layout);
+        }
+        ui.hover = -1;
+        ui.previous = -1;
+        UI.set(ui);
+        InvalidateRect(ui.hwnd, null(), 0);
+        return;
+    }
+    let ok = match (ui.prefs, i) {
+        (false, 0) | (true, 7 | 8) => {
+            close();
+            begin(ui.owner, i != 7, i == 8);
             return;
         }
         (false, 8) => {
@@ -330,11 +374,13 @@ unsafe fn activate(mut ui: Popup, i: i32) {
 unsafe extern "system" fn handler(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESULT {
     let ui = UI.get();
     let hit = || {
-        item(
-            ui.prefs,
-            (l as i16 as i32) * W / ui.w.max(1),
-            ((l >> 16) as i16 as i32) * H / ui.h.max(1),
-        )
+        let x = (l as i16 as i32) * W / ui.w.max(1);
+        let y = ((l >> 16) as i16 as i32) * H / ui.h.max(1);
+        if ui.gallery {
+            layouts::hit(x, y)
+        } else {
+            item(ui.prefs, x, y)
+        }
     };
     match msg {
         WM_PAINT => Canvas::paint(h, W, H, |c| draw(c, ui, now())),
@@ -355,7 +401,13 @@ unsafe extern "system" fn handler(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LR
         0x02a3 => hover(ui, -1, false),
         WM_LBUTTONUP => activate(ui, hit()),
         WM_KEYDOWN => {
-            let n = if ui.prefs { 8 } else { 10 };
+            let n = if ui.gallery {
+                6
+            } else if ui.prefs {
+                9
+            } else {
+                10
+            };
             match w {
                 27 => close(),
                 13 | 32 => activate(ui, ui.hover),
@@ -370,6 +422,9 @@ unsafe extern "system" fn handler(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LR
     0
 }
 fn draw(c: &Canvas, ui: Popup, t: u64) {
+    if ui.gallery {
+        return layouts::draw(c, ui);
+    }
     let progress = |start: u64, ms: f32| {
         if ui.animated && start != 0 {
             ease(t.saturating_sub(start) as f32 / ms)
@@ -492,6 +547,13 @@ fn draw(c: &Canvas, ui: Popup, t: u64) {
             label("Test auto refresh", "Tester le mode automatique"),
             WHITE,
         );
+        row(
+            8,
+            351,
+            Glyph::Layers,
+            label("Preview fade", "Simuler le fondu"),
+            WHITE,
+        );
         return;
     }
     c.logo(18, 14, 46);
@@ -534,9 +596,10 @@ fn draw(c: &Canvas, ui: Popup, t: u64) {
         1,
         128,
         Glyph::Layers,
-        label("Preview fade", "Simuler le fondu"),
+        label("Wallpaper layout", "Disposition du fond"),
         WHITE,
     );
+    c.icon(Glyph::Right, 321, 149, tone(SOFT));
     rule(178);
     c.text(
         23,

@@ -382,6 +382,32 @@ impl Canvas {
         complete
     }
 
+    pub fn thumbnail(&self, image: &image::RgbaImage) {
+        let (w, h) = (image.width() as i32, image.height() as i32);
+        unsafe {
+            let mut info: BITMAPINFO = std::mem::zeroed();
+            info.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as u32;
+            info.bmiHeader.biWidth = w;
+            info.bmiHeader.biHeight = -h;
+            info.bmiHeader.biPlanes = 1;
+            info.bmiHeader.biBitCount = 32;
+            SetDIBitsToDevice(
+                self.dc,
+                354 - w / 2,
+                284 - h / 2,
+                w as u32,
+                h as u32,
+                0,
+                0,
+                0,
+                h as u32,
+                image.as_ptr() as _,
+                &info,
+                DIB_RGB_COLORS,
+            );
+        }
+    }
+
     pub fn logo(&self, x: i32, y: i32, n: i32) {
         unsafe {
             let icon = LoadImageW(
