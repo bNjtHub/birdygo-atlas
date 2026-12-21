@@ -2,7 +2,7 @@
 
 The page at `/atlas/` shares the BirdyGo site's fonts and audio clips. The web editors live at `/atlas/cadre/` and `/atlas/station-audio/`. The standalone HTML editors remain usable offline.
 
-With NumPy and Pillow installed, from this repository's root, run the following command against a staging copy of the complete BirdyGo `fork/site` directory before deploying the site.
+With NumPy, Pillow and fontTools installed, from this repository's root, run the following command against a staging copy of the complete BirdyGo `fork/site` directory before deploying the site.
 
 ```sh
 python3 birdygo-atlas/projet/build.py /path/to/staging --windows /path/to/portable
@@ -14,7 +14,7 @@ To include the MSI alongside the portable EXE, add `--installer applications/win
 
 Serve the staging directory at the root of a web server. Check the four sound samples, both hardware lists, the 3D views and the guides and templates in both languages. The old links such as `/atlas/#materiel` and `/atlas/#gabarits` should open the corresponding frame panel. Check the links in `/atlas/guide/` and compare the SHA-256 digest of each Windows download with its release manifest.
 
-The two silent previews and their posters are rendered from the 3D editors. To refresh after a model change, serve staging on localhost port 4367 and run `python3 previews.py cadre` and `python3 previews.py station-audio` here with Playwright, Chromium and FFmpeg installed. Run build.py again to copy the new assets.
+The two silent previews and their posters are rendered from the 3D editors. The frame uses the Atlas collage renderer with the ten plates in `frame_artwork()`. To refresh after a model or artwork change, serve staging on localhost port 4367 and run `python3 previews.py cadre` or `python3 previews.py station-audio` here with Playwright, Chromium and FFmpeg installed. Run build.py again to copy the new assets.
 
 ## Workshop checks
 
