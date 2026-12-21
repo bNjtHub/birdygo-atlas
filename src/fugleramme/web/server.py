@@ -214,7 +214,7 @@ def make_handler(
     # Held across requests: an outage must not blank every viewer at once. Tied
     # to the detector that drew it, since another station's birds are not ours.
     # One per size a screen asked for, None being the web page's own.
-    last_pages: dict[tuple[int, int] | None, bytes] = {}
+    last_pages: dict[tuple[tuple[int, int] | None, str], bytes] = {}
     last_from = ""
     # The panel page last packed for /frame.e6, the poll it carried, and the frame
     # it was packed from.
@@ -491,7 +491,12 @@ def make_handler(
 
         def _page_png(self):
             nonlocal last_from
-            size = asked_size(self._query())
+            query = self._query()
+            size = asked_size(query)
+            preset = query.get("wallpaper", [""])[0]
+            if preset not in modes.WALLPAPERS:
+                preset = ""
+            key = (size, preset)
             shown = self._setup_shown()
             if shown is not None:
                 settings = store.get()
@@ -508,18 +513,19 @@ def make_handler(
             test = status.testing()
             try:
                 ctx = self._context(under_test(store.get(), test), size)
+                ctx = modes.wallpaper(ctx, preset)
                 png = modes.png_bytes(ctx) if test is None else _banded_png(ctx)
             except Unavailable as exc:
-                if size not in last_pages:
+                if key not in last_pages:
                     raise
-                png = last_pages[size]
+                png = last_pages[key]
                 self.degraded = True
                 note(f"Detector unavailable, serving the last kiosk page ({exc})", True)
-            if size not in last_pages and len(last_pages) >= _HELD_PAGES:
+            if key not in last_pages and len(last_pages) >= _HELD_PAGES:
                 # A screen's size goes first: the web page's own is every viewer's.
-                del last_pages[next(k for k in last_pages if k is not None)]
-            last_pages[size] = png
-            self._send_cached(png, "image/png")
+                del last_pages[next(k for k in last_pages if k != (None, ""))]
+            last_pages[key] = png
+            self._send_cached(png, "image/png", {"X-Atlas-Wallpaper": preset or "default"})
 
         def _preview_png(self):
             # The panel's page where there is one, else the kiosk's.

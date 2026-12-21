@@ -18,7 +18,7 @@ import io
 import logging
 import threading
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from functools import cache
 from pathlib import Path
@@ -284,6 +284,29 @@ def _plate(ctx: Context, name: str | None, note: str = "", art: Path | None = No
         margin=ctx.birds_margin(PLATE_MARGIN),
         keep_out=ctx.keep_out(PLATE_MARGIN),
         perch_margin=ctx.perch_margin(),
+    )
+
+
+WALLPAPERS = ("desktop", "panorama", "plate")
+
+
+def wallpaper(ctx: Context, preset: str) -> Context:
+    """Apply a computer's choice for this request only. No preset follows the frame."""
+    if preset not in WALLPAPERS:
+        return ctx
+    margin = ctx.margin
+    if preset == "desktop":
+        # The client already excludes the taskbar from the usable screen.
+        margin = Edges(margin.top, margin.right, max(margin.bottom, 0.075), max(margin.left, 0.22))
+    return replace(
+        ctx,
+        mode="collage",
+        layout="natural",
+        spotlight=preset != "panorama",
+        margin=margin,
+        show_names=True,
+        name_key=preset == "plate",
+        name_key_first=False,
     )
 
 

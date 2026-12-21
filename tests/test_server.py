@@ -1323,3 +1323,15 @@ def test_no_page_script_or_manifest_names_a_path_from_the_root():
     files = [f for f in STATIC_DIR.parent.rglob("*") if f.suffix in shipped]
     assert files
     assert [f.name for f in files if absolute.search(f.read_text())] == []
+
+
+def test_wallpaper_choice_is_local_to_one_request(tmp_path, source):
+    for base in _serve(tmp_path, source(count=12, seed=0)):
+        url = base + "/collage.png?w=800&h=450"
+        original = _fetch(url)[2]
+        for preset in ("desktop", "panorama", "plate"):
+            status, headers, png = _fetch(url + "&wallpaper=" + preset)
+            assert status == 200 and headers["X-Atlas-Wallpaper"] == preset
+            assert _size(png) == (800, 450)
+        assert _fetch(url + "&wallpaper=unknown")[2] == original
+        assert _fetch(url)[2] == original
