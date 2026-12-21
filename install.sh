@@ -8,8 +8,8 @@ set -euo pipefail
 set +x  # credentials must never be traced, even when called with bash -x
 export PATH="$HOME/.local/bin:$PATH"
 
-REPO_URL="https://github.com/bNjtHub/birdygo-atlas-oss.git"
-RELEASES_API="https://api.github.com/repos/bNjtHub/birdygo-atlas-oss/releases/latest"
+REPO_URL="https://github.com/bNjtHub/birdygo-atlas.git"
+RELEASES_API="https://api.github.com/repos/bNjtHub/birdygo-atlas/releases/latest"
 TOKEN_FILE="$HOME/.config/birdygo-atlas/update-token"
 REPO_DIR="${FUGLERAMME_DIR:-$HOME/fugleramme}"
 # Empty means the latest release: main can carry work that has not shipped.

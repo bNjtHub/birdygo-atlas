@@ -187,6 +187,8 @@ A colour screen driven by another device can fetch the web page from `http://<ho
 
 Turn off **Lock to panel** on the admin page and set **Resolution** and **Aspect** to fit your screen.
 
+Or have the program ask for its screen's size: `/collage.png?w=2560&h=1440` draws the page at 2560 × 1440, whatever the web page is set to, so the kiosk can stay in the panel's shape. A size above 4K's pixel count is scaled down to it; one with a side under 240 pixels or longer than 4:1 is ignored.
+
 A program that checks often does not have to re-download the same picture twice: the response has an `ETag` header, and a request that sends it back as `If-None-Match` gets `304` and no picture until the page actually changes.
 
 While the detectors are unreachable the frame keeps sending its last page, and answers `503` only if it has none yet.

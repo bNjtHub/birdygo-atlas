@@ -18,7 +18,7 @@ concurrency:
 
 env:
   # Must be lowercase.
-  IMAGE: ghcr.io/bnjthub/birdygo-atlas-oss
+  IMAGE: ghcr.io/bnjthub/birdygo-atlas
 
 jobs:
   check:
@@ -100,6 +100,8 @@ jobs:
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          # In the registry, not `type=gha`: a release builds on its own tag ref, and
+          # an Actions cache written on one tag cannot be read from the next.
           cache-from: type=registry,ref=${{ env.IMAGE }}:buildcache-${{ matrix.arch }}
           # A failed cache write must not fail the build.
           cache-to: type=registry,ref=${{ env.IMAGE }}:buildcache-${{ matrix.arch }},mode=max,ignore-error=true

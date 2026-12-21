@@ -2,7 +2,7 @@ name: birdygo-atlas
 services:
   birdygo-atlas:
     # Build locally with docker compose up -d --build.
-    image: ghcr.io/bnjthub/birdygo-atlas-oss:${ATLAS_VERSION:-latest}
+    image: ghcr.io/bnjthub/birdygo-atlas:${ATLAS_VERSION:-latest}
     build: ../..
     restart: unless-stopped
     ports:

@@ -113,8 +113,16 @@ function syncPerches() {
   perchCount.textContent = ticked.length ? `${plants} perchoirs sur ${total}` : `Aucune case cochée : les ${total} sont utilisés`;
 }
 
+// Where the border sits means nothing without one.
+const borderInside = document.getElementById("border-inside");
+function syncBorder() {
+  if (!borderInside) return;
+  dim(borderInside, Boolean(form.border.value));
+}
+
 function sync() {
   syncMode();
+  syncBorder();
   syncPerches();
   syncPanel();
   syncShape();
