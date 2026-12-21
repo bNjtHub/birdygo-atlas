@@ -1,7 +1,9 @@
 """Assemble the public Atlas pages in a copy of the BirdyGo static site."""
 
 import argparse
+import base64
 import hashlib
+import io
 import json
 import re
 import shutil
@@ -161,20 +163,46 @@ def printable_sheets(html, frame):
     return html
 
 
+def frame_artwork():
+    from fugleramme.render.collage import render_collage
+
+    # Pin the illustrations so the workshop and the recorded rotation always agree.
+    birds = repo / "assets/artwork/classic/birds"
+    plates = (
+        "alcedo-atthis-2",
+        "carduelis-carduelis-2",
+        "cyanistes-caeruleus-2",
+        "dendrocopos-major-2",
+        "erithacus-rubecula",
+        "fringilla-coelebs-2",
+        "parus-major-2",
+        "sitta-europaea-2",
+        "strix-aluco-2",
+        "turdus-merula-4",
+    )
+    entries = [
+        (re.sub(r"-\d+$", "", stem).replace("-", " ").capitalize(), birds / f"{stem}.webp")
+        for stem in plates
+    ]
+    screen = render_collage(entries, (1200, 1600), show_names=False, textured=True)
+    data = io.BytesIO()
+    screen.save(data, format="WEBP", quality=88, method=6)
+    return base64.b64encode(data.getvalue()).decode("ascii")
+
+
 def editor(source, target, *, frame):
-    # The offline editors are standalone. Only adapt web navigation here.
+    # Adapt the web versions without changing the standalone editors.
     html = source.read_text(encoding="utf-8")
     html = html.replace('id="cadre" href="/atlas/"', 'id="cadre" href="/atlas/cadre/"')
     if frame:
         html = html.replace("art.position.z=-.005", "art.position.z=-.12")
-        texture = "const tex=new T.Texture(img);"
-        if texture not in html:
+        marker = "const img=new Image;img.src='data:image/webp;base64,"
+        if html.count(marker) != 1:
             raise ValueError("Check the frame display texture")
-        html = html.replace(
-            texture,
-            (here / "ecran.js").read_text(encoding="utf-8")
-            + "const tex=new T.Texture(await onPaper(img));",
-        )
+        start = html.index(marker) + len(marker)
+        end = html.index("';await img.decode();", start)
+        html = html[:start] + frame_artwork() + html[end:]
+        html = html.replace("Vue 3D du cadre", "Vue 3D du cadre avec dix espèces d’oiseaux")
         html = html.replace('https://birdygo.app/atlas/"', 'https://birdygo.app/atlas/cadre/"')
         html = html.replace("else link.href=doc.name", "else link.href='/atlas/'+doc.name")
     logo = html.index('<img src="data:image/svg+xml;base64,', html.index('<div class="brand">'))

@@ -68,8 +68,9 @@
       if (!node.parentElement?.matches('style, script')) update(node, 'data', node.data);
       return;
     }
-    if (node.nodeType !== Node.ELEMENT_NODE || node.matches('script,style,canvas,template,.atlas-language')) return;
+    if (node.nodeType !== Node.ELEMENT_NODE || node.matches('script,style,template,.atlas-language')) return;
     for (const attr of attrs) if (node.hasAttribute(attr)) update(node, attr, node.getAttribute(attr));
+    if (node.matches('canvas')) return;
     if (node.matches('meta[name=description]')) update(node, 'content', node.content);
     for (const child of node.childNodes) render(child);
   }
