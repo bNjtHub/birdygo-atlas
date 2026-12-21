@@ -118,10 +118,12 @@ def _scaled(img: Image.Image, max_dim: int, flip: bool) -> Image.Image:
     return img.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if flip else img
 
 
-def _footprint(alpha: Image.Image) -> np.ndarray:
+def _footprint(alpha: Image.Image, *, full: bool = False) -> np.ndarray:
     """Opaque area as a bool array (True = keep clear), eroded so birds nestle
     into each other's (invisible on paper) halos. Their bodies still can't."""
-    solid = np.asarray(alpha) > _ALPHA_CUTOFF
+    solid = np.asarray(alpha) > (0 if full else _ALPHA_CUTOFF)
+    if full:
+        return solid
     height, width = solid.shape
     # Eroded by a square: its rows, then its columns. The edge repeats outward, so a
     # bird that runs off its plate keeps its footprint up to the edge.
@@ -159,9 +161,11 @@ def _spaced(sprite: _Sprite, gap: int) -> _Sprite:
     )
 
 
-def _held(pin: _Pin, alpha: Image.Image, flip: bool) -> tuple[np.ndarray, tuple[int, int]]:
+def _held(
+    pin: _Pin, alpha: Image.Image, flip: bool, *, full: bool = False
+) -> tuple[np.ndarray, tuple[int, int]]:
     """A pinned bird's footprint, and where the bird's own middle is on its art."""
-    art = _footprint(_scaled(alpha, pin.dim, flip))
+    art = _footprint(_scaled(alpha, pin.dim, flip), full=full)
     fx, fy = pin.centre
     return art, (round((1 - fx if flip else fx) * art.shape[1]), round(fy * art.shape[0]))
 
@@ -285,7 +289,11 @@ def _layout(
     to shrink too: a fixed-size name never yields, so a full page of them cannot
     converge at all. A `pin` comes first in `order`."""
     chosen = packing.layout_of(layout)
-    art, centre_at = _held(pin, alphas[pin.entry], flips[pin.entry]) if pin else (None, (0, 0))
+    # Keep the whole silhouette and a strip of paper around each named bird.
+    spaced = bool(font_key) and layout == packing.NATURAL_LAYOUT
+    art, centre_at = (
+        _held(pin, alphas[pin.entry], flips[pin.entry], full=spaced) if pin else (None, (0, 0))
+    )
     # Recentering vertically would slide a lone swimming bird off its waterline.
     vertical = not any(poses)
 
@@ -322,11 +330,12 @@ def _layout(
             if pin and i == pin.entry:
                 return held(px)
             dim = max(24, int(base * shrink * weights[i]))
-            mask = _footprint(_scaled(alphas[i], dim, flips[i]))
+            mask = _footprint(_scaled(alphas[i], dim, flips[i]), full=spaced)
             pose = poses[i] if poses else None
             if not font_key:
                 return _Sprite(i, dim, mask, pose=pose)
-            return _with_label(i, dim, mask, label_of(px, i), round(px * 0.35), pose)
+            named = _with_label(i, dim, mask, label_of(px, i), round(px * 0.35), pose)
+            return _spaced(named, round(px * 0.4)) if spaced else named
 
         # Made as the packer takes them: a pack that fails never asks for the rest.
         sprites: Iterable[_Sprite] = (sprite(i) for i in order)

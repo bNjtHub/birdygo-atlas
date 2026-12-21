@@ -100,8 +100,8 @@ def packs(monkeypatch):
     made: list[int] = []
     footprint = collage._footprint
 
-    def weighed(alpha):
-        mask = footprint(alpha)
+    def weighed(alpha, *, full=False):
+        mask = footprint(alpha, full=full)
         made.append(int(mask.sum()))
         return mask
 
@@ -207,6 +207,18 @@ def test_the_layout_is_part_of_the_collage_cache_key(crowded):
         for layout in ("spiral", "voids")
     ]
     assert not np.array_equal(*pages)  # the cache would have served the first twice
+
+
+def test_named_bird_keeps_faint_details_and_space_around_its_label():
+    alpha = Image.new("L", (40, 30), 255)
+    alpha.paste(0, (0, 20, 40, 30))
+    alpha.putpixel((20, 29), 12)  # faint end of a branch
+    mask = collage._footprint(alpha, full=True)
+    label = Image.new("L", (60, 10), 255)
+    bird = collage._with_label(0, 40, mask, label, 6)
+    spaced = collage._spaced(bird, 8)
+    assert spaced.label_at == (8, 30 + 6 + 8)
+    assert spaced.mask[-1].all()  # protected strip below the full name
 
 
 def test_natural_layout_prefers_heights_without_clipping_or_overlapping():
