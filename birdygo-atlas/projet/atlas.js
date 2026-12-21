@@ -145,38 +145,23 @@ for (const button of document.querySelectorAll('.preview')) {
   }).observe(button);
 }
 
-// Desktop preview: the twelve demo plates fade into one another while the screen is on view.
+// Compare the same public sample across layouts, independently of the visitor's settings.
 const screen = document.querySelector('#screen');
 if (screen) {
-  const slides = [screen.querySelector('img')];
-  slides[0].classList.add('on');
-  let shown = 0;
-  let timer;
-  function addSlides() {
-    for (let n = 2; n <= Number(screen.dataset.count); n++) {
-      const img = new Image(960, 540);
-      img.alt = '';
-      img.setAttribute('aria-hidden', 'true');
-      img.src = 'bureau-' + n + '.webp';
-      screen.append(img);
-      slides.push(img);
-    }
+  const views = [...document.querySelectorAll('.view-picker button')];
+  const captions = document.querySelectorAll('.view-caption span');
+  function selectView(button) {
+    const lang = document.documentElement.lang === 'en' ? 'en' : 'fr';
+    const src = 'wallpaper-' + button.dataset.view + '-' + lang + '.webp';
+    views.forEach((item, index) => {
+      item.setAttribute('aria-pressed', String(item === button));
+      captions[index].hidden = item !== button;
+    });
+    screen.querySelector('img').src = src;
+    screen.href = document.querySelector('.enlarge').href = src;
   }
-  function advance() {
-    const from = shown;
-    shown = (shown + 1) % slides.length;
-    fadeTo(slides, from, shown);
-  }
-  function refreshScreen(visible) {
-    clearInterval(timer);
-    if (!visible || document.hidden || motion.matches) return;
-    if (slides.length === 1) addSlides();
-    timer = setInterval(advance, 6000);
-  }
-  let onView = false;
-  new IntersectionObserver(([entry]) => {
-    onView = entry.isIntersecting;
-    refreshScreen(onView);
-  }).observe(screen);
-  document.addEventListener('visibilitychange', () => refreshScreen(onView));
+  views.forEach(button => button.addEventListener('click', () => selectView(button)));
+  const syncLanguage = () => selectView(views.find(v => v.getAttribute('aria-pressed') === 'true'));
+  document.addEventListener('atlas-language', syncLanguage);
+  syncLanguage();
 }

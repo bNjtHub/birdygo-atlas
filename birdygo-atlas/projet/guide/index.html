@@ -45,17 +45,22 @@
         <p>Une seule application propose deux modes. La démo fonctionne sans connexion, sans micro et sans compte.</p>
         <img src="atlas-windows.png" width="798" height="480" alt="La fenêtre de démarrage propose Démo hors ligne et Mon Atlas, puis Appliquer au bureau.">
         <div class="actions">
-          <a class="primary" href="../windows/birdygo-atlas.exe" download>Télécharger pour Windows ↓</a>
+          <a class="primary" href="../windows/birdygo-atlas.exe" download>Version portable (.exe)</a>
+          <!-- installer --><a class="docs" download href="../windows/BirdyGo-Atlas-0.7.0-x64.msi">Installeur (.msi)</a><!-- /installer -->
           <a class="docs" href="#verification">Vérifier le fichier</a>
         </div>
-        <p class="small">Version 0.6.0 · Portable · Fichier .exe non signé</p>
+        <p class="small">Version 0.7.0 · x64 · EXE non signé</p>
+        <!-- installer --><p class="small"><a href="../windows/BirdyGo-Atlas-0.7.0-x64.msi.sha256">Empreinte SHA-256 du MSI</a></p><!-- /installer -->
+        <h3>Choisir une disposition</h3>
+        <p>Cliquez sur l’oiseau près de l’horloge, puis sur « Disposition du fond ». Choisissez un aperçu et cliquez sur « Appliquer ». Le choix reste enregistré sur ce PC.</p>
+        <p>Les quatre vues fonctionnent hors ligne. Avec un ancien serveur, gardez la vue Classique ou mettez le serveur à jour. <a href="../#windows">Comparer les quatre vues</a></p>
         <h3 id="verification">Avant de lancer l’application</h3>
         <p>Placez le programme dans un dossier de vos Documents. Il y enregistrera vos préférences et la planche affichée. Comme il est non signé, Windows peut afficher un avertissement.</p>
         <details>
           <summary>Vérifier l’empreinte SHA-256</summary>
           <p>Ouvrez PowerShell dans ce dossier et lancez la commande suivante.</p>
           <pre><code>Get-FileHash .\birdygo-atlas.exe -Algorithm SHA256</code></pre>
-          <p>Comparez les 64 caractères avec <a href="../windows/SHA256SUMS.txt">l’empreinte de la version 0.6.0</a>. Les majuscules ne comptent pas. En cas de différence, n’ouvrez pas le fichier.</p>
+          <p>Comparez les 64 caractères avec <a href="../windows/SHA256SUMS.txt">l’empreinte de la version 0.7.0</a>. Les majuscules ne comptent pas. En cas de différence, n’ouvrez pas le fichier.</p>
         </details>
         <h3>Démo hors ligne</h3>
         <p>Ouvrez le programme, choisissez <strong>Démo hors ligne</strong> puis <strong>Appliquer au bureau</strong>. Douze planches se succèdent toutes les 15 minutes. Cliquez sur l’oiseau près de l’horloge puis sur <strong>Actualiser maintenant</strong> pour passer à la suivante.</p>
@@ -88,7 +93,7 @@ docker compose -f birdygo-atlas/deploiement/compose.yaml ps</code></pre>
       <section id="cadre">
         <p class="label">Écran Seeed de 13,3 pouces</p>
         <h2>Relier le cadre à Atlas</h2>
-        <p><a href="https://www.seeedstudio.com/XIAO-ePaper-DIY-Kit-EE02-for-13-3-Spectratm-6-E-Ink.html?sensecap_affiliate=wDRQgtG&amp;referring_service=link" target="_blank" rel="sponsored noopener noreferrer">Kit Seeed 13,3 pouces avec carte EE02 (lien affilié) ↗</a></p>
+        <p><a href="https://www.seeedstudio.com/XIAO-ePaper-DIY-Kit-EE02-for-13-3-Spectratm-6-E-Ink.html?sensecap_affiliate=wDRQgtG&amp;referring_service=link" target="_blank" rel="sponsored noopener noreferrer">Kit Seeed 13,3 pouces avec carte EE02 (lien affilié)</a></p>
         <p>Dans les réglages du cadre, activez « Écran e-ink externe ». Pour la carte EE02 avec la dalle de 13,3 pouces, sélectionnez 1600 × 1200, même en portrait. Réglez ensuite la rotation et la fréquence de rafraîchissement.</p>
         <ol>
           <li>À l’adresse du serveur Atlas, vérifiez l’aperçu <code>/frame.png</code> et la disponibilité du fichier <code>/frame.e6</code>.</li>
@@ -131,7 +136,7 @@ docker compose -f birdygo-atlas/deploiement/compose.yaml ps</code></pre>
         <p class="label">Projet open source</p>
         <h2>Les fichiers du projet</h2>
         <p>Le dépôt GitHub regroupe le serveur, l’application Windows, les illustrations, les modèles 3D et le programme du micro. Ouvrez <code>README.fr.md</code> pour suivre le guide complet.</p>
-        <!-- repository --><div class="actions"><a class="primary" href="https://github.com/bNjtHub/birdygo-atlas">Voir le projet sur GitHub ↗</a></div><!-- /repository -->
+        <!-- repository --><div class="actions"><a class="primary" href="https://github.com/bNjtHub/birdygo-atlas">Voir le projet sur GitHub</a></div><!-- /repository -->
         <p class="small">Le code est sous licence MIT. Les illustrations Classic sont sous licence CC BY-SA 4.0. Les crédits et les conditions propres à chaque ressource figurent dans le dépôt.</p>
       </section>
     </div>

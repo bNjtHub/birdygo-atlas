@@ -327,7 +327,10 @@ def build(site, windows, *, public_repo=False, installer=None):
         )
         name = f"BirdyGo-Atlas-{cargo['package']['version']}-x64.msi"
         digest = hashlib.sha256((installer / name).read_bytes()).hexdigest()
-        hashes = (installer / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines()
+        manifest = installer / (name + ".sha256")
+        if not manifest.exists():
+            manifest = installer / "SHA256SUMS.txt"
+        hashes = manifest.read_text(encoding="ascii").splitlines()
         if not any(line.lower().split() == [digest, name.lower()] for line in hashes):
             raise ValueError("Check the installer and its SHA-256 checksum")
         shutil.copyfile(installer / name, output / "windows" / name)
@@ -385,13 +388,10 @@ def build(site, windows, *, public_repo=False, installer=None):
         shutil.copyfile(source, output / name)
         save_webp(source, output / f"{bird}-720.webp", width=720, quality=80)
     shutil.copyfile(repo / "docs/assets/frame-collage.jpg", output / "cadre.jpg")
-    for n in range(1, 13):
-        save_webp(
-            repo / f"applications/windows/demo/{n}.png",
-            output / f"bureau-{n}.webp",
-            width=960,
-            quality=76,
-        )
+    for view in ("classic", "desktop", "panorama", "plate"):
+        for lang in ("fr", "en"):
+            name = f"wallpaper-{view}-{lang}.webp"
+            shutil.copyfile(here / name, output / name)
     shutil.copyfile(atelier / "medias/og-atlas.png", output / "og-atlas.png")
     frame = atelier / "cadres/cadre"
     station = atelier / "micros/station-audio"

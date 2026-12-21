@@ -10,7 +10,7 @@ python3 birdygo-atlas/projet/build.py /path/to/staging --windows /path/to/portab
 
 The portable folder contains the Windows release files `birdygo-atlas.exe` and `SHA256SUMS.txt`. The build verifies the checksum before copying them. The site serves the guide and the Windows app. Always start with a fresh staging directory. The source code stays on GitHub. Add `--public-repo` only after verifying that the canonical repository is available without signing in.
 
-To include the MSI alongside the portable EXE, add `--installer applications/windows/target/installer`. The build checks the MSI against its own SHA-256 manifest. Keep the published MSI and its exact digest together. See [Windows packaging](../../applications/windows/README.md) for the build instructions.
+To include the MSI alongside the portable EXE, add `--installer applications/windows/target/installer`. The build checks the MSI against its own SHA-256 manifest. The same directory can serve both arguments when it contains the release’s EXE, MSI and their two checksum files. Regenerate the bilingual wallpaper samples from the repository root with `uv run python birdygo-atlas/projet/wallpaper_previews.py`. Keep the published MSI and its exact digest together. See [Windows packaging](../../applications/windows/README.md) for the build instructions.
 
 Serve the staging directory at the root of a web server. Check the four sound samples, both hardware lists, the 3D views and the guides and templates in both languages. The old links such as `/atlas/#materiel` and `/atlas/#gabarits` should open the corresponding frame panel. Check the links in `/atlas/guide/` and compare the SHA-256 digest of each Windows download with its release manifest.
 

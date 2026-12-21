@@ -309,3 +309,14 @@ article { display: grid; grid-template-columns: 1fr 35%; column-gap: 12px; align
   .routes .docs svg.solid { display: block }
   .routes .external { display: none }
 }
+
+.wallpaper-demo { min-width: 0; text-align: center }
+.screen { display: block; cursor: zoom-in }
+.view-picker { display: grid; grid-template-columns: repeat(4,1fr); gap: 5px; margin: 24px auto 12px }
+.view-picker button { min-height: 44px; padding: 6px; border: 1px solid var(--rule); border-radius: 12px; font-size: 14px; font-weight: 760; line-height: 1.18 }
+.view-picker button:hover { border-color: var(--teal) }
+.view-picker button[aria-pressed=true] { color: white; background: var(--teal); border-color: var(--teal) }
+#windows .view-caption { margin: 0 auto; font-size: 15px; text-wrap: balance; min-height: 3.2em }
+.enlarge { color: var(--teal); font-weight: 760; font-size: 14px; display: inline-block; padding: 8px }
+.enlarge:hover { text-decoration: underline }
+@media (max-width: 1160px) { .view-picker { grid-template-columns: repeat(2,1fr) } }
