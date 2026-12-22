@@ -362,7 +362,7 @@ def build(site, windows, *, public_repo=False, installer=None):
             before, rest = html.split("<!-- repository -->")
             _, after = rest.split("<!-- /repository -->")
             fallback = (
-                ""
+                '<p class="label">Projet open source</p>'
                 if page == "index.html"
                 else "<p>Le lien vers le dépôt GitHub sera disponible dès son ouverture au public.</p>"
             )
