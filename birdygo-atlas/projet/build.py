@@ -230,8 +230,6 @@ def editor(source, target, *, frame):
 
 
 def languages(output):
-    for flag in ("flag-fr.svg", "flag-gb.svg"):
-        shutil.copyfile(repo / "docs/assets" / flag, output / flag)
     shutil.copyfile(here / "language.css", output / "language.css")
     script = (here / "language.js").read_text(encoding="utf-8")
     labels = (here / "en.json").read_text(encoding="utf-8")
