@@ -40,25 +40,28 @@ def tutorial(html, frame):
     )
     model = "cadre" if frame else "station-audio"
     title = "Préparer le cadre" if frame else "Préparer la station"
-    advice = (
-        "Choisissez l’alimentation et le pied, puis ajustez les mesures. Les couleurs servent à l’aperçu."
-        if frame
-        else "Choisissez la finition et le diamètre des câbles."
+    steps = (
+        ("settings", "Choisir", ""),
+        ("materials", "Réunir", "materiel"),
+        ("downloads", "Imprimer", "fichiers"),
+        ("assembly", "Monter", "montage"),
     )
-    steps = [
-        ("settings", "Configuration", ""),
-        ("materials", "Matériel", "materiel"),
-        ("patterns", "Gabarits" if frame else "Essais", "gabarits"),
-        ("downloads", "Fichiers 3D", "fichiers"),
-        ("tips", "Impression", "impression"),
-        ("assembly", "Montage", "montage"),
+    # Each one opens from a row of its step. The editors still switch panels through these buttons.
+    details = [
+        ("patterns", "Gabarits de découpe" if frame else "Pièces d’essai", "gabarits", "downloads"),
+        ("tips", "Conseils d’impression", "impression", "downloads"),
     ]
     if frame:
-        steps.insert(1, ("groupSize", "Cales", "cales"))
-        steps.insert(2, ("fitPanel", "Mon cadre", "mon-cadre"))
+        details[:0] = [
+            ("groupSize", "Cales de l’écran", "cales", "settings"),
+            ("fitPanel", "Dimensions de mon cadre", "mon-cadre", "settings"),
+        ]
     buttons = "".join(
         f'<button aria-controls="{key}" data-hash="{slug}" data-step="{n}">{label}</button>'
         for n, (key, label, slug) in enumerate(steps, 1)
+    ) + "".join(
+        f'<button aria-controls="{key}" data-hash="{slug}" data-parent="{parent}" hidden>{label}</button>'
+        for key, label, slug, parent in details
     )
     start = html.index('<div class="tabs"')
     end = html.index('<style id="fitStyle">' if frame else '<div id="materials"', start)
@@ -74,7 +77,7 @@ def tutorial(html, frame):
     )
     html = html.replace(
         '<div id="settings">',
-        f'<div id="settings"><h2>{title}<span>.</span></h2><p>{advice}</p>',
+        f'<div id="settings"><h2>{title}<span>.</span></h2><p>Le modèle 3D suit tes choix.</p>',
         1,
     )
     html = html.replace(
@@ -82,7 +85,14 @@ def tutorial(html, frame):
         '<div id="downloads" hidden><h2>Récupérer les pièces<span>.</span></h2>',
         1,
     )
+    html = html.replace('<details open class="options"', '<details class="options"')
+    html = html.replace(
+        "</nav>",
+        '</nav><button class="row views" aria-expanded="false">Toutes les vues 3D</button>',
+        1,
+    )
     if frame:
+        html = re.sub(r"\n\.tabs:has\([^\n]*", "", html)
         html = html.replace("FAÇADE DU PIED B", "LOGO DU PIED").replace(
             "Façade du pied B", "Logo du pied"
         )
@@ -90,9 +100,18 @@ def tutorial(html, frame):
         html = html.replace("Pied B ·", "Pied central ·")
         html = html.replace(
             "Pied en PETG · 5 parois · Gyroid 20 % · sans supports.",
-            "Conservez les supports prévus dans les ovales du pied central.",
+            "Conserve les supports prévus dans les ovales du pied central.",
         )
     else:
+        html = html.replace(
+            '<div class="choice" id="profiles"',
+            '<details class="options"><summary>Joint et câbles</summary>'
+            '<div class="choice" id="profiles"',
+        )
+        html = html.replace(
+            '<p class="hint">Prototype sous abri sec',
+            '</details><p class="hint">Prototype sous abri sec',
+        )
         tips = (here / "impression-station-audio.html").read_text(encoding="utf-8")
         html = html.replace('<p id="layers">', tips + '<p id="layers">')
         html = html.replace("Cuve rainurée", "Boîtier arrière").replace(
@@ -106,7 +125,7 @@ def tutorial(html, frame):
     html = html.replace("sous le bouton jaune", "sous le bouton de téléchargement")
     html = html.replace(
         "</aside>",
-        '<div class="paging"><button class="back" aria-label="Étape précédente" hidden>←</button><button class="next">Matériel →</button><a href="/atlas/#fabrication" hidden>Retour au projet →</a></div></aside>',
+        '<div class="paging"><button class="back" aria-label="Étape précédente" hidden>←</button><button class="next">Réunir →</button><a href="/atlas/#fabrication" hidden>Retour au projet →</a></div></aside>',
         1,
     )
     html = html.replace("<main>", LOADER + '<script src="/atlas/atelier.js"></script><main>', 1)

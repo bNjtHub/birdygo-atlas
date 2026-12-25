@@ -32,7 +32,7 @@
       const title = text.slice(0, -2);
       if (Object.hasOwn(labels, title)) return labels[title] + ' →';
     }
-    const note = '. Imprimez à 100 % et vérifiez le trait de 100 mm. Testez sur papier avant de découper le fond.';
+    const note = '. Imprime à 100 % et vérifie le trait de 100 mm. Teste sur papier avant de découper le fond.';
     if (text.endsWith(note)) {
       const type = text.slice(0,-note.length).replace('Encoche rivet droit','Right rivet notch')
         .replace('Sans encoche','No notch').replace(/(\d+) encoches?$/, (_,n) => n+' notch'+(n==='1'?'':'es'));

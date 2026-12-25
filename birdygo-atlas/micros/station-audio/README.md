@@ -17,7 +17,7 @@ Dans l’éditeur, choisissez **AMS · 4 couleurs** puis **Façade** pour examin
 
 ## Éditeur 3D et téléchargements
 
-[Télécharger l’éditeur hors ligne](vues/Editeur-station-audio.html) depuis GitHub avec la flèche de téléchargement, puis ouvrir le fichier HTML dans un navigateur WebGL. L’éditeur fonctionne hors connexion, y compris pour les exports. Les étapes **Configuration**, **Essais** et **Fichiers 3D** du site s’y appellent **Réglages**, **Gabarits** et **Fichiers**.
+[Télécharger l’éditeur hors ligne](vues/Editeur-station-audio.html) depuis GitHub avec la flèche de téléchargement, puis ouvrir le fichier HTML dans un navigateur WebGL. L’éditeur fonctionne hors connexion, y compris pour les exports. **Choisir**, **Pièces d’essai** et **Imprimer** sur le site s’y appellent **Réglages**, **Gabarits** et **Fichiers**.
 
 [![Éditeur 3D de la station audio](vues/Editeur-station-audio.png)](https://birdygo.app/atlas/station-audio/)
 
