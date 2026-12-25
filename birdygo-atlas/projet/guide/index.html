@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Le guide de fabrication · BirdyGo Atlas</title>
-  <meta name="description" content="Essayez le fond d’écran Windows, installez votre serveur Atlas et reliez votre cadre et votre station audio. Retrouvez tous les fichiers du projet.">
+  <meta name="description" content="Essaie le fond d’écran Windows, installe ton serveur Atlas et relie ton cadre et ta station audio. Retrouve tous les fichiers du projet.">
   <link rel="canonical" href="https://birdygo.app/atlas/guide/">
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Le guide de fabrication · BirdyGo Atlas">
-  <meta property="og:description" content="Essayez le fond d’écran Windows, installez votre serveur Atlas et reliez votre cadre et votre station audio. Retrouvez tous les fichiers du projet.">
+  <meta property="og:description" content="Essaie le fond d’écran Windows, installe ton serveur Atlas et relie ton cadre et ta station audio. Retrouve tous les fichiers du projet.">
   <meta property="og:url" content="https://birdygo.app/atlas/guide/">
   <meta property="og:image" content="https://birdygo.app/atlas/og-atlas.png">
   <meta property="og:image:alt" content="Martin-pêcheur illustré, cadre à encre électronique et station audio BirdyGo Atlas">
@@ -28,116 +28,186 @@
     <div class="summary">
       <p class="label">Documentation</p>
       <h1>Le guide<span class="dot">.</span></h1>
-      <p>Pour découvrir Atlas, il suffit d’un PC. Pour voir les oiseaux de votre jardin, commencez par le serveur.</p>
+      <p>Commence par Windows, il suffit d’un PC. Pour les oiseaux de ton jardin, installe le serveur, puis ajoute un micro. Le cadre vient en dernier, si tu en veux un.</p>
       <nav aria-label="Sommaire du guide">
         <a href="#pc">Fond d’écran Windows</a>
-        <a href="#installation">Serveur Atlas</a>
-        <a href="#cadre">Cadre à encre électronique</a>
-        <a href="#ee02">Firmware EE02</a>
-        <a href="#station">Station audio</a>
-        <a href="#sources">Code source et fichiers</a>
+        <a href="#installation">1 · Le serveur</a>
+        <a href="#station">2 · Le micro</a>
+        <a href="#cadre">3 · Le cadre</a>
+        <a href="#aide">Ça bloque ?</a>
+        <a href="#sources">Fichiers du projet</a>
       </nav>
     </div>
     <div class="chapters">
       <section id="pc">
-        <p class="label">Windows 10 et 11 · x64</p>
+        <p class="label">Facile · aucun matériel</p>
         <h2>Choisir son fond d’écran</h2>
-        <p>Une seule application propose deux modes. La démo fonctionne sans connexion, sans micro et sans compte.</p>
         <img src="atlas-windows.png" width="798" height="480" alt="La fenêtre de démarrage propose Démo hors ligne et Mon Atlas, puis Appliquer au bureau.">
-        <div class="actions">
-          <a class="primary" href="../windows/birdygo-atlas.exe" download>Version portable (.exe)</a>
-          <!-- installer --><a class="docs" download href="../windows/BirdyGo-Atlas-0.7.0-x64.msi">Installeur (.msi)</a><!-- /installer -->
-          <a class="docs" href="#verification">Vérifier le fichier</a>
-        </div>
-        <p class="small">Version 0.7.0 · x64 · EXE non signé</p>
-        <!-- installer --><p class="small"><a href="../windows/BirdyGo-Atlas-0.7.0-x64.msi.sha256">Empreinte SHA-256 du MSI</a></p><!-- /installer -->
-        <h3>Choisir une disposition</h3>
-        <p>Cliquez sur l’oiseau près de l’horloge, puis sur « Disposition du fond ». Choisissez un aperçu et cliquez sur « Appliquer ». Le choix reste enregistré sur ce PC.</p>
-        <p>Les quatre vues fonctionnent hors ligne. Avec un ancien serveur, gardez la vue Classique ou mettez le serveur à jour. <a href="../#windows">Comparer les quatre vues</a></p>
-        <h3 id="verification">Avant de lancer l’application</h3>
-        <p>Placez le programme dans un dossier de vos Documents. Il y enregistrera vos préférences et la planche affichée. Comme il est non signé, Windows peut afficher un avertissement.</p>
+        <div class="actions"><a class="primary" href="../windows/birdygo-atlas.exe" download>Télécharger pour Windows</a></div>
+        <ol>
+          <li>Range le programme dans un dossier de tes Documents, puis ouvre-le. Il n’est pas signé : Windows peut afficher un avertissement.</li>
+          <li>Choisis <strong>Démo hors ligne</strong>.</li>
+          <li>Clique sur <strong>Appliquer au bureau</strong>.</li>
+        </ol>
+        <p class="done">C’est bon quand les oiseaux remplacent ton fond d’écran. Ils changent toutes les 15 minutes.</p>
         <details>
-          <summary>Vérifier l’empreinte SHA-256</summary>
-          <p>Ouvrez PowerShell dans ce dossier et lancez la commande suivante.</p>
-          <pre><code>Get-FileHash .\birdygo-atlas.exe -Algorithm SHA256</code></pre>
-          <p>Comparez les 64 caractères avec <a href="../windows/SHA256SUMS.txt">l’empreinte de la version 0.7.0</a>. Les majuscules ne comptent pas. En cas de différence, n’ouvrez pas le fichier.</p>
+          <summary>J’ai déjà un serveur Atlas</summary>
+          <p>Clique sur l’oiseau près de l’horloge, puis sur <strong>Source → Mon Atlas</strong>. Entre l’adresse qui ouvre Atlas dans ton navigateur, par exemple <code>http://192.168.1.10:8185</code>, puis clique sur <strong>Appliquer au bureau</strong>. Si la connexion est coupée, le dernier fond reste en place.</p>
         </details>
-        <h3>Démo hors ligne</h3>
-        <p>Ouvrez le programme, choisissez <strong>Démo hors ligne</strong> puis <strong>Appliquer au bureau</strong>. Douze planches se succèdent toutes les 15 minutes. Cliquez sur l’oiseau près de l’horloge puis sur <strong>Actualiser maintenant</strong> pour passer à la suivante.</p>
-        <h3>Mon Atlas</h3>
-        <p>Dans le menu de l’oiseau, choisissez <strong>Source → Mon Atlas</strong>. Entrez l’adresse de votre serveur, par exemple <code>http://localhost:8185</code> sur le même PC. Depuis un autre PC, remplacez <code>localhost</code> par le nom ou l’adresse locale du serveur. Cliquez sur <strong>Appliquer au bureau</strong>.</p>
         <details>
-          <summary>Utiliser un autre projet ou vérifier la connexion</summary>
-          <p>Ajoutez <code>/collage.png</code> à l’adresse dans votre navigateur. Vous devez voir une image PNG de 32 Mio maximum, accessible sans mot de passe sur votre réseau de confiance. Entrez seulement l’adresse de base dans l’application. Si la connexion est coupée, le dernier fond reste en place.</p>
+          <summary>Changer de disposition ou passer à la planche suivante</summary>
+          <p>Clique sur l’oiseau près de l’horloge. <strong>Disposition du fond</strong> propose <a href="../#windows">quatre vues</a>. <strong>Actualiser maintenant</strong> affiche la planche suivante.</p>
+          <p>Avec un ancien serveur, garde la vue Classique ou mets le serveur à jour.</p>
+        </details>
+        <details id="verification">
+          <summary>Installeur et vérification du fichier</summary>
+          <!-- installer --><p>L’<a download href="../windows/BirdyGo-Atlas-0.7.0-x64.msi">installeur (.msi)</a> ajoute Atlas au menu Démarrer et garde tes réglages. Son certificat est autosigné : Windows peut aussi afficher un avertissement. <a href="../windows/BirdyGo-Atlas-0.7.0-x64.msi.sha256">Empreinte SHA-256 du MSI</a></p><!-- /installer -->
+          <p>Pour vérifier la version portable, ouvre PowerShell dans son dossier et lance cette commande.</p>
+          <pre><code>Get-FileHash .\birdygo-atlas.exe -Algorithm SHA256</code></pre>
+          <p>Compare les 64 caractères avec <a href="../windows/SHA256SUMS.txt">l’empreinte de la version 0.7.0</a>. Les majuscules ne comptent pas. S’ils sont différents, n’ouvre pas le fichier.</p>
         </details>
         <details>
           <summary>Arrêter ou retirer Atlas</summary>
-          <p>Choisissez <strong>Quitter</strong> dans le menu de l’oiseau. Dans les paramètres Windows, ouvrez <strong>Personnalisation → Arrière-plan</strong> pour retrouver votre fond habituel. Vous pouvez ensuite supprimer le dossier de l’application.</p>
+          <p>Choisis <strong>Quitter</strong> dans le menu de l’oiseau. Pour retrouver ton ancien fond, ouvre <strong>Personnalisation → Arrière-plan</strong> dans les paramètres Windows. Tu peux ensuite supprimer le dossier de l’application.</p>
         </details>
+        <p class="next"><a href="#installation">Étape 1 · Installer le serveur →</a></p>
       </section>
       <section id="installation">
-        <p class="label">Sur votre réseau local</p>
+        <p class="label">Étape 1 · un peu de technique</p>
         <h2>Installer le serveur Atlas</h2>
-        <p>Prévoyez une machine avec Docker Compose, par exemple un NAS ou un Raspberry Pi, et une source audio pour BirdNET-Go. Gardez ces services sur votre réseau privé.</p>
+        <p>Le serveur reconnaît les chants et dessine la planche. Tout reste chez toi, sur ton réseau.</p>
+        <p class="need"><strong>Il te faut</strong> un NAS, un Raspberry Pi ou un ordinateur qui reste allumé, avec <a href="https://docs.docker.com/get-started/get-docker/">Docker</a> installé.</p>
         <ol>
-          <li>Depuis le <a href="#sources">dépôt GitHub</a>, choisissez <strong>Code → Download ZIP</strong>. Décompressez le projet et ouvrez un terminal dans le dossier contenant <code>Dockerfile</code>.</li>
-          <li>Construisez et démarrez les deux services, puis vérifiez leur état.
-            <pre><code>docker compose -f birdygo-atlas/deploiement/compose.yaml up -d --build
-docker compose -f birdygo-atlas/deploiement/compose.yaml ps</code></pre>
+          <li>Sur la <a href="https://github.com/bNjtHub/birdygo-atlas">page GitHub du projet</a>, choisis <strong>Code → Download ZIP</strong>, puis décompresse le fichier sur cette machine.</li>
+          <li>Ouvre un terminal dans le dossier décompressé, celui qui contient <code>Dockerfile</code>, et lance cette commande. Le premier démarrage est le plus long.
+            <pre><code>docker compose -f birdygo-atlas/deploiement/compose.yaml up -d --build</code></pre>
           </li>
-          <li>Sur la machine qui les héberge, ouvrez <code>http://localhost:8186</code> pour régler BirdNET-Go. Sur un autre appareil, remplacez <code>localhost</code> par l’adresse du serveur. Ajoutez le <a href="#station">flux de la station audio</a>. Pour un micro USB branché sur la machine, consultez <code>docs/container.md</code> dans les sources.</li>
-          <li>Après une première détection, ouvrez <code>http://localhost:8185</code> pour voir votre planche. Si elle reste vide, vérifiez l’heure et les détections dans BirdNET-Go.</li>
+          <li>Dans un navigateur, ouvre <code>http://ADRESSE_DU_SERVEUR:8186</code>, ou <code>http://localhost:8186</code> sur la machine elle-même. C’est BirdNET-Go, qui écoute les oiseaux. Dans ses réglages, indique où se trouve ton jardin : il écarte ainsi les espèces impossibles chez toi.</li>
+          <li>Il ne manque plus qu’un micro.</li>
         </ol>
-        <p>Vous pouvez déjà suivre les oiseaux dans le navigateur ou connecter <a href="#pc">l’application Windows</a>. Le cadre est facultatif.</p>
+        <p class="done">C’est bon quand la même adresse avec <code>:8185</code> ouvre Atlas. La planche se remplit après le premier oiseau entendu.</p>
+        <details>
+          <summary>Trouver l’adresse de mon serveur</summary>
+          <p>Tu la trouves dans la liste des appareils connectés de ta box. Elle ressemble à <code>192.168.1.10</code>. Atlas s’ouvre alors avec <code>http://192.168.1.10:8185</code>, depuis un téléphone ou un PC de la maison.</p>
+          <p>Réserve-la dans les réglages de la box pour qu’elle ne change pas.</p>
+        </details>
+        <details>
+          <summary>Arrêter, relancer ou voir l’état du serveur</summary>
+          <pre><code>docker compose -f birdygo-atlas/deploiement/compose.yaml stop
+docker compose -f birdygo-atlas/deploiement/compose.yaml start
+docker compose -f birdygo-atlas/deploiement/compose.yaml ps</code></pre>
+          <p>Ces commandes gardent tes données. N’ouvre pas les ports 8185 et 8186 sur Internet.</p>
+        </details>
+        <p class="next"><a href="#station">Étape 2 · Donner un micro →</a></p>
+      </section>
+      <section id="station">
+        <p class="label">Étape 2 · le plus technique</p>
+        <h2>Donner un micro à Atlas</h2>
+        <p>Deux solutions. Avec un serveur sous Linux, le plus simple est d’y brancher un micro USB. Pour écouter plus loin, fabrique la station audio, qui envoie le son par le Wi-Fi.</p>
+        <div class="detail-photo"><a href="../photos/station-ouverte.webp"><img width="960" height="1200" loading="lazy" src="../photos/station-ouverte.webp" alt="Boîtier ouvert avec les deux prises USB et le câble enroulé"><span>Le câble du micro se range autour de la carte.</span></a></div>
+        <p class="need"><strong>Pour la station, il te faut</strong> <a href="../station-audio/#materiel">le matériel de la liste</a>, un PC et une imprimante 3D pour le boîtier.</p>
+        <ol>
+          <li>Pose la carte sur une table. Branche le micro sur le port <strong>USB</strong> et l’alimentation 5 V sur le port <strong>COM</strong>. Ne relie pas les deux alimentations entre elles.</li>
+          <li>Installe le programme de la carte et donne-lui ton Wi-Fi. Le détail est juste en dessous.</li>
+          <li>Dans la box, réserve une adresse pour la station.</li>
+          <li>Dans les réglages audio de BirdNET-Go, ajoute une source RTSP en TCP avec <code>rtsp://ADRESSE_STATION:8554/stream</code>. Remplace <code>ADRESSE_STATION</code> par l’adresse réservée.</li>
+          <li>Quand le son arrive, monte le boîtier. Garde la station à l’abri de la pluie.</li>
+        </ol>
+        <p class="done">C’est bon quand BirdNET-Go affiche un premier oiseau. Vérifie-le avant de fixer la station dehors.</p>
+        <details>
+          <summary>Programmer la carte, commande par commande</summary>
+          <p>Sur le PC, installe Python 3.12, puis PlatformIO, esptool et pyserial. Copie le dossier <code>birdygo-atlas/micros/esp32-s3</code> du projet dans un chemin court, sans espace, et ouvre un terminal dedans. Remplace <code>COM9</code> par le port de ta carte, visible dans le Gestionnaire de périphériques de Windows.</p>
+          <p><strong>1. Installe les outils et sauvegarde la carte.</strong> Garde ce fichier : il permet de revenir en arrière.</p>
+          <pre><code>python -m pip install platformio esptool pyserial
+python -m esptool --chip esp32s3 --port COM9 read-flash 0 ALL sauvegarde.bin</code></pre>
+          <p><strong>2. Crée la clé de la station.</strong> Lance <code>python</code>, colle ces lignes, puis tape <code>exit()</code>. Remplace <code>192.168.1.10</code> par l’adresse de ton serveur.</p>
+          <pre><code>from pathlib import Path
+import secrets
+key = secrets.token_hex(32)
+(Path.home() / "atlas.key").write_text(key)
+Path("src/wifi_local.h").write_text(f'#define ATLAS_KEY "{key}"\n#define ATLAS_RTSP_CLIENT "192.168.1.10"\n')</code></pre>
+          <p><strong>3. Envoie le programme, puis ton Wi-Fi.</strong> La station utilise le Wi-Fi 2,4 GHz.</p>
+          <pre><code>pio run -e s3 -t upload --upload-port COM9
+python provision.py COM9</code></pre>
+          <p>Une fenêtre demande le nom et la clé du Wi-Fi. L’adresse de la station s’affiche ensuite dans le terminal.</p>
+          <p><strong>4. Fais un essai de 15 secondes</strong> et écoute le fichier obtenu.</p>
+          <pre><code>python capture.py COM9 --record test.wav</code></pre>
+          <p>Garde pour toi la clé, la sauvegarde et <code>wifi_local.h</code>. Le son circule sans chiffrement sur ton réseau : n’ouvre jamais le port 8554 sur Internet.</p>
+        </details>
+        <details>
+          <summary>Brancher un micro USB sur le serveur</summary>
+          <p>Cette solution marche sur une machine Linux, par exemple un Raspberry Pi. Le fichier de l’étape 1 ne donne pas accès au micro USB : utilise la configuration du <a href="https://github.com/bNjtHub/birdygo-atlas/blob/main/docs/container.md">guide du conteneur</a>, puis ajoute la carte son dans les réglages audio de BirdNET-Go. Avec cette configuration, Atlas s’ouvre sur le port 8080 et BirdNET-Go sur le port 8090.</p>
+        </details>
+        <div class="actions"><a class="primary" href="../station-audio/">Atelier de la station →</a></div>
+        <p class="next"><a href="#cadre">Étape 3 · Relier le cadre →</a></p>
       </section>
       <section id="cadre">
-        <p class="label">Écran Seeed de 13,3 pouces</p>
+        <p class="label">Étape 3 · facultative</p>
         <h2>Relier le cadre à Atlas</h2>
-        <p><a href="https://www.seeedstudio.com/XIAO-ePaper-DIY-Kit-EE02-for-13-3-Spectratm-6-E-Ink.html?sensecap_affiliate=wDRQgtG&amp;referring_service=link" target="_blank" rel="sponsored noopener noreferrer">Kit Seeed 13,3 pouces avec carte EE02 (lien affilié)</a></p>
-        <p>Dans les réglages du cadre, activez « Écran e-ink externe ». Pour la carte EE02 avec la dalle de 13,3 pouces, sélectionnez 1600 × 1200, même en portrait. Réglez ensuite la rotation et la fréquence de rafraîchissement.</p>
-        <ol>
-          <li>À l’adresse du serveur Atlas, vérifiez l’aperçu <code>/frame.png</code> et la disponibilité du fichier <code>/frame.e6</code>.</li>
-          <li>Si la dalle affiche « SenseCraft HMI », elle utilise le logiciel Seeed d’origine. Lisez la <a href="https://github.com/fugleramme/clients/tree/main/xiao-arduino">notice du client EE02</a> avant de le remplacer.</li>
-          <li>Branchez la carte du cadre en USB-C. Dans Chrome, ouvrez l’<a href="https://fugleramme.github.io/clients/">outil d’installation</a> et choisissez « Seeed Xiao EE02 ». Après le redémarrage, suivez les indications de la dalle pour saisir le Wi-Fi, le nom du serveur Atlas et son port.</li>
-          <li>Faites un premier essai en USB-C. Vérifiez plusieurs rafraîchissements avant de fermer le cadre.</li>
-        </ol>
-        <h3 id="ee02">Firmware EE02 · correction du mode portrait</h3>
-        <p>Si « wrong size » apparaît après un rafraîchissement, cette mise à jour corrige le contrôle des dimensions en portrait.</p>
-        <p><a download href="../ee02/Atlas-EE02-portrait.bin">Télécharger le firmware EE02</a> · <a href="../ee02/SHA256SUMS.txt">SHA-256</a> · <a href="../ee02/LICENSE">MIT</a></p>
-        <details>
-          <summary>Installer la mise à jour par USB-C</summary>
-          <p>Uniquement pour la XIAO ESP32-S3 Plus EE02 de 13,3 pouces déjà sous Fugleramme avec la partition active à 0x10000. Pour une carte neuve, commencez par l’installation ci-dessus.</p>
-          <p>Sauvegardez la mémoire flash. Dans le dossier du fichier, vérifiez son empreinte puis utilisez esptool 5 avec le port de la carte à la place de COM5.</p>
-          <pre><code>python -m esptool --chip esp32s3 --port COM5 write-flash 0x10000 Atlas-EE02-portrait.bin</code></pre>
-          <p>Après le redémarrage, vérifiez deux changements de planche. Si le cadre fonctionne déjà, aucune mise à jour n’est nécessaire.</p>
-        </details>
+        <p>Le cadre affiche la planche sur un écran à encre électronique, relié à ton serveur par le Wi-Fi.</p>
+        <p class="need"><strong>Il te faut</strong> <a href="https://www.seeedstudio.com/XIAO-ePaper-DIY-Kit-EE02-for-13-3-Spectratm-6-E-Ink.html?sensecap_affiliate=wDRQgtG&amp;referring_service=link" target="_blank" rel="sponsored noopener noreferrer">le kit Seeed 13,3 pouces avec carte EE02 (lien affilié)</a>, un cadre de 30 × 40 cm et une imprimante 3D.</p>
         <div class="detail-photo">
           <a href="../photos/quatre-cales.webp"><img width="960" height="1200" loading="lazy" src="../photos/quatre-cales.webp" alt="Dalle maintenue par quatre cales jaunes, nappe en bas"><span>Les quatre cales maintiennent la dalle.</span></a>
           <a href="../photos/cale-et-nappe.webp"><img width="960" height="1200" loading="lazy" src="../photos/cale-et-nappe.webp" alt="Coin inférieur gauche de la dalle et passage de la nappe"><span>La cale laisse la nappe libre.</span></a>
           <a href="../photos/socle-ee02.webp"><img width="960" height="1200" loading="lazy" src="../photos/socle-ee02.webp" alt="Socle ouvert au dos du cadre avec la carte EE02 et son antenne"><span>La nappe rejoint la carte EE02.</span></a>
           <a href="../photos/pied-et-boitier.webp"><img width="960" height="1200" loading="lazy" src="../photos/pied-et-boitier.webp" alt="Pied ajouré et capot de la carte EE02 au dos du cadre"><span>Le pied et le boîtier au dos du cadre.</span></a>
         </div>
+        <p class="small">La dalle est l’écran. La nappe est le ruban souple qui la relie à la carte : ne la plie pas et ne tire pas dessus.</p>
+        <ol>
+          <li>Ouvre <code>http://ADRESSE_DU_SERVEUR:8185/admin</code>. Active l’écran e-ink externe et choisis <strong>13,3 pouces (1600 × 1200)</strong>, même en portrait.</li>
+          <li>Branche la carte à ton PC en USB-C. Dans Chrome, ouvre l’<a href="https://fugleramme.github.io/clients/">outil d’installation</a> et choisis « Seeed Xiao EE02 ».</li>
+          <li>Suis les indications affichées sur l’écran. Donne ton Wi-Fi, l’adresse de ton serveur et le port <strong>8185</strong>.</li>
+          <li>Attends plusieurs changements de planche, puis monte le cadre avec l’atelier 3D.</li>
+        </ol>
+        <p class="done">C’est bon quand la planche s’affiche en entier et dans le bon sens. Sinon, change la rotation dans les réglages d’Atlas.</p>
+        <details>
+          <summary>L’écran affiche « SenseCraft HMI »</summary>
+          <p>C’est le programme d’origine de Seeed. Lis la <a href="https://github.com/fugleramme/clients/tree/main/xiao-arduino">notice du client EE02</a> avant de le remplacer à l’étape 2.</p>
+        </details>
+        <details id="ee02">
+          <summary>L’écran affiche « wrong size »</summary>
+          <p>Cette mise à jour corrige l’affichage en portrait. Elle est réservée à la carte XIAO ESP32-S3 Plus EE02 de 13,3 pouces déjà installée avec l’étape 2, dont la partition active est à 0x10000. Si ton cadre marche, n’y touche pas.</p>
+          <p><a download href="../ee02/Atlas-EE02-portrait.bin">Télécharger le firmware EE02</a> · <a href="../ee02/SHA256SUMS.txt">SHA-256</a> · <a href="../ee02/LICENSE">MIT</a></p>
+          <p>Vérifie l’empreinte du fichier. Installe esptool, puis sauvegarde la carte et envoie la mise à jour. Remplace <code>COM5</code> par le port de ta carte.</p>
+          <pre><code>python -m pip install esptool
+python -m esptool --chip esp32s3 --port COM5 read-flash 0 ALL sauvegarde-cadre.bin
+python -m esptool --chip esp32s3 --port COM5 write-flash 0x10000 Atlas-EE02-portrait.bin</code></pre>
+          <p>Après le redémarrage, vérifie deux changements de planche.</p>
+        </details>
         <div class="actions"><a class="primary" href="../cadre/">Atelier du cadre →</a><a class="docs" href="../cadre/#materiel">Liste du matériel</a></div>
       </section>
-      <section id="station">
-        <p class="label">Micro USB et ESP32-S3</p>
-        <h2>Faire arriver le son</h2>
-        <ol>
-          <li>Testez la carte sur la table. Alimentez-la en 5 V par le port COM et branchez le micro sur le port USB hôte. Ne reliez pas les alimentations entre elles.</li>
-          <li>Sauvegardez la carte. Ouvrez <code>birdygo-atlas/micros/esp32-s3/README.md</code> dans les <a href="#sources">sources</a>. Suivez les étapes PlatformIO et vérifiez l’enregistrement de 15 secondes sur le port série.</li>
-          <li>Suivez la section Wi-Fi de la notice. Avant la compilation, indiquez l’adresse du récepteur BirdNET-Go dans <code>ATLAS_RTSP_CLIENT</code>. Gardez votre clé et le fichier <code>wifi_local.h</code> privés.</li>
-          <li>Réservez une adresse pour la station dans votre box. Dans BirdNET-Go, ajoutez une source RTSP en TCP avec <code>rtsp://ADRESSE_STATION:8554/stream</code>. Remplacez <code>ADRESSE_STATION</code> par l’adresse de la carte.</li>
-        </ol>
-        <p>Vérifiez une détection avant la pose. Le son circule en clair sur le réseau local. Gardez la station à l’abri de la pluie.</p>
-        <div class="detail-photo"><a href="../photos/station-ouverte.webp"><img width="960" height="1200" loading="lazy" src="../photos/station-ouverte.webp" alt="Boîtier ouvert avec les deux prises USB et le câble enroulé"><span>Le câble du micro se range autour de la carte.</span></a></div>
-        <div class="actions"><a class="primary" href="../station-audio/">Atelier de la station →</a><a class="docs" href="../station-audio/#materiel">Liste du matériel</a></div>
+      <section id="aide">
+        <p class="label">Dépannage</p>
+        <h2>Ça bloque ?</h2>
+        <details>
+          <summary>La planche reste vide</summary>
+          <p>Ouvre BirdNET-Go sur le port 8186. S’il n’affiche aucun oiseau, le souci vient du micro. S’il en affiche, vérifie l’heure du serveur, puis regarde les messages d’Atlas.</p>
+          <pre><code>docker compose -f birdygo-atlas/deploiement/compose.yaml logs --tail=80</code></pre>
+        </details>
+        <details>
+          <summary>BirdNET-Go n’entend rien</summary>
+          <p>Vérifie que le micro est sur <strong>USB</strong> et l’alimentation sur <strong>COM</strong>. Refais l’essai de 15 secondes. Contrôle ensuite deux adresses : celle de la station dans BirdNET-Go, et celle du serveur dans <code>wifi_local.h</code>. Si celle du serveur a changé, renvoie le programme.</p>
+        </details>
+        <details>
+          <summary>Le cadre ne reçoit rien</summary>
+          <p>Ouvre <code>/frame.png</code> à la suite de l’adresse d’Atlas : tu dois voir la planche. Vérifie ensuite que l’écran externe est activé et que le cadre utilise le port <strong>8185</strong>, pas 8186.</p>
+        </details>
+        <details>
+          <summary>Le fond d’écran du PC ne change pas</summary>
+          <p>Depuis ce PC, ouvre <code>/collage.png</code> à la suite de l’adresse d’Atlas. Si l’image s’affiche, vérifie que la source est bien <strong>Mon Atlas</strong>. L’image doit s’ouvrir sans mot de passe et peser 32 Mio maximum.</p>
+        </details>
+        <details>
+          <summary>Une pièce imprimée ne rentre pas</summary>
+          <p>Ne force pas. Vérifie que le PDF est imprimé à 100 %, mesure le trait de contrôle, puis essaie les pièces de test avant de réimprimer.</p>
+        </details>
+        <p>Toujours bloqué ? <a href="/support">Écris-nous</a> en disant à quelle étape tu en es et ce que tu vois à l’écran.</p>
       </section>
       <section id="sources">
         <p class="label">Projet open source</p>
         <h2>Les fichiers du projet</h2>
-        <p>Le dépôt GitHub regroupe le serveur, l’application Windows, les illustrations, les modèles 3D et le programme du micro. Ouvrez <code>README.fr.md</code> pour suivre le guide complet.</p>
+        <p>Le code, les illustrations et les modèles 3D sont sur GitHub.</p>
         <!-- repository --><div class="actions"><a class="primary" href="https://github.com/bNjtHub/birdygo-atlas">Voir le projet sur GitHub</a></div><!-- /repository -->
-        <p class="small">Le code est sous licence MIT. Les illustrations Classic sont sous licence CC BY-SA 4.0. Les crédits et les conditions propres à chaque ressource figurent dans le dépôt.</p>
+        <p class="small">Code sous licence MIT. Illustrations Classic sous licence CC BY-SA 4.0. Les autres crédits sont dans le dépôt.</p>
       </section>
     </div>
   </main>
@@ -147,5 +217,20 @@ docker compose -f birdygo-atlas/deploiement/compose.yaml ps</code></pre>
     <a href="/mentions-legales">Mentions légales</a>
     <a href="/support">Contact</a>
   </div></footer>
+  <script>
+    // One chapter at a time. Older links can point inside a folded answer.
+    const chapters = document.querySelectorAll('.chapters section');
+    const links = document.querySelectorAll('.summary nav a');
+    function openChapter() {
+      const target = document.getElementById(location.hash.slice(1));
+      const chapter = target?.closest('.chapters section') ?? chapters[0];
+      chapters.forEach(section => { section.hidden = section !== chapter; });
+      links.forEach(link => link.toggleAttribute('aria-current', link.hash === '#' + chapter.id));
+      target?.closest('details')?.setAttribute('open', '');
+      if (target) target.scrollIntoView();
+    }
+    addEventListener('hashchange', openChapter);
+    openChapter();
+  </script>
 </body>
 </html>
