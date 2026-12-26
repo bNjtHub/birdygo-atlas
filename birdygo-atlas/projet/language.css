@@ -10,7 +10,7 @@
 .atlas-language button:hover { color: #006f78; background: #ffffff9e }
 .atlas-language button[aria-pressed=true] { background: #14253b; color: white }
 .atlas-language button:focus-visible { outline: 2px solid #00757a; outline-offset: 2px }
-.atlas-language button img { width: 18px; height: 12px; border-radius: 2px }
+.atlas-language button img { width: 18px; height: 18px }
 header.wrap .brand + a { margin-left: auto; font-weight: 750; color: var(--teal) }
 aside .brand .atlas-language { margin-left: auto }
 aside .brand .atlas-language button { padding: 0 8px; min-height: 32px }
@@ -28,7 +28,6 @@ aside .brand .atlas-language button { padding: 0 8px; min-height: 32px }
 /* The model name already appears in the two workshop tabs. */
 aside .brand > h1 { display: none }
 aside .brand > span { display: none }
-aside .brand .atlas-language button img { width: 18px; height: 12px }
 @media (max-width: 460px) {
   aside .brand .atlas-language button { font-size: 0; gap: 0; min-width: 38px }
 }

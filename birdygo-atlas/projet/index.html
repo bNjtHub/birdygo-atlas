@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BirdyGo Atlas · Du chant à l’image.</title>
-  <meta name="description" content="BirdyGo Atlas illustre les oiseaux entendus dans votre jardin. Fabriquez un cadre à encre électronique ou affichez la planche en fond d’écran sous Windows.">
+  <meta name="description" content="BirdyGo Atlas illustre les oiseaux entendus dans ton jardin. Fabrique un cadre à encre électronique ou affiche la planche en fond d’écran sous Windows.">
   <link rel="canonical" href="https://birdygo.app/atlas/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="BirdyGo Atlas · Du chant à l’image.">
-  <meta property="og:description" content="Les oiseaux de votre jardin s’invitent dans un cadre ou en fond d’écran sous Windows, au fil de leurs chants.">
+  <meta property="og:description" content="Les oiseaux de ton jardin s’invitent dans un cadre ou en fond d’écran sous Windows, au fil de leurs chants.">
   <meta property="og:url" content="https://birdygo.app/atlas/">
   <meta property="og:image" content="https://birdygo.app/atlas/og-atlas.png">
   <meta property="og:image:alt" content="Martin-pêcheur illustré, cadre à encre électronique et station audio BirdyGo Atlas">
@@ -25,15 +25,13 @@
     openFrameView();
     window.addEventListener('hashchange', openFrameView);
   </script>
-  <link rel="stylesheet" href="atlas.css?v=070-home">
-  <script defer src="atlas.js?v=070"></script>
+  <link rel="stylesheet" href="atlas.css?v=070-simple">
+  <script defer src="atlas.js?v=070-simple"></script>
 </head>
 <body id="projet">
   <a class="skip" href="#contenu">Aller au contenu</a>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
-    <symbol id="box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
-    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 4v15c3 0 7 0 10 2 3-2 7-2 10-2V4c-3 0-7 0-10 2v15"/></symbol>
   </svg>
   <header class="wrap">
     <a class="brand" href="#projet"><img src="atlas.svg" alt="BirdyGo Atlas" width="147" height="54"></a>
@@ -41,10 +39,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h20M2 12h20M2 17h20"/></svg>
     </button>
     <nav id="nav" aria-label="Navigation principale">
-      <a href="#projet" aria-current="location">Le projet</a>
-      <a href="#fabrication">Matériel</a>
-      <a href="cadre/">Cadre</a>
-      <a href="station-audio/">Station audio</a>
+      <a href="#fabrication">Fabriquer</a>
       <a href="#windows">Windows</a>
       <a href="guide/">Guide</a>
     </nav>
@@ -54,7 +49,7 @@
       <div class="copy">
         <!-- repository --><p class="label"><a href="https://github.com/bNjtHub/birdygo-atlas">Projet open source</a></p><!-- /repository -->
         <h1 id="titre">Du chant<br><em>à l’image<span class="dot">.</span></em></h1>
-        <p class="lead">Les oiseaux de votre jardin prennent vie sur votre cadre ou votre bureau, au fil de leurs chants.</p>
+        <p class="lead">Les oiseaux de ton jardin prennent vie sur ton cadre ou ton bureau, au fil de leurs chants.</p>
         <div class="actions routes">
           <a class="primary" href="#windows"><svg viewBox="0 0 20 20" aria-hidden="true" class="solid"><path d="M1 1h8v8H1zM11 1h8v8h-8zM1 11h8v8H1zM11 11h8v8h-8z"/></svg>Essayer sur Windows</a>
           <a class="docs" href="#fabrication">Fabriquer mon cadre <svg aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -88,12 +83,14 @@
           <a href="photos/station-sous-abri.webp"><img width="960" height="1200" loading="lazy" src="photos/station-sous-abri.webp" alt="Station fixée à un poteau en bois sous une avancée de toit"><span>La pose sous abri</span></a>
         </div>
         <div>
-          <p class="label">Matériel et montage</p>
           <h2 id="build">Fabriquer Atlas</h2>
-          <p>Un micro capte les chants et BirdNET-Go identifie les espèces. Atlas associe à chacune une illustration ancienne. La planche s’affiche dans un navigateur ou sur un cadre à construire soi-même.</p>
+          <ol class="steps">
+            <li>Un micro écoute le jardin.</li>
+            <li>BirdNET-Go reconnaît l’oiseau.</li>
+            <li>Son portrait s’affiche.</li>
+          </ol>
           <div class="films">
-            <button type="button" data-film="atlas.mp4" aria-haspopup="dialog">▶ En photos · 17 s</button>
-            <button type="button" data-film="atlas-3d.mp4" aria-haspopup="dialog">▶ En 3D · 15 s</button>
+            <button type="button" data-film="atlas.mp4" aria-haspopup="dialog">▶ Voir la vidéo · 17 s</button>
           </div>
           <article>
             <h3>Le cadre</h3>
@@ -101,10 +98,9 @@
               <video width="512" height="512" muted playsinline loop preload="none" poster="cadre.png?v=planche" data-src="cadre.mp4?v=planche" aria-hidden="true"></video>
               <svg viewBox="0 0 24 24" class="solid" aria-hidden="true"><path d="M7 4v16l13-8Z"/><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
             </button>
-            <p>Un cadre de 30 × 40 cm, un écran à encre électronique de 13,3 pouces et un support imprimé en 3D.</p>
+            <p>Un écran à encre électronique dans un cadre de 30 × 40 cm.</p>
             <div class="links">
-              <a href="cadre/#materiel" aria-label="Matériel du cadre">Liste du matériel <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-              <a href="cadre/" aria-label="Atelier 3D du cadre"><svg aria-hidden="true"><use href="#box"/></svg> Atelier 3D</a>
+              <a href="cadre/">Fabriquer le cadre <svg aria-hidden="true"><use href="#arrow"/></svg></a>
             </div>
           </article>
           <article>
@@ -113,10 +109,9 @@
               <video width="512" height="512" muted playsinline loop preload="none" poster="station-audio.png" data-src="station-audio.mp4" aria-hidden="true"></video>
               <svg viewBox="0 0 24 24" class="solid" aria-hidden="true"><path d="M7 4v16l13-8Z"/><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
             </button>
-            <p>Le micro USB se pince sous la casquette du boîtier ESP32-S3. Installez la station à l’abri de la pluie.</p>
+            <p>Un micro dans son boîtier, à poser à l’abri de la pluie.</p>
             <div class="links">
-              <a href="station-audio/#materiel" aria-label="Matériel de la station audio">Liste du matériel <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-              <a href="station-audio/" aria-label="Atelier 3D de la station audio"><svg aria-hidden="true"><use href="#box"/></svg> Atelier 3D</a>
+              <a href="station-audio/">Fabriquer la station <svg aria-hidden="true"><use href="#arrow"/></svg></a>
             </div>
           </article>
         </div>
@@ -126,18 +121,11 @@
       <div>
         <p class="label">Application Windows 10 et 11</p>
         <h2 id="wallpaper">Le jardin en fond d’écran</h2>
-        <p>Essayez Atlas sans micro ni serveur. En <strong>démo hors ligne</strong>, douze planches illustrées se succèdent sur votre bureau.</p>
-        <p>Vous avez déjà un serveur ? Choisissez <strong>Mon Atlas</strong> pour afficher les oiseaux de votre jardin. Pour changer de disposition, cliquez sur l’oiseau près de l’horloge, puis sur « Disposition du fond ».</p>
+        <p>Essaie Atlas sans micro ni serveur : douze planches illustrées se succèdent sur ton bureau.</p>
         <div class="actions">
-          <a class="primary" href="windows/birdygo-atlas.exe" download><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Version portable (.exe)</a>
-          <!-- installer -->
-          <a class="primary installer" href="windows/BirdyGo-Atlas-0.7.0-x64.msi" download aria-describedby="msi-note"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Installeur (.msi)</a>
-          <!-- /installer -->
+          <a class="primary" href="windows/birdygo-atlas.exe" download><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Télécharger pour Windows</a>
         </div>
-        <p class="version">Version 0.7.0 · x64 · EXE non signé · <a href="guide/#pc">Guide Windows</a> · <a href="guide/#verification">Vérifier l’EXE</a></p>
-        <!-- installer -->
-        <p class="version" id="msi-note"><strong>Installation Windows.</strong> Le MSI conserve vos réglages. Son certificat est autosigné. Windows peut afficher un avertissement.</p>
-        <!-- /installer -->
+        <p class="version">Version 0.7.0. Windows peut afficher un avertissement. <a href="guide/#pc">Installeur et aide</a></p>
       </div>
       <div class="wallpaper-demo">
         <div class="monitor">
@@ -155,10 +143,8 @@
           <button type="button" aria-pressed="true" data-view="classic">Classique</button>
           <button type="button" aria-pressed="false" data-view="desktop">Bureau Windows</button>
           <button type="button" aria-pressed="false" data-view="panorama">Panorama</button>
-          <button type="button" aria-pressed="false" data-view="plate">Planche ornitho.</button>
+          <button type="button" aria-pressed="false" data-view="plate">Planche</button>
         </div>
-        <p class="view-caption" aria-live="polite"><span>Le dernier oiseau entendu occupe le centre de la planche.</span><span hidden>La marge de gauche laisse la place aux icônes du bureau.</span><span hidden>Les oiseaux se partagent la page sans sujet central.</span><span hidden>Chaque numéro renvoie au nom de l’oiseau dans la légende.</span></p>
-        <a class="enlarge" target="_blank" rel="noopener" href="wallpaper-classic-fr.webp">Agrandir l’aperçu</a>
       </div>
     </section>
   </main>

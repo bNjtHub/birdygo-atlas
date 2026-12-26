@@ -293,7 +293,7 @@ function fitSimulator(){
   $('fitPreset').setAttribute('aria-pressed',profile===2);
   $('fitDraft').setAttribute('aria-pressed',profile===1);
   $('fitDraft').textContent=saved||profile===1?'Mes mesures':'Autre cadre';
-  $('fitSummary').textContent=profile?'Fond du cadre · vue arrière · mm':'Fond 300 × 400 mm · sans encoche. Choisissez Personnalisé si une fixation gêne ou si le fond est différent.';
+  $('fitSummary').textContent=profile?'Fond du cadre · vue arrière · mm':'Fond 300 × 400 mm · sans encoche. Choisis Personnalisé si une fixation gêne ou si le fond est différent.';
   ruler.replaceChildren();
   const {W,H,X,Y,Gap,rivets}=state;
   const badge=document.querySelector('.brand span');

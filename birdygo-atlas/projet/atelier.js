@@ -13,6 +13,8 @@ function startWorkshop(parts) {
   const preview = document.querySelector('#expandPanel');
   const views = document.querySelectorAll('nav button');
   const hashes = steps.map(step => step.dataset.hash);
+  const parentOf = step => steps.findIndex(other => other.getAttribute('aria-controls') === step.dataset.parent);
+  const mainSteps = steps.filter(step => !step.dataset.parent).length;
   let current = 0;
   let expandedFiles = false;
   const frame = !!parts().sheets;
@@ -27,11 +29,27 @@ function startWorkshop(parts) {
   if(frame){
     document.getElementById('fitExports').closest('details').hidden=true;
     document.getElementById('directView').onclick=()=>change(hashes.indexOf('mon-cadre'));
-    document.getElementById('directView').textContent='Modifier dans Mon cadre';
+    document.getElementById('directView').textContent='Modifier les dimensions';
   }
+
+  steps.forEach((step, index) => {
+    if (index < mainSteps) return;
+    const row = document.createElement('button');
+    row.className = 'row';
+    row.textContent = stepNames[index];
+    row.onclick = () => step.click();
+    const parent = document.getElementById(step.dataset.parent);
+    const views = parent.querySelector('hr:has(+ small + nav)');
+    if (views) views.before(row);
+    else parent.append(row);
+  });
+  const viewsRow = panel.querySelector('.views');
+  viewsRow.onclick = () => viewsRow.setAttribute('aria-expanded', String(viewsRow.getAttribute('aria-expanded') !== 'true'));
 
   function sync(index) {
     current = index;
+    const parent = parentOf(steps[index]);
+    if (parent >= 0) steps[parent].classList.add('active');
     const hash = hashes[index];
     if(hash==='gabarits')refreshGuide();
     if(hash==='impression'&&!frame){
@@ -56,9 +74,9 @@ function startWorkshop(parts) {
     const back = paging.querySelector('.back');
     const next = paging.querySelector('.next');
     back.hidden = !index;
-    next.hidden = index === steps.length - 1;
+    next.hidden = index === mainSteps - 1;
     paging.querySelector('a').hidden = !next.hidden;
-    next.textContent = next.hidden ? '' : stepNames[index + 1] + ' →';
+    next.textContent = parent >= 0 ? 'Terminé' : next.hidden ? '' : stepNames[index + 1] + ' →';
     panel.scrollTop = 0;
   }
   function change(index) {
@@ -66,8 +84,9 @@ function startWorkshop(parts) {
     steps[index].focus({preventScroll:true});
   }
   steps.forEach((step, index) => step.addEventListener('click', () => sync(index)));
-  paging.querySelector('.back').onclick = () => change(current - 1);
-  paging.querySelector('.next').onclick = () => change(current + 1);
+  const upward = () => parentOf(steps[current]);
+  paging.querySelector('.back').onclick = () => change(upward() >= 0 ? upward() : current - 1);
+  paging.querySelector('.next').onclick = () => change(upward() >= 0 ? upward() : current + 1);
   for (const button of panel.querySelectorAll('[data-view]')) {
     button.onclick = () => {
       if (preview.getAttribute('aria-pressed') === 'true') preview.click();
@@ -196,9 +215,9 @@ function cuttingGuide(parts) {
     next.disabled=n===visible.length-1;
     pager.hidden=list.hidden=visible.length===1;
     if(index===0)return;
-    if (tiled) note.textContent = 'Imprimez les 4 feuilles A4 à 100 %, sans ajustement. Vérifiez les barres de 100 mm, puis alignez les croix avec 20 mm de recouvrement. Fenêtre de 201 × 268 mm.';
-    else if (index===1) note.textContent = 'Reportez les cotes sur le carton. Pour découper à taille réelle, utilisez le patron en 4 feuilles A4.';
-    else if (index===3) note.textContent = 'Imprimez à 100 %, sans ajustement. Vérifiez la barre de 100 mm. Les croix servent à aligner le socle, sans perçage.';
+    if (tiled) note.textContent = 'Imprime les 4 feuilles A4 à 100 %, sans ajustement. Vérifie les barres de 100 mm, puis aligne les croix avec 20 mm de recouvrement. Fenêtre de 201 × 268 mm.';
+    else if (index===1) note.textContent = 'Reporte les cotes sur le carton. Pour découper à taille réelle, utilise le patron en 4 feuilles A4.';
+    else if (index===3) note.textContent = 'Imprime à 100 %, sans ajustement. Vérifie la barre de 100 mm. Les croix servent à aligner le socle, sans perçage.';
     link.textContent = tiled?'Ouvrir le patron PDF · 4 pages':'Ouvrir le guide PDF · 3 pages';
   }
   return (keepPage=false)=>{
@@ -213,7 +232,7 @@ function cuttingGuide(parts) {
 function stationGuide(parts){
   const panel=document.getElementById('patterns');
   const tests=document.createElement('div');
-  tests.innerHTML='<h2>Vérifier les ajustements</h2><p>Testez la pince, les rails et les passe-câbles à taille réelle avant d’imprimer le boîtier.</p>';
+  tests.innerHTML='<h2>Vérifier les ajustements</h2><p>Teste la pince, les rails et les passe-câbles à taille réelle avant d’imprimer le boîtier.</p>';
   tests.append(document.getElementById('clipTest'),document.getElementById('plate'));
   const extras=document.createElement('details');
   extras.innerHTML='<summary>Essais individuels</summary>';
@@ -225,7 +244,7 @@ function stationGuide(parts){
   }
   tests.append(extras);
   const joint=document.createElement('div');
-  joint.innerHTML='<h3>Joint de façade</h3><p>Imprimez les deux profils à plat. Essayez-les un par un dans la rainure.</p>';
+  joint.innerHTML='<h3>Joint de façade</h3><p>Imprime les deux profils à plat. Essaie-les un par un dans la rainure.</p>';
   joint.append(document.getElementById('patternTpu'));
   const paper=document.getElementById('paper');
   const foam=document.createElement('div');
@@ -289,7 +308,7 @@ function downloadGallery(parts) {
     }
     function frameBlocked(){return !station && (!buttons.length || (kit.selection&&!kit.selection.ready))}
     if (!buttons.length) {
-      gallery.textContent = 'Vérifiez les dimensions dans Configuration pour préparer les fichiers.';
+      gallery.textContent = 'Vérifie les dimensions dans Choisir pour préparer les fichiers.';
       return;
     }
     const cache = new Map();
@@ -339,7 +358,7 @@ function downloadGallery(parts) {
     const custom = station && (!find('stationProject') || !source.ams);
     if(station) groups.all.push({
       button:pack, key:'kit',
-      item:row('Station audio · kit ZIP','PETG et TPU · selon vos réglages','01-Cuve.stl',source.ams?'face':'02-Facade.stl')
+      item:row('Station audio · kit ZIP','PETG et TPU · selon tes réglages','01-Cuve.stl',source.ams?'face':'02-Facade.stl')
     });
     const direct = (action,item) => {
       const button = document.createElement('button');
@@ -373,16 +392,16 @@ function downloadGallery(parts) {
     const legacy=find('completeProject');
     if(legacy){
       const archive=document.createElement('details');
-      archive.innerHTML='<summary>Projet combiné</summary><p>Cadre fixe avec cales PETG. Ce projet ne reprend pas vos mesures.</p>';
+      archive.innerHTML='<summary>Projet combiné</summary><p>Cadre fixe avec cales PETG. Ce projet ne reprend pas tes mesures.</p>';
       archive.append(legacy.button.cloneNode(true));
       archive.lastChild.removeAttribute('id');
       archive.lastChild.onclick=()=>legacy.button.click();
       gallery.append(archive);
     }
     const hints = {
-      all:'Le ZIP suit vos réglages. Ouvrez ses 3MF dans Bambu Studio ou utilisez les STL séparément.',
-      family:'Choisissez un ensemble ou retrouvez un plateau individuel plus bas.',
-      STL:'Un fichier par pièce. Réglez la matière et les supports dans votre trancheur.'
+      all:'Le ZIP suit tes réglages. Ouvre ses 3MF dans Bambu Studio ou utilise les STL séparément.',
+      family:'Choisis un ensemble ou retrouve un plateau individuel plus bas.',
+      STL:'Un fichier par pièce. Règle la matière et les supports dans ton trancheur.'
     };
     function printInfo(item,key) {
       const id = item.images[0] || '';
@@ -628,7 +647,7 @@ function frameDownloads(gallery,kit,groups,picture){
   summary.append(current,button('editFrame','Modifier',()=>{
     document.querySelector('.tabs [aria-controls='+(selection?'fitPanel':'settings')+']').click();
   }));
-  const main=make('h3','','Choisissez les pièces à imprimer');
+  const main=make('h3','','Choisis les pièces à imprimer');
   const area=make('div','partArea');
   gallery.replaceChildren(summary,main,area);
   const plate=key=>groups.Plateaux.find(p=>p.key===key);

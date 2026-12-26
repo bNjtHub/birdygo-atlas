@@ -12,13 +12,13 @@
   const picker = document.createElement('div');
   picker.className = 'atlas-language';
   picker.setAttribute('role', 'group');
-  for (const [code, flag, name] of [['fr','fr','Français'],['en','gb','English']]) {
+  for (const [code, name] of [['fr','Français'],['en','English']]) {
     const button = document.createElement('button');
     button.type = 'button';
     button.lang = code;
     button.title = name;
     button.setAttribute('aria-label', name);
-    button.innerHTML = '<img src="/atlas/flag-' + flag + '.svg" width="18" height="12" alt="">' + code.toUpperCase();
+    button.innerHTML = '<img src="/assets/flags/' + code + '.svg" width="18" height="18" alt="">' + code.toUpperCase();
     button.onclick = () => select(code);
     picker.append(button);
   }
@@ -32,7 +32,7 @@
       const title = text.slice(0, -2);
       if (Object.hasOwn(labels, title)) return labels[title] + ' →';
     }
-    const note = '. Imprimez à 100 % et vérifiez le trait de 100 mm. Testez sur papier avant de découper le fond.';
+    const note = '. Imprime à 100 % et vérifie le trait de 100 mm. Teste sur papier avant de découper le fond.';
     if (text.endsWith(note)) {
       const type = text.slice(0,-note.length).replace('Encoche rivet droit','Right rivet notch')
         .replace('Sans encoche','No notch').replace(/(\d+) encoches?$/, (_,n) => n+' notch'+(n==='1'?'':'es'));

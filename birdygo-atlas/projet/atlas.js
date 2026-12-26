@@ -24,7 +24,7 @@ listen.addEventListener('click', async () => {
   try {
     await audio.play();
   } catch (e) {
-    if (e.name !== 'AbortError') error.textContent = 'Lecture impossible. Réessayez dans un instant.';
+    if (e.name !== 'AbortError') error.textContent = 'Lecture impossible. Réessaie dans un instant.';
     playback();
   }
 });
@@ -108,9 +108,9 @@ document.addEventListener('keydown', event => {
   }
 });
 function updateSection() {
-  const active = ['#fabrication', '#windows'].includes(location.hash) ? location.hash : '#projet';
-  nav.querySelector('[aria-current]').removeAttribute('aria-current');
-  nav.querySelector('a[href="' + active + '"]').setAttribute('aria-current', 'location');
+  nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  if (['#fabrication', '#windows'].includes(location.hash))
+    nav.querySelector('a[href="' + location.hash + '"]').setAttribute('aria-current', 'location');
 }
 window.addEventListener('hashchange', updateSection);
 updateSection();
@@ -149,16 +149,12 @@ for (const button of document.querySelectorAll('.preview')) {
 const screen = document.querySelector('#screen');
 if (screen) {
   const views = [...document.querySelectorAll('.view-picker button')];
-  const captions = document.querySelectorAll('.view-caption span');
   function selectView(button) {
     const lang = document.documentElement.lang === 'en' ? 'en' : 'fr';
     const src = 'wallpaper-' + button.dataset.view + '-' + lang + '.webp';
-    views.forEach((item, index) => {
-      item.setAttribute('aria-pressed', String(item === button));
-      captions[index].hidden = item !== button;
-    });
+    views.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     screen.querySelector('img').src = src;
-    screen.href = document.querySelector('.enlarge').href = src;
+    screen.href = src;
   }
   views.forEach(button => button.addEventListener('click', () => selectView(button)));
   const syncLanguage = () => selectView(views.find(v => v.getAttribute('aria-pressed') === 'true'));

@@ -12,7 +12,7 @@ Dans les deux ateliers, **Matériel** propose les liens vers les articles identi
 | Station audio | [Liste du matériel](https://birdygo.app/atlas/station-audio/#materiel) | [Tutoriel 3D](https://birdygo.app/atlas/station-audio/) | [Relier le micro](../README.fr.md#station) |
 | Fond d’écran | PC Windows 10 ou 11 x64 | [Version portable ou installeur](https://birdygo.app/atlas/#windows) | [Brancher son Atlas](../applications/windows/#mon-atlas) |
 
-Le cadre se prépare en huit étapes et la station audio en six, de la configuration au montage. Hors ligne, **Configuration** s’appelle **Réglages** et **Fichiers 3D** s’appelle **Fichiers**. Les essais de la station sont dans **Gabarits**. Pour les premières versions de la casquette et du réflecteur, consulte le [guide des abris](ABRIS.md).
+Le cadre et la station audio se préparent en quatre étapes : **Choisir**, **Réunir**, **Imprimer** et **Monter**. Hors ligne, **Choisir** s’appelle **Réglages** et **Imprimer** s’appelle **Fichiers**. Les essais de la station sont dans **Gabarits**. Pour les premières versions de la casquette et du réflecteur, consulte le [guide des abris](ABRIS.md).
 
 ## Projets Bambu Studio
 
