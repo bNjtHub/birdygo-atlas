@@ -6,10 +6,12 @@ from __future__ import annotations
 import re
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 from fugleramme.render import paper
+from fugleramme.render.collage import render_collage
 from fugleramme.render.paper import PAD, TARGET_PAPER, TILE, paper_texture, process_sprite
+from fugleramme.render.plate import render_plate
 from fugleramme.web import TEMPLATES_DIR
 
 
@@ -83,3 +85,58 @@ def test_levelling_stays_near_the_cut_and_within_its_cap(monkeypatch):
     assert moved.max() <= cap
     assert moved[np.pad(halo, PAD)].max() > 0
     assert moved[inside].max() == 0
+
+
+def test_a_smaller_page_keeps_a_faint_outline_near_the_cut():
+    size, cut, line = 80, 10, 13  # the outline is 3 px in from the cut
+    sprite = np.zeros((size, size, 4), np.uint8)
+    sprite[cut : size - cut, cut : size - cut] = (*TARGET_PAPER, 255)
+    faint = tuple(tone - 20 for tone in TARGET_PAPER)
+    sprite[cut : size - cut, line, :3] = faint
+    middle = (PAD + size // 2, PAD + line)
+
+    def outline(short: int) -> tuple[int, ...]:
+        drawn = process_sprite(
+            Image.fromarray(sprite), (0, 0), TARGET_PAPER, textured=False, short=short
+        )
+        return tuple(int(tone) for tone in np.asarray(drawn)[middle][:3])
+
+    assert outline(1200) == TARGET_PAPER
+    assert outline(480) == faint
+
+
+def test_a_sprite_with_no_paper_halo_comes_back_as_it_is():
+    sprite = Image.new("RGBA", (60, 40))
+    sprite.paste((192, 195, 197, 255), (10, 10, 50, 30))  # as pale as scan paper
+    sprite.paste((30, 30, 30, 255), (28, 30, 30, 40))  # a leg two pixels wide
+    sprite.paste((90, 140, 210, 12), (0, 0, 60, 6))  # a wash below the alpha that counts as ink
+    padded = Image.new("RGBA", (60 + 2 * PAD, 40 + 2 * PAD))
+    padded.paste(sprite, (PAD, PAD))
+    for textured in (False, True):
+        proc = process_sprite(sprite, (0, 0), textured=textured, paper_halo=False)
+        assert proc.getchannel("A").tobytes() == padded.getchannel("A").tobytes()
+        assert proc.crop((PAD, PAD, PAD + 60, PAD + 40)).tobytes() == sprite.tobytes()
+        assert process_sprite(sprite, (0, 0), textured=textured).tobytes() != proc.tobytes()
+
+
+def test_a_style_without_a_halo_draws_pale_birds_as_they_are_on_every_page(tmp_path):
+    colour = (190, 192, 194)
+    bird = tmp_path / "birds" / "turdus-merula.png"
+    perch = tmp_path / "perches" / "oak.png"
+    for path in (bird, perch):
+        path.parent.mkdir()
+        img = Image.new("RGBA", (120, 120))
+        ImageDraw.Draw(img).ellipse((0, 0, 119, 119), fill=(*colour, 255))
+        img.save(path)
+
+    def centres():
+        pages = (
+            render_plate(bird, resolution=(400, 400)),
+            render_plate(None, perches=[perch], resolution=(400, 400)),
+            render_collage([("Turdus merula", bird)], resolution=(400, 400), show_names=False),
+        )
+        return [page.getpixel((200, 200))[:3] for page in pages]
+
+    assert all(rgb != colour for rgb in centres())
+    (tmp_path / "style.json").write_text('{"paper_halo":false}')
+    assert centres() == [colour] * 3

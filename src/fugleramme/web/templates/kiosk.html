@@ -79,6 +79,9 @@
   #about th { font-weight: 400; font-size: 11.5px; color: #8a8578; text-align: left; padding: 0 0 4px; }
   #about td { padding: 4px 0; border-top: 1px solid #dcd6c8; }
   #about td:nth-child(2), #about th:nth-child(2) { padding-left: 12px; white-space: nowrap; font-size: 13px; }
+  /* A short artist stays on one line and a long one wraps, so Heard stays in the panel. */
+  #about td div { width: max-content; max-width: 12em; white-space: normal; overflow-wrap: break-word; }
+  #about small { display: block; font-size: 11.5px; }
   #about td:last-child, #about th:last-child { padding-left: 12px; text-align: right; font-variant-numeric: tabular-nums; }
   #about p.border { border-top: 1px solid #dcd6c8; margin-top: 0; padding-top: 4px; }
   #about footer { margin-top: 10px; font-size: 12px; }
@@ -147,7 +150,11 @@
   // Crossfade in place; a new page shape moves the paper too, so that snaps.
   const swap = (next) => {
     const reshaped = next.naturalWidth * collage.naturalHeight !== next.naturalHeight * collage.naturalWidth;
-    if (collage.hidden || reshaped || calm.matches) { collage.src = next.src; return; }
+    if (collage.hidden || reshaped || calm.matches) {
+      over.replaceChildren();  // an older page still fading in would end up on top
+      collage.src = next.src;
+      return;
+    }
     next.className = "fade";
     next.alt = "";
     next.onanimationend = () => { collage.src = next.src; collage.decode().finally(() => next.remove()); };
@@ -198,14 +205,16 @@
     if (e.pointerType === "mouse" || !root.classList.contains("awake")) return wake();
     if (!e.target.closest("#controls a")) sleep();
   });
-  let token = null;
+  let token = null, asked = 0, up = 0;  // pictures asked for, and which of them is up
   async function tick() {
     try {
       const state = await (await fetch("state", {cache: "no-store"})).json();
       if (state.token !== token) {
         token = state.token;
+        const nth = ++asked;
         const next = new Image();  // decode before swapping, so the frame never blanks
-        next.onload = () => swap(next);
+        next.onload = () => { if (nth > up) { up = nth; swap(next); } };  // never back to an older page
+        next.onerror = () => { if (nth === asked) token = null; };  // ask again next tick
         next.src = "collage.png?v=" + encodeURIComponent(token);
         if (root.classList.contains("open")) tell();
       }

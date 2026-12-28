@@ -28,6 +28,11 @@ hooks:
   - hooks/badges.py
   - hooks/species.py
 
+# A link to a heading that was renamed is only an info line otherwise, which --strict lets by.
+validation:
+  links:
+    anchors: warn
+
 markdown_extensions:
   - tables
   - admonition
@@ -57,7 +62,11 @@ nav:
     - Troubleshooting: troubleshooting.md
   - Birds:
     - Species coverage: species.md
+    - Other artwork styles: artwork-styles.md
     - Adding artwork: adding-artwork.md
+  - For developers:
+    - Endpoints: dev/endpoints.md
+    - Architecture and design: dev/architecture.md
   - BirdyGo Atlas:
     - Galerie: birdygo-gallery.md
     - Composition: birdygo-render.md

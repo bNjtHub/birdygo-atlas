@@ -41,6 +41,10 @@ export const signedOut = (response) => {
   return true;
 };
 
+// What a 403 to a post means: the page opened, through a proxy that rewrites Host, but
+// an open frame takes no post from a website's name (`server._sent_by_website`).
+export const notHere = "Ouvrez l'administration avec l'adresse IP du cadre et activez-y d'abord la connexion.";
+
 // Blocked site data makes every touch of browser storage throw, which at a
 // module's top level would stop the whole admin. What it held is a convenience.
 export function recall(storage, key) {

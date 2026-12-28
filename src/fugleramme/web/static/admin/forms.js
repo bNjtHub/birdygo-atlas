@@ -1,6 +1,6 @@
 // What every settings form shares: one save bar, shown once any of them differs
 // from what the server served, which saves every changed form or drops them all.
-import {cfg, keep, recall, serialize} from "./common.js";
+import {cfg, keep, notHere, recall, serialize} from "./common.js";
 import {showTab, tabs} from "./page.js";
 
 // A save or a discard reloads the page, so the scroll position is carried
@@ -84,17 +84,19 @@ async function saveAll() {
   saving = save.disabled = discard.disabled = true;
   said.textContent = "Enregistrement…";
   let next = "admin";
+  let failed = "Non enregistré. Le cadre n'a pas répondu.";
   try {
     for (const form of dirty) {
       const answer = await fetch("admin", {method: "POST", body: new URLSearchParams(new FormData(form))});
       if (answer.status === 401) break;  // signed out, or a new password just ended the session
+      if (answer.status === 403) failed = "Non enregistré. " + notHere;
       if (!answer.ok) throw new Error(answer.status);
       const landed = new URL(answer.url);
       if (landed.searchParams.has("refused")) next = landed.pathname + landed.search;
     }
   } catch (e) {
     saving = save.disabled = discard.disabled = false;
-    said.textContent = "Non enregistré. Le cadre n'a pas répondu.";
+    said.textContent = failed;
     said.className = "said bad";
     return;
   }

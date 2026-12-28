@@ -12,9 +12,9 @@ from datetime import date
 from pathlib import Path
 from typing import NamedTuple
 
-import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from ..names import spec_of
 from . import fonts
 from .paper import PAD, PANEL_PAPER, paper_texture, process_sprite
 
@@ -57,15 +57,6 @@ class Edges(NamedTuple):
 
 
 NO_MARGIN = Edges(0, 0, 0, 0)
-
-
-def corners(size: tuple[int, int], keep_out: Edges) -> np.ndarray:
-    """The page's four corners as far in as `keep_out` reaches from each edge, as a mask."""
-    width, height = size
-    x0, y0, x1, y1 = keep_out.window(size)
-    taken = np.zeros((height, width), dtype=bool)
-    taken[:y0, :x0] = taken[:y0, x1:] = taken[y1:, :x0] = taken[y1:, x1:] = True
-    return taken
 
 
 def banded(page: Image.Image, margin: Edges, ink: int | tuple[int, int, int]) -> Image.Image:
@@ -313,7 +304,13 @@ def draw_perch(
     x0, y0, x1, y1 = margin.window(canvas.size)
     fitted = fit(perch, (min(target, x1 - x0), min(target, y1 - y0)))
     origin = (x0 + (x1 - x0 - fitted.width) // 2 - PAD, y0 + (y1 - y0 - fitted.height) // 2 - PAD)
-    proc = process_sprite(fitted, origin, textured=textured)
+    proc = process_sprite(
+        fitted,
+        origin,
+        textured=textured,
+        paper_halo=spec_of(path).paper_halo,
+        short=min(canvas.size),
+    )
     canvas.paste(proc, origin, proc)
 
 

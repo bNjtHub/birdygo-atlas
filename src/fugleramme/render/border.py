@@ -10,21 +10,23 @@ each side is a strip of the wood cut to length and the four are joined at 45 deg
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance
 
 from ..names import BORDER_SPEC
 from .page import NO_MARGIN, Edges
+from .paper import INK_ALPHA
 
 CORNER = "corner"  # the corner piece's name, drawn for the top-left corner
 WOOD = "wood"  # a wooden border's picture: four strips of the wood, one above the other
 SUFFIX = ".webp"
 _SIDE_SHADE = 0.93  # the side planks' tone, of the top and bottom's
 _HAIRLINE = 0.72  # the hairline along a wooden border's edges, of the wood's own tone
-_DEEPER = 0.005  # a corner this much deeper than the sides, of the short side, is kept clear
 _MOST = 0.25  # the deepest a border is drawn, of the short side, so a page keeps its middle
 
 Layout = dict[str, list[Any]]
@@ -45,17 +47,78 @@ class Border:
     ink: int = 1
     overhang: int = 0
     mirror: bool = False
-    layout: Layout = field(default_factory=dict)
+    # A dict cannot be hashed, and a border is part of the packing's cache key.
+    layout: Layout = field(default_factory=dict, hash=False)
 
     @property
     def side_share(self) -> float:
         """How far the sides' ink reaches in from the edge, of the page's short side."""
         return self.share * self.ink / self.band
 
-    @property
-    def deep_corners(self) -> bool:
-        """Whether the corner pieces reach in further than the sides."""
-        return self.share - self.side_share > _DEEPER
+
+@dataclass(frozen=True)
+class KeepOut:
+    """The paper the birds keep off in the page's corners. `border`'s corner pieces sit `at`
+    in from the page's edges, and the birds keep `paper` from their ink on each edge's side,
+    all fractions of the short side."""
+
+    border: Border
+    at: Edges
+    paper: Edges
+
+    def mask(self, size: tuple[int, int]) -> np.ndarray:
+        """That paper on a page of `size`: each corner out to a quarter circle that runs on
+        from the lines the birds keep to along its two sides, so with the sides' margin the
+        paper they are left is one rectangle with rounded corners. A corner whose two edges
+        keep different paper is rounded for the wider of them."""
+        width, height = size
+        short = min(size)
+        x0, y0, x1, y1 = self.at.window(size)
+        side = self.border.side_share
+        # Where the birds stop along each side, as `Context.birds_margin` has it.
+        lines = Edges(*(a + side + p for a, p in zip(self.at, self.paper, strict=True)))
+        lx0, ly0, lx1, ly1 = lines.window(size)
+        top, right, bottom, left = (round(short * edge) for edge in self.paper)
+        piece = _corner(self.border, depth(self.border, size))
+        iy, ix = np.nonzero(np.asarray(piece.getchannel("A")) > INK_ALPHA)
+        taken = np.zeros((height, width), dtype=bool)
+        # Each corner from its own corner of the page, where it is the top left one again:
+        # how far in the border sits, the line the birds keep to, and the paper between.
+        for mirrored, (at_x, line_x, gap_x) in enumerate(
+            ((x0, lx0, left), (width - x1, width - lx1, right))
+        ):
+            for flipped, (at_y, line_y, gap_y) in enumerate(
+                ((y0, ly0, top), (height - y1, height - ly1, bottom))
+            ):
+                # A piece turned a quarter into this corner has its ink the other way round.
+                turned = not self.border.mirror and mirrored != flipped
+                ink_x, ink_y = (iy, ix) if turned else (ix, iy)
+                # How far each inked pixel is past where the side's own ink may reach.
+                past_x, past_y = ink_x + at_x + gap_x - line_x, ink_y + at_y + gap_y - line_y
+                radius = _radius(past_x, past_y, gap_x, gap_y)
+                cx, cy = line_x + radius, line_y + radius
+                x, y = np.arange(min(width, cx))[None, :], np.arange(min(height, cy))[:, None]
+                view = taken[:: -1 if flipped else 1, :: -1 if mirrored else 1]
+                view[: y.size, : x.size] |= (x - cx) ** 2 + (y - cy) ** 2 >= radius**2
+        return taken
+
+
+def _radius(past_x: np.ndarray, past_y: np.ndarray, gap_x: int, gap_y: int) -> int:
+    """The smallest quarter circle that touches both lines the birds keep to in a corner and
+    stays the wider of the two edges' paper from the corner piece's ink: more than `gap`
+    pixels, centre to centre, which is within a pixel of what the sides keep. `past_x` and
+    `past_y` count each inked pixel from the first one the two sides' own ink leaves bare,
+    and only ink past that on both asks anything. Ink on it is the sides' own rule carried
+    into the piece and smeared a pixel deeper by the resize, and the lines already keep the
+    birds its edge's paper from the rest. A circle touching both lines, each moved `gap`
+    towards the corner, clears a point (a, b) past them once its radius is
+    a + b + sqrt(2ab), and the circle the birds get is `gap` smaller."""
+    deeper = (past_x > 0) & (past_y > 0)
+    if not deeper.any():
+        return 0
+    gap = max(gap_x, gap_y)
+    a, b = past_x[deeper] + gap - gap_x, past_y[deeper] + gap - gap_y
+    return max(0, math.ceil((a + b + np.sqrt(2 * a * b)).max()) - gap)
 
 
 def load(folder: Path) -> Border | None:
@@ -195,7 +258,7 @@ def _set(
     layer.alpha_composite(top.rotate(180), (deep - spill, height - deep))
     layer.alpha_composite(side.rotate(-90, expand=True), (width - deep, deep - spill))
     layer.alpha_composite(side.rotate(90, expand=True), (0, deep - spill))
-    tl = _open(border, CORNER).resize((deep, deep), Image.Resampling.LANCZOS)
+    tl = _corner(border, deep)
     # A font may carry a mirrored twin of its corner for the corners to its right and below.
     tr = tl.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if border.mirror else tl.rotate(-90)
     bl = tl.transpose(Image.Transpose.FLIP_TOP_BOTTOM) if border.mirror else tl.rotate(90)
@@ -204,6 +267,11 @@ def _set(
     layer.alpha_composite(bl, (0, height - deep))
     layer.alpha_composite(tl.rotate(180), (width - deep, height - deep))
     return layer
+
+
+def _corner(border: Border, deep: int) -> Image.Image:
+    """The corner piece as it is drawn in the top left corner, `deep` square."""
+    return _open(border, CORNER).resize((deep, deep), Image.Resampling.LANCZOS)
 
 
 def _plank(wood: Image.Image, row: int, length: int, deep: int) -> Image.Image:

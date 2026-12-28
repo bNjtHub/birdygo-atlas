@@ -6,20 +6,25 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import asdict
+from datetime import datetime, timedelta
 from urllib.parse import urljoin, urlsplit
 
 import pytest
 from markupsafe import escape
-from PIL import features
+from PIL import Image, features
 
 from fugleramme import fake, languages, modes
+from fugleramme.api import probe
 from fugleramme.birdweather import BirdWeatherSource
 from fugleramme.config import BIRDNET_PORT, DEFAULT_DETECTOR_URL, REPO_ROOT
 from fugleramme.languages import namer
+from fugleramme.names import style_spec
+from fugleramme.render.collage import NO_LIMIT
 from fugleramme.settings import MARGIN_CEILING, Settings, SettingsStore, merged
 from fugleramme.source import BIRDNET_GO, BIRDWEATHER, NEEDS_PASSWORD
 from fugleramme.status import Status
-from fugleramme.web import LOGIN, STATIC_DIR, admin, server
+from fugleramme.web import LOGIN, STATIC_DIR, admin, hostinfo, server
 
 PANEL = (1600, 1200)
 
@@ -30,6 +35,7 @@ def _page(
     settings = Settings(**overrides)
     ctx = modes.context(
         source,
+        tmp_path,
         tmp_path,
         settings,
         namer("sci", "", tmp_path),
@@ -127,7 +133,7 @@ def test_the_config_blob_carries_everything_the_script_reads(tmp_path, source):
 def test_a_species_with_no_artwork_is_marked_rather_than_dropped(tmp_path):
     name_of = namer("sci", "", tmp_path)
     html = admin.species_html(
-        [("Pica pica", "gould", ""), ("Corvus cornix", None, "")], name_of, None
+        [("Pica pica", "Gould", ""), ("Corvus cornix", None, "")], name_of, None
     )
     assert html.count("<li") == 2
     assert 'class="noart"' in html and "Corvus cornix" in html
@@ -141,13 +147,102 @@ def test_every_single_bird_mode_has_its_lines_for_the_info_panel():
 
 
 def test_the_info_panel_states_the_terms_each_shipped_style_gives_itself():
-    credited = {
-        path.parent.name: path.read_text()
-        for path in (REPO_ROOT / "assets" / "artwork").glob("*/ATTRIBUTION.md")
-    }
-    assert set(admin.TERMS) == set(credited)
-    for style, terms in admin.TERMS.items():
-        assert f"**{terms}**" in credited[style]
+    credited = list((REPO_ROOT / "assets" / "artwork").glob("*/ATTRIBUTION.md"))
+    assert credited
+    for path in credited:
+        assert f"**{style_spec(path.parent).terms}**" in path.read_text()
+
+
+PAGE = "https://example.org/photo"
+CC = "https://creativecommons.org/licenses/by/4.0/"
+
+
+def _pack(tmp_path, source, spec=None, entry=None, style="photo", mode="collage", heard=True):
+    """The context of a frame on a style of one bird and one perch, both filed as
+    `entry`. With `heard` it has heard that bird, a blackbird, and a magpie the style lacks."""
+    folder = tmp_path / "artwork" / style
+    files = ("birds/turdus-merula.png", "perches/twig.png")
+    for file in files:
+        (folder / file).parent.mkdir(parents=True)
+        Image.new("RGBA", (120, 90), (40, 40, 40, 255)).save(folder / file)
+    (folder / "style.json").write_text(json.dumps(spec or {}))
+    (folder / "manifest.json").write_text(json.dumps({file: entry or {} for file in files}))
+    now = datetime.now().astimezone()
+    rows = [
+        fake.Detection(i, now - timedelta(minutes=i), name, 0.9, False)
+        for i, name in enumerate(("Turdus merula", "Pica pica"), 1)
+    ]
+    return modes.context(
+        source(rows=rows if heard else []),
+        tmp_path / "images",
+        tmp_path,
+        Settings(style=style, mode=mode),
+        namer("sci", "", tmp_path),
+        PANEL,
+    )
+
+
+def _link(url: str, text: str) -> str:
+    return f'<a href="{url}" target="_blank" rel="noopener">{text}</a>'
+
+
+@pytest.mark.parametrize(
+    ("spec", "footer"),
+    [
+        ({"terms": "non-commercial"}, "<footer>Illustrations Photo, non-commercial</footer>"),
+        ({"url": PAGE}, f"<footer>{_link(PAGE, 'Illustrations Photo')}</footer>"),
+        (
+            {"terms": "<b>free</b>", "url": PAGE},
+            f"<footer>{_link(PAGE, 'Illustrations Photo, &lt;b&gt;free&lt;/b&gt;')}</footer>",
+        ),
+    ],
+)
+def test_the_info_panel_ends_on_the_terms_a_pack_gives_itself(tmp_path, source, spec, footer):
+    assert footer in admin.info(_pack(tmp_path, source, spec), Settings())
+
+
+def test_a_style_with_no_terms_and_no_page_gets_no_footer(tmp_path, source):
+    assert "<footer>" not in admin.info(_pack(tmp_path, source), Settings())
+
+
+@pytest.mark.parametrize(
+    ("mode", "heard", "shown"),
+    [
+        ("collage", True, "<div>{artist}<small>{licence}</small></div>"),
+        ("collage", False, "<p>Illustration : {artist}, {licence}</p>"),
+        ("latest", True, "<p>Illustration : {artist}, {licence}</p>"),
+        ("latest", False, "<p>Illustration : {artist}, {licence}</p>"),
+    ],
+)
+def test_the_info_panel_shows_an_images_licence_after_its_artist(
+    tmp_path, source, mode, heard, shown
+):
+    entry = {"source": "Jo <i>", "url": PAGE, "licence": "CC BY 4.0", "licence_url": CC}
+    ctx = _pack(tmp_path, source, entry=entry, mode=mode, heard=heard)
+    artist, licence = _link(PAGE, "Jo &lt;i&gt;"), _link(CC, "CC BY 4.0")
+    assert shown.format(artist=artist, licence=licence) in admin.info(ctx, Settings())
+
+
+def test_an_image_with_no_licence_shows_its_artist_alone(tmp_path, source):
+    ctx = _pack(tmp_path, source, entry={"source": "Jo", "licence_url": CC})
+    assert "<div>Jo</div>" in admin.info(ctx, Settings())
+
+
+@pytest.mark.parametrize(
+    ("style", "spec", "link"),
+    [
+        ("classic", {"url": PAGE}, ("Créer un ticket GitHub", admin.issue_url([("Pica pica", 1)]))),
+        ("photo", {"url": PAGE}, ("Page des illustrations Photo", PAGE)),
+        ("custom", {}, None),
+    ],
+)
+def test_only_classic_asks_for_a_missing_bird_with_our_issue_form(
+    tmp_path, source, style, spec, link
+):
+    ctx = _pack(tmp_path, source, spec, style=style)
+    page = _joined(admin.page(ctx, Settings(style=style), Status(), PANEL, True, tmp_path))
+    after = f" · {_link(escape(link[1]), link[0])}" if link else ""
+    assert f">Copier</button>{after}</dd>" in page
 
 
 def test_a_bird_without_art_is_a_line_the_issue_form_takes():
@@ -177,20 +272,20 @@ def test_a_station_with_art_for_every_bird_says_so():
 
 
 def _detector_tab(without: list[tuple[str, int]]) -> str:
-    return _joined(admin.detector_tab(Settings(), "", "", None, without))
+    return _joined(admin.detector_tab(Settings(), "", "", None, without, None))
 
 
 def test_a_plate_with_a_citation_links_to_it(tmp_path):
     name_of = namer("sci", "", tmp_path)
-    linked = admin.species_html([("Pica pica", "gould", "https://example.org/a")], name_of, None)
+    linked = admin.species_html([("Pica pica", "Gould", "https://example.org/a")], name_of, None)
     assert '<a href="https://example.org/a" target="_blank" rel="noopener">Gould</a>' in linked
-    assert "href" not in admin.species_html([("Pica pica", "gould", "")], name_of, None)
+    assert "href" not in admin.species_html([("Pica pica", "Gould", "")], name_of, None)
 
 
 def test_every_species_name_carries_its_scientific_name_for_the_birdnet_link(tmp_path):
     name_of = namer("sci", "", tmp_path)
     html = admin.species_html(
-        [("Pica pica", "gould", ""), ("Corvus cornix", None, "")], name_of, None
+        [("Pica pica", "Gould", ""), ("Corvus cornix", None, "")], name_of, None
     )
     assert html.count('data-species="') == 2
     assert 'data-species="Corvus cornix"' in html
@@ -375,7 +470,9 @@ def test_the_collage_fields_render_and_a_plate_mode_save_leaves_the_layout_alone
 
 def test_the_decor_choice_is_saved_and_unset_by_the_display_form(tmp_path, source):
     settings = Settings()
-    ctx = modes.context(source(rows=[]), tmp_path, settings, namer("sci", "", tmp_path), PANEL)
+    ctx = modes.context(
+        source(rows=[]), tmp_path, tmp_path, settings, namer("sci", "", tmp_path), PANEL
+    )
     page = admin.display_tab(ctx, settings, [], "", {})
     assert 'name="seasonal_decor"' in page and "Hémisphère sud" in page
     assert 'name="layout" value="natural"' in page
@@ -789,6 +886,20 @@ def test_an_address_its_type_s_field_cannot_hold_is_refused(field, typed, kind):
     assert admin.refused(admin.form_changes({field: [typed]})) == kind
 
 
+@pytest.mark.parametrize(
+    "typed",
+    ["http://127.0.0.1:80x", "http://[x"],
+)
+def test_a_mistyped_address_is_unreachable_and_stays_to_be_put_right(typed):
+    """It must not raise: the admin page is the only way back from it."""
+    changes = admin.form_changes({"detector_url": [typed]})
+    assert admin.refused(changes) == ""
+    assert merged(Settings(), **changes).detector_url == typed
+    assert admin.birdnet_link(typed)[0] == typed
+    assert probe(typed)[0] == "unreachable"
+    assert hostinfo._probe_detector(typed) == ("down", "")
+
+
 def test_the_station_rows_are_saved_as_one_list():
     """Empty rows are dropped and a station typed twice is read once."""
     rows = ["31086", "", " https://app.birdweather.com/stations/15982/ ", "31086"]
@@ -1128,3 +1239,17 @@ def test_the_wifi_setup_is_offered_only_on_the_pis_own_service(tmp_path, monkeyp
     offered = field(Settings(hotspot_password="birdsbirds"), ready)
     assert 'name="hotspot_password" value="birdsbirds"' in offered
     assert "Rejoignez Fugleramme-A215 pour l'utiliser" in offered
+
+
+@pytest.mark.parametrize("place", ["", "first", "hidden"])
+def test_the_key_s_menu_shows_the_place_it_saved(tmp_path, source, place):
+    before = Settings(
+        name_key=True, name_key_first=True, name_key_hidden=True, species_limit=NO_LIMIT
+    )
+    saved = merged(before, **admin.form_changes({"name_key_place": [place]}))
+    page = _page(tmp_path, source(), **asdict(saved))
+    menu = re.search(r'<select name="name_key_place".*?</select>', page, re.DOTALL).group()
+    assert re.findall(r'value="(\w*)" selected', menu) == [place]
+    cap = re.search(r'<p class="note" id="key-cap"[^>]*>', page).group()
+    assert ("hidden" in cap) is (place == "hidden")  # no list, so no cap to tell of
+    assert admin.form_changes({"mode": ["latest"]}) == {"mode": "latest"}  # not posted, not touched

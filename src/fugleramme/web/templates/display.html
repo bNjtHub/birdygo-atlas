@@ -41,11 +41,11 @@
   {% if names_failure %}
   <p class="note bad">{{ fix("Aucune langue : " ~ names_failure) }}</p>
   {% endif %}
-  {# The side is a bool in the settings: the empty value reads as off.
-     settings.js names the two for a portrait page. #}
+  {# Two bools in the settings. settings.js names the two sides for a portrait page. #}
   <div class="sub" id="name-key"><div class="src">
-    {% call checkbox("name_key", settings.name_key, declared=true) %}Légende numérotée {{ hint("Numérote les oiseaux et liste leurs noms dans une légende, comme sur une planche. Affiche au plus %d oiseaux, et le texte de la liste rétrécit pour tenir quand ils sont nombreux." % KEY_LIMIT) }}{% endcall %}
-    <select name="name_key_first" aria-label="Position de la légende">{{ options([("", "À droite"), ("on", "À gauche")], "on" if settings.name_key_first else "") }}</select>
+    {% call checkbox("name_key", settings.name_key, declared=true) %}Légende numérotée {{ hint("Numérote les oiseaux et liste leurs noms dans une légende, comme sur une planche. La liste affiche au plus %d oiseaux, et son texte rétrécit pour tenir quand ils sont nombreux." % KEY_LIMIT) }}{% endcall %}
+    <select name="name_key_place" aria-label="Position des noms">{{ options([("", "À droite"), ("first", "À gauche"), ("hidden", "Masqués")], "hidden" if settings.name_key_hidden else "first" if settings.name_key_first else "") }}</select>
+    {{ hint("Où placer la liste des noms.\n\nMasqués : les oiseaux gardent leur numéro, mais aucun nom n'apparaît.") }}
   </div></div>
   <label class="sub"><small>Langue</small>
     <select name="primary_language">{{ options(languages, settings.primary_language) }}</select></label>

@@ -5,6 +5,7 @@ a frame without one keeps its page."""
 from __future__ import annotations
 
 import json
+import math
 import shutil
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -20,7 +21,7 @@ from fugleramme.names import BORDER_SPEC, available_borders, borders_dir
 from fugleramme.render import border, collage
 from fugleramme.render.collage import _Sprite
 from fugleramme.render.packing import LAYOUTS
-from fugleramme.render.page import NO_MARGIN, Edges, corners
+from fugleramme.render.page import NO_MARGIN, Edges
 from fugleramme.render.paper import INK_ALPHA, PANEL_PAPER
 from fugleramme.render.plate import PLATE_MARGIN, render_plate
 from fugleramme.settings import Settings, _coerce
@@ -105,16 +106,43 @@ def test_a_shipped_border_holds_the_files_it_names_and_no_others(name):
     assert deepest == found.ink
 
 
-def test_only_corner_pieces_deeper_than_the_sides_keep_the_birds_off_the_corners():
-    assert _loaded("holly-corners").deep_corners
-    assert not _loaded("holly").deep_corners, "its ink stops a row short of the band"
+# Each screen, and the size its collage is packed at.
+_MASKED = sorted(
+    set(SCREENS)
+    | {
+        (round(w * collage._PACK_SHORT / min(w, h)), round(h * collage._PACK_SHORT / min(w, h)))
+        for w, h in SCREENS
+    }
+)
+_PAPERS = [
+    *(Edges.even(margin) for margin in (0.0, 0.01, 0.04, PLATE_MARGIN, 0.15)),
+    Edges(0, 0, 0, 0.05),
+    Edges(0.18, 0.1, 0, 0.12),
+    Edges(0.25, 0.2, 0, 0.01),
+    Edges(0, 0.15, 0, 0.15),
+]
+
+
+@pytest.mark.parametrize("size", _MASKED)
+@pytest.mark.parametrize("paper", _PAPERS)
+def test_only_corner_pieces_deeper_than_the_sides_take_paper_from_the_birds(size, paper):
+    """A corner piece that reaches deeper than the sides takes some of the paper the sides
+    leave the birds, and one that reaches no deeper takes none of it, whatever paper each
+    edge keeps."""
+    taken = {}
+    for name in ("holly", "holly-corners"):
+        found = _loaded(name)
+        x0, y0, x1, y1 = Edges(*(found.side_share + edge for edge in paper)).window(size)
+        mask = border.KeepOut(found, NO_MARGIN, paper).mask(size)
+        taken[name] = mask[y0:y1, x0:x1].sum()
+    assert taken["holly-corners"] and not taken["holly"]
 
 
 @pytest.mark.parametrize("name", SHIPPED)
 def test_a_shipped_border_is_credited(name):
     record = json.loads((BORDERS / "manifest.json").read_text())[name]
     assert record["url"].startswith("https://")
-    assert f"`{record['source']}`" in (BORDERS / "ATTRIBUTION.md").read_text()
+    assert f"\n**{record['source']}** - " in (BORDERS / "ATTRIBUTION.md").read_text()
 
 
 def test_the_manifest_lists_nothing_that_is_not_shipped():
@@ -464,6 +492,7 @@ def _ctx(source, artwork, mode="collage", **settings):
     return modes.context(
         source,
         artwork,
+        artwork,
         Settings(mode=mode, **settings),
         namer("sci", "", artwork),
         (400, 300),
@@ -510,24 +539,126 @@ def test_the_birds_keep_paper_between_them_and_the_border(source, artwork, insid
     paper = collage.DEFAULT_MARGIN if inside else 0.06
     for edge, start in zip(ctx.birds_margin(), ctx.border_at(), strict=True):
         assert edge - (start + found.share) >= paper - 1e-9
-    assert ctx.keep_out() == NO_MARGIN, "a wooden border has no corner pieces"
+    assert ctx.keep_out() is None, "a wooden border has no corner pieces"
     corner = _ctx(source(rows=[]), artwork, border="holly-corners", border_inside=inside, margin=6)
     pieces = corner.border
     assert pieces is not None
-    for edge, start in zip(corner.keep_out(), corner.border_at(), strict=True):
-        assert edge - (start + pieces.share) >= paper - 1e-9, "the same paper from the corners"
+    kept = corner.keep_out()
+    assert kept is not None and kept.at == corner.border_at()
+    assert kept.paper == pytest.approx(Edges.even(paper)), "the same paper from the corners"
     for edge, start in zip(corner.birds_margin(), corner.border_at(), strict=True):
         assert edge < start + pieces.share, "from its sides, only as far as their ink reaches"
+
+
+def _spread(ink: np.ndarray, rx: int, ry: int) -> np.ndarray:
+    """`ink` stamped at every offset within an ellipse reaching `rx` to either side and `ry`
+    above and below."""
+    height, width = ink.shape
+    wide = np.pad(ink, ((ry, ry), (rx, rx)))
+    out = np.zeros_like(ink)
+    for dy in range(-ry, ry + 1):
+        for dx in range(-rx, rx + 1):
+            if abs(dx) <= (rx * math.sqrt(1 - (dy / ry) ** 2) if ry else rx):
+                out |= wide[ry + dy : ry + dy + height, rx + dx : rx + dx + width]
+    return out
+
+
+def _lopsided(folder: Path, corners: str) -> border.Border:
+    """A border with a thin rule for its sides and a corner piece that reaches further in
+    along the top than down the side, so a corner set the wrong way round keeps the birds
+    off the wrong paper."""
+    band, rule = 40, 4
+    corner = Image.new("RGBA", (band, band), (0, 0, 0, 0))
+    corner.paste((*GREEN, 255), (0, 0, band, rule))
+    corner.paste((*GREEN, 255), (0, 0, rule, band))
+    corner.paste((*RED, 255), (22, rule, 36, 16))
+    corner.paste((*BLUE, 255), (rule, 8, 10, 12))
+    corner.save(folder / f"{border.CORNER}{border.SUFFIX}", lossless=True)
+    side = Image.new("RGBA", (band, band), (0, 0, 0, 0))
+    side.paste((*GREEN, 255), (0, 0, band, rule))
+    side.save(folder / f"s{border.SUFFIX}", lossless=True)
+    spec = {"band": band, "share": 0.1, "ink": rule, "layout": {"repeat": ["s"]}}
+    (folder / BORDER_SPEC).write_text(json.dumps(spec | ({"corners": corners} if corners else {})))
+    return _loaded(folder.name, folder.parent)
+
+
+def _tangent(shape: tuple[int, int], line: tuple[int, int], radius: int) -> np.ndarray:
+    """The paper a top-left corner leaves the birds inside the lines they keep to, rounded
+    by a quarter circle of `radius` that touches both."""
+    ys, xs = np.ogrid[: shape[0], : shape[1]]
+    cx, cy = line[0] + radius, line[1] + radius
+    rounded = (xs < cx) & (ys < cy) & ((xs - cx) ** 2 + (ys - cy) ** 2 >= radius**2)
+    return (xs >= line[0]) & (ys >= line[1]) & ~rounded
+
+
+@pytest.mark.parametrize("size", [(400, 300), (300, 400), (800, 480)])
+@pytest.mark.parametrize("at", [NO_MARGIN, Edges(0.03, 0.06, 0.02, 0.05)])
+@pytest.mark.parametrize(
+    "paper",
+    [
+        NO_MARGIN,
+        Edges.even(0.06),
+        Edges(0.02, 0.05, 0.0, 0.03),
+        Edges(0.06, 0.01, 0.03, 0.02),
+    ],
+)
+@pytest.mark.parametrize(
+    "corners", [None, "", "mirror"], ids=["holly-corners", "turned", "mirrored"]
+)
+def test_the_corners_keep_out_their_ink_and_the_paper_round_it(tmp_path, corners, at, paper, size):
+    """The birds' rectangle gets a rounded corner where a piece reaches deeper than the
+    sides: a quarter circle running on from the lines they keep to along the sides, the
+    smallest that keeps them each edge's paper from the ink as it is drawn there, for a
+    piece turned into its corner and for a mirrored one."""
+    found = _loaded("holly-corners") if corners is None else _lopsided(tmp_path, corners)
+    width, height = size
+    deep = border.depth(found, size)
+    x0, y0, x1, y1 = at.window(size)
+    # Pasted through its own alpha, ink just over INK_ALPHA comes out between 2 and 3: the
+    # one reading is never more than the ink and the other never less.
+    drawn = np.asarray(border.draw(Image.new("RGBA", size, (0, 0, 0, 0)), found, at))[..., 3]
+    ink, loose = drawn >= 3, drawn >= 2
+    for reading in (ink, loose):
+        reading[y0 + deep : y1 - deep] = False  # the sides between the corner pieces
+        reading[:, x0 + deep : x1 - deep] = False
+    taken = border.KeepOut(found, at, paper).mask(size)
+    lines = Edges(*(a + found.side_share + p for a, p in zip(at, paper, strict=True)))
+    lx0, ly0, lx1, ly1 = lines.window(size)
+    top, right, bottom, left = (round(min(size) * edge) for edge in paper)
+    near = (slice(0, height // 2), slice(0, width // 2))
+    for mirrored, (line_x, gap_x) in enumerate(((lx0, left), (width - lx1, right))):
+        for flipped, (line_y, gap_y) in enumerate(((ly0, top), (height - ly1, bottom))):
+            # This corner as the top left one, and its own quarter of the page.
+            turn = (
+                slice(None, None, -1 if flipped else 1),
+                slice(None, None, -1 if mirrored else 1),
+            )
+            mine, owed = taken[turn], _spread(ink[turn][near], gap_x, gap_y)
+            radius = int(np.argmin(mine[line_y, line_x:]))
+            assert radius == int(np.argmin(mine[line_y:, line_x])) > 3
+            # Clear of the next corner on these pages, so each can be judged alone.
+            assert line_x + radius < width // 2 and line_y + radius < height // 2
+            free = _tangent(mine.shape, (line_x, line_y), radius)
+            assert (mine[near] == ~free[near])[line_y:, line_x:].all(), "one curve"
+            assert not (owed & free[near]).any(), "less paper than owed"
+            # Ink deeper than both sides' own is kept the wider of the two papers, all round.
+            ys, xs = np.ogrid[: height // 2, : width // 2]
+            deeper = (xs > line_x - gap_x) & (ys > line_y - gap_y)
+            wide = max(gap_x, gap_y)
+            wider = _spread(ink[turn][near] & deeper, wide, wide)
+            assert not (wider & free[near]).any(), "less than the wider paper"
+            # And no more than that takes. The radius is worked out for points and pixels
+            # sit a fraction further apart, worth two pixels of it at most.
+            tighter = _tangent(mine.shape, (line_x, line_y), radius - 3)
+            reach = _spread(loose[turn][near] & deeper, wide, wide)
+            assert (reach & tighter[near]).any(), "more than it takes"
 
 
 @pytest.mark.parametrize("layout", sorted(LAYOUTS))
 def test_birds_keep_off_the_corners(layout):
     width, height = 500, 400
-    taken = corners((width, height), Edges.even(110 / 400))
-    for rows in (slice(0, 110), slice(-110, None)):
-        for cols in (slice(0, 110), slice(-110, None)):
-            assert taken[rows, cols].all()
-    assert taken.sum() == 4 * 110 * 110
+    taken = np.zeros((height, width), dtype=bool)
+    taken[:110, :110] = taken[:110, -110:] = taken[-110:, :110] = taken[-110:, -110:] = True
     sprites = [_Sprite(n, 80, np.ones((80 - 6 * n, 70 - 5 * n), dtype=bool)) for n in range(9)]
     placed = LAYOUTS[layout].pack(sprites, width, height, None, taken)
     assert placed is not None
@@ -547,16 +678,48 @@ def test_a_cluster_moves_as_far_towards_the_middle_as_it_can():
     assert not taken[y : y + 50, x : x + 50].any()
 
 
+def test_a_collage_keeps_its_birds_off_the_corners_it_is_handed(crowded):
+    """Packed to fill the sheet, the birds reach the corners unless told to keep off them:
+    corners rounded for far more paper than the margin, so that they do."""
+    found, size = _loaded("holly-corners"), (800, 600)
+    margin = Edges.even(found.side_share + collage.DEFAULT_MARGIN)
+    keep_out = border.KeepOut(found, NO_MARGIN, Edges.even(0.2))
+    plain, kept = (
+        (
+            np.asarray(
+                collage.render_collage(
+                    crowded(12), size, textured=False, layout="voids", margin=margin, keep_out=k
+                )
+            )
+            != PANEL_PAPER
+        ).any(axis=2)
+        for k in (None, keep_out)
+    )
+    taken = keep_out.mask(size)
+    assert (plain & taken).any(), "they would reach them"
+    assert kept.any() and not (kept & taken).any()
+
+
+_NEAR = Edges.even(0.03)  # a plate's margin that lets its bird and its name reach the corners
+
+
+def _keep_out() -> border.KeepOut:
+    return border.KeepOut(_loaded("holly-corners"), NO_MARGIN, Edges.even(PLATE_MARGIN))
+
+
 def test_a_name_that_meets_the_corners_narrows_without_shrinking_the_bird(tmp_path):
     art = tmp_path / "bird.png"
     Image.new("RGBA", (80, 300), (30, 30, 30, 255)).save(art)
     size, name = (800, 600), "A name long enough to run the width of the page"
     plain, kept = (
         np.asarray(
-            render_plate(art, name, "", size, textured=False, label_size="large", keep_out=k)
+            render_plate(
+                art, name, "", size, textured=False, label_size="large", margin=_NEAR, keep_out=k
+            )
         )
-        for k in (NO_MARGIN, Edges.even(0.25))
+        for k in (None, _keep_out())
     )
+    assert (_keep_out().mask(size) & (plain < 128).all(axis=2)).any(), "it would reach them"
     plain_bird, kept_bird = ((page == (30, 30, 30)).all(axis=2).sum() for page in (plain, kept))
     # The narrower name is shorter too, which leaves the bird a little more height.
     assert kept_bird >= plain_bird
@@ -570,31 +733,21 @@ def test_a_plate_keeps_its_bird_and_its_name_off_the_corners(tmp_path, shape, na
     """A wide bird reaches the corners itself; a tall one leaves them to its caption."""
     art = tmp_path / "bird.png"
     Image.new("RGBA", shape, (30, 30, 30, 255)).save(art)
-    size, keep_out = (800, 600), Edges.even(0.25)
-    page = render_plate(
-        art,
-        name,
-        "",
-        size,
-        textured=False,
-        label_size="large",
-        keep_out=keep_out,
+    size = (800, 600)
+    plain, page = (
+        render_plate(
+            art, name, "", size, textured=False, label_size="large", margin=_NEAR, keep_out=k
+        )
+        for k in (None, _keep_out())
     )
+    taken = _keep_out().mask(size)
+    assert (taken & (np.asarray(plain.convert("L")) < 128)).any(), "it would reach them"
     ink = np.asarray(page.convert("L")) < 128
     assert ink.any()
-    assert not (ink & corners(size, keep_out)).any()
+    assert not (ink & taken).any()
     # And no smaller than clearing them takes: some ink comes within a few percent of a corner.
-    x0, y0, x1, y1 = keep_out.window(size)
-    ys, xs = np.nonzero(ink)
-    reach = np.maximum.reduce(
-        [
-            np.minimum(x0 - xs, y0 - ys),
-            np.minimum(xs - x1, y0 - ys),
-            np.minimum(x0 - xs, ys - y1),
-            np.minimum(xs - x1, ys - y1),
-        ]
-    )
-    assert -reach.max() <= 0.03 * min(size), "shrunk further than the corners need"
+    reach = round(0.03 * min(size))
+    assert (_spread(ink, reach, reach) & taken).any(), "shrunk further than they need"
 
 
 def test_the_perch_keeps_inside_the_border(artwork):
@@ -667,6 +820,7 @@ def test_a_plate_repaints_whenever_its_page_moves(source, artwork):
         ctx = modes.context(
             detections,
             artwork,
+            artwork,
             Settings(mode="latest", border="walnut", margin_lock=False, margin_bottom=bottom),
             namer("sci", "", artwork),
             (400, 300),
@@ -699,11 +853,12 @@ SPECIES = [
     [
         ("collage", 12, False),
         ("collage", 12, True),
+        ("collage", 12, "hidden"),
         ("latest", 1, False),
         ("collage", 0, False),
         ("latest", 0, False),
     ],
-    ids=["crowded", "keyed", "plate", "empty", "empty plate"],
+    ids=["crowded", "keyed", "numbers", "plate", "empty", "empty plate"],
 )
 @pytest.mark.parametrize("inside", [False, True])
 @pytest.mark.parametrize("size", [(800, 480), (480, 800)])
@@ -725,12 +880,23 @@ def test_a_whole_page_keeps_its_birds_off_the_border(
         for n, name in enumerate(SPECIES[:heard], 1)
     ]
     settings = Settings(
-        mode=mode, border="holly-corners", border_inside=inside, margin=margin, name_key=keyed
+        mode=mode,
+        border="holly-corners",
+        border_inside=inside,
+        margin=margin,
+        name_key=bool(keyed),
+        name_key_hidden=keyed == "hidden",
     )
     ctx = modes.context(
-        source(rows=rows), artwork, settings, namer("sci", "", artwork), size, textured=False
+        source(rows=rows),
+        artwork,
+        artwork,
+        settings,
+        namer("sci", "", artwork),
+        size,
+        textured=False,
     )
-    unframed = np.asarray(modes.mode_of(mode).render(ctx)) != PANEL_PAPER
+    unframed = np.asarray(modes.mode_of(mode).page(ctx)[0]) != PANEL_PAPER
     framed = np.asarray(modes.render(ctx))
     assert ctx.border is not None
     lined = np.asarray(
@@ -744,11 +910,26 @@ def test_a_whole_page_keeps_its_birds_off_the_border(
         floor = PLATE_MARGIN if mode == "latest" else 0.0
         at = margin / 100 if inside else 0.0
         paper = collage.DEFAULT_MARGIN if inside else margin / 100
-        clear = Edges.even(at + ctx.border.share + max(floor, paper))
-        assert not (page_ink & corners(size, clear)).any()
-        birds = (np.asarray(modes.mode_of(mode).render(ctx)) == (30, 30, 30)).all(axis=2)
+        kept = border.KeepOut(ctx.border, Edges.even(at), Edges.even(max(floor, paper)))
+        assert not (page_ink & kept.mask(size)).any()
+        birds = (np.asarray(modes.mode_of(mode).page(ctx)[0]) == (30, 30, 30)).all(axis=2)
         assert birds.sum() > 400, "the birds still have room"
     x0, y0, x1, y1 = ctx.border_at().window(size)
     bare = np.ones(size[::-1], dtype=bool)
     bare[y0:y1, x0:x1] = False
     assert (framed[bare] == PANEL_PAPER).all()
+
+
+def test_a_page_of_only_numbers_packs_round_the_corners(source, artwork):
+    """As a page with names does, not clear of the whole edges as a listed key needs."""
+    for name in SPECIES[:4]:
+        path = artwork / "classic" / "birds" / f"{name.lower().replace(' ', '-')}.png"
+        Image.new("RGBA", (160, 90), (40, 40, 40, 255)).save(path)
+    now = datetime.now().astimezone()
+    heard = source(rows=[fake.Detection(n, now, SPECIES[n], 0.9, False) for n in range(4)])
+
+    def inked(**settings) -> int:
+        page = modes.render(_ctx(heard, artwork, border="holly-corners", **settings))
+        return (np.asarray(page) == (40, 40, 40)).all(axis=2).sum()
+
+    assert inked(name_key=True, name_key_hidden=True) > 0.9 * inked()
