@@ -15,17 +15,19 @@ exactly, and the tree is a sixth of what the same plates cost as PNG. PNG is
 read too, and on purpose: a `custom/` folder should draw whatever you drop in
 it, and PNG is what an editor exports by default. Ship WebP, read either.
 
-Artwork is grouped by *style* into subfolders of `images_dir` ("classic", a
-user's "custom", ...), one active at a time: `available_styles` lists what is
-present and `resolve` turns a saved selection into the folder to actually draw
-from. A style is curated by hand (`scripts/curate.py`) and may keep more than
-one image for a bird, numbered "<key>-2.webp", "<key>-3.webp", and a bird
-may wear a different one each day (`image_for`).
+Artwork is grouped by *style* into subfolders of `images_dir` ("classic", ...)
+and of `artwork/` in the data folder (packs, a user's "custom"), one active at a
+time: `available_styles` lists what is present and `resolve` turns a saved
+selection into the style to actually draw from. A style is curated by hand
+(`scripts/curate.py`) and may keep more than one image for a bird, numbered
+"<key>-2.webp", "<key>-3.webp", and a bird may wear a different one each day
+(`image_for`).
 
 Each style folder carries its own ATTRIBUTION.md naming the works it draws on,
 and a manifest.json giving each single file the work it was cut from
 (`source_of`) and a link to the plate itself (`origin_of`). A style filled by
-hand has no manifest and simply has no provenance to show.
+hand has no manifest and simply has no provenance to show. A style may also
+carry a style.json saying what its artwork is (`style_spec`).
 """
 
 from __future__ import annotations
@@ -36,17 +38,21 @@ import re
 import time
 from collections import Counter
 from collections.abc import Collection
+from dataclasses import dataclass
 from pathlib import Path
 
 from .config import REPO_ROOT
 
 BIRDS = "birds"
 PERCHES = "perches"
+INSTALLED = "artwork"  # in the data folder, for the styles a user adds
 # Beside the styles' folder, and no style's own: any border goes round any style.
 BORDERS = "borders"
 BORDER_SPEC = "border.json"  # what makes a folder under borders/ a border
-# A style's "<file>.webp" -> {"source", "url"} plus "pose" or "region"; a border's folder
-# name -> {"source", "url"}.
+STYLE_SPEC = "style.json"  # what a style says of its own artwork, beside birds/ and perches/
+SPACING = range(-8, 61)  # the spacing a style.json may ask for; anything else counts as 0
+# A style's "<file>.webp" -> {"source", "url"} plus "pose" or "region", and a pack's own
+# "licence" and "licence_url"; a border's folder name -> {"source", "url"}.
 MANIFEST = "manifest.json"
 ALIASES = REPO_ROOT / "assets" / "birdnet_aliases.json"
 
@@ -177,15 +183,28 @@ def artwork_in(folder: Path) -> list[Path]:
     return sorted(_listing(folder)[0].values())
 
 
-def available_styles(images_dir: Path) -> list[str]:
-    """Style folders under `images_dir` that actually hold artwork, sorted.
+def available_styles(images_dir: Path, data_dir: Path) -> dict[str, Path]:
+    """Every style that actually holds artwork, by name, and its folder: the ones in
+    `images_dir`, sorted, then the ones in the data folder's `artwork/`.
+
+    The order is what keeps an installed style from being the default (`resolve`) or
+    replacing a shipped one of the same name.
 
     A folder with no birds in it is not a style you can pick: an empty `custom/`
     waiting to be filled would otherwise sit in the admin radio and blank the
     frame when selected. Perches alone do not count - there would be no birds.
     """
+    styles: dict[str, Path] = {}
+    for parent in (images_dir, data_dir / INSTALLED):
+        for folder in _folders(parent):
+            if _listing(folder / BIRDS)[0]:
+                styles.setdefault(folder.name, folder)
+    return styles
+
+
+def _folders(parent: Path) -> list[Path]:
     try:
-        return sorted(d.name for d in images_dir.iterdir() if d.is_dir() and _listing(d / BIRDS)[0])
+        return sorted(d for d in parent.iterdir() if d.is_dir())
     except OSError:
         return []
 
@@ -196,24 +215,17 @@ def borders_dir(images_dir: Path) -> Path:
 
 def available_borders(images_dir: Path) -> list[str]:
     """The borders that can be drawn round the page, by folder name, sorted."""
-    try:
-        folders = sorted(d for d in borders_dir(images_dir).iterdir() if d.is_dir())
-    except OSError:
-        return []
-    return [d.name for d in folders if (d / BORDER_SPEC).exists()]
+    return [d.name for d in _folders(borders_dir(images_dir)) if (d / BORDER_SPEC).exists()]
 
 
-def resolve(requested: str, images_dir: Path) -> str:
-    """The style folder to draw from: the requested one if it still exists, else
-    the first available (a mis-click or a renamed folder must never blank the
+def resolve(requested: str, styles: dict[str, Path]) -> str:
+    """The one of `available_styles` to draw from: the requested one if it still
+    exists, else the first (a mis-click or a renamed folder must never blank the
     frame), or "" when there is no artwork at all."""
-    available = available_styles(images_dir)
-    if requested in available:
-        return requested
-    return available[0] if available else ""
+    return requested if requested in styles else next(iter(styles), "")
 
 
-def variants_for(scientific_name: str, images_dir: Path, style: str) -> list[Path]:
+def variants_for(scientific_name: str, style_dir: Path | None) -> list[Path]:
     """Every image the style keeps for a name: "<key>" plus its "<key>-N", under
     each of `artwork_keys` in turn. Shipped artwork answers to the first; the
     rest only ever find a hand-curated file (see `artwork_keys`), and finding
@@ -222,9 +234,9 @@ def variants_for(scientific_name: str, images_dir: Path, style: str) -> list[Pat
     Numbered-only matching keeps a species key (e.g. tetrao-urogallus) from
     picking up a hybrid file (tetrao-urogallus-x-lagopus-lagopus.webp).
     """
-    if not style:
+    if style_dir is None:
         return []
-    folder = images_dir / style / BIRDS
+    folder = style_dir / BIRDS
     variants: list[Path] = []
     for key in artwork_keys(scientific_name):
         numbered = re.compile(rf"{re.escape(key)}-(\d+)")
@@ -236,17 +248,17 @@ def variants_for(scientific_name: str, images_dir: Path, style: str) -> list[Pat
     return variants
 
 
-def drawable_keys(images_dir: Path, style: str) -> set[str]:
+def drawable_keys(style_dir: Path | None) -> set[str]:
     """Every species key the style can draw, from one directory listing.
 
     The plate modes ask this of the whole life list on every poll, and
     variants_for costs a file lookup and a search of the listing per species - a
     hundred of them several times a minute is real work on an SD card.
     """
-    return _listing(images_dir / style / BIRDS)[1] if style else set()
+    return _listing(style_dir / BIRDS)[1] if style_dir else set()
 
 
-def image_for(scientific_name: str, images_dir: Path, style: str, day: int) -> Path | None:
+def image_for(scientific_name: str, style_dir: Path | None, day: int) -> Path | None:
     """The artwork this species is wearing on `day`, or None if it has none.
 
     A hash of the name and the date, so the panel and the kiosk agree, a
@@ -254,28 +266,28 @@ def image_for(scientific_name: str, images_dir: Path, style: str, day: int) -> P
     Hashed together rather than stepped by the day, which would pair two birds'
     variants the same way forever. blake2b, as hash() is salted per process.
     """
-    variants = variants_for(scientific_name, images_dir, style)
+    variants = variants_for(scientific_name, style_dir)
     if not variants:
         return None
     seed = hashlib.blake2b(f"{scientific_name}/{day}".encode(), digest_size=4).digest()
     return variants[int.from_bytes(seed) % len(variants)]
 
 
-def perches_for(images_dir: Path, style: str, regions: Collection[str] = ()) -> list[Path]:
+def perches_for(style_dir: Path | None, regions: Collection[str] = ()) -> list[Path]:
     """The style's bare branches, drawn when nothing has been heard. Style-scoped
     like the birds: a perch is drawn in the same hand as the birds it stands in
     for, so a style without any draws none rather than borrowing another's.
 
     Regions keep the perches native to them. None, or ones with no perch in
     this style, draw them all rather than nothing."""
-    perches = artwork_in(images_dir / style / PERCHES) if style else []
+    perches = artwork_in(style_dir / PERCHES) if style_dir else []
     native = [p for p in perches if region_of(p) in regions]
     return native or perches
 
 
-def perch_regions(images_dir: Path, style: str) -> list[tuple[str, str, int]]:
+def perch_regions(style_dir: Path | None) -> list[tuple[str, str, int]]:
     """The regions with at least one perch in the style: label and perch count."""
-    tagged = Counter(region_of(p) for p in perches_for(images_dir, style))
+    tagged = Counter(region_of(p) for p in perches_for(style_dir))
     return [(r, label, tagged[r]) for r, label in PERCH_REGIONS.items() if r in tagged]
 
 
@@ -297,18 +309,26 @@ def manifest(folder: Path) -> dict[str, dict[str, str]]:
     if cached is not None and cached[0] == mtime:
         return cached[1]
     try:
-        loaded = json.loads(path.read_text())
+        loaded = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
     if not isinstance(loaded, dict):
         return {}
     record = {
-        str(key): {str(field): str(text) for field, text in value.items()}
+        str(key): {str(field): str(text) for field, text in value.items() if text is not None}
         for key, value in loaded.items()
         if isinstance(value, dict)
     }
     _manifests[path] = (mtime, record)
     return record
+
+
+def _web_address(value: object) -> str:
+    """`value` when it is an http(s) address, else "". A pack's files are not ours, and a
+    page linking to a `javascript:` address would run it."""
+    if isinstance(value, str) and value.lower().startswith(("http://", "https://")):
+        return value
+    return ""
 
 
 def record_of(path: Path) -> dict[str, str]:
@@ -325,16 +345,23 @@ def record_of(path: Path) -> dict[str, str]:
 
 
 def source_of(path: Path) -> str:
-    """The work an image was cut from ("gould"), or "" if it is unlisted. This is
-    the key ATTRIBUTION.md maps to terms, so it is what the admin page shows."""
+    """The work an image was cut from ("Gould"), or "" if it is unlisted. Shown as it
+    is written, and the name ATTRIBUTION.md starts its entry with."""
     return record_of(path).get("source", "")
 
 
 def origin_of(path: Path) -> str:
     """Where the plate an image was cut from can be seen - a citation URL, or ""
-    when the manifest has none. Not every plate has one: a scan with no page to
-    point at, or a file added by hand, keeps its work without a link."""
-    return record_of(path).get("url", "")
+    when the manifest has none that is a web address. Not every plate has one: a scan
+    with no page to point at, or a file added by hand, keeps its work without a link."""
+    return _web_address(record_of(path).get("url"))
+
+
+def licence_of(path: Path) -> tuple[str, str]:
+    """The licence an image is under and the web address of its text, each "" when the
+    manifest gives none. `classic` has none: one licence covers the whole style."""
+    record = record_of(path)
+    return record.get("licence", ""), _web_address(record.get("licence_url"))
 
 
 def region_of(path: Path) -> str:
@@ -346,3 +373,60 @@ def pose_of(path: Path) -> str | None:
     """What the plate is supported by, if the manifest names a known pose."""
     pose = record_of(path).get("pose", "")
     return pose if pose in POSES else None
+
+
+@dataclass(frozen=True)
+class StyleSpec:
+    """What a style's style.json says of its artwork. With no file it is a style of scans."""
+
+    # False for clean cut-outs: no ring of scan paper round the bird.
+    paper_halo: bool = True
+    # How far the packer pushes each bird's outline out, in pixels of a page 1200 on its
+    # short side. Below zero it pulls the outline in, so birds tuck into each other's halos.
+    spacing: int = 0
+    # What the style is offered under, as the info panel prints it after the style's name.
+    terms: str = ""
+    # The page about the style: its credits, its terms and where to ask for a bird.
+    url: str = ""
+
+
+_specs: dict[Path, tuple[float, StyleSpec]] = {}
+
+
+def style_spec(folder: Path) -> StyleSpec:
+    """A style folder's spec, or a style of scans if it keeps none.
+
+    Cached on the file's mtime like `manifest`, since `state_key` asks on every poll.
+    A file that cannot be read, or is not a JSON object, is not cached: it may be
+    half written. An unknown key is ignored.
+    """
+    path = folder / STYLE_SPEC
+    try:
+        mtime = path.stat().st_mtime
+    except OSError:
+        return StyleSpec()
+    cached = _specs.get(path)
+    if cached is not None and cached[0] == mtime:
+        return cached[1]
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return StyleSpec()
+    if not isinstance(loaded, dict):
+        return StyleSpec()
+    spacing, terms = loaded.get("spacing"), loaded.get("terms")
+    spec = StyleSpec(
+        # Only a literal false opts out: 0, "false" or null keep the halo.
+        paper_halo=loaded.get("paper_halo") is not False,
+        # type, not isinstance: JSON true is an int to Python.
+        spacing=spacing if type(spacing) is int and spacing in SPACING else 0,
+        terms=terms if isinstance(terms, str) else "",
+        url=_web_address(loaded.get("url")),
+    )
+    _specs[path] = (mtime, spec)
+    return spec
+
+
+def spec_of(path: Path) -> StyleSpec:
+    """The spec of the style a plate in birds/ or perches/ belongs to."""
+    return style_spec(path.parent.parent)

@@ -250,14 +250,15 @@ def test_packing_never_overlaps_a_label():
 def test_a_bird_thinner_than_the_erosion_still_reserves_its_body():
     band = Image.new("L", (24, 16), 0)
     band.paste(255, (0, 7, 24, 10))  # three rows: gone under an erosion of two
-    assert collage._footprint(band).any()
+    assert collage._footprint(band, 2).any()
 
 
-def test_the_footprint_matches_a_min_filter():
+@pytest.mark.parametrize("tuck", [0, 2, 5])
+def test_the_footprint_matches_a_min_filter(tuck):
     solid = np.random.default_rng(0).random((60, 80)) > 0.03
     alpha = Image.fromarray(solid.astype(np.uint8) * 255)
-    expected = np.asarray(alpha.filter(ImageFilter.MinFilter(collage._OVERLAP_PX * 2 + 1)))
-    assert np.array_equal(collage._footprint(alpha), expected > 0)
+    expected = np.asarray(alpha.filter(ImageFilter.MinFilter(tuck * 2 + 1)))
+    assert np.array_equal(collage._footprint(alpha, tuck), expected > 0)
 
 
 def test_sprite_without_a_label_is_just_the_bird():
@@ -359,14 +360,20 @@ def test_a_kiosk_locked_to_a_small_panel_shares_its_pack(crowded):
 
 
 @pytest.mark.parametrize("size", [(700, 500), (500, 700)])
-@pytest.mark.parametrize("name_key", [False, True])
+@pytest.mark.parametrize(("name_key", "hidden"), [(False, False), (True, False), (True, True)])
 @pytest.mark.parametrize(
     "margin",
     [Edges.even(collage.DEFAULT_MARGIN), Edges.even(0.15), Edges(0.02, 0.2, 0.1, 0.05)],
 )
-def test_nothing_is_drawn_against_the_page_edge(crowded, margin, name_key, size):
+def test_nothing_is_drawn_against_the_page_edge(crowded, margin, name_key, hidden, size):
     page = render_collage(
-        crowded(12), size, show_names=True, textured=False, margin=margin, name_key=name_key
+        crowded(12),
+        size,
+        show_names=True,
+        textured=False,
+        margin=margin,
+        name_key=name_key,
+        name_key_hidden=hidden,
     )
     x0, y0, x1, y1 = margin.window(page.size)
     band = np.asarray(page).copy()
@@ -640,6 +647,23 @@ def test_the_key_sits_on_the_side_it_is_given(crowded, size, first):
         assert (xs.min() == x0) if first else (xs.max() == x1 - 1)
     else:
         assert (ys.min() == y0) if first else (ys.max() == y1 - 1)
+
+
+@pytest.mark.parametrize("size", [(700, 500), (500, 700)])
+def test_a_hidden_key_draws_nothing_but_the_numbers(crowded, size):
+    """The page is the one of birds labelled with figures: no name reaches it."""
+    pages = [
+        render_collage(
+            crowded(12),
+            size,
+            textured=False,
+            name_key=True,
+            name_key_hidden=True,
+            label_text=label,
+        ).tobytes()
+        for label in (str, lambda name: f"Another {name}")
+    ]
+    assert pages[0] == pages[1]
 
 
 @pytest.mark.parametrize("name", ["Erithacus rubecula", SCRIPTS["zh"]])

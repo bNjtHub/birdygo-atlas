@@ -1,9 +1,10 @@
-"""Kiosk collage: full-color composite of the species seen in the lookback window.
+"""The collage: a full-color composite of the species seen in the lookback window.
 
-This is the web/kiosk view (also dithered onto the panel). It uses the source
-PNGs at full color and packs them by their silhouettes: opaque pixels never
+The kiosk shows it as it is, and the panel shows it dithered. The plates are
+packed by their silhouettes: opaque pixels never
 overlap and nothing clips off screen, but the transparent margins are free to
-overlap so birds nestle closely. Birds are sized by their real body mass
+overlap, past whatever paper the style's `spacing` keeps clear, so birds nestle
+closely. Birds are sized by their real body mass
 (compressed, see sizes.py) and placed largest-first by the packer
 `settings.layout` picks (packing.py); the default spiral works outward from the
 centre, so big birds land in the middle. The whole set is then scaled to fill
@@ -31,21 +32,21 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
 from functools import cache
 from pathlib import Path
-from typing import NamedTuple
+from typing import NamedTuple, ParamSpec
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from ..names import canonical, drawable_keys, image_for, normalize, pose_of
+from ..names import canonical, drawable_keys, image_for, normalize, pose_of, spec_of
 from ..source import Source
 from . import fonts, packing
+from .border import KeepOut
 from .page import (
     MIN_LABEL_PX,
     NEW,
     NO_MARGIN,
     Edges,
     blank,
-    corners,
     day_ordinal,
     draw_mark,
     draw_perch,
@@ -68,7 +69,8 @@ log = logging.getLogger(__name__)
 DEFAULT_RESOLUTION = (1280, 800)
 # Short side the layout is packed at, then scaled to whatever is drawn. The
 # packer works in whole pixels, so packing at the output size would put the
-# panel and the kiosk on different pages.
+# panel and the kiosk on different pages. A style's `spacing` is promised in
+# pixels of a page this size, so it has to be scaled if this ever changes.
 _PACK_SHORT = 1200
 DEFAULT_MARGIN = 0.04  # page edge to content, fraction of the short side (settings.margin)
 _DEFAULT_EDGES = Edges.even(DEFAULT_MARGIN)
@@ -88,9 +90,6 @@ RANKINGS = {
 }
 DEFAULT_RANKING = RANK_MOST_HEARD
 _ALPHA_CUTOFF = 24
-_OVERLAP_PX = 2  # erode the collision mask slightly so birds nestle into
-# each other's (invisible on paper) halos. No rotation:
-# it tilts the ground/water on birds drawn with terrain.
 _ATTEMPTS = 20
 _MAX_SHARE = 0.7  # the most of the short side one plate may take
 # The spotlit bird's own span, of the short side of the paper it packs into:
@@ -118,8 +117,8 @@ def _scaled(img: Image.Image, max_dim: int, flip: bool) -> Image.Image:
     return img.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if flip else img
 
 
-def _footprint(alpha: Image.Image, *, full: bool = False) -> np.ndarray:
-    """Opaque area as a bool array (True = keep clear), eroded so birds nestle
+def _footprint(alpha: Image.Image, tuck: int, *, full: bool = False) -> np.ndarray:
+    """Opaque area as a bool array (True = keep clear), eroded by `tuck` so birds nestle
     into each other's (invisible on paper) halos. Their bodies still can't."""
     solid = np.asarray(alpha) > (0 if full else _ALPHA_CUTOFF)
     if full:
@@ -127,8 +126,8 @@ def _footprint(alpha: Image.Image, *, full: bool = False) -> np.ndarray:
     height, width = solid.shape
     # Eroded by a square: its rows, then its columns. The edge repeats outward, so a
     # bird that runs off its plate keeps its footprint up to the edge.
-    reach = range(_OVERLAP_PX * 2 + 1)
-    edged = np.pad(solid, _OVERLAP_PX, mode="edge")
+    reach = range(tuck * 2 + 1)
+    edged = np.pad(solid, tuck, mode="edge")
     rows = np.logical_and.reduce([edged[k : k + height] for k in reach])
     eroded = np.logical_and.reduce([rows[:, k : k + width] for k in reach])
     # A bird thinner than the erosion would reserve nothing and be packed over.
@@ -162,10 +161,10 @@ def _spaced(sprite: _Sprite, gap: int) -> _Sprite:
 
 
 def _held(
-    pin: _Pin, alpha: Image.Image, flip: bool, *, full: bool = False
+    pin: _Pin, alpha: Image.Image, flip: bool, tuck: int, *, full: bool = False
 ) -> tuple[np.ndarray, tuple[int, int]]:
     """A pinned bird's footprint, and where the bird's own middle is on its art."""
-    art = _footprint(_scaled(alpha, pin.dim, flip), full=full)
+    art = _footprint(_scaled(alpha, pin.dim, flip), tuck, full=full)
     fx, fy = pin.centre
     return art, (round((1 - fx if flip else fx) * art.shape[1]), round(fy * art.shape[0]))
 
@@ -282,17 +281,23 @@ def _layout(
     pin: _Pin | None = None,
     poses: tuple[str | None, ...] = (),
     taken: np.ndarray | None = None,
+    spacing: int = 0,
 ):
     """Shrink the set until every bird, name included, fits, then bisect back
     toward the size that failed, for as many steps as the layout affords.
     Returns the placements with the name size they were reserved at. Names have
     to shrink too: a fixed-size name never yields, so a full page of them cannot
-    converge at all. A `pin` comes first in `order`."""
+    converge at all. A `pin` comes first in `order`. The style's `spacing` pulls
+    each bird's outline in below zero, and above zero keeps that much paper clear
+    round the bird and its name."""
     chosen = packing.layout_of(layout)
+    tuck, gap = max(0, -spacing), max(0, spacing)
     # Keep the whole silhouette and a strip of paper around each named bird.
     spaced = bool(font_key) and layout == packing.NATURAL_LAYOUT
     art, centre_at = (
-        _held(pin, alphas[pin.entry], flips[pin.entry], full=spaced) if pin else (None, (0, 0))
+        _held(pin, alphas[pin.entry], flips[pin.entry], tuck, full=spaced)
+        if pin
+        else (None, (0, 0))
     )
     # Recentering vertically would slide a lone swimming bird off its waterline.
     vertical = not any(poses)
@@ -315,7 +320,8 @@ def _layout(
             label = mask_of(label_text(names[pin.entry]), fonts.load(font_key, big), False)
             named = _with_label(pin.entry, pin.dim, art, label, round(big * 0.35))
         # Its name keeps its usual place; the gap holds the neighbours off both.
-        return _spaced(named or _Sprite(pin.entry, pin.dim, art), round(pin.dim * SPOTLIGHT_GAP))
+        clear = max(gap, round(pin.dim * SPOTLIGHT_GAP))
+        return _spaced(named or _Sprite(pin.entry, pin.dim, art), clear)
 
     # Footprints never overlap, so a set with more of them than paper cannot fit, and
     # the packer would only find that out by walking the whole page. Weighing a set
@@ -330,12 +336,15 @@ def _layout(
             if pin and i == pin.entry:
                 return held(px)
             dim = max(24, int(base * shrink * weights[i]))
-            mask = _footprint(_scaled(alphas[i], dim, flips[i]), full=spaced)
+            mask = _footprint(_scaled(alphas[i], dim, flips[i]), tuck, full=spaced)
             pose = poses[i] if poses else None
-            if not font_key:
-                return _Sprite(i, dim, mask, pose=pose)
-            named = _with_label(i, dim, mask, label_of(px, i), round(px * 0.35), pose)
-            return _spaced(named, round(px * 0.4)) if spaced else named
+            bird = (
+                _with_label(i, dim, mask, label_of(px, i), round(px * 0.35), pose)
+                if font_key
+                else _Sprite(i, dim, mask, pose=pose)
+            )
+            clear = max(gap, round(px * 0.4)) if spaced else gap
+            return _spaced(bird, clear) if clear else bird
 
         # Made as the packer takes them: a pack that fails never asks for the rest.
         sprites: Iterable[_Sprite] = (sprite(i) for i in order)
@@ -407,7 +416,8 @@ def _placements(
     mask_of: _Mask,
     spotlight: str | None = None,
     poses: tuple[str | None, ...] = (),
-    keep_out: Edges = NO_MARGIN,
+    keep_out: KeepOut | None = None,
+    spacing: int = 0,
 ) -> tuple[tuple[_Placed, ...], int]:
     """Pack the page, or return the cached packing. A kiosk locked to the panel
     packs identically to it - only `scale` and the paper differ - so whichever
@@ -453,16 +463,18 @@ def _placements(
             pin = _Pin(index, round(share * min(box)), centre)
             order = [index, *order]
         args = (names, alphas, order, weights, flips, base, *box)
-        taken = corners((width, height), keep_out)[y0:y1, x0:x1] if any(keep_out) else None
+        taken = keep_out.mask((width, height))[y0:y1, x0:x1] if keep_out else None
 
-        placed, used_px = _layout(
-            *args, font_key, name_px, label_text, layout, mask_of, pin, poses, taken
-        )
+        tail = (name_px, label_text, layout, mask_of, pin, poses, taken)
+        placed, used_px = _layout(*args, font_key, *tail, spacing)
         if placed is None and font_key:  # birds beat blank paper
             log.warning("No layout fits %d species with names at %dx%d", len(names), *box)
-            placed, used_px = _layout(
-                *args, None, name_px, label_text, layout, mask_of, pin, poses, taken
+            placed, used_px = _layout(*args, None, *tail, spacing)
+        if placed is None and spacing > 0:  # and beat the paper a style keeps clear
+            log.warning(
+                "No layout fits %d species with spacing %d at %dx%d", len(names), spacing, *box
             )
+            placed, used_px = _layout(*args, None, *tail, 0)
 
         result = (
             tuple(
@@ -485,7 +497,7 @@ def _placements(
         return result
 
 
-def render_collage(
+def render_collage_page(
     entries: list[tuple[str, Path | None]],
     resolution: tuple[int, int] = DEFAULT_RESOLUTION,
     show_names: bool = True,
@@ -500,14 +512,17 @@ def render_collage(
     spotlight: str | None = None,
     glass: int | None = None,
     name_key_first: bool = False,
-    keep_out: Edges = NO_MARGIN,
+    keep_out: KeepOut | None = None,
     perch_margin: Edges = NO_MARGIN,
+    day: int | None = None,
+    name_key_hidden: bool = False,
     *,
     season: Season | None = None,
-    day: int | None = None,
-) -> Image.Image:
+) -> tuple[Image.Image, tuple[str, ...]]:
     """Composite the given (name, image) entries into a tightly packed collage.
 
+    Also returns the scientific names in the order the key numbers them, or name
+    order when the page has no key.
     textured: paper grain for the web, flat paper for the panel, whose dither
     would otherwise turn the grain into noise. It also picks the label ink.
     label_text: scientific name -> what the label reads; str leaves it alone.
@@ -518,11 +533,11 @@ def render_collage(
     spotlight: the entry drawn large in the middle, the rest packed round it.
     glass: the short side of the screen the page is for, if not this output's.
     name_key_first: the key left of the birds or above them, not right or below.
-    keep_out: how far in from each edge of the page the birds keep off its corners, as
-        fractions of the short side.
+    keep_out: the paper the birds keep off in the page's corners.
     perch_margin: the paper the empty-page perch keeps inside, where that leaves it less room.
+    day: which perch an empty page draws; today's if not given.
+    name_key_hidden: number the birds without listing the names.
     season: seasonal ink motifs behind the birds and names.
-    day: the day used to pick an empty page's perch.
     """
     canvas = blank(resolution, textured)
     if season is not None:
@@ -530,13 +545,11 @@ def render_collage(
 
     kept = [(name, path) for name, path in entries if path is not None]
     if not kept:
-        draw_perch(
-            canvas, perches, day if day is not None else day_ordinal(), textured, perch_margin
-        )
-        return canvas
+        draw_perch(canvas, perches, day_ordinal() if day is None else day, textured, perch_margin)
+        return canvas, ()
     glass = glass or min(resolution)
     if show_names and name_key:
-        _draw_keyed(
+        order = _draw_keyed(
             canvas,
             kept,
             textured,
@@ -548,8 +561,10 @@ def render_collage(
             glass,
             spotlight,
             name_key_first,
+            name_key_hidden,
+            keep_out,
         )
-        return canvas
+        return canvas, order
 
     # Pack pixels from here down; `scale` takes them to the output.
     scale = min(resolution) / _PACK_SHORT
@@ -580,7 +595,23 @@ def render_collage(
         held = names.index(spotlight) if spotlight in names else None
         mask_of = _with_second(text_mask, min(resolution), glass)
         _stamp_labels(canvas, placed, texts, font, scale, (0, 0), textured, mask_of, held)
-    return canvas
+    return canvas, tuple(name for name, _ in kept)
+
+
+_P = ParamSpec("_P")
+
+
+def _image_only(
+    draw: Callable[_P, tuple[Image.Image, tuple[str, ...]]],
+) -> Callable[_P, Image.Image]:
+    def image(*args: _P.args, **kwargs: _P.kwargs) -> Image.Image:
+        return draw(*args, **kwargs)[0]
+
+    return image
+
+
+# For callers that need no birds list. Typed as `render_collage_page` is.
+render_collage = _image_only(render_collage_page)
 
 
 def _with_second(draw: Callable[..., Image.Image], short: int, glass: int) -> _Mask:
@@ -605,7 +636,7 @@ def _draw_birds(
     mask_of: _Mask = text_room,
     spotlight: str | None = None,
     glass: int = _PACK_SHORT,
-    keep_out: Edges = NO_MARGIN,
+    keep_out: KeepOut | None = None,
 ) -> tuple[tuple[_Placed, ...], int]:
     """Pack the birds into a `pack` box and draw them at `origin`, `scale`
     times larger, labels reserved but not drawn. Returns the placements and
@@ -616,7 +647,10 @@ def _draw_birds(
     flips = [_flip(name) for name in names]
     labels = tuple(label_text(name) for name in names) if font_key else None
     poses = tuple(pose_of(path) for _, path in kept) if layout == packing.NATURAL_LAYOUT else ()
+    # One style to a page, so the first plate's spec is every plate's.
+    spacing = spec_of(kept[0][1]).spacing
     key = (
+        spacing,
         tuple((name, str(path)) for name, path in kept),
         width,
         height,
@@ -628,7 +662,7 @@ def _draw_birds(
         margin,
         spotlight,
         glass,  # how small a second language may get
-        keep_out,  # how far in the birds keep off the corners
+        keep_out,  # the paper the birds keep off in the corners
     )
     placed, used_px = _placements(
         key,
@@ -645,13 +679,21 @@ def _draw_birds(
         spotlight,
         poses,
         keep_out,
+        spacing,
     )
 
     for p in placed:
-        art = _scaled(trim(kept[p.index][1]), max(1, round(p.dim * scale)), flips[p.index])
+        path = kept[p.index][1]
+        art = _scaled(trim(path), max(1, round(p.dim * scale)), flips[p.index])
         at = _at(p.at, scale, origin)
         corner = (at[0] - PAD, at[1] - PAD)
-        proc = process_sprite(art, corner, textured=textured)
+        proc = process_sprite(
+            art,
+            corner,
+            textured=textured,
+            paper_halo=spec_of(path).paper_halo,
+            short=min(canvas.size),
+        )
         canvas.paste(proc, corner, proc)
     return placed, used_px
 
@@ -810,16 +852,22 @@ def _draw_keyed(
     glass: int,
     spotlight: str | None = None,
     key_first: bool = False,
-) -> None:
-    """The birds with a number each, and their names in a key. The key is fitted
-    in pack pixels like the birds, so every output of one page gets one layout."""
+    key_hidden: bool = False,
+    keep_out: KeepOut | None = None,
+) -> tuple[str, ...]:
+    """The birds with a number each, and their names in a key unless it is hidden. The
+    key is fitted in pack pixels like the birds, so every output of one page gets one layout.
+    Returns the scientific names in the number order it drew."""
     w, h = canvas.size
     scale = min(w, h) / _PACK_SHORT
     pw, ph = round(w / scale), round(h / scale)
     texts = [label_text(name).split("\n") for name, _ in kept]
-    key, (bx0, by0, bx1, by1) = _fit_key(
-        texts, font_key, label_px(pw, ph, label_size), margin.window((pw, ph)), glass, key_first
-    )
+    key, (bx0, by0, bx1, by1), edges = None, (0, 0, pw, ph), margin
+    if not key_hidden:
+        key, (bx0, by0, bx1, by1) = _fit_key(
+            texts, font_key, label_px(pw, ph, label_size), margin.window((pw, ph)), glass, key_first
+        )
+        edges = NO_MARGIN
 
     # Numbering waits on the pack, so every bird reserves room for any number.
     count = len(kept)
@@ -835,16 +883,20 @@ def _draw_keyed(
         label_px(pw, ph, label_size),
         lambda _: f"1-{count}",  # only the cache key reads this
         layout,
-        NO_MARGIN,
+        edges,
         _figures_box(count),
         spotlight,
+        keep_out=keep_out,
     )
     held = next((i for i, (name, _) in enumerate(kept) if name == spotlight), None)
     order = _numbered(placed, bx1 - bx0, by1 - by0, held)
+    names = tuple(kept[p.index][0] for p in order)
     if used_px:
         font = fonts.load(font_key, max(1, round(used_px * scale)))
         numbers = {p.index: str(n) for n, p in enumerate(order, 1)}
         _stamp_labels(canvas, order, numbers, font, scale, origin, textured, figures_mask, held)
+    if key is None:
+        return names
 
     pad = max(1, round(key.px * scale))  # also room for the italic's overhang, cropped off below
     font = fonts.load(font_key, pad)
@@ -873,6 +925,7 @@ def _draw_keyed(
     else:
         at = (left if key_first else right - ink.width, (ay0 + ay1 - ink.height) // 2)
     stamp(canvas, ink, at, textured)
+    return names
 
 
 def _at(at: tuple[int, int], scale: float, origin: tuple[int, int] = (0, 0)) -> tuple[int, int]:
@@ -900,8 +953,7 @@ def by_species(counts: Iterable[tuple[str, int]]) -> dict[str, int]:
 
 def selected_species(
     source: Source,
-    images_dir: Path,
-    style: str,
+    style_dir: Path | None,
     hours: float = 24,
     limit: int = NO_LIMIT,
     ranking: str = DEFAULT_RANKING,
@@ -920,7 +972,7 @@ def selected_species(
     never takes one of the places. `keys` is that listing, already paid for.
     """
     if keys is None:
-        keys = drawable_keys(images_dir, style)
+        keys = drawable_keys(style_dir)
     heard = by_species(source.species_since(hours))
     counted = [(name, n) for name, n in heard.items() if normalize(name) in keys]
     if limit == NO_LIMIT:
@@ -941,8 +993,7 @@ def selected_species(
 
 def gather_entries(
     source: Source,
-    images_dir: Path,
-    style: str,
+    style_dir: Path | None,
     day: int,
     hours: float = 24,
     limit: int = NO_LIMIT,
@@ -952,8 +1003,6 @@ def gather_entries(
     """The page's species paired with the artwork each is wearing. The None only
     stands for a file that vanished between `selected_species` and here."""
     return [
-        (name, image_for(name, images_dir, style, day))
-        for name in selected_species(
-            source, images_dir, style, hours, limit, ranking, spotlight=spotlight
-        )
+        (name, image_for(name, style_dir, day))
+        for name in selected_species(source, style_dir, hours, limit, ranking, spotlight=spotlight)
     ]

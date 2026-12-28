@@ -23,6 +23,7 @@ import time
 from dataclasses import replace
 from datetime import date
 from functools import partial
+from pathlib import Path
 
 from . import __version__, buttons, gallery, languages, modes, taxa, updates, wifi
 from .api import Configured
@@ -32,7 +33,7 @@ from .panel import Panel, external_resolution, init_panel, resolution_of
 from .render.dither import BLACK, dither, monochrome
 from .render.page import banded
 from .settings import Settings, SettingsStore, from_env
-from .source import Unavailable
+from .source import Unavailable, with_scheme
 from .status import Frame, MatTest, Status, under_test
 from .web.server import serve
 
@@ -67,7 +68,8 @@ def detector(config: Config) -> tuple[SettingsStore, Configured]:
     both of the seeds below whenever it carries the key itself."""
     defaults = from_env()
     if config.detector_url:
-        defaults = replace(defaults, detector_url=config.detector_url)  # --detector beats the env
+        # --detector beats the env
+        defaults = replace(defaults, detector_url=with_scheme(config.detector_url))
     store = SettingsStore(config.config_path, defaults)
     source = Configured(store)
     languages.use(source)
@@ -182,9 +184,9 @@ def _log_artless(ctx: modes.Context, last: list[str] | None) -> list[str]:
 
 
 def _gallery_page(
-    ctx: modes.Context, settings: Settings, attached: tuple[int, int] | None
+    ctx: modes.Context, data_dir: Path, settings: Settings, attached: tuple[int, int] | None
 ) -> bytes | None:
-    kiosk = modes.kiosk_context(ctx.source, ctx.images_dir, settings, ctx.namer, attached)
+    kiosk = modes.kiosk_context(ctx.source, ctx.images_dir, data_dir, settings, ctx.namer, attached)
     return modes.png_bytes(kiosk) if modes.has_birds(kiosk) else None
 
 
@@ -279,6 +281,7 @@ def run(config: Config) -> None:
         ctx = modes.context(
             source,
             config.images_dir,
+            config.config_path.parent,
             under_test(settings, test),
             name_of,
             size,
@@ -287,7 +290,12 @@ def run(config: Config) -> None:
         )
         try:
             last_artless = _log_artless(ctx, last_artless)
-            key = (modes.state_key(ctx), outside, settings.rotation, test is not None)
+            key = (
+                modes.state_key(ctx),
+                outside,
+                settings.rotation,
+                ctx.margin if test is not None else None,
+            )
             # The floor paces the birds alone; a saved setting, or a test starting or
             # ending, goes straight through.
             paced = (_paced(settings), test)
@@ -300,15 +308,17 @@ def run(config: Config) -> None:
                 log.info("Showing a margin test on the panel at %dx%d", *size)
                 last_key, last_settings = key, paced
             elif due:
-                panel_image = dither(modes.render(ctx))
+                page, listing = modes.page(ctx)
+                panel_image = dither(page)
                 panel_image.save(config.output_path)
                 log.info("Rendered %s for the panel at %dx%d", ctx.mode, *size)
                 frame = (panel_image, settings.rotation)
                 external = frame
                 if outside != size:
-                    external = (dither(modes.render(replace(ctx, resolution=outside))), frame[1])
+                    page, listing = modes.page(replace(ctx, resolution=outside))
+                    external = (dither(page), frame[1])
                     log.info("Rendered %s for the external panel at %dx%d", ctx.mode, *outside)
-                status.rendered(external)
+                status.rendered(external, listing)
                 last_key, last_settings, last_render = key, paced, time.monotonic()
                 pending = frame if panel is not None else None
             if unreachable:
@@ -344,5 +354,8 @@ def run(config: Config) -> None:
                 archive.capture(date.today())
             else:
                 attached = glass if panel is not None or settings.external_panel else None
-                archive.capture(date.today(), partial(_gallery_page, ctx, settings, attached))
+                archive.capture(
+                    date.today(),
+                    partial(_gallery_page, ctx, config.config_path.parent, settings, attached),
+                )
         time.sleep(_POLL_SECONDS)

@@ -10,7 +10,8 @@ import pytest
 from PIL import Image
 
 from fugleramme.panel import Panel, external_resolution, external_turn, resolution_of, to_glass
-from fugleramme.render.dither import dither
+from fugleramme.render.dither import _green, _palette_image, _pop, dither
+from fugleramme.render.paper import PANEL_PAPER
 
 # inky.inky_el133uf1.DESATURATED_PALETTE - what the driver quantizes against.
 DESATURATED = [
@@ -100,6 +101,29 @@ def test_dither_survives_the_driver_untouched():
     remapped = image.convert("RGB").quantize(6, palette=palette_image, dither=Image.Dither.NONE)
 
     assert numpy.array_equal(numpy.array(image), numpy.array(remapped))
+
+
+def test_only_green_artwork_leaves_the_plain_dither():
+    # The grey has the faint yellow-green cast a fieldfare's has in its scan.
+    page = Image.new("RGB", (160, 120), PANEL_PAPER)
+    page.paste((128, 126, 98), (20, 20, 80, 100))
+    greened = page.copy()
+    greened.paste((60, 120, 50), (90, 20, 140, 100))
+    for image, has_green in ((page, False), (greened, True)):
+        popped = _pop(image)
+        plain = popped.quantize(palette=_palette_image(), dither=Image.Dither.FLOYDSTEINBERG)
+        moved = numpy.array(dither(image)) != numpy.array(plain)
+        assert moved.any() == has_green
+        assert not moved[~_green(popped)].any()
+
+
+def test_olive_takes_part_of_the_green_dither_and_a_clear_green_all_of_it():
+    page = Image.new("RGB", (160, 120), PANEL_PAPER)
+    page.paste((111, 106, 61), (10, 10, 70, 110))  # the back of the Bokmakierie's female
+    page.paste((60, 120, 50), (90, 10, 150, 110))
+    green = _green(_pop(page))
+    assert 0.1 < green[20:100, 20:60].mean() < 0.6
+    assert green[20:100, 100:140].all()
 
 
 def test_the_external_panel_takes_its_pick_else_the_inky_s_size_else_the_13_inch():

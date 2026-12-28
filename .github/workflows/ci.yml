@@ -29,9 +29,8 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: ${{ !inputs.revision }}
-      # --locked fails on a lock that has drifted from pyproject.toml. The next
-      # `uv sync` would rewrite it anyway, and the dirty file then blocks the
-      # self-update's checkout - better to hear about it here.
+      # --locked fails on a lock that has drifted from pyproject.toml. A plain
+      # `uv sync`, as a Pi runs, would resolve the change on its own, at versions nobody tested.
       - run: uv sync --locked
       # No paths: ruff reads its own excludes, mypy its own file list.
       - run: uv run ruff format --check
@@ -49,7 +48,7 @@ jobs:
         with:
           ref: ${{ inputs.revision || github.sha }}
           persist-credentials: false
-      # install.sh is curl'able and neither script is reachable from pytest.
+      # install.sh is curl'able, and pytest only reaches the questions it asks.
       - run: shellcheck install.sh run.sh examples/wallpaper-macos.sh examples/inky/install.sh .claude/skills/pi-test/scripts/pi.sh
       - name: Check Atlas image selection and gallery defaults
         run: |

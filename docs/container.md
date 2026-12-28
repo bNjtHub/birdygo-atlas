@@ -69,13 +69,16 @@ Every setting on the admin page can be seeded with `FUGLERAMME_<NAME>`:
       FUGLERAMME_WEB_ASPECT: "4:3"                   # 16:9 | 16:10 | 4:3 | 3:2
       FUGLERAMME_WEB_PORTRAIT: "false"
       FUGLERAMME_ROTATION: 0                         # 0 | 90 | 180 | 270
-      FUGLERAMME_EXTERNAL_PANEL: "false"             # serve /frame.e6 for an external e-ink panel
+      FUGLERAMME_EXTERNAL_PANEL: "false"             # serve the page to an external e-ink panel
       FUGLERAMME_EXTERNAL_PANEL_SIZE: "13.3"         # 4 | 5.7 | 7.3 | 7.5 | 13.3 inches, or 13.3-portrait (1200x1600)
+      FUGLERAMME_MARGIN: 4                           # percent, 0 to 25
       FUGLERAMME_LOOKBACK_HOURS: 24                  # 0.25 … 720, -1 since midnight, or 0 for all time
       FUGLERAMME_REFRESH_MINUTES: 0                  # 0 | 5 | 10 | 15 | 30 | 60
       FUGLERAMME_POLL_SECONDS: 5                     # 5 | 30 | 60 | 300 | 900
       FUGLERAMME_SPECIES_LIMIT: 40                   # 0 for no limit
-      FUGLERAMME_RANKING: heard                      # heard | rarest | rarest_ever
+      FUGLERAMME_RANKING: heard                      # heard | rarest | rarest_ever | last_heard
+      FUGLERAMME_LAYOUT: spiral                      # spiral | voids | natural
+      FUGLERAMME_SEASONAL_DECOR: "off"               # off | north | south, the season's ornament behind the birds
       FUGLERAMME_SPOTLIGHT: "false"                  # spotlight the latest heard bird
       FUGLERAMME_STYLE: classic
       FUGLERAMME_PERCH_REGIONS: ""                   # empty for all, or some of europe, asia, north-america, central-south-america, africa, oceania (comma separated)
@@ -84,6 +87,7 @@ Every setting on the admin page can be seeded with `FUGLERAMME_<NAME>`:
       FUGLERAMME_SHOW_NAMES: "true"
       FUGLERAMME_NAME_KEY: "false"                   # numbered key instead of names beside the birds
       FUGLERAMME_NAME_KEY_FIRST: "false"             # the key left of the birds, or above them in portrait
+      FUGLERAMME_NAME_KEY_HIDDEN: "false"            # only the numbers, without the list of names rendered
       FUGLERAMME_PRIMARY_LANGUAGE: nb                # a BirdNET-Go locale, or sci
       FUGLERAMME_SECONDARY_LANGUAGE: ""              # empty for none
       FUGLERAMME_LABEL_FONT: gentium                 # gentium | garamond | cormorant | baskerville | playfair | alegreya | bitter
@@ -97,12 +101,12 @@ A value the frame doesn't recognise falls back to the default (same as it would 
 hand-edited settings file).
 
 > [!IMPORTANT]
-> These are a **seed, not an override**. A variable only applies to a setting you
-> haven't saved yet. Once you save it on the admin page, the variable will be ignored -
-> otherwise your changes would be undone on the next `up -d`.
+> These are a **seed, not an override**. The first time you save anything on the admin
+> page, all of these variables will be ignored from then on - otherwise your changes
+> would be undone on the next `up -d`.
 
 Use the seed values to bring a fresh frame up the way you want it, and the admin page for
-everything afterwards. To start over, delete the volume (no detections will be lost - only your settings).
+everything afterwards. To start over, delete the volume (no detections will be lost - only your settings and any artwork styles you added).
 
 These variables apply on every start:
 `FUGLERAMME_GALLERY` (set to `1` for the [local gallery](birdygo-gallery.md)),
@@ -112,8 +116,8 @@ These variables apply on every start:
 
 ## The volume
 
-`/data` holds the settings, the cached species names dictionaries and
-the rendered page. A bind mount instead of a named volume has to be writable by
+`/data` holds the settings, the cached species names dictionaries,
+the rendered page and any [artwork styles](artwork-styles.md) you add. A bind mount instead of a named volume has to be writable by
 uid 1000:
 
 ```bash
