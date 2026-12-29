@@ -18,7 +18,7 @@ concurrency:
 
 env:
   # Must be lowercase.
-  IMAGE: ghcr.io/bnjthub/birdygo-atlas
+  IMAGE: ghcr.io/bnjthub/birdygo-atlas-server
 
 jobs:
   check:

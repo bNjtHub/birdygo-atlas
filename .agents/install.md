@@ -56,7 +56,7 @@ Covers `install.sh`, `run.sh`, `updates.py` and the `Dockerfile`.
 
 ## Releases
 
-- The image is published by `.github/workflows/image.yml` to `ghcr.io/bnjthub/birdygo-atlas`, run by hand (`workflow_dispatch`) or by a pushed `v*` tag. A stable tag must match both the package and frame versions. CI and both architectures must pass before the workflow publishes the GitHub release for the Pi. A manual branch build only publishes a commit tag.
+- The image is published by `.github/workflows/image.yml` to `ghcr.io/bnjthub/birdygo-atlas-server`, run by hand (`workflow_dispatch`) or by a pushed `v*` tag. A stable tag must match both the package and frame versions. CI and both architectures must pass before the workflow publishes the GitHub release for the Pi. A manual branch build only publishes a commit tag.
 
 ## The image is the kiosk alone
 

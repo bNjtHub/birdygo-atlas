@@ -2,7 +2,7 @@ name: birdygo-atlas
 services:
   birdygo-atlas:
     # The published image, tested with this file. Add --build to build it from source instead.
-    image: ghcr.io/bnjthub/birdygo-atlas:${ATLAS_VERSION:-sha-c47ec6d}
+    image: ghcr.io/bnjthub/birdygo-atlas-server:${ATLAS_VERSION:-sha-c47ec6d}
     build: ../..
     restart: unless-stopped
     ports:
