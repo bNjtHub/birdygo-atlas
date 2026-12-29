@@ -302,6 +302,47 @@ fn layout_request_keeps_legacy_url_by_default() {
     assert_eq!(wallpaper_url("x", r, 3), "x?w=1920&h=1040&wallpaper=plate");
 }
 
+fn apply(path: &[u16]) -> Result<()> {
+    if store_folder().is_some() {
+        return apply_from_store(path);
+    }
+    if unsafe {
+        SystemParametersInfoW(
+            SPI_SETDESKWALLPAPER,
+            0,
+            path.as_ptr() as _,
+            SPIF_UPDATEINIFILE | SPIF_SENDCHANGE,
+        )
+    } == 0
+    {
+        return Err(io::Error::last_os_error().into());
+    }
+    Ok(())
+}
+
+// SystemParametersInfoW saves the wallpaper in HKCU from this process, and Windows redirects a
+// Store copy's HKCU writes to a private hive, so the choice would not outlive the session.
+// Explorer carries out this call and saves it for real.
+fn apply_from_store(path: &[u16]) -> Result<()> {
+    use windows::{
+        core::PCWSTR,
+        Win32::{
+            System::Com::{
+                CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_ALL,
+                COINIT_APARTMENTTHREADED,
+            },
+            UI::Shell::{DesktopWallpaper, IDesktopWallpaper},
+        },
+    };
+    unsafe {
+        CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
+        let result = CoCreateInstance(&DesktopWallpaper, None, CLSCTX_ALL)
+            .and_then(|w: IDesktopWallpaper| w.SetWallpaper(PCWSTR::null(), PCWSTR(path.as_ptr())));
+        CoUninitialize();
+        Ok(result?)
+    }
+}
+
 fn update(hwnd: HWND, manual: bool) -> Result<State> {
     let src = if hwnd.is_null() && !std::path::Path::new("atlas.txt").exists() {
         None
@@ -380,17 +421,7 @@ fn update(hwnd: HWND, manual: bool) -> Result<State> {
         fs::write("BirdyGo.tmp", png)?;
         fs::rename("BirdyGo.tmp", &path)?;
     }
-    if unsafe {
-        SystemParametersInfoW(
-            SPI_SETDESKWALLPAPER,
-            0,
-            name.as_ptr() as _,
-            SPIF_UPDATEINIFILE | SPIF_SENDCHANGE,
-        )
-    } == 0
-    {
-        return Err(io::Error::last_os_error().into());
-    }
+    apply(&name)?;
     if let Some(f) = transition {
         f.finish()
     }
