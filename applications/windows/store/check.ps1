@@ -9,7 +9,7 @@ $package = Get-AppxPackage BirdyGo.Atlas.Test
 try {
     $state = "$env:LOCALAPPDATA\Packages\$($package.PackageFamilyName)\LocalState"
     New-Item -ItemType Directory -Force $state | Out-Null
-    Set-Content -NoNewline "$state\atlas.txt" 'demo'
+    [IO.File]::WriteAllText("$state\atlas.txt", 'demo')
     Start-Process "shell:AppsFolder\$($package.PackageFamilyName)!Atlas"
     $expected = "$state\BirdyGo.png"
     foreach ($i in 1..60) {
