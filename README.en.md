@@ -93,10 +93,10 @@ In a second terminal in the same directory, run `uv run fugleramme-dev`. Open [t
 
 ## Run with BirdNET-Go
 
-Build from source with Docker Compose in the repository root.
+Download and start Atlas with Docker Compose in the repository root. Add `--build` to build it from source.
 
 ```sh
-docker compose -f birdygo-atlas/deploiement/compose.yaml up -d --build
+docker compose -f birdygo-atlas/deploiement/compose.yaml up -d
 ```
 
 Open [Atlas](http://localhost:8185/) and set up an audio source in [BirdNET-Go](http://localhost:8186/). This example uses French labels and Paris time. For a USB microphone on Linux, use the [container guide](docs/container.md). Keep both services on a trusted network.

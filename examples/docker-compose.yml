@@ -7,7 +7,7 @@
 
 services:
   fugleramme:
-    image: ghcr.io/bnjthub/birdygo-atlas:${ATLAS_VERSION:-latest}
+    image: ghcr.io/bnjthub/birdygo-atlas-server:${ATLAS_VERSION:-sha-11e62b8}
     container_name: fugleramme
     restart: unless-stopped
     environment:

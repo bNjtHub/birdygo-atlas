@@ -93,10 +93,10 @@ Dans un second terminal, depuis le même dossier, lance `uv run fugleramme-dev`.
 
 ## Démarrer avec BirdNET-Go
 
-Depuis la racine du dépôt, lance la compilation et le démarrage avec Docker Compose.
+Depuis la racine du dépôt, télécharge et démarre Atlas avec Docker Compose. Ajoute `--build` pour le construire depuis le code.
 
 ```sh
-docker compose -f birdygo-atlas/deploiement/compose.yaml up -d --build
+docker compose -f birdygo-atlas/deploiement/compose.yaml up -d
 ```
 
 Ouvre [Atlas](http://localhost:8185/) et configure une source audio dans [BirdNET-Go](http://localhost:8186/). Cet exemple utilise les noms français et l’heure de Paris. Pour un micro USB sous Linux, consulte le [guide des conteneurs](docs/container.md). Garde les deux services sur un réseau de confiance.
