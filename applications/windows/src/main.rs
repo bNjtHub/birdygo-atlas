@@ -18,6 +18,7 @@ use windows_sys::Win32::{
     Foundation::*,
     Globalization::GetUserDefaultUILanguage,
     Networking::WinInet::*,
+    Storage::Packaging::Appx::GetCurrentPackageFamilyName,
     System::{
         LibraryLoader::GetModuleHandleW,
         Threading::{
@@ -580,16 +581,41 @@ unsafe fn handover(mutex: HANDLE) -> bool {
     let Ok(this) = std::env::current_exe() else {
         return true;
     };
-    if found == 0 || old == this || fs::copy(&this, &old).is_err() {
+    // Windows alone updates the Store copy, so it takes over without touching the other exe.
+    if store_folder().is_some() || found == 0 || old == this || fs::copy(&this, &old).is_err() {
         return true;
     }
     CloseHandle(mutex);
     std::process::Command::new(&old).spawn().is_err()
 }
 
+// The Microsoft Store copy runs from a read-only folder, so its settings and wallpaper live in
+// the package's LocalState. This is the folder's real path, which Explorer can read as well.
+// Every other copy keeps its files next to the exe.
+fn store_folder() -> Option<std::path::PathBuf> {
+    let mut buf = [0u16; 256];
+    let mut len = buf.len() as u32;
+    if unsafe { GetCurrentPackageFamilyName(&mut len, buf.as_mut_ptr()) } != ERROR_SUCCESS {
+        return None;
+    }
+    let family = String::from_utf16_lossy(&buf[..len as usize - 1]);
+    let local = std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA")?);
+    Some(local.join("Packages").join(family).join("LocalState"))
+}
+
+#[test]
+fn only_a_store_copy_has_a_store_folder() {
+    assert_eq!(store_folder(), None);
+}
+
 unsafe fn run() -> Result<()> {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    std::env::set_current_dir(std::env::current_exe()?.parent().unwrap())?;
+    if let Some(folder) = store_folder() {
+        fs::create_dir_all(&folder)?;
+        std::env::set_current_dir(folder)?;
+    } else {
+        std::env::set_current_dir(std::env::current_exe()?.parent().unwrap())?;
+    }
     prefs::load();
     if std::env::args().nth(1).as_deref() == Some("--preview") {
         return update(null_mut(), false).map(|_| ());
