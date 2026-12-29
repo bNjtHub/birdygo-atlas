@@ -34,10 +34,10 @@ Dans un second terminal à la racine du dépôt, lance `uv run fugleramme-dev`. 
 Pour les vraies détections, prévois un ordinateur, un NAS compatible ou un Raspberry Pi avec Docker Compose, une source audio et un réseau local de confiance. Si tu as déjà BirdNET-Go, utilise le [guide du conteneur](docs/container.md) pour le relier à Atlas.
 
 1. Sur la page d’accueil de ce dépôt, choisis **Code → Download ZIP**, puis décompresse le projet. Ouvre un terminal dans le dossier contenant `Dockerfile`.
-2. Construis l’image localement. Les deux services utilisent les ports 8185 et 8186.
+2. Télécharge et démarre les serveurs. Pour construire Atlas depuis le code, ajoute `--build` à la première commande. Les deux services utilisent les ports 8185 et 8186.
 
    ```sh
-   docker compose -f birdygo-atlas/deploiement/compose.yaml up -d --build
+   docker compose -f birdygo-atlas/deploiement/compose.yaml up -d
    docker compose -f birdygo-atlas/deploiement/compose.yaml ps
    ```
 

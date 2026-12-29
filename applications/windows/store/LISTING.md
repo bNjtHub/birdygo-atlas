@@ -17,7 +17,7 @@ Texts and answers for Partner Center. The first line of each description names t
 
 **Description**
 
-L'application fonctionne tout de suite avec ses douze planches hors ligne. Afficher les oiseaux de ton jardin est une option pour bricoleurs : il faut construire et installer chez toi ton propre serveur BirdyGo Atlas, avec un micro, en suivant le guide de birdygo.app/atlas.
+L'application fonctionne tout de suite avec ses douze planches hors ligne. Afficher les oiseaux de ton jardin est une option pour bricoleurs : il faut installer chez toi ton propre serveur BirdyGo Atlas, gratuit, avec Docker et un micro, en suivant le guide de birdygo.app/atlas.
 
 BirdyGo Atlas transforme le fond d'écran de ton PC en planche d'ornithologie. Les oiseaux y sont dessinés à partir d'illustrations naturalistes anciennes.
 
@@ -44,7 +44,7 @@ Illustrations du projet Fugleramme, sous licence CC BY-SA 4.0.
 
 **Description**
 
-The app works right away with its twelve offline plates. Showing the birds of your garden is an option for makers: you have to build and run your own BirdyGo Atlas server at home, with a microphone, following the guide at birdygo.app/atlas.
+The app works right away with its twelve offline plates. Showing the birds of your garden is an option for makers: you have to run your own free BirdyGo Atlas server at home, with Docker and a microphone, following the guide at birdygo.app/atlas.
 
 BirdyGo Atlas turns your PC's wallpaper into an ornithology plate. Its birds come from old natural history illustrations.
 
@@ -74,7 +74,7 @@ No account or server is needed to test the app.
 1. Start BirdyGo Atlas. Keep "Offline demo" selected and click "Apply wallpaper". The wallpaper changes only after this click.
 2. Click the bird icon near the clock, which may be among the hidden icons. The menu refreshes the picture and changes the layout, the pace and the source. "Quit" is in the same menu.
 
-"My Atlas" is optional, for users who built their own server from the project's guide. It downloads one PNG picture from that server, whose address the user types in. We do not run a public server. The offline plates, the four layouts and the pace all work without it.
+"My Atlas" is optional, for users who run their own server from the project's guide. It downloads one PNG picture from that server, whose address the user types in. We do not run a public server. The offline plates, the four layouts and the pace all work without it.
 
 The app has no main window. It lives in the notification area.
 
