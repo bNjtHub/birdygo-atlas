@@ -70,6 +70,13 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -File store/check.ps1
           if ($LASTEXITCODE) { throw "Store package check failed" }
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: microsoft-store
+          path: applications/windows/target/store/*.msix
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
         if: startsWith(github.ref, 'refs/tags/windows-') || (inputs.release && github.ref == 'refs/heads/main')
         with:
           name: windows-portable

@@ -1,11 +1,11 @@
-# Installs the test package, starts it on the offline demo and checks that the wallpaper is one
+# Installs the unpacked package, starts it on the offline demo and checks that the wallpaper is one
 # Windows keeps: MSIX hides a package's own registry writes from the rest of the session.
 $ErrorActionPreference = 'Stop'
 $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock'
 if (!(Test-Path $key)) { New-Item $key | Out-Null }
 Set-ItemProperty $key AllowDevelopmentWithoutDevLicense 1 -Type DWord
 Add-AppxPackage -Register "$PSScriptRoot\..\target\store\package\AppxManifest.xml"
-$package = Get-AppxPackage BirdyGo.Atlas.Test
+$package = Get-AppxPackage justcodeit.BirdyGoAtlas
 try {
     $state = "$env:LOCALAPPDATA\Packages\$($package.PackageFamilyName)\LocalState"
     New-Item -ItemType Directory -Force $state | Out-Null

@@ -82,10 +82,10 @@ Le MSI et ses empreintes sont dans `target/installer`.
 
 ### Générer le paquet du Microsoft Store
 
-Avec le SDK Windows, le script suivant crée un `.msix` dans `target/store`. Partner Center le reçoit sans signature : le Store le signe. Les trois valeurs se copient depuis la page d’identité du produit dans Partner Center. Sans elles, le script crée un paquet d’essai.
+Avec le SDK Windows, le script suivant crée un `.msix` dans `target/store`. Partner Center le reçoit sans signature : le Store le signe. L’identité du produit, donnée par Partner Center, est dans [store/AppxManifest.xml](store/AppxManifest.xml).
 
 ```powershell
-./store/package.ps1 -Exe ./target/release/birdygo-atlas.exe -Identity <Name> -Publisher <CN=…> -PublisherName <nom affiché>
+./store/package.ps1 -Exe ./target/release/birdygo-atlas.exe
 ```
 
 La version du Store garde ses réglages et son image dans `%LOCALAPPDATA%\Packages\<paquet>\LocalState`. Elle peut démarrer avec Windows si tu l’actives dans **Paramètres → Applications → Démarrage**. Le Store refuse les versions qui commencent par 0. Les textes de la fiche sont dans [store/LISTING.md](store/LISTING.md).
