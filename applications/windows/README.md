@@ -56,6 +56,8 @@ Pour enregistrer uniquement un aperçu, lance `.\birdygo-atlas.exe --preview` da
 
 Pour un démarrage automatique, ouvre `shell:startup` dans l’Explorateur et ajoute un raccourci vers le programme. Pour arrêter, choisis **Quitter**, retire ce raccourci et choisis ton fond d’écran dans **Paramètres → Personnalisation → Arrière-plan**.
 
+[Confidentialité](PRIVACY.md)
+
 ## Compiler depuis les sources
 
 Sur Windows, installe Rust et les outils de compilation Visual Studio avec le SDK Windows. Depuis la racine du dépôt, lance les commandes suivantes.
@@ -77,5 +79,15 @@ Depuis `applications/windows`, utilise PowerShell 7 et les outils WiX 3.14.1. La
 ```
 
 Le MSI et ses empreintes sont dans `target/installer`.
+
+### Générer le paquet du Microsoft Store
+
+Avec le SDK Windows, le script suivant crée un `.msix` dans `target/store`. Partner Center le reçoit sans signature : le Store le signe. L’identité du produit, donnée par Partner Center, est dans [store/AppxManifest.xml](store/AppxManifest.xml).
+
+```powershell
+./store/package.ps1 -Exe ./target/release/birdygo-atlas.exe
+```
+
+La version du Store garde ses réglages et son image dans `%LOCALAPPDATA%\Packages\<paquet>\LocalState`. Elle peut démarrer avec Windows si tu l’actives dans **Paramètres → Applications → Démarrage**. Le Store refuse les versions qui commencent par 0. Les textes de la fiche sont dans [store/LISTING.md](store/LISTING.md).
 
 Planches composées avec le moteur de [Fugleramme](https://github.com/arnegiacomo/fugleramme) et ses [illustrations Classic](../../assets/artwork/classic/ATTRIBUTION.md) sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Crédits des icônes](icons/README.md).

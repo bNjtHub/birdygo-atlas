@@ -63,6 +63,19 @@ jobs:
           $hash = (Get-FileHash $msi -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $($msi.Name)" | Set-Content -Encoding ascii "portable/$($msi.Name).sha256"
           Write-Host "$hash  $($msi.Name)"
+      - name: Build the Microsoft Store package and try it
+        shell: pwsh
+        run: |
+          ./store/package.ps1 -Exe target/release/birdygo-atlas.exe
+          powershell -NoProfile -ExecutionPolicy Bypass -File store/check.ps1
+          if ($LASTEXITCODE) { throw "Store package check failed" }
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: microsoft-store
+          path: applications/windows/target/store/*.msix
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: startsWith(github.ref, 'refs/tags/windows-') || (inputs.release && github.ref == 'refs/heads/main')
         with:

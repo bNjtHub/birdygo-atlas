@@ -18,6 +18,7 @@ use windows_sys::Win32::{
     Foundation::*,
     Globalization::GetUserDefaultUILanguage,
     Networking::WinInet::*,
+    Storage::Packaging::Appx::GetCurrentPackageFamilyName,
     System::{
         LibraryLoader::GetModuleHandleW,
         Threading::{
@@ -301,6 +302,47 @@ fn layout_request_keeps_legacy_url_by_default() {
     assert_eq!(wallpaper_url("x", r, 3), "x?w=1920&h=1040&wallpaper=plate");
 }
 
+fn apply(path: &[u16]) -> Result<()> {
+    if store_folder().is_some() {
+        return apply_from_store(path);
+    }
+    if unsafe {
+        SystemParametersInfoW(
+            SPI_SETDESKWALLPAPER,
+            0,
+            path.as_ptr() as _,
+            SPIF_UPDATEINIFILE | SPIF_SENDCHANGE,
+        )
+    } == 0
+    {
+        return Err(io::Error::last_os_error().into());
+    }
+    Ok(())
+}
+
+// SystemParametersInfoW saves the wallpaper in HKCU from this process, and Windows redirects a
+// Store copy's HKCU writes to a private hive, so the choice would not outlive the session.
+// Explorer carries out this call and saves it for real.
+fn apply_from_store(path: &[u16]) -> Result<()> {
+    use windows::{
+        core::PCWSTR,
+        Win32::{
+            System::Com::{
+                CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_ALL,
+                COINIT_APARTMENTTHREADED,
+            },
+            UI::Shell::{DesktopWallpaper, IDesktopWallpaper},
+        },
+    };
+    unsafe {
+        CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
+        let result = CoCreateInstance(&DesktopWallpaper, None, CLSCTX_ALL)
+            .and_then(|w: IDesktopWallpaper| w.SetWallpaper(PCWSTR::null(), PCWSTR(path.as_ptr())));
+        CoUninitialize();
+        Ok(result?)
+    }
+}
+
 fn update(hwnd: HWND, manual: bool) -> Result<State> {
     let src = if hwnd.is_null() && !std::path::Path::new("atlas.txt").exists() {
         None
@@ -379,17 +421,7 @@ fn update(hwnd: HWND, manual: bool) -> Result<State> {
         fs::write("BirdyGo.tmp", png)?;
         fs::rename("BirdyGo.tmp", &path)?;
     }
-    if unsafe {
-        SystemParametersInfoW(
-            SPI_SETDESKWALLPAPER,
-            0,
-            name.as_ptr() as _,
-            SPIF_UPDATEINIFILE | SPIF_SENDCHANGE,
-        )
-    } == 0
-    {
-        return Err(io::Error::last_os_error().into());
-    }
+    apply(&name)?;
     if let Some(f) = transition {
         f.finish()
     }
@@ -580,16 +612,41 @@ unsafe fn handover(mutex: HANDLE) -> bool {
     let Ok(this) = std::env::current_exe() else {
         return true;
     };
-    if found == 0 || old == this || fs::copy(&this, &old).is_err() {
+    // Windows alone updates the Store copy, so it takes over without touching the other exe.
+    if store_folder().is_some() || found == 0 || old == this || fs::copy(&this, &old).is_err() {
         return true;
     }
     CloseHandle(mutex);
     std::process::Command::new(&old).spawn().is_err()
 }
 
+// The Microsoft Store copy runs from a read-only folder, so its settings and wallpaper live in
+// the package's LocalState. This is the folder's real path, which Explorer can read as well.
+// Every other copy keeps its files next to the exe.
+fn store_folder() -> Option<std::path::PathBuf> {
+    let mut buf = [0u16; 256];
+    let mut len = buf.len() as u32;
+    if unsafe { GetCurrentPackageFamilyName(&mut len, buf.as_mut_ptr()) } != ERROR_SUCCESS {
+        return None;
+    }
+    let family = String::from_utf16_lossy(&buf[..len as usize - 1]);
+    let local = std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA")?);
+    Some(local.join("Packages").join(family).join("LocalState"))
+}
+
+#[test]
+fn only_a_store_copy_has_a_store_folder() {
+    assert_eq!(store_folder(), None);
+}
+
 unsafe fn run() -> Result<()> {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    std::env::set_current_dir(std::env::current_exe()?.parent().unwrap())?;
+    if let Some(folder) = store_folder() {
+        fs::create_dir_all(&folder)?;
+        std::env::set_current_dir(folder)?;
+    } else {
+        std::env::set_current_dir(std::env::current_exe()?.parent().unwrap())?;
+    }
     prefs::load();
     if std::env::args().nth(1).as_deref() == Some("--preview") {
         return update(null_mut(), false).map(|_| ());

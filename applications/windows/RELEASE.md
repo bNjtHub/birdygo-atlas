@@ -19,10 +19,10 @@ Les quatre vues fonctionnent en démo hors ligne. Avec **Mon Atlas**, les trois 
 
 Avec un serveur Atlas à jour, le fond d’écran suit la taille et l’orientation de ton écran, même si le cadre reste en portrait.
 
-Pour installer ou mettre à jour avec un raccourci dans le menu Démarrer, lance **BirdyGo-Atlas-0.7.0-x64.msi**. Il remplace l’ancienne version et garde tes réglages. Son certificat est autosigné : Windows peut afficher un avertissement. Son empreinte est dans **BirdyGo-Atlas-0.7.0-x64.msi.sha256**.
+Pour installer ou mettre à jour avec un raccourci dans le menu Démarrer, lance **BirdyGo-Atlas-1.0.0-x64.msi**. Il remplace l’ancienne version et garde tes réglages. Son certificat est autosigné : Windows peut afficher un avertissement. Son empreinte est dans **BirdyGo-Atlas-1.0.0-x64.msi.sha256**.
 
 Pour vérifier le fichier, compare le résultat de `Get-FileHash .\birdygo-atlas.exe -Algorithm SHA256` dans PowerShell avec **SHA256SUMS.txt**. Pour un aperçu sans changer le bureau, lance `.\birdygo-atlas.exe --preview`.
 
-[Guide Windows](https://github.com/bNjtHub/birdygo-atlas/tree/windows-0.7.0/applications/windows) · [Projet Atlas](https://birdygo.app/atlas/#windows)
+[Guide Windows](https://github.com/bNjtHub/birdygo-atlas/tree/windows-1.0.0/applications/windows) · [Projet Atlas](https://birdygo.app/atlas/#windows)
 
-Le code est sous licence MIT. Les planches de démo ont été composées avec le moteur de Fugleramme et ses [illustrations Classic](https://github.com/bNjtHub/birdygo-atlas/blob/windows-0.7.0/assets/artwork/classic/ATTRIBUTION.md) sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Icônes et licences](https://github.com/bNjtHub/birdygo-atlas/tree/windows-0.7.0/applications/windows/icons).
+Le code est sous licence MIT. Les planches de démo ont été composées avec le moteur de Fugleramme et ses [illustrations Classic](https://github.com/bNjtHub/birdygo-atlas/blob/windows-1.0.0/assets/artwork/classic/ATTRIBUTION.md) sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Icônes et licences](https://github.com/bNjtHub/birdygo-atlas/tree/windows-1.0.0/applications/windows/icons).
