@@ -114,7 +114,6 @@ Ouvre [Atlas](http://localhost:8185/) et configure une source audio dans [BirdNE
 ## Crédits et licences
 
 - [BirdyGo](https://birdygo.app/mentions-legales) conserve tous les droits sur son nom, son logo et son identité visuelle.
-- Le montage de [WALLY](https://makerworld.com/fr/models/3807186-wally-your-daily-epaper-frame#profileId-4390800) par pixelwave a inspiré le passage de la nappe au dos du cadre Atlas.
 - Le code est sous [licence MIT](LICENSE).
 - [BirdNET-Go](https://github.com/tphakala/birdnet-go) s’installe dans un conteneur séparé. Le modèle BirdNET du Cornell Lab of Ornithology et de l’université technique de Chemnitz est réservé aux usages non commerciaux sous CC BY-NC-SA 4.0. Les données taxonomiques proviennent d’eBird.org.
 - Chaque dossier d’illustrations indique ses sources et ses conditions d’utilisation. Son manifeste renvoie à la planche d’origine de chaque oiseau. Les [illustrations Classic](assets/artwork/classic/ATTRIBUTION.md) et les planches de démonstration sont sous CC BY-SA 4.0.

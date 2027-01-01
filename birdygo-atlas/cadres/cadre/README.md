@@ -144,7 +144,7 @@ node build.mjs
 python export.py
 ~~~
 
-Le générateur construit les pièces à partir de primitives et du logo BirdyGo Atlas. Les anciens projets WALLY et leur maillage ne sont pas inclus. Les cotes d’interface retenues pendant les essais ont été conservées. La vue HTML contient une copie figée des maillages et [Three.js](../../sources/LICENSE-three.txt). La vue et le film ne sont pas régénérés par ces commandes.
+Le générateur construit les pièces à partir de primitives et du logo BirdyGo Atlas. Les cotes d’interface retenues pendant les essais ont été conservées. La vue HTML contient une copie figée des maillages et [Three.js](../../sources/LICENSE-three.txt). La vue et le film ne sont pas régénérés par ces commandes.
 
 Vérifications numériques effectuées sur les maillages, les volumes de passage simplifiés et la disposition à plat. Aucune impression, validation mécanique, mesure d’autonomie ni découpe physique réalisée. Les anciens choix et liens locaux cités dans les échanges sont historiques.
 
