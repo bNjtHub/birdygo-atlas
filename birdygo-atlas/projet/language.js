@@ -107,3 +107,13 @@
   for (const step of document.querySelectorAll('aside .tabs button')) step.dataset.originalLabel = step.textContent;
   select(language);
 })();
+
+/* Cloudflare Web Analytics, as on the rest of birdygo.app: no cookie, aggregate data only. Every Atlas page loads
+   this file. Same token as fork/site/assets/loading.js in the BirdyGo site. Not on local or preview hosts. */
+if (location.hostname === 'birdygo.app') {
+  const beacon = document.createElement('script');
+  beacon.defer = true;
+  beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  beacon.setAttribute('data-cf-beacon', JSON.stringify({token: 'c856c457b1f446f19d77f0f6a4f53399'}));
+  document.head.append(beacon);
+}
