@@ -114,7 +114,6 @@ Open [Atlas](http://localhost:8185/) and set up an audio source in [BirdNET-Go](
 ## Credits and licensing
 
 - BirdyGo name, logo and brand visuals: all rights reserved by [BirdyGo](https://birdygo.app/mentions-legales).
-- The build for [WALLY](https://makerworld.com/en/models/3807186-wally-your-daily-epaper-frame#profileId-4390800) by pixelwave inspired the ribbon cable routing on the back of the Atlas frame.
 - Code: MIT - see [`LICENSE`](LICENSE).
 - Detection ([BirdNET-Go](https://github.com/tphakala/birdnet-go), installed separately as a container): CC BY-NC-SA 4.0, non-commercial only. BirdNET model by the Cornell Lab of Ornithology and Chemnitz University of Technology, taxonomy data powered by eBird.org.
 - Bird images: each style folder carries its own terms and sources, and its manifest links the plate every file was cut from. `classic` is CC BY-SA 4.0, as are the demo pages - see [`assets/artwork/classic/ATTRIBUTION.md`](assets/artwork/classic/ATTRIBUTION.md).

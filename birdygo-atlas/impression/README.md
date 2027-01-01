@@ -1,6 +1,6 @@
 # BirdyGo Atlas · Projets X1 Carbon
 
-Ouvrir le fichier 3MF **comme projet** dans Bambu Studio pour charger les réglages de tranchage. Les estimations correspondent à une buse de 0,4 mm et une plaque PEI texturée.
+Ouvrir le fichier 3MF **comme projet** dans Bambu Studio pour charger les réglages de tranchage. Les estimations correspondent à une buse de 0,4 mm et une plaque PEI texturée. Pour les projets avec socle, elles datent d’un socle plus petit : prévoir environ 13 g de PETG en plus.
 
 ## Cadre avec pied renforcé
 
@@ -53,6 +53,6 @@ Pour imprimer uniquement les deux joints, ouvre le [plateau X1C des joints](../m
 
 ## Avant impression
 
-- **Cadre** · Réutiliser le capot arrière gravé. Si nécessaire, [imprimer le capot à part](../cadres/cadre/impression/Capot.stl). Le [pied ovale de 56 mm](https://birdygo.app/atlas/cadre/#pied) est prévu pour une baguette de 30 mm, un fond en retrait de 19 mm et une inclinaison de 9°. Conserver son orientation sur le flanc, sans supports. Tester la stabilité à vide et le coulissement du [logo encastré](../cadres/cadre/README.md#pied-ovale-et-logo-birdygo).
+- **Cadre** · Le socle USB-C standard de ces projets mesure 201 × 89 mm et va avec le [capot gravé](../cadres/cadre/impression/Boitier-EE02/Capot.stl) ou le [capot AMS](../cadres/cadre/impression/Boitier-EE02/Capot-Atlas-AMS.3mf), à imprimer à part avec les boutons et la glissière. Un capot de 169 mm vient d’un ancien socle et ne s’y visse pas. Le [pied ovale de 56 mm](https://birdygo.app/atlas/cadre/#pied) est prévu pour une baguette de 30 mm, un fond en retrait de 19 mm et une inclinaison de 9°. Conserver son orientation sur le flanc, sans supports. Tester la stabilité à vide et le coulissement du [logo encastré](../cadres/cadre/README.md#pied-ovale-et-logo-birdygo).
 - **Cales** · PETG de 0,80 mm, quatre couches de 0,20 mm, gravures vers le haut. Si le fond laisse du jeu, ajouter une feuille de papier à plat derrière les cales en laissant la nappe libre. Retirer la feuille si la fermeture force.
 - **Station** · Vérifier la pince sur le [gabarit X1C](../micros/station-audio/impression/Test-pince-X1C.3mf). Prévoir trois liens souples pour le cordon. Vérifier le Micverve de 12,1 mm et les gaines de 2,3 mm (micro), 3,6 mm (USB-C) et 2,5 mm (masse). Les [gabarits d’essai](../micros/station-audio/impression/gabarits/) et le [joint EPDM](../micros/station-audio/Joint-EPDM-A4.pdf) sont séparés. Suivre la [notice de montage](../micros/station-audio/Montage.txt).
